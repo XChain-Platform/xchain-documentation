@@ -362,7 +362,7 @@ The gas ceiling is **1,000,000** per execution. Inline deployment gas is `VM_DEP
 ## Debugging
 
 - Use `xchain.log()` to add messages to the execution log (up to 100 entries, 1KB each)
-- Logs are preserved even when execution fails; check the execution record in the explorer
+- Logs are preserved even when execution fails, except when the execution host was terminated (an `out_of_resource:` error), where they are empty; check the execution record in the explorer
 - Use `xchain.revert('descriptive message')` for clear error reporting
 - The explorer shows full execution details: gas used, state changes, emitted actions, error messages
 

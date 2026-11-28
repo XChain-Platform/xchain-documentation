@@ -314,7 +314,7 @@ Key technical details:
 - Each EXECUTE call runs the target contract in a fresh `isolated-vm` V8 isolate with a separate heap and no access to the host process, filesystem, or network.
 - Non-deterministic globals (`Date`, `Math.random`, `fetch`, `eval`, etc.) are stripped before any contract code runs; `Math` is replaced by a frozen deterministic subset.
 - Gas is metered by AST instrumentation (acorn parse + astring regenerate) rather than wall-clock time, so cost is a deterministic function of code structure.
-- A per-block compilation cache (keyed by contract index plus code hash, bounded to 1,000 entries) avoids recompiling the same contract across multiple calls in a block.
+- A per-block compilation cache (keyed by contract index plus a SHA-256 of the full compiled source, which covers the metered body, the method name and the call flags; bounded to 1,000 entries) avoids recompiling the same contract across multiple calls in a block.
 - Requires Node.js 22 exactly: `xchain-vm` pins the consensus runtime to Node ABI 127, so Node.js 24 fails `checkConsensusRuntime()` even though `isolated-vm` installs there from a prebuilt binding.
 
 See [`../components/vm/`](../components/vm/) for full documentation.

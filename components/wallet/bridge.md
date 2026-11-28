@@ -160,7 +160,7 @@ Except for `getSupportedChains`, read methods require an existing connected-site
 
 `ChainDescriptor` exposes `id`, `coin`, `displayName`, `networkKind`, `color`, a web-loadable `icon` URL, `addressTypes`, `defaultAddressType`, `supportedActions`, and `uriScheme`. It omits endpoints, fee strategy, and derivation templates. The bundled registry contains Bitcoin, Litecoin, and Dogecoin on mainnet, testnet, and regtest. Verified remote descriptors and valid Developer Mode custom chains can extend the live catalogue.
 
-The descriptor's `supportedActions` reports protocol capabilities for that chain. It does not report what `signAction` accepts. The bridge signing handler currently accepts only `SEND` and `SWEEP`.
+The descriptor's `supportedActions` reports protocol capabilities for that chain. It does not report what `signAction` accepts. The wallet's bundled enabled-action list controls the bridge signing surface, with additional chain-specific eligibility checks where required.
 
 Raw balance fields are integer base units encoded as decimal strings. Use `BigInt` or a big-number library. The formatted fields are decimal strings for display and must not be converted through a JavaScript `number` when exactness matters.
 
@@ -181,7 +181,9 @@ The current handler does not canonicalize the message, so `signedMessage` equals
 
 ### `signAction(params) → Promise<SignActionResult>`
 
-The current handler accepts only `SEND` and `SWEEP`. It submits a supported action through the wallet's normal flow, signs it, broadcasts it, and returns once broadcast produces a transaction ID.
+The current handler accepts actions from the wallet's bundled enabled-action list. It submits an eligible action through the wallet's normal flow, signs it, broadcasts it, and returns once broadcast produces a transaction ID.
+
+Generic actions require a non-empty top-level `from` address. `SEND` and `SWEEP` may instead put their source in `params.fromAddress`, which is why `SignActionParams.from` is optional in the TypeScript interface. A request missing the applicable source fails with `INVALID_PARAMS` before any approval or password prompt.
 
 A `SEND` uses the published parameter names:
 
@@ -210,7 +212,7 @@ For `SWEEP`, the published type supplies `fromAddress`, `toAddress`, and an opti
 An unsupported action resolves as:
 
 ```ts
-{ ok: false; error: 'UNSUPPORTED_ACTION'; supportedActions: ['SEND', 'SWEEP']; message?: string }
+{ ok: false; error: 'UNSUPPORTED_ACTION'; supportedActions: string[]; message?: string }
 ```
 
 ### `signPsbt(params) → Promise<SignPsbtResult>`
@@ -299,7 +301,7 @@ if (!parts || failure !== null) { /* reject */ }
 
 `parallel` accepts 1 to 20 `SignActionParams` entries and processes them sequentially in input order. The extension's current `ApprovalBroker` does not implement the optional grouped-approval hook, so each supported action opens its own approval window. A rejection or failure becomes the result for that slot and processing continues with later entries.
 
-There is no atomic multi-chain settlement. Successfully approved actions broadcast independently, and earlier broadcasts are not rolled back when a later entry fails. Only `SEND` and `SWEEP` are signable; every unsupported action produces an `UNSUPPORTED_ACTION` entry.
+There is no atomic multi-chain settlement. Successfully approved actions broadcast independently, and earlier broadcasts are not rolled back when a later entry fails. Each entry is checked against the same enabled-action list as `signAction`; every unsupported action produces an `UNSUPPORTED_ACTION` entry.
 
 ```ts
 const results = await provider.parallel([
@@ -381,7 +383,7 @@ The provider resolves failures as `{ ok: false, error, message? }` for `connect`
 | `CHAIN_NOT_SUPPORTED` | The chain is unknown or outside this site's chain grant. Both internal cases map to this public code. |
 | `ACCOUNT_NOT_AUTHORIZED` | The requested co-signer account is unavailable or unauthorized. |
 | `ADDRESS_NOT_AUTHORIZED` | An address or derivation path is unknown or outside this site's account grant. |
-| `UNSUPPORTED_ACTION` | `signAction` received anything other than `SEND` or `SWEEP`. The result includes `supportedActions`. |
+| `UNSUPPORTED_ACTION` | `signAction` received an action outside the wallet's enabled list or one that fails an action-specific eligibility rule. The result includes `supportedActions`. |
 | `INVALID_PARAMS` | The request is missing required data, has an invalid signing path or batch shape, or otherwise fails bridge validation. |
 | `CHALLENGE_EXPIRED` | Reserved by the public result union. The current `signIn` handler does not emit it; `validateSignInChallenge` reports an expired challenge through its returned validation message. |
 | `BROADCAST_FAILED` | An action was signed but its network broadcast failed. `signPsbt` does not broadcast. |

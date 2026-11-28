@@ -189,7 +189,18 @@ bash packages/extension/scripts/reproduce.sh v0.334.0 ./verify-out
 pnpm --filter @xchain-wallet/extension reproduce
 ```
 
-The script checks out the tag in an isolated worktree, builds the digest-pinned image, runs the in-container build, and prints the resulting hash manifest. The extension lane has not shipped, so no official extension manifest is published yet; for now this output is your own reference for the tag. Expect an unpacked bundle built from that tag to match; a store-repacked package will not.
+The script checks out the tag in an isolated worktree, builds the digest-pinned image, runs the in-container build, and prints a per-file hash manifest. The signed release manifest covers the packaged zip rather than these unpacked paths. Download and verify the signed manifest and extension archive as described in [Verify a Release](release/verify-release.md), then compare their content:
+
+```bash
+grep -v '^#' RELEASE_HASHES.txt | grep 'xchain-wallet-extension-' | sha256sum -c -
+mkdir official-extension
+unzip -q xchain-wallet-extension-vX.Y.Z.zip -d official-extension
+find official-extension -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum \
+  | sed 's#  official-extension/#  ./#' > official-extension-files.txt
+diff official-extension-files.txt verify-out/RELEASE_HASHES.txt
+```
+
+A zero-byte diff confirms that the independently built unpacked bundle matches the content submitted in the packaged archive. A store-repacked package will not match because the store signs and repackages it.
 
 The in-container build also runs a check that fails before a manifest is emitted if the bundle reached the development-mode SDK fallback, so a build that would silently ship without real signing capability never produces a manifest that looks like a valid release.
 
@@ -219,7 +230,18 @@ bash packages/web/scripts/reproduce.sh v0.333.1 ./verify-out
 pnpm --filter @xchain-wallet/web reproduce
 ```
 
-The script checks out the tag in an isolated worktree, builds the digest-pinned image, runs the in-container build, and prints the resulting hash manifest. Diff it against the official manifest published with the release tag. A mismatch means either build-environment drift (a toolchain pinning bug) or supply-chain tampering.
+The script checks out the tag in an isolated worktree, builds the digest-pinned image, runs the in-container build, and prints a per-file hash manifest. The signed release manifest covers the packaged tarball rather than these unpacked paths. Download and verify the signed manifest and web tarball as described in [Verify a Release](release/verify-release.md), then compare their content:
+
+```bash
+grep -v '^#' RELEASE_HASHES.txt | grep 'xchain-wallet-web-' | sha256sum -c -
+mkdir official-web
+tar -xzf xchain-wallet-web-vX.Y.Z.tar.gz -C official-web
+find official-web -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum \
+  | sed 's#  official-web/#  ./#' > official-web-files.txt
+diff official-web-files.txt verify-out/RELEASE_HASHES.txt
+```
+
+A zero-byte diff confirms that the independently built bundle matches the packaged release content. A mismatch in this final diff indicates build-environment drift or tampering.
 
 The in-container build also runs the same development-mode SDK fallback check used by the other shells, so a bundle that reached that fallback fails before a manifest is ever emitted.
 

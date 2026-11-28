@@ -1374,6 +1374,37 @@ const DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION = {
     regtest: 0,
 };
 
+// Keep exact integer expiration recognition no earlier than the indexer's
+// EXACT_INTEGER_WIRE_FIELDS gate on the same network. The rule changes the
+// decoder's payment-output capture set, so every decoder must deploy before an
+// armed block-time threshold. Keep mainnet unarmed pending an operator audit.
+// Vendor this map value-identically into the decoder and pin it in conformance.
+const EXACT_INTEGER_EXPIRATION_ACTIVATION = {
+    mainnet: null,
+    testnet: 1792605600,
+    regtest: 0,
+};
+
+// Widen accepted dispenser expiration values at this block-time threshold.
+// Keep mainnet parked and activate regtest at genesis. Vendor this map under
+// the same declaration name used by the decoder's height-setting tooling, then
+// export it with the activation suffix for the canonical flag-day index.
+const DISPENSER_WIDE_EXPIRATION_GATES = {
+    mainnet: 9999999999,
+    testnet: 1792605600,
+    regtest: 0,
+};
+
+// Stop P2WSH source walkback at each chain's local-height threshold once that
+// chain supports segwit. Keep DOGE mainnet and testnet unarmed until their
+// histories are scanned. Vendor this map value-identically into the decoder and
+// pin it in conformance.
+const P2WSH_WALKBACK_SEGWIT_GATE_ACTIVATION = {
+    BTC:  { mainnet: 0, testnet: 0, regtest: 0 },
+    LTC:  { mainnet: 0, testnet: 0, regtest: 0 },
+    DOGE: { mainnet: null, testnet: null, regtest: 0 },
+};
+
 // DISPENSER_FRESHNESS_SHAPE_ACTIVATION: the processing chain's own height
 // at/above which a non-null get_first_seen result with the wrong shape is fatal
 // instead of degrading to the legacy fail-open null.
@@ -2600,6 +2631,9 @@ module.exports = {
     DISPENSER_PURGE_GRACE_ACTIVATION,
     DISPENSER_CANCEL_GRACE_PARENT_FLOOR_ACTIVATION,
     DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION,
+    EXACT_INTEGER_EXPIRATION_ACTIVATION,
+    DISPENSER_WIDE_EXPIRATION_ACTIVATION: DISPENSER_WIDE_EXPIRATION_GATES,
+    P2WSH_WALKBACK_SEGWIT_GATE_ACTIVATION,
     DISPENSER_FRESHNESS_SHAPE_ACTIVATION,
     BATCH_SUBCOMMAND_OUTPUT_CAPTURE_ACTIVATION,
     ENVELOPE_RECOGNITION_ACTIVATION,

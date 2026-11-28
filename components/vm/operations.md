@@ -118,7 +118,7 @@ The seven verdict strings the indexer derives from this report, and the text gra
 
 ## Error Classification
 
-The VM classifies execution failures into six categories:
+The VM classifies execution failures into seven categories:
 
 | Error Type | Result Prefix | Cause |
 |---|---|---|
@@ -127,20 +127,33 @@ The VM classifies execution failures into six categories:
 | Wall-clock timeout | `timeout: wall-clock safety net triggered` | Execution exceeded its resolved wall-clock budget: the `CONSENSUS_MAX_WALL_MS` protocol constant (30,000 ms) for a consensus execution, the node's own `maxCpuTimeMs` only when ungated. Safety net only. See [Resource Limits](configuration.md#resource-limits) |
 | Memory exhaustion | `out_of_memory: isolate memory limit exceeded` | V8 isolate heap exceeded `maxMemory` |
 | Stack depth exceeded | `out_of_stack: maximum call depth exceeded` | Intra-contract recursion hit the deterministic depth limit, injected by the host as `__DEPTH_LIMIT`: 512 by default, tightened to **256** once the Package 3 VM-sandbox bundle gate is active for that (network, coin). The gate is active unconditionally on testnet and regtest today, and on mainnet at/above the per-coin heights BTC 961000 / LTC 3154250 / DOGE 6319000. The metering-injected `__depth_enter`/`__depth_exit` hooks throw when this limit is reached, producing a deterministic fault instead of relying on V8's architecture-variable native stack limit. `gasUsed` is clamped to the ceiling. |
+| Execution host terminated | `out_of_resource: execution host terminated (<kind>)` | Subprocess execution only (the mode the indexer runs). The worker hung past the watchdog (`<kind>` is `watchdog timeout`), or the contract crashed its own worker (`<kind>` is `signal <SIG>` for SIGABRT, SIGTRAP, SIGILL, SIGSEGV, SIGBUS or SIGFPE, or `exit <code>` for a non-zero exit). `gasUsed` is the ceiling and `logs` is empty. A worker killed from outside (another signal, or exit 0) produces no result: the call rejects with a host fault and the indexer halts and retries. |
 | Runtime error | `error: <message>` | Any other JavaScript error (undefined variable, type error, etc.) |
 
 Errors thrown inside the V8 isolate lose their JavaScript class identity when crossing the isolate boundary. The VM uses a message-encoding scheme (see [architecture.md](architecture.md#json-bridge-protocol)) to preserve error type information.
 
 ## Atomicity Guarantees
 
-On any failure (revert, gas exhaustion, timeout, memory, runtime error):
+On any failure (revert, gas exhaustion, timeout, memory, stack, host termination, runtime error):
 
 - **State changes** are discarded: `stateChanges` and `stateDeletes` are empty arrays
 - **Emitted actions** are discarded: `emittedActions` is an empty array
-- **Logs are preserved**: `logs` contains all `xchain.log()` output up to the failure point
-- **Gas is charged**: `gasUsed` reflects consumption up to the failure point
+- **Logs are preserved**: `logs` contains all `xchain.log()` output up to the failure point, except on the `out_of_resource` host-terminated path, where `logs` is empty because the worker never returned them
+- **Gas is charged**: for `revert:` and `error:`, `gasUsed` reflects consumption up to the failure point; for the resource family (`out_of_gas`, `timeout`, `out_of_memory`, `out_of_stack`, `out_of_resource`), `gasUsed` is the gas ceiling
 
 The indexer uses database savepoints to ensure these guarantees extend to the persistent state.
+
+### Recorded execution status
+
+The indexer does not hash the raw error prefix. It records one of three consensus status tokens for a failed execution or constructor, and that token is hashed into `contract_hash`:
+
+| Result prefix | Recorded status |
+|---|---|
+| `revert:` | `reverted` |
+| `out_of_gas:`, `timeout:`, `out_of_memory:`, `out_of_stack:`, `out_of_resource:` | `out_of_resource` |
+| anything else | `failed` |
+
+The resource family collapses to one token because which limit fires first depends on the host, so the specific prefix cannot be a consensus input. The raw message is kept, unhashed, in `contract_executions.error_message`. A cross-chain call reports both `out_of_resource` and `out_of_gas` to its callback as `out_of_gas` (see [XCALL](../../protocol/actions/xcall.md#result-statuses)).
 
 ## Syntax Validation (Deploy-Time)
 

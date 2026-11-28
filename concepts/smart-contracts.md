@@ -510,9 +510,12 @@ For the wire format, isolation rules, cooldown sweep behavior, and the on-chain 
 | `xchain.revert(reason)` | `revert: <reason>` | Rolled back |
 | Gas exhausted | `out_of_gas: used X of Y` | Rolled back |
 | Wall-clock timeout | `timeout: wall-clock safety net triggered` | Rolled back |
+| Memory exhaustion | `out_of_memory: isolate memory limit exceeded` | Rolled back |
+| Stack depth exceeded | `out_of_stack: maximum call depth exceeded` | Rolled back |
+| Execution host terminated | `out_of_resource: execution host terminated (<kind>)` | Rolled back |
 | Runtime error (e.g., undefined variable) | `error: <message>` | Rolled back |
 
-On any failure, all state changes and emitted actions are discarded. The caller is still charged gas up to the failure point. Debug logs are preserved for troubleshooting.
+On any failure, all state changes and emitted actions are discarded. A revert or runtime error charges gas up to the failure point; every resource failure (gas, timeout, memory, stack, host termination) charges the full gas ceiling. Debug logs are preserved for troubleshooting, except when the execution host was terminated (`out_of_resource`), where they are empty. The full table, and the status token the indexer records for each prefix, are in [VM Operations](../components/vm/operations.md#error-classification).
 
 ## API Versioning
 

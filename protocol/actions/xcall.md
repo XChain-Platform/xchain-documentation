@@ -53,7 +53,7 @@ System-synthesized when the deadline passes with no result; flips the request to
 - Exactly-once callback: result delivery and deadline expiry share the request's status column, so whichever reaches a terminal state first wins and the loser records itself as skipped. Both are driven by block height, never wall-clock time
 
 ## Result statuses
-The callback receives exactly one status: `ok`, `reverted`, `out_of_gas`, `no_contract`, `not_callable`, `payload_too_large`, `error`, or `expired` (expiry path only).
+The callback receives exactly one status: `ok`, `reverted`, `out_of_gas`, `no_contract`, `not_callable`, `payload_too_large`, `error`, or `expired` (expiry path only). `out_of_gas` covers every resource failure of the target (gas, timeout, memory, stack, or a terminated execution host), because the indexer records that whole family as one `out_of_resource` status.
 
 The callback is invoked using the ATTEST-callback convention:
 - `CALLBACK_METHOD(call_id, target_chain, status, return_payload, ...CALLBACK_PARAMS)`

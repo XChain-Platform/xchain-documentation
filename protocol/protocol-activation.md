@@ -81,7 +81,7 @@ date in prose, this one included: a flag-day value is the current setting of a c
 repinned before, and prose cannot notice its source moving. Pages name the gate and link there.
 
 [`constants.js`](constants.js) in this repository is the canonical source for the **validator-era
-(Cohort B)** and **state-commitment (Cohort C)** gates below, and for the six **decoder-carried**
+(Cohort B)** and **state-commitment (Cohort C)** gates below, and for the thirteen **decoder-carried**
 gates ([below](#decoder-carried-gates)), which sit outside all three cohorts because they are
 evaluated in the decoder rather than the indexer. Each consuming service carries a
 **byte-identical twin** of the maps it needs, and a cross-repo conformance gate fails CI if a twin
@@ -511,12 +511,12 @@ BOTH copies is a flag day under the [notice policy](./upgrade-notice-policy.md).
 
 ## Decoder-carried gates
 
-**Six gates belong to no cohort**, and the difference is worth stating because everything above
-describes the **indexer's** `isEnabled` check. These six are evaluated in the **decoder**, while it
+**Thirteen gates belong to no cohort**, and the difference is worth stating because everything above
+describes the **indexer's** `isEnabled` check. These thirteen are evaluated in the **decoder**, while it
 parses a block, so they decide what the indexer is ever shown: which transactions count as
-action-bearing, and which native-coin outputs are persisted at all. All six are canonical in
+action-bearing, and which native-coin outputs are persisted at all. All thirteen are canonical in
 [`constants.js`](constants.js) and vendored byte-equal into
-`xchain-decoder/src/protocol/constants.js`; four are keyed on block time and two on per-chain local
+`xchain-decoder/src/protocol/constants.js` or its constants modules; ten are keyed on block time and three on per-chain local
 height.
 
 | Gate | Keyed on | Thresholds | Straggler | Lives in |
@@ -524,19 +524,21 @@ height.
 | **Oracle-fee output capture** (`ORACLE_FEE_OUTPUT_ACTIVATION`, persists the native-coin output paying a DISPENSER's `ORACLE_ADDRESS` so the indexer's `validateOracleFee` can see the fee that was actually paid) | block time | mainnet **armed**, at the coordinated [contract-era flag day](./flag-days.md#contract-era-flag-day) the indexer's `FIX_OUTPUT_FANOUT` rides, which it must never precede; testnet and regtest genesis-active (0) | forks | `protocol/constants.js`, vendored into `xchain-decoder/src/protocol/constants.js` |
 | **Oracle-fee set-membership capture** (`ORACLE_FEE_SET_CAPTURE_ACTIVATION`, resolves a DISPENSER v2 edit/refill oracle-fee output by set membership over every open Mode B dispenser of the paying source) | block time | mainnet **armed** at the same contract-era instant as the oracle-fee output capture above, which it may never precede (ruled 2026-09-09 under the [mainnet genesis arm](#the-mainnet-genesis-arm); identity on mainnet history, which holds no dispenser); testnet and regtest genesis-active (0) | forks | `protocol/constants.js`, vendored into `xchain-decoder/src/protocol/constants.js` |
 | **Dispenser expiry realignment** (`DISPENSER_EXPIRY_REALIGN_ACTIVATION`, soft-expires open dispensers *after* the block's transaction loop, where the indexer's measurement point already is) | block time | mainnet **armed at genesis** (0, ruled 2026-09-09 under the [mainnet genesis arm](#the-mainnet-genesis-arm)); testnet and regtest genesis-active (0) | forks | `protocol/constants.js`, vendored into `xchain-decoder/src/protocol/constants.js` |
+| **Dispenser cancellation grace capture** (`DISPENSER_CANCEL_GRACE_ACTIVATION`, keeps a just-expired cancelling dispenser in the payment capture set through the indexer's close delay) | block time | mainnet, testnet and regtest genesis-active (0) | forks | `protocol/constants.js`, vendored into `xchain-decoder/src/protocol/constants/activation.js` |
+| **Dispenser purge grace** (`DISPENSER_PURGE_GRACE_ACTIVATION`, retains a soft-expired dispenser until its cancellation grace period passes) | block time | mainnet parked at `9999999999`; testnet armed at the value published on [Flag-Day Values](./flag-days.md); regtest genesis-active (0) | forks | `protocol/constants.js`, vendored into `xchain-decoder/src/protocol/constants/activation.js` |
+| **Dispenser cancellation parent floor** (`DISPENSER_CANCEL_GRACE_PARENT_FLOOR_ACTIVATION`, anchors the cancellation capture floor to the earlier of block time and parent protocol time) | block time | mainnet parked at `9999999999`; testnet armed at the value published on [Flag-Day Values](./flag-days.md); regtest genesis-active (0) | forks | `protocol/constants.js`, vendored into `xchain-decoder/src/protocol/constants/activation.js` |
+| **Dispenser address-id collapse** (`DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION`, collapses batch registrations by resolved address id instead of raw address spelling) | block time | mainnet parked at `9999999999`; testnet armed at the value published on [Flag-Day Values](./flag-days.md); regtest genesis-active (0) | forks | `protocol/constants.js`, vendored into `xchain-decoder/src/protocol/constants/activation.js` |
+| **Exact integer dispenser expiration** (`EXACT_INTEGER_EXPIRATION_ACTIVATION`, applies the indexer's exact decimal integer rule to DISPENSER expiration wire values) | block time | mainnet unarmed (`null`); testnet armed at the value published on [Flag-Day Values](./flag-days.md); regtest genesis-active (0). It must never activate earlier than the indexer's `EXACT_INTEGER_WIRE_FIELDS` on the same network | forks | `protocol/constants.js`, vendored into `xchain-decoder/src/protocol/constants/activation.js` |
+| **Wide dispenser expiration** (`DISPENSER_WIDE_EXPIRATION_ACTIVATION`, accepts indexer-valid unsigned 64-bit DISPENSER expirations in the decoder's exact Number range) | block time | mainnet parked at `9999999999`; testnet armed at the value published on [Flag-Day Values](./flag-days.md); regtest genesis-active (0) | forks | `protocol/constants.js`, vendored as `DISPENSER_WIDE_EXPIRATION_GATES` in `xchain-decoder/src/protocol/constants/dispenser_wide_expiration.js` |
 | **BATCH sub-command output capture** (`BATCH_SUBCOMMAND_OUTPUT_CAPTURE_ACTIVATION`, decides which native-coin outputs to persist from a BATCH's sub-commands instead of only its top-level ACTION name, so a batched COINPAY or Mode B DISPENSER stops spending a coin and settling nothing) | block time | mainnet **armed**, at the same instant the indexer's `BATCH_ISSUANCE_LIMITS` carries; testnet and regtest genesis-active (0) | forks | `protocol/constants.js`, vendored into `xchain-decoder/src/protocol/constants.js` |
 | **Taproot envelope recognition** (`ENVELOPE_RECOGNITION_ACTIVATION`, and with it every [envelope consensus rule](./taproot-envelope.md): end-indexed witness parsing, annex refusal, input-0 binding, mixed-carrier and multi-envelope rejection) | per-chain **local height** | `BTC:mainnet` 960850, `LTC:mainnet` 3153500 (both crossed 2026-08-03), `DOGE` **null on every network**; testnet and regtest genesis-active (0) | forks | `xchain-decoder/src/XChainDecoder.js`, mirrored in `xchain-encoder/src/build/crypto_networks.js` |
 | **Taproot envelope carrier recognition** (`ENVELOPE_CARRIER_RECOGNITION_ACTIVATION`, makes the [mixed-carrier rule](./taproot-envelope.md#rules-that-decide-whether-an-envelope-is-an-action) count a recognized carrier that contributes no payload, such as an `XCHN` OP_RETURN carrying only the magic; below it such a carrier does not block the envelope) | per-chain **local height** | mainnet **null on every chain** (unpinned; pinning is a deploy-train decision), `DOGE` **null on every network**; BTC and LTC testnet and regtest genesis-active (0) | forks, once pinned | `protocol/constants.js`, vendored into `xchain-decoder/src/protocol/constants.js` |
+| **P2WSH source walkback stop** (`P2WSH_WALKBACK_SEGWIT_GATE_ACTIVATION`, stops source resolution from walking through `OP_0 <32-byte>` outputs once the chain supports segwit) | per-chain **local height** | BTC and LTC genesis-active on all networks (0); DOGE mainnet and testnet unarmed (`null`) pending history scans; DOGE regtest genesis-active (0) | forks | `protocol/constants.js`, vendored into `xchain-decoder/src/protocol/constants/activation.js` |
 
-**Neither armed decoder gate appears by name on [Flag-Day Values](./flag-days.md).** That page is
-generated from the indexer's registry and the activation modules beside it, so a gate declared only
-in this repository's `constants.js` cannot reach it. Each is nonetheless pinned to an instant that
-page does publish under its indexer sibling's name: oracle-fee output capture rides the coordinated
-[contract-era flag day](./flag-days.md#contract-era-flag-day) that `FIX_OUTPUT_FANOUT` rides, and
-BATCH sub-command output capture rides the instant listed for `BATCH_ISSUANCE_LIMITS`. Look either
-gate up by its sibling until the generator learns to scan these maps, and read the deploy deadline in
-its `constants.js` comment: every decoder on mainnet must be running the armed value before its
-instant, or the fleet splits.
+Every decoder-carried activation map appears by name in the canonical activation-map index on
+[Flag-Day Values](./flag-days.md). The generator reads the exported maps from `constants.js`, while
+the table above records whether each threshold is keyed on block time or local height and which
+deployment ordering constraints apply.
 
 The **encoder** carries a byte-identical twin of this map, which is unusual enough to explain: no
 other activation gate is consulted by a transaction *builder*. The encoder refuses to build an

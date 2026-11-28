@@ -35,7 +35,7 @@ Any other MCP client: run `npx -y xchain-mcp` as a stdio server. From a source c
 
 ## What you get
 
-23 read-only tools. Every tool takes a `coin` parameter selecting chain + network (`BTC`, `TBTC`, `LTC`, `TLTC`, `DOGE`, `TDOGE`, and `R*` for a local regtest stack).
+24 tools, none of which need a key: 22 read-only lookups plus `compose_action` and `release_reservation`. Every tool takes a `coin` parameter selecting chain + network (`BTC`, `TBTC`, `LTC`, `TLTC`, `DOGE`, `TDOGE`, and `R*` for a local regtest stack).
 
 | Area | Tools |
 |---|---|

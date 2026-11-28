@@ -189,9 +189,9 @@ The VM maintains a per-block compilation cache to avoid redundant V8 compilation
 - `vm.beginBlock()`: initializes a new `Map` for the cache
 - `vm.endBlock()`: clears the cache
 
-**Cache key:** `contractIndex:codeHash` where `codeHash` is the SHA-256 of the original (pre-metering) source code.
+**Cache key:** `contractIndex:sha256(fullSource)`, where `fullSource` is the complete compiled script: the metered contract body inside the wrapper, with the method name and the cross-call and read-manifest flags baked in. `0` stands in when no contract index is supplied. Because the key covers every byte that varies in the compiled source, two executes of the same contract at the same index under different methods are a cache miss, never a hit that reuses the other method's bytecode.
 
-**Cache value:** V8 cached compilation data extracted via `script.createCachedData()`. On cache hit, this data is passed to `compileScriptSync()` to skip full compilation.
+**Cache value:** the V8 cached-data handle (an `ExternalCopy`) that isolated-vm attaches as `script.cachedData` when a script is compiled with `{ produceCachedData: true }`. On a cache hit the handle is passed back to `compileScriptSync()` as `{ cachedData }` to skip the parse. V8 can accept cached data from a different source of the same length, so the full-source hash in the cache key is what makes every hit byte-exact. The pinned isolated-vm 6.x line has no `Script.createCachedData()` method.
 
 **Cache bound:** The cache is limited to `maxBlockCacheSize` entries (default 1,000) per block. When the limit is reached, new unique contracts skip the cache but still execute normally. This prevents memory exhaustion from blocks with thousands of unique contracts.
 
