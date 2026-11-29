@@ -61,6 +61,7 @@ BULK_SYNC_RAM_BUDGET=768
 | `TRACE_UTXO` | Set to `1`/`true` for per-output LevelDB tracing (one line per `insertOutput`, per staged deletion, and a summary per transaction). Debug only; kept behind a flag so production cost is zero. | _(unset)_ |
 | `UTXO_TRACKER_MAX_CONCURRENT_PROBES` | Concurrency cap for cheap probe requests, gated separately so a monitoring flood cannot consume the budget real queries need. Past the cap a probe is refused immediately with `429` and `Retry-After: 1` rather than queued. `0` disables the cap. | `16` |
 | `UTXO_TRACKER_MAX_CONCURRENT_REQUESTS` | Concurrency cap for everything that is not a probe, with the same immediate-`429` behaviour. `0` disables the cap. | `100` |
+| `UTXO_TRACKER_MAX_IN_FLIGHT_BODY_BYTES` | Caps the total worst-case JSON body bytes reserved before the request gates. A request whose reservation would exceed the cap is refused at once. | `10485760` (10 MiB) |
 
 ### Memory Budget
 
