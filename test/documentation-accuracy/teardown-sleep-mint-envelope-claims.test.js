@@ -10,11 +10,12 @@
 
 'use strict';
 
-// Pins four claims that drifted from shipped behaviour:
+// Pins five claims that drifted from shipped behaviour:
 //   1. the e2e stake-teardown budget default in the venue policy page,
 //   2. the Mint Supply wording (a full-settings re-issue also mints),
 //   3. the Taproot envelope vectors carry no provisional build-time wording,
 //   4. the envelope header is read after decompilation, so push framing never decides recognition.
+//   5. SLEEP blocks new token uses without stopping already-open venues, and can block later edits.
 // Claims 1 and 2 also read a sibling source file and skip by name when it is absent.
 
 const assert = require('node:assert/strict');
@@ -140,4 +141,23 @@ test('the spec states the header rule the vectors pin', () => {
     const spec = read('protocol/taproot-envelope.md');
     assert.match(spec, /Every grammar element is read after decompilation, so push framing never affects recognition/);
     assert.match(spec, /`header_framing` vectors/);
+});
+
+/* 5. SLEEP blocks new uses but does not stop already-open venues. */
+
+test('the SLEEP docs distinguish blocked new uses from already-open venues', () => {
+    const tokens = read('concepts/tokens.md');
+    const actions = read('concepts/actions.md');
+    for (const doc of [tokens, actions]) {
+        assert.match(doc, /sends, sweeps, airdrops, and new order or dispenser use/);
+        assert.match(doc, /already-open dispensers (?:or|and) resting orders/i);
+        assert.doesNotMatch(doc, /pause(?:s)? all (?:transfers and trading|trading and transfers)/i);
+    }
+});
+
+test('the SLEEP guide documents the blocked refill edit instead of promising every later edit', () => {
+    const tokens = read('concepts/tokens.md');
+    assert.match(tokens, /refill edit that adds `GIVE_ESCROW` is rejected/);
+    assert.doesNotMatch(tokens, /issuer can still issue or update token parameters/);
+    assert.doesNotMatch(tokens, /temporary freeze|SLEEP: Pause Trading/);
 });

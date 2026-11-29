@@ -65,7 +65,7 @@ The platform defines 38 named ACTIONs; 37 ACTION types are decoded from the wire
 | `MINT` | Increase a token's circulating supply (within the max). Subject to mint windows, per-address limits, and mint caps. |
 | `DESTROY` | Permanently burn tokens. Removes them from circulation, reduces supply. |
 | `CALLBACK` | Force-recall tokens from all holders at a specified exchange rate. Used for debt instruments, stablecoins with redeemability, or emergency recovery. |
-| `SLEEP` | Pause all trading and transfers of a token until a specified block height. Useful for maintenance windows or scheduled events. |
+| `SLEEP` | Block sends, sweeps, airdrops, and new order or dispenser use of a token until a specified block height. Already-open dispensers and resting orders continue to operate. |
 
 ### Transfers
 

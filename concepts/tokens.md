@@ -83,15 +83,15 @@ A token can be set up at issuance to support a forced recall at a future block. 
 
 This mechanism supports instruments like bonds (repay principal at maturity), stablecoins with a redemption mechanism, or any token that has a defined end-of-life. The terms (callback block, exchange rate, payment token) are set at issuance and optionally locked, so holders know the terms before buying.
 
-## SLEEP: Pause Trading
+## SLEEP: Block New Uses
 
-The `SLEEP` ACTION pauses all transfers and trading of a token until a specified block height. While a token is sleeping:
+The `SLEEP` ACTION blocks sends, sweeps, airdrops, and new order or dispenser use of a token until a specified block height. It does not halt already-open dispensers or resting orders. While a token is sleeping:
 
 - Sends, sweeps, and airdrops of the token fail
-- Order book and dispenser operations with the token fail
-- The issuer can still issue or update token parameters
+- New orders and dispensers using the token fail
+- A refill edit that adds `GIVE_ESCROW` is rejected
 
-SLEEP is useful for scheduled maintenance, governance votes, or any scenario requiring a temporary freeze. It is time-bounded, trading resumes automatically at the specified resume block.
+SLEEP is useful for scheduled maintenance, governance votes, or any scenario requiring a temporary block on new token use. It is time-bounded; blocked operations resume automatically at the specified resume block.
 
 ## Transfer Validation
 
