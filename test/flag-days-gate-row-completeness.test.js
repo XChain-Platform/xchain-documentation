@@ -116,18 +116,40 @@ test('a const unit with a quoted mainnet key is refused', () => {
 });
 
 test('an addGate mainnet slot reads separators the way an addChange time slot does', () => {
-    // The map-slot reader once stripped `_` before testing for digits, so a
-    // leading-underscore NAME read as a number and a malformed literal read fine.
+    // The map-slot reader once accepted malformed separator placement.
     const ok = fixtureRegistry(
-        "addGate('foo_activation.SEP_ACTIVATION', 'time', { mainnet: 1_786_060_800, testnet: 0 });\n"
-        + "addGate('foo_activation.NAMED_ACTIVATION', 'time', { mainnet: _1786060800, testnet: 0 });\n"
-        + "this.addChange('CALL_NAMED', '1.0.0', _1786060800, 0, 0, 0, 0, 0);\n",
+        "addGate('foo_activation.SEP_ACTIVATION', 'time', { mainnet: 1_786_060_800, testnet: 0 });\n",
     );
     assert.deepStrictEqual(gen.collectGates(ok).map((g) => [g.gate, g.time]), [['SEP_ACTIVATION', 1786060800]]);
     for (const bad of ['1786060800_', '1__786060800']) {
         const dir = fixtureRegistry(`addGate('foo_activation.BAD_ACTIVATION', 'time', { mainnet: ${bad} });\n`);
         assert.throws(() => gen.collectGates(dir), /BAD_ACTIVATION/, `${bad} was read as a number`);
     }
+});
+
+test('unresolved addGate identifiers are refused in bare and coin-keyed slots', () => {
+    const fixtures = [
+        "addGate('foo_activation.NAMED_ACTIVATION', 'time', { mainnet: _1786060800, testnet: 0 });\n",
+        "addGate('foo_activation.NAMED_ACTIVATION', 'time', { 'BTC:mainnet': SOME_SENTINEL });\n",
+    ];
+    for (const body of fixtures) {
+        const dir = fixtureRegistry(body);
+        for (const fn of COLLECTORS) {
+            assert.throws(() => gen[fn](dir), /NAMED_ACTIVATION/, `${fn} omitted the named gate`);
+            assert.throws(() => gen[fn](dir), /(?:_1786060800|SOME_SENTINEL)/, `${fn} omitted the identifier`);
+        }
+    }
+});
+
+test('addGate slots resolve declared time constants without publishing their prefixes', () => {
+    const dir = fixtureRegistry(
+        'const SOURCE_MAINNET_TIME = 1786060800;\n'
+        + 'const SOURCE_TESTNET_TIME = 1791804379;\n'
+        + "addGate('foo_activation.TARGET_ACTIVATION', 'time', { "
+        + 'mainnet: SOURCE_MAINNET_TIME, testnet: SOURCE_TESTNET_TIME });\n',
+    );
+    assert.deepStrictEqual(gen.collectGates(dir).map((g) => g.gate), ['TARGET_ACTIVATION']);
+    assert.deepStrictEqual(gen.collectTestnetArms(dir).map((g) => g.gate), ['TARGET_ACTIVATION']);
 });
 
 test('a double-quoted key on a time row is refused, not skipped', () => {

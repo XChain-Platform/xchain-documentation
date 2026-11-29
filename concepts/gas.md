@@ -219,9 +219,10 @@ explorer (the indexer itself is not internet-facing):
 
   The quote runs the REAL action handler inside a forced-rollback dry-run, so `valid` is the
   handler's own verdict against current chain state and the fee is the handler's own number.
-  `supported: false` means the action is not quotable here (native fees not enabled on the chain,
-  or `XEXEC`/`BATCH`: the first is never wallet-broadcast, the second's fee is the sum of its
-  sub-actions' state-dependent fees).
+  `supported: false` means the action is not quotable here: native fees are not enabled on the
+  chain, the action is `XEXEC` (which is never wallet-broadcast), the action is `BATCH` on BTC,
+  or a `BATCH` on LTC/DOGE contains a sub-command the public quote cannot safely run. For the
+  last case, `deniedSubAction` names the offending sub-command.
   `valid: null` is the third answer for `DEPLOY`, which is priced straight from the gas schedule
   without running caller-supplied code. For top-level `EXECUTE` before
   `EXECUTE_NATIVE_METERED_GAS_ACTIVATION`, the native quote is likewise the static base price. From
@@ -229,6 +230,11 @@ explorer (the indexer itself is not internet-facing):
   floors the result at `VM_EXECUTE_BASE`, caps it at the 1,000,000 protocol ceiling, and converts
   that budget into `requiredFeeSats`. Field names that expose estimate details are not a protocol
   contract; clients size the output from `requiredFeeSats`.
+  On LTC/DOGE, where the native coin is the only fee lane, a `BATCH` is quoted from one in-order
+  dry-run of its exact wire. Each sub-command is priced against the state left by earlier ones,
+  and `requiredFeeSats` clears the batch's in-order `minAcceptable`. An `EXECUTE` sub-command is
+  allowed only from `EXECUTE_NATIVE_METERED_GAS_ACTIVATION`. `DEPLOY`, `XEXEC`, nested `BATCH`,
+  `ATTEST`, `VOTE`, and `XCALL` sub-commands remain forbidden.
   `valid: false` carries the handler's reason verbatim in `error`/`status`: an oracle price that
   is missing/stale, a supplied `feeOutputSats` below the acceptance floor, or the action itself
   being one the chain would reject (insufficient balance, taken ticker, expired order, ...), which
@@ -246,14 +252,17 @@ The `xchain-sdk` wraps this: `sdk.quoteNativeFee(actionData, { source })` return
 transaction that can't be priced. The `xchain-wallet` enforces the same gate at its broadcast
 chokepoint and warns the user that a native-coin fee is forfeited if the transaction is rejected.
 
-> Phase-2 scope (live): the pre-flight covers every action except the VM/compound set. SEND,
+> Phase-2 scope (live): the pre-flight covers non-VM actions, with the mandatory-native `BATCH`
+> exception described below. SEND,
 > edits, AIRDROP, DIVIDEND and the rest are quoted by the real handler, including failure
 > reasons a fee estimator could never see (insufficient balance, taken ticker, ...). `DEPLOY` gets
 > a static fee but no verdict; native top-level `EXECUTE` uses the gated pricing described above.
-> `XEXEC`/`BATCH` get neither.
+> `XEXEC` gets neither. `BATCH` gets an in-order native quote on LTC/DOGE but remains refused on BTC.
 > On LTC/DOGE the native output is the ONLY way to pay a protocol fee (no XCHAIN fee lane), so
 > "not quotable" there means "not payable": that is why DEPLOY and pre-gate EXECUTE are priced
-> statically rather than refused. The gated EXECUTE quote does not make native BATCH quotes quotable.
+> statically rather than refused. An LTC/DOGE `BATCH` may contain `EXECUTE` only from
+> `EXECUTE_NATIVE_METERED_GAS_ACTIVATION`; a forbidden sub-command refuses the quote and is named
+> in `deniedSubAction`.
 
 ## Changing Fees
 

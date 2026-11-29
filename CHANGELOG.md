@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Corrected the DECIMALS lock rule to cover current supply, full burns and ignored decreases.
+- Corrected native BATCH quote guidance for mandatory-native chains and forbidden sub-commands.
+
 ## [0.28.0] - 2026-11-22
 
 ### Added

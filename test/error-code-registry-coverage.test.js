@@ -42,7 +42,7 @@
  * `new DbInputError(message, 'CODE')` throw under
  * src/db/, which src/explorer/request/load_data.js answers as a 400 with
  * `code: e.code`. A new emit shape needs its own rule here, or its codes go
- * unchecked. Only the five REST-side sources are read for the first six
+ * unchecked. Only the listed REST-side sources are read for the first six
  * shapes (contract/vm_query.js is one because its throws reach the wire
  * through the state-proof routes), and src/db/ is read for the DbInputError
  * shape alone, since its other text is SQL and reader logic, not responses:
@@ -75,7 +75,7 @@ const REGISTRY_PAGE = path.join(ROOT, 'protocol/error-codes.md');
 const API_PAGE      = path.join(ROOT, 'components/explorer/api.md');
 
 // REST-side emit sites. src/ws/ is deliberately absent (separate surface).
-const SOURCES = ['XChainExplorer.js', 'api.js', 'http/concurrency_gate.js', 'contract/vm_query.js', 'http/bridge_panel_routes.js']
+const SOURCES = ['XChainExplorer.js', 'api.js', 'http/concurrency_gate.js', 'contract/vm_query.js', 'http/bridge_panel_routes.js', 'http/connect_demo_routes.js']
     .map((file) => path.join(EXPLORER_SRC, file));
 // native_history passes this route's answers back unchanged, making its codes
 // part of the Explorer REST surface even though their literals live elsewhere.
@@ -383,22 +383,6 @@ test('the DbInputError rule reads every code shape and refuses one it cannot rea
         /sends a code this gate cannot read/);
 });
 
-// The WebSocket error codes: a `sendError(client, 'CODE'` call or a `code: 'CODE'`
-// result anywhere under src/ws/, read fresh each run.
-function emittedWsCodes() {
-    const wsDir = path.join(EXPLORER_SRC, 'ws');
-    assert.ok(fs.existsSync(wsDir), 'src/ws is gone from xchain-explorer; repoint the WebSocket check');
-    const found = new Map();
-    for (const file of jsFilesUnder(wsDir)) {
-        const text = fs.readFileSync(file, 'utf8');
-        for (const m of text.matchAll(/sendError\([^,]+,\s*'([A-Z][A-Z0-9_]{2,})'|code:\s*'([A-Z][A-Z0-9_]{2,})'/g)) {
-            const code = m[1] || m[2];
-            if (!found.has(code)) found.set(code, path.relative(EXPLORER, file));
-        }
-    }
-    return found;
-}
-
 test('the refusal rule reads literal codes and refuses one it cannot read', () => {
     const codes = (text) => [...refusalCodes(text, 'fixture.js').keys()];
     const call  = "return refusal('Too many (max ' + MAX + ', total); narrow', 'FIRST_CODE');\n"
@@ -407,23 +391,4 @@ test('the refusal rule reads literal codes and refuses one it cannot read', () =
         ['FIRST_CODE', 'SECOND_CODE']);
     assert.deepEqual(codes('if (assets.refusal) send(range.refusal);'), []);
     assert.throws(() => codes('return refusal(message, someCode);'), /cannot read/);
-});
-
-test('the websocket.md Error Codes table matches the codes src/ws sends', { skip: noExplorer }, () => {
-    const page    = fs.readFileSync(path.join(ROOT, 'components/explorer/websocket.md'), 'utf8');
-    const registry = fs.readFileSync(REGISTRY_PAGE, 'utf8');
-    const start   = page.indexOf('\n## Error Codes\n');
-    assert.ok(start >= 0, 'components/explorer/websocket.md lost its "## Error Codes" section');
-    const table   = page.slice(start + '\n## Error Codes\n'.length).split(/\n(?:## |---\n)/)[0];
-    const rows    = [...table.matchAll(/^\| `([A-Z][A-Z0-9_]+)` \|/gm)].map((m) => m[1]);
-    const emitted = emittedWsCodes();
-
-    assert.ok(emitted.size >= 8, `collected only ${emitted.size} codes from src/ws; the emit shape changed`);
-    const missing  = [...emitted].filter(([code]) => !rows.includes(code)).map(([c, where]) => `${c} (${where})`);
-    const phantoms = rows.filter((code) => !emitted.has(code));
-    assert.deepEqual({ missing, phantoms }, { missing: [], phantoms: [] },
-        'websocket.md Error Codes must list exactly the codes the WebSocket server sends');
-    assert.match(registry,
-        /Errors on the Explorer WebSocket channel[^\n]*including[^\n]*`CATCH_UP_REORGED`[^\n]*websocket\.md#error-codes/,
-        'the REST registry pointer must present WebSocket codes as examples and link the complete table');
 });

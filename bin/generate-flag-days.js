@@ -134,8 +134,10 @@ const withoutComments = stripComments;
  * A time argument of a call, when it can affect this page.
  *
  * A registry constant is resolved when supplied. Returns null for any value
- * below the time-keyed floor, unknown identifiers, empty slots, or calls with
- * too few arguments. The bare UNARMED name is time-keyed by syntax alone.
+ * below the time-keyed floor, explicit null/UNPINNED placeholders, empty slots,
+ * or calls with too few arguments. The bare UNARMED name is time-keyed by syntax
+ * alone. Any other identifier is unreadable, because silently guessing that it
+ * is inert can drop a renamed time constant from the generated inventory.
  *
  * Anything else (arithmetic, hex, a member access, a call) returns
  * `{ unreadable: text }` rather than null. Null means "read, and cannot affect
@@ -169,7 +171,8 @@ function timeSlotLiteral(text, open, slotIndex, constants = new Map()) {
     let via = null;
     if (/^\d+$/.test(raw)) time = Number(raw);
     else if (constants.has(slot)) { time = constants.get(slot); via = slot; }
-    else if (slot === '' || /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(slot)) return null;
+    else if (slot === '' || slot === 'null' || slot === 'UNPINNED') return null;
+    else if (/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(slot)) return { unreadable: slot };
     else return { unreadable: slot };
     return time >= TIMESTAMP_FLOOR ? { time, via } : null;
 }
@@ -237,19 +240,18 @@ const SIBLING_MAINNET_SLOT = new RegExp(
  * What the sibling scan makes of a `mainnet:` value: a number it read, a shape
  * it is deliberately quiet about, or one it refuses.
  *
- * QUIET BY DESIGN, on the registry arm's own rationale: `null` parks an inert
- * placeholder no operator has ratified, and an identifier is a named constant
- * no text scan can resolve, so guessing at it is what turns a build gate into
- * noise. Everything else is a shape that could hide a live threshold. A number
- * is a `TIME_LITERAL` (separators allowed only between digits), read the same
- * way `registryCalls` reads a time slot.
+ * Explicit `null`, `UNPINNED` and `UNARMED` shapes stay quiet. Any other
+ * identifier is unreadable because treating an unknown name as inert can drop
+ * a renamed time constant. Everything else can also hide a live threshold. A
+ * number is a `TIME_LITERAL` (separators allowed only between digits), read the
+ * same way `registryCalls` reads a time slot.
  */
 function readMainnetSlot(raw) {
     const value = raw.trim().replace(/;$/, '');
-    if (value === 'null') return { kind: 'quiet' };
+    if (/^(?:null|UNPINNED|UNARMED)$/.test(value)) return { kind: 'quiet' };
     // Test the separator grammar before stripping, so `_1786060800` stays a name.
     if (TIME_LITERAL.test(value)) return { kind: 'number', time: Number(value.replace(/_/g, '')) };
-    if (/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(value)) return { kind: 'quiet' };
+    if (/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(value)) return { kind: 'unreadable' };
     return { kind: 'unreadable' };
 }
 
@@ -297,7 +299,7 @@ function collectSiblingGates(indexerSrc, add) {
             + 'protocol/flag-days.md would publish an inventory that calls itself complete and is not:\n  '
             + unreadable.join('\n  ')
             + '\n\nThe sibling scan reads `mainnet: <digits>` inside a `const NAME = { ... }` map and stays '
-            + 'quiet for `null` and for an identifier it cannot resolve. Either write the threshold in that '
+            + 'quiet for explicit `null`, `UNPINNED` and `UNARMED` placeholders. Either write the threshold in that '
             + 'shape or widen the parse in bin/generate-flag-days.js deliberately.',
         );
     }
@@ -425,24 +427,34 @@ function assertEveryGateRowParsed(sources) {
 // read as text, so the list is restated here and a test pins it to that file.
 const COINS = ['BTC', 'LTC', 'DOGE'];
 
-/** A slot's text read as a block time: a decimal literal, `UNARMED` through core.js, else null. */
-function slotValue(sources, text, where, gate) {
+/** A row slot read as a literal, `UNARMED`, or a declared registry time constant. */
+function slotValue(sources, text, where, gate, constants, consumed) {
     if (text === 'UNARMED') return unarmedValue(sources, where, gate);
+    if (constants.has(text)) {
+        consumed.add(text);
+        return constants.get(text);
+    }
     return TIME_LITERAL.test(text) ? Number(text.replace(/_/g, '')) : null;
 }
 
 /**
  * What each coin resolves to on `network` for one time row's table `body`, as
  * `[coin, value]` pairs: the coin-qualified key first, then the bare key, the
- * order `resolveThreshold` in the indexer's core.js applies. An absent slot,
- * `null`, `UNPINNED` and identifiers resolve to null. Any compound expression
- * this scan cannot classify is refused for both bare and coin-qualified slots.
- * A coin-qualified key naming a coin outside COINS is refused too, because the
- * indexer would never look it up.
+ * order `resolveThreshold` in the indexer's core.js applies. An absent slot and
+ * explicit `null` or `UNPINNED` resolve to null. Declared registry time
+ * constants resolve by value. Every other identifier or compound expression is
+ * refused for bare and coin-qualified slots. A coin-qualified key naming a coin
+ * outside COINS is refused too, because the indexer would never look it up.
  */
-function resolveRowCoins(sources, body, network, where, gate) {
+function resolveRowCoins(sources, body, network, where, gate, constants, consumed) {
     const slotText = (key) => {
         return propertyText(body, new RegExp(`(?:^|[,\\s{])${key}\\s*:\\s*`));
+    };
+    const read = (text, key) => {
+        if (text === null || /^(?:null|UNPINNED)$/.test(text)) return null;
+        const value = slotValue(sources, text, where, gate, constants, consumed);
+        if (value !== null) return value;
+        throw new Error(`${where}: ${gate} keys ${key} with \`${text}\`, which this generator cannot read, so protocol/flag-days.md would drop the gate.`);
     };
     for (const m of body.matchAll(new RegExp(`['"]([A-Za-z0-9_]+):${network}['"]\\s*:`, 'g'))) {
         if (!COINS.includes(m[1])) {
@@ -450,51 +462,51 @@ function resolveRowCoins(sources, body, network, where, gate) {
         }
     }
     const bare = slotText(networkKeySource(network));
-    if (bare !== null && !/^(?:null|UNPINNED|[A-Za-z_$][A-Za-z0-9_$]*)$/.test(bare)
-        && slotValue(sources, bare, where, gate) === null) {
-        throw new Error(`${where}: ${gate} keys ${network} with \`${bare}\`, which this generator cannot read, so protocol/flag-days.md would drop the gate.`);
-    }
     return COINS.map((coin) => {
         const own = slotText(`['"]${coin}:${network}['"]`);
-        if (own !== null && !/^(?:null|UNPINNED)$/.test(own) && slotValue(sources, own, where, gate) === null) {
-            throw new Error(`${where}: ${gate} keys ${coin}:${network} with \`${own}\`, which this generator cannot read, so protocol/flag-days.md would drop the gate.`);
-        }
         const text = own !== null ? own : bare;
-        return [coin, text === null ? null : slotValue(sources, text, where, gate)];
+        return [coin, read(text, own !== null ? `${coin}:${network}` : network)];
     });
 }
 
 /**
- * One network's slot of every registry `addGate(..., 'time', { ... })` row, into
- * `add` as `(gate, value, source)`: a decimal literal, or `UNARMED` resolved through
- * core.js. The caller's `add` decides the range, so the one reader serves the
- * mainnet table, testnet arms (a real instant), and both UNARMED lists.
+ * Validate both network slots of every registry `addGate(..., 'time', { ... })`
+ * row, then send the requested network to `add` as `(gate, value, source)`. The
+ * caller's `add` decides the range, so the one reader serves the mainnet table,
+ * testnet arms and both UNARMED lists. Returns the registry constants consumed
+ * by either slot so callers do not publish their prefixes as independent gates.
  *
  * A row may key a network per coin beside a bare slot, and the indexer prefers
  * the coin key. The page publishes one value per gate, so the value is the one
- * every coin resolves to; a row whose coins resolve differently is refused,
- * because publishing either value would misstate the others.
+ * every coin resolves to; a row whose coins resolve differently is refused
+ * whenever this pass publishes values. A validation-only caller may disable
+ * that check while retaining strict slot parsing.
  */
-function collectGateRowSlots(sources, network, add) {
+function collectGateRowSlots(sources, network, add, enforceUniform = true) {
     assertEveryGateRowParsed(sources);
+    const constants = registryConstants(sources);
+    const consumed = new Set();
     for (const row of sources.scannable.matchAll(GATE_ROW)) {
         if (row[3] !== 'time') continue;
         const body = objectBody(sources.scannable, row.index + row[0].length - 1);
         if (body === null) continue;
         const where = sources.where(row.index);
-        const resolved = resolveRowCoins(sources, body, network, where, row[2]);
-        const values = new Set(resolved.map(([, value]) => value));
-        if (values.size > 1) {
-            throw new Error(
-                `${where}: ${row[2]} resolves ${network} to different values per coin `
-                + `(${resolved.map(([coin, value]) => `${coin} ${value === null ? 'none' : value}`).join(', ')}), `
-                + 'so protocol/flag-days.md cannot publish one value for it.\n\n'
-                + 'Make every coin resolve to the same slot or render the split in bin/generate-flag-days.js deliberately.',
-            );
+        for (const candidate of ['mainnet', 'testnet']) {
+            const resolved = resolveRowCoins(sources, body, candidate, where, row[2], constants, consumed);
+            const values = new Set(resolved.map(([, value]) => value));
+            if (enforceUniform && values.size > 1) {
+                throw new Error(
+                    `${where}: ${row[2]} resolves ${candidate} to different values per coin `
+                    + `(${resolved.map(([coin, value]) => `${coin} ${value === null ? 'none' : value}`).join(', ')}), `
+                    + 'so protocol/flag-days.md cannot publish one value for it.\n\n'
+                    + 'Make every coin resolve to the same slot or render the split in bin/generate-flag-days.js deliberately.',
+                );
+            }
+            const [value] = values;
+            if (candidate === network && value !== null) add(row[2], value, sources.fileAt(row.index));
         }
-        const [value] = values;
-        if (value !== null) add(row[2], value, sources.fileAt(row.index));
     }
+    return consumed;
 }
 
 /**
@@ -522,10 +534,11 @@ function collectGateRowSlots(sources, network, add) {
  * `const NAME_MAINNET_TIME = <digits>;` declarations (see `registryCalls`), and
  * the GATE NAME the call registers is what reaches the page: the constant's
  * prefix is not a gate key, and the two can differ (`CROSS_SETTLE_CAP_MAINNET_TIME`
- * arms `CROSS_SETTLE_PER_BLOCK_CAP`). Any other identifier stays quiet: no text
- * scan can tell `PRICE_PAIR_SENTINEL` from a live timestamp, and guessing is what
- * turns a build gate into noise. The constant arm needs no such test, because
- * `NAME_MAINNET_TIME` says in its own name that it is a time.
+ * arms `CROSS_SETTLE_PER_BLOCK_CAP`). Any other identifier is refused: treating
+ * it as quiet is also a guess, and that guess can silently remove a renamed time
+ * constant. Explicit `null` and `UNPINNED` placeholders remain quiet. The
+ * constant arm needs no such test, because `NAME_MAINNET_TIME` says in its own
+ * name that it is a time.
  *
  * A call is also fine when its gate was collected some other way, which is how a
  * constant no call consumes still reaches the page under its own prefix.
@@ -699,9 +712,10 @@ function registryConstants(sources) {
  * `BATCH_ROOT_SUB_INDEX_MAINNET_TIME` (arms `BATCH_SUBCOMMAND_ROOT_DISCRIMINATOR`).
  * The bare house sentinel `UNARMED` reads as the value core.js declares, as it
  * does in a `= UNARMED;` declaration, so a row that parks a slot on it is still
- * listed unarmed. Any other identifier resolves to null and stays quiet. `consumed` names the
- * constants some call resolved, so the constant pass in each collector leaves
- * those to the call and publishes a prefix only for a constant no call reads.
+ * listed unarmed. Explicit `null` and `UNPINNED` placeholders stay quiet. Any
+ * other unresolved identifier is refused. `consumed` names the constants some
+ * call resolved, so the constant pass in each collector leaves those to the call
+ * and publishes a prefix only for a constant no call reads.
  *
  * THE SLOT PATTERN READS THE WHOLE ARGUMENT, to its `,` or `)`, and never a
  * leading run of it. Capturing `([A-Za-z0-9_]+)` asserted no terminator, so two
@@ -736,14 +750,12 @@ function registryCalls(sources) {
         // stripping first reads a leading-underscore NAME as a number.
         if (TIME_LITERAL.test(text)) return Number(text.replace(/_/g, ''));
 
-        // An identifier: the registry constant's value when the const pass saw
-        // it, the core.js sentinel for the house `UNARMED` name (the way the
-        // const pass reads `= UNARMED;`), and otherwise quiet by design, because
-        // no text scan can tell a parked sentinel from a live timestamp behind a name.
+        // Resolve known constants and explicit sentinel shapes. Refuse every
+        // other identifier so a renamed time constant cannot disappear quietly.
         if (/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(text)) {
             if (constants.has(text)) { consumed.add(text); return constants.get(text); }
             if (text === 'UNARMED') return unarmedValue(sources, sources.where(index), gate);
-            return null;
+            if (text === 'null' || text === 'UNPINNED') return null;
         }
 
         throw new Error(
@@ -751,8 +763,8 @@ function registryCalls(sources) {
             + `this generator cannot read (\`${text}\`), so protocol/flag-days.md would publish an `
             + 'inventory that calls itself complete and is not.\n\n'
             + 'A time slot reads as a decimal literal (`1786060800`, separators allowed) or as the name '
-            + 'of a `const NAME_MAINNET_TIME = <digits>;` the registry declares, or as the bare `UNARMED` '
-            + 'sentinel. Write the slot in one of '
+            + 'of a `const NAME_MAINNET_TIME = <digits>;` the registry declares, as the bare `UNARMED` '
+            + 'sentinel, or as an explicit `null` or `UNPINNED` placeholder. Write the slot in one of '
             + 'those shapes or widen the parse in bin/generate-flag-days.js deliberately.',
         );
     };
@@ -820,6 +832,10 @@ function collectGates(indexerSrc = INDEXER_SRC) {
         if (call.mainnet !== null) add(call.gate, call.mainnet, sources.fileAt(call.index));
     }
 
+    // Resolve each registry time row per coin before publishing its one mainnet
+    // value. Keep the constants those rows consume out of the prefix pass.
+    const rowConsumed = collectGateRowSlots(sources, 'mainnet', add);
+
     // const NAME_MAINNET_TIME = 1786060800;  (gates the registry declares as a
     // shared constant because a second repo has to stay byte-identical to it).
     // A constant some call consumes is published under that call's gate name
@@ -827,16 +843,14 @@ function collectGates(indexerSrc = INDEXER_SRC) {
     for (const d of declaredTimeConstants(sources)) {
         if (d.network !== 'MAINNET') continue;
         parsedConstLines.add(d.line);
-        if (consumed.has(d.name)) continue;
+        if (consumed.has(d.name) || rowConsumed.has(d.name)) continue;
         parsedNames.add(d.prefix);
         add(d.prefix, d.value, sources.fileAt(d.index));
     }
 
     assertEveryDeclarationParsed(sources, parsedCalls, parsedConstLines, parsedNames);
 
-    // Resolve each registry time row per coin before publishing its one mainnet
-    // value. The sibling modules remain a fallback for older indexer trees.
-    collectGateRowSlots(sources, 'mainnet', add);
+    // The sibling modules remain a fallback for older indexer trees.
     collectSiblingGates(indexerSrc, add);
 
     return [...found.values()].sort((a, b) => (a.time - b.time) || a.gate.localeCompare(b.gate));
@@ -864,10 +878,10 @@ function collectTestnetArms(indexerSrc = INDEXER_SRC) {
     };
     const { calls, consumed } = registryCalls(sources);
     for (const call of calls) if (call.testnet !== null) add(call.gate, call.testnet);
+    const rowConsumed = collectGateRowSlots(sources, 'testnet', add);
     for (const d of declaredTimeConstants(sources)) {
-        if (d.network === 'TESTNET' && !consumed.has(d.name)) add(d.prefix, d.value);
+        if (d.network === 'TESTNET' && !consumed.has(d.name) && !rowConsumed.has(d.name)) add(d.prefix, d.value);
     }
-    collectGateRowSlots(sources, 'testnet', add);
     return [...found.values()].sort((a, b) => (a.time - b.time) || a.gate.localeCompare(b.gate));
 }
 
@@ -893,10 +907,10 @@ function collectTestnetUnarmed(indexerSrc = INDEXER_SRC) {
     };
     const { calls, consumed } = registryCalls(sources);
     for (const call of calls) if (call.testnet !== null) add(call.gate, call.testnet);
+    const rowConsumed = collectGateRowSlots(sources, 'testnet', add);
     for (const d of declaredTimeConstants(sources)) {
-        if (d.network === 'TESTNET' && !consumed.has(d.name)) add(d.prefix, d.value);
+        if (d.network === 'TESTNET' && !consumed.has(d.name) && !rowConsumed.has(d.name)) add(d.prefix, d.value);
     }
-    collectGateRowSlots(sources, 'testnet', add);
     return [...found.values()].sort((a, b) => a.gate.localeCompare(b.gate));
 }
 
@@ -924,10 +938,10 @@ function collectMainnetUnarmed(indexerSrc = INDEXER_SRC) {
     };
     const { calls, consumed } = registryCalls(sources);
     for (const call of calls) if (call.mainnet !== null) add(call.gate, call.mainnet);
+    const rowConsumed = collectGateRowSlots(sources, 'mainnet', add);
     for (const d of declaredTimeConstants(sources)) {
-        if (d.network === 'MAINNET' && !consumed.has(d.name)) add(d.prefix, d.value);
+        if (d.network === 'MAINNET' && !consumed.has(d.name) && !rowConsumed.has(d.name)) add(d.prefix, d.value);
     }
-    collectGateRowSlots(sources, 'mainnet', add);
     return [...found.values()].sort((a, b) => a.gate.localeCompare(b.gate));
 }
 
@@ -941,7 +955,7 @@ function collectMainnetUnarmed(indexerSrc = INDEXER_SRC) {
  */
 function collectMainnetUnpinned(indexerSrc = INDEXER_SRC) {
     const sources = registrySources(indexerSrc);
-    assertEveryGateRowParsed(sources);
+    collectGateRowSlots(sources, 'mainnet', () => {}, false);
     const found = new Map();
     for (const row of sources.scannable.matchAll(GATE_ROW)) {
         if (row[3] !== 'time') continue;

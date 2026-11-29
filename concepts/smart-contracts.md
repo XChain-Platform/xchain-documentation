@@ -248,7 +248,7 @@ the exact `subtract`: `a >= b` is `isAtLeastExact(xchain, a, b)` and `a <= b` is
 |---|---|---|
 | `xchain.oracle.getPrice(coinPair)` | 100 | Price data or null |
 | `xchain.oracle.getPriceAtRound(coinPair, round)` | 100 | Historical price or null |
-| `xchain.oracle.getSnapshotAge()` | 0 | Age of the latest finalized snapshot (number). Consensus seconds at and after the snapshot-age seconds flag day (not yet pinned); whole blocks before it. `Number.MAX_SAFE_INTEGER` when no snapshot exists |
+| `xchain.oracle.getSnapshotAge()` | 0 | Age of the latest finalized snapshot (number). The unit depends on the snapshot-age seconds flag day (`ORACLE_SNAPSHOT_AGE_SECONDS_ACTIVATION`): consensus seconds at and after it, whole blocks before it. The gate is armed on BTC testnet at height 156230, LTC testnet at height 4912984, DOGE testnet at height 67989993, and from genesis on regtest. Mainnet is not yet armed, so mainnet values remain whole blocks. `Number.MAX_SAFE_INTEGER` when no snapshot exists |
 
 ### Cross-Chain (100 gas each)
 | Method | Returns |

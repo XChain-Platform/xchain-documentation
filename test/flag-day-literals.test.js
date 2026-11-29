@@ -359,12 +359,13 @@ test('an arithmetic slot is refused on the arms that have no completeness check'
 
 test('a leading-underscore name in a time slot stays a name, not a number', () => {
     // Stripping separators before testing for digits reads `_1786060800` as a
-    // number; it is an identifier, and an identifier no const pass saw is quiet.
+    // number; it is an unresolved identifier and must be refused.
     const dir = fixtureRegistry(
         "this.addChange('REAL', '1.0.0', 1786060800, 0, 0, 0, 0, 0);\n"
         + "this.addChange('NAMED', '1.0.0', _1786060800, 0, 0, 0, 0, 0);\n",
     );
-    assert.deepStrictEqual(gen.collectGates(dir).map((g) => g.gate), ['REAL']);
+    assert.throws(() => gen.collectGates(dir), /NAMED/);
+    assert.throws(() => gen.collectGates(dir), /_1786060800/);
 });
 
 test('a bare digit slot and a constant by name still read exactly as before', () => {
@@ -509,11 +510,21 @@ test('an unreadable row with a time-keyed network slot is loud on every arm', ()
 test('unreadable rows with non-time testnet slots stay quiet', () => {
     const dir = fixtureRegistry(
         "this.addChange('REAL', '1.0.0', 1786060800, 0, 0, 0, 0, 0);\n"
-        + '["BY_HEIGHT", "1.0.0", 0, 961000, 0, 0, 0, 0],\n'
-        + '["UNKNOWN", "1.0.0", 0, SOME_SENTINEL, 0, 0, 0, 0],\n',
+        + '["BY_HEIGHT", "1.0.0", 0, 961000, 0, 0, 0, 0],\n',
     );
     assert.deepStrictEqual(gen.collectGates(dir).map((g) => g.gate), ['REAL']);
     assert.deepStrictEqual(gen.collectTestnetArms(dir), []);
+});
+
+test('unresolved identifiers in time slots are refused on every collector arm', () => {
+    const dir = fixtureRegistry(
+        "this.addChange('REAL', '1.0.0', 1786060800, 0, 0, 0, 0, 0);\n"
+        + '["UNKNOWN", "1.0.0", 0, SOME_SENTINEL, 0, 0, 0, 0],\n',
+    );
+    for (const arm of ['collectGates', 'collectTestnetArms', 'collectTestnetUnarmed', 'collectMainnetUnarmed']) {
+        assert.throws(() => gen[arm](dir), /UNKNOWN/);
+        assert.throws(() => gen[arm](dir), /SOME_SENTINEL/);
+    }
 });
 
 // The refusals above each cover one bypass: a head the collector does not
@@ -539,12 +550,13 @@ test('an unreadable slot in a head the collector skips is refused, not read as q
 });
 
 test('a quiet slot in a head the collector skips still does not throw', () => {
-    // The negative control for the refusal above: zero, an unknown name and a
-    // missing argument are READ as quiet, so they must stay quiet.
+    // The negative control for the refusal above: zero, null, UNPINNED and a
+    // missing argument are read as explicit inert shapes.
     const dir = fixtureRegistry(
         "this.addChange('REAL', '1.0.0', 1786060800, 0, 0, 0, 0, 0);\n"
         + 'this.addChange("QUIET", "1.0.0", 0, 0, 0, 0, 0, 0);\n'
-        + 'this.addChange("NAMED", "1.0.0", SOME_UNKNOWN_NAME, 0, 0, 0, 0, 0);\n'
+        + 'this.addChange("NULL_SLOT", "1.0.0", null, 0, 0, 0, 0, 0);\n'
+        + 'this.addChange("UNPINNED_SLOT", "1.0.0", UNPINNED, 0, 0, 0, 0, 0);\n'
         + '["SHORT", "1.0.0", 0],\n',
     );
     assert.deepStrictEqual(gen.collectGates(dir).map((g) => g.gate), ['REAL']);
@@ -552,14 +564,41 @@ test('a quiet slot in a head the collector skips still does not throw', () => {
 });
 
 test('a call whose time is an identifier the const pass never saw does not throw', () => {
-    // No text scan can tell a parked sentinel from a live timestamp behind a
-    // name, and guessing is what turns a build gate into noise.
+    const dir = fixtureRegistry(
+        "this.addChange('REAL', '1.0.0', 1786060800, 0, 0, 0, 0, 0);\n"
+        + "this.addChange('UNPINNED_GATE', '1.0.0', UNPINNED, 0, 0, 0, 0, 0);\n",
+    );
+    for (const arm of ['collectGates', 'collectTestnetArms', 'collectTestnetUnarmed', 'collectMainnetUnarmed']) {
+        assert.doesNotThrow(() => gen[arm](dir));
+    }
+});
+
+test('an unrecognized named sentinel is refused on every collector arm', () => {
     const dir = fixtureRegistry(
         'const PRICE_PAIR_SENTINEL = 9999999999;\n'
-        + "this.addChange('REAL', '1.0.0', 1786060800, 0, 0, 0, 0, 0);\n"
         + "this.addChange('PRICE_PAIR', '1.0.0', PRICE_PAIR_SENTINEL, 0, 0, 0, 0, 0);\n",
     );
-    assert.deepStrictEqual(gen.collectGates(dir).map((g) => g.gate), ['REAL']);
+    for (const arm of ['collectGates', 'collectTestnetArms', 'collectTestnetUnarmed', 'collectMainnetUnarmed']) {
+        assert.throws(() => gen[arm](dir), /PRICE_PAIR/);
+        assert.throws(() => gen[arm](dir), /PRICE_PAIR_SENTINEL/);
+    }
+});
+
+test('renamed active time constants are refused in either network slot', () => {
+    const mainnet = fixtureRegistry(
+        'const BATCH_ISSUANCE_LIMITS_ACTIVATION_TIME = 1786838400;\n'
+        + "['BATCH_ISSUANCE_LIMITS', '0.2.0', BATCH_ISSUANCE_LIMITS_ACTIVATION_TIME, 0, 0, 0, 0, 0],\n",
+    );
+    const testnet = fixtureRegistry(
+        'const BATCH_ISSUANCE_LIMITS_ACTIVATION_TIME = 1786838400;\n'
+        + "['BATCH_ISSUANCE_LIMITS', '0.2.0', 0, BATCH_ISSUANCE_LIMITS_ACTIVATION_TIME, 0, 0, 0, 0],\n",
+    );
+    for (const dir of [mainnet, testnet]) {
+        for (const arm of ['collectGates', 'collectTestnetArms', 'collectTestnetUnarmed', 'collectMainnetUnarmed']) {
+            assert.throws(() => gen[arm](dir), /BATCH_ISSUANCE_LIMITS/);
+            assert.throws(() => gen[arm](dir), /BATCH_ISSUANCE_LIMITS_ACTIVATION_TIME/);
+        }
+    }
 });
 
 test('a declaration inside a block comment neither throws nor becomes a row', () => {
@@ -657,11 +696,9 @@ test('a per-coin sibling slot holding a block TIME is refused, not skipped', () 
 });
 
 test('a sibling mainnet slot reads separators the way the registry arm does', () => {
-    // A valid separator literal publishes; a leading-underscore name stays quiet,
-    // including in a per-coin slot; a trailing or doubled separator is refused.
+    // Publish valid separators and refuse trailing or doubled separators.
     const dir = fixtureTree(LIVE_REGISTRY, {
         'sep_activation.js': 'const SEP_ACTIVATION = {\n    mainnet: 1_786_060_800,\n};\n',
-        'named_activation.js': "const NAMED_ACTIVATION = {\n    mainnet: _1786060800,\n    'BTC:mainnet': _1786060800,\n};\n",
     });
     assert.deepStrictEqual(gen.collectGates(dir).map((g) => [g.gate, g.time]), [['REAL', 1786060800], ['SEP_ACTIVATION', 1786060800]]);
     for (const bad of ['1786060800_', '1__786060800']) {
@@ -670,17 +707,22 @@ test('a sibling mainnet slot reads separators the way the registry arm does', ()
     }
 });
 
+test('an unresolved sibling mainnet identifier is refused', () => {
+    const dir = fixtureTree(LIVE_REGISTRY, {
+        'named_activation.js': 'const NAMED_ACTIVATION = {\n    mainnet: SOME_SENTINEL,\n};\n',
+    });
+    assert.throws(() => gen.collectGates(dir), /NAMED_ACTIVATION/);
+    assert.throws(() => gen.collectGates(dir), /SOME_SENTINEL/);
+});
+
 test('the legitimately quiet sibling shapes do not throw', () => {
-    // Every one of these ships in xchain-indexer/src today: per-coin heights, a
-    // per-coin null, an inert bare null, a named constant no text scan can
-    // resolve, a nested per-slot map with no mainnet key at all, and the parked
-    // far-future sentinel. A guard that fires on any of them fails the build on
-    // correct source.
+    // Keep heights, explicit inert shapes, nested maps and numeric sentinels quiet.
     const dir = fixtureTree(LIVE_REGISTRY, {
         'percoin_activation.js': "const PERCOIN_ACTIVATION = {\n    'BTC:mainnet': 961000,\n    'DOGE:mainnet': 6319000,\n};\n",
         'percoin_null_activation.js': "const PERCOIN_NULL_ACTIVATION = {\n    'BTC:mainnet': null,\n};\n",
         'inert_activation.js': 'const INERT_ACTIVATION = {\n    mainnet: null,\n    testnet: 0,\n};\n',
-        'named_activation.js': 'const NAMED_ACTIVATION = {\n    mainnet: SOME_SENTINEL,\n};\n',
+        'unpinned_activation.js': 'const UNPINNED_ACTIVATION = {\n    mainnet: UNPINNED,\n};\n',
+        'unarmed_activation.js': 'const UNARMED_ACTIVATION = {\n    mainnet: UNARMED,\n};\n',
         'nested_activation.js': "const NESTED_ACTIVATION = {\n    tokens_root: {},\n    contract_state_root: { 'BTC:regtest': 10000 },\n};\n",
         'sentinel_activation.js': 'const SENTINEL_ACTIVATION = {\n    mainnet: 9999999999,\n};\n',
     });

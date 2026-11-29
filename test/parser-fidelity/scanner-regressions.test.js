@@ -231,7 +231,6 @@ test('full property reads retain supported slot shapes', () => {
         + '  mainnet: 1786060800 // activation instant\n'
         + ', testnet: 0 });\n'
         + "addGate('foo_activation.PARKED_ACTIVATION', 'time', { mainnet: UNPINNED });\n"
-        + "addGate('foo_activation.NAMED_ACTIVATION', 'time', { mainnet: SOME_SENTINEL });\n"
         + "addGate('foo_activation.FUTURE_ACTIVATION', 'time', { mainnet: 9999999999 });\n",
     );
     assert.deepStrictEqual(flags.collectGates(dir).map((g) => g.gate), ['REAL_ACTIVATION']);
@@ -257,6 +256,7 @@ test('unread constant-backed calls are refused for every parser mismatch', () =>
 });
 
 test('out-of-window and unknown constant-backed rows stay quiet', () => {
+    // Keep declared zero-valued constants quiet even when their prefixes do not name the registered gate.
     const parked = fixtureRegistry(
         'const FOO_CAP_MAINNET_TIME = 0;\n'
         + '["FOO_PER_BLOCK_CAP", "2.0.0", FOO_CAP_MAINNET_TIME, 0, 0, 0, 0, 0]\n',
@@ -264,7 +264,15 @@ test('out-of-window and unknown constant-backed rows stay quiet', () => {
     assert.doesNotThrow(() => flags.collectGates(parked));
 
     const unknown = fixtureRegistry(
-        '["FOO_PER_BLOCK_CAP", "2.0.0", SOME_SENTINEL, 0, 0, 0, 0, 0]\n',
+        'const UNKNOWN_CAP_MAINNET_TIME = 0;\n'
+        + '["FOO_PER_BLOCK_CAP", "2.0.0", UNKNOWN_CAP_MAINNET_TIME, 0, 0, 0, 0, 0]\n',
     );
     assert.doesNotThrow(() => flags.collectGates(unknown));
+});
+
+test('unresolved constant-backed rows are refused', () => {
+    const dir = fixtureRegistry(
+        '["FOO_PER_BLOCK_CAP", "2.0.0", SOME_SENTINEL, 0, 0, 0, 0, 0]\n',
+    );
+    assert.throws(() => flags.collectGates(dir), /SOME_SENTINEL/);
 });

@@ -119,6 +119,17 @@ describe('extractDefault (the checker that reported false green during the audit
         assert.deepEqual(defaultOf("const p = Number(process.env.PORT ?? 8080);"), { value: '8080', numeric: true });
     });
 
+    test('reads true and false literal defaults', () => {
+        assert.deepEqual(defaultOf('const on = process.env.ENABLED ?? true;'), { value: 'true', numeric: false });
+        assert.deepEqual(defaultOf('const off = process.env.DISABLED || false;'), { value: 'false', numeric: false });
+    });
+
+    test('does not read boolean-shaped identifiers or computed expressions as literals', () => {
+        assert.equal(defaultOf('const on = process.env.ENABLED ?? trueValue;'), null);
+        assert.equal(defaultOf('const on = process.env.ENABLED ?? true && configured;'), null);
+        assert.equal(defaultOf('const off = process.env.DISABLED || false.toString();'), null);
+    });
+
     // The recorded default was `4`, which the row's own `(4 MiB)`
     // gloss then satisfied while the row actually asserts `4194304`.
     test('folds a product of literals into the number the code actually uses', () => {
@@ -1329,7 +1340,36 @@ describe('doc matching', () => {
  */
 const entryOf = (vars, docLines, docProse = docLines) => ({ vars: new Map(vars), docLines, docProse });
 
+function booleanSurvey(source, documentedDefault) {
+    const serviceReader = {
+        listPaths: () => ['src/config.js'],
+        readFiles: () => new Map([['src/config.js', source]]),
+    };
+    const docReader = {
+        listPaths: () => ['components/hub/configuration.md'],
+        readFiles: () => new Map([[
+            'components/hub/configuration.md',
+            `| \`ENABLED\` | No | \`${documentedDefault}\` | feature switch |`,
+        ]]),
+    };
+    return cov.buildSurvey({
+        platformRoot: '/fixture', docRoot: '/fixture/docs', serviceReader, docReader, components: ['hub'],
+    });
+}
+
 describe('checkDefaultDrift', () => {
+    test('boolean defaults flow through a survey into drift checks', () => {
+        for (const [codeDefault, documentedDefault] of [['true', 'false'], ['false', 'true']]) {
+            const survey = booleanSurvey(`const enabled = process.env.ENABLED ?? ${codeDefault};`, documentedDefault);
+            assert.deepEqual(cov.checkDefaultDrift('hub', survey.get('hub')), [
+                `ENABLED: code default ${codeDefault} (src/config.js:1) appears on no doc line for it`,
+            ]);
+        }
+
+        const correct = booleanSurvey('const enabled = process.env.ENABLED ?? true;', 'true');
+        assert.deepEqual(cov.checkDefaultDrift('hub', correct.get('hub')), []);
+    });
+
     test('a mis-documented STRING default is drift, not a pass', () => {
         // The blind spot itself: extractDefault records
         // `|| 'server'`, and a numeric-only filter used to throw it away, so a
@@ -1392,6 +1432,20 @@ describe('checkDefaultDrift', () => {
 });
 
 describe('checkDivergentDefaults', () => {
+    test('boolean defaults that differ across components are divergent', () => {
+        const survey = new Map([
+            ['sync', entryOf(
+                [['ENABLED', [{ file: 'src/a.js', line: 1, default: { value: 'true', numeric: false } }]]],
+                ['| `ENABLED` | No | `true` | feature switch |'],
+            )],
+            ['hub', entryOf(
+                [['ENABLED', [{ file: 'src/b.js', line: 2, default: { value: 'false', numeric: false } }]]],
+                ['| `ENABLED` | No | `true` | feature switch |'],
+            )],
+        ]);
+        assert.match(cov.checkDivergentDefaults(survey)[0], /^ENABLED defaults to false in hub/);
+    });
+
     test('a string default that differs across components must be said on each', () => {
         const survey = new Map([
             ['sync', entryOf(

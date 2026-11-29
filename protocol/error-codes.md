@@ -34,7 +34,7 @@ Errors are JSON objects:
 | `CHECKPOINT_NOT_FOUND` | 404 | No quorum-signed checkpoint at that height | Maybe: checkpoints lag the tip |
 | `RATE_LIMITED` | 429 | Per-IP request budget exhausted (app-wide default 180/min; some routes have tighter limits, see [explorer rate limiting](../components/explorer/configuration.md#rate-limiting)). On `POST /{COIN}/api/native_history`, this may be the UTXO tracker's own 429 passed back once; later requests receive `TRACKER_UNAVAILABLE` until the explorer's pause for that tracker ends | Yes: back off; honor `RateLimit-*` headers and `Retry-After` when present |
 | `SERVER_ERROR` | 500 | Unexpected internal failure | Yes: with backoff |
-| `UPSTREAM_ERROR` | 502 | The colocated indexer fee service failed. Four indexer proxy routes return it when their indexer call fails: native fee quote, oracle fee quote, fee schedule and action pre-flight (a validator-set proof reports the same failure as `INDEXER_UNAVAILABLE`) | Only when the body carries `"retryable": true`; honor `Retry-After` when set. A bare body is final |
+| `UPSTREAM_ERROR` | 502 | The colocated indexer fee service failed. Four indexer proxy routes return it when their indexer call fails: native fee quote, oracle fee quote, fee schedule and action pre-flight (a validator-set proof reports the same failure as `INDEXER_UNAVAILABLE`) | Only when the body carries `"retryable": true`; honor `Retry-After` when set. A bare body is final for the current attempt |
 | `RELAY_HASH_MISMATCH` | 502 | `/relay` fetched token metadata whose exact response bytes do not match the SHA-256 pin in the token's stored description | No: the pinned document has changed or the host is serving different bytes |
 | `COIN_NOT_AVAILABLE` | 503 | Coin supported but not configured for data requests here | No: use another instance |
 | `INDEXER_NOT_CONFIGURED` | 501 | The route needs an indexer API this instance lacks for the coin/network: native and oracle fee quote, fee schedule, action pre-flight, and validator-set proof | No: use another instance |
@@ -92,7 +92,7 @@ Errors are JSON objects:
 | `VM_QUERY_DISABLED` | 503 | Contract simulation is disabled on this explorer | No: use another instance |
 | `VM_QUERY_VM_DRIFT` | 503 | Contract simulation is disabled because the deployed VM is not the canonical one | No: operator action |
 | `VM_MODULE_UNAVAILABLE` | 503 | Contract simulation: the VM module is not available on this host | No: use another instance |
-| `INVALID_TICK` | 400 | Bridge panel routes (`GET /{COIN}/api/bridge-invariant/{tick}`, `GET /{COIN}/api/bridge-transfers/{tick}`): the `tick` path segment is empty, longer than 250 characters, or contains a control character | No: fix the request |
+| `INVALID_TICK` | 400 | Bridge panel and balance-proof routes (`GET /{COIN}/api/bridge-invariant/{tick}`, `GET /{COIN}/api/bridge-transfers/{tick}`, `GET /{COIN}/api/proof/balance/{address}/{tick}`, `GET /{COIN}/api/proof/locked-balance/{address}/{tick}`): the `tick` path segment is longer than 250 characters or contains a control character; bridge panel routes also use this code for an empty tick | No: fix the request |
 | `BRIDGE_INVARIANT_UNAVAILABLE` | 503 | `GET /{COIN}/api/bridge-invariant/{tick}`: this explorer has a hub endpoint, but the hub's bridge-invariant read failed (unreachable, refused, or a degraded health body in place of a result) or returned nothing usable. An explorer with no hub endpoint, or whose hub build predates the read, never answers this code: it answers HTTP 200 `{ "available": false, "reason" }` (see the bridge-invariant note below this table) | Maybe: a failed or degraded hub read may be transient; retry with backoff |
 | `BRIDGE_TRANSFERS_UNAVAILABLE` | 503 | `GET /{COIN}/api/bridge-transfers/{tick}`: this explorer holds no hub-mirror source for the coin, or the bridge-transfer read failed | Maybe: a failed read may be transient; a coin with no mirror source answers this every time |
 | `APPLIED_POLICY_UNAVAILABLE` | 503 | `GET /{COIN}/api/applied-policy/{tick}`: the coin has no checkpoint source, the explorer cannot read applied policy, or the read failed | Maybe: a failed read may be transient; a coin with no checkpoint source answers this every time |
@@ -126,8 +126,12 @@ Errors are JSON objects:
 | `FILE_INCOMPLETE` | 409 | `GET /{COIN}/api/file/{actionIndex}/raw`: the action is a multipart FILE manifest whose parts have not all been received, so no bytes are served. The body adds `parts_received` and `total_parts` | Maybe: retry after the remaining parts are confirmed and indexed. Groups never expire, so one whose parts never arrive answers this indefinitely |
 | `FILE_ASSEMBLY_MISMATCH` | 422 | `GET /{COIN}/api/file/{actionIndex}/raw`: every part arrived, but the assembled file does not match its manifest; this is terminal | No: this file will never be served |
 | `FILE_PART_CORRUPT` | 500 | `GET /{COIN}/api/file/{actionIndex}/raw`: a stored part fails its recorded byte length or SHA-256 digest, or the assembled length differs from the manifest's `total_bytes`, so no bytes are served | No: the operator must investigate |
+| `INVALID_REQUEST_ID` | 400 | Connect-demo receiver (`POST /connect-demo/expect/{id}`, `POST /connect-demo/callback/{id}`, `GET /connect-demo/result/{id}`): `{id}` is not exactly 22 base64url characters | No: fix the request |
+| `REQUEST_ID_REUSED` | 409 | `POST /connect-demo/expect/{id}`: the id is already registered and has not expired | No: mint a new id |
+| `RECEIVER_FULL` | 503 | `POST /connect-demo/expect/{id}`: the in-memory receiver holds 2,000 live ids, or this client IP holds 20; no `Retry-After` header is sent | Yes: after older ids expire, 10 minutes after registration |
+| `REQUEST_ID_NOT_FOUND` | 404 | `POST /connect-demo/callback/{id}`, `GET /connect-demo/result/{id}`: the id was never registered, expired, or was lost when the in-memory receiver restarted | No: register a fresh id and start over |
 
-`UPSTREAM_ERROR` comes in two shapes, and the body tells them apart. A transient indexer failure adds `"retryable": true`, and the response carries `Retry-After` in seconds when the indexer supplied it. Retry after that delay, or with backoff when there is none. A bare body means the indexer refused or judged the request, or the failure is a configuration fault, so sending the same request again will not help. The native fee quote, oracle fee quote, fee schedule and action pre-flight routes all follow this rule.
+`UPSTREAM_ERROR` comes in two shapes, and the body tells them apart. A transient indexer failure adds `"retryable": true`, and the response carries `Retry-After` in seconds when the indexer supplied it. Retry after that delay, or with backoff when there is none. A bare body carries no automatic retry signal: the indexer may have refused or judged the request, the failure may be a configuration fault, or the indexer may have reported `INDEXER_INTERNAL`. Do not loop on a bare body; an internal failure may be retried later under the caller's normal backoff policy. The native fee quote, oracle fee quote, fee schedule and action pre-flight routes all follow this rule.
 
 The batch address routes fail at two layers, and a client has to read both. A whole-request refusal carries an HTTP 400 with one of the three codes above, or the coin gate's 503 (`COIN_NOT_AVAILABLE` / `COIN_DATA_STALE`), which answers the entire batch rather than being buried per address. A body that is not valid JSON, or is over the 10 KB ceiling, is refused before the route reads it, with `INVALID_JSON_BODY` or `BODY_TOO_LARGE`. Otherwise the response is HTTP 200 and each address may carry an `error` object of `{ code, error, status }`, where `code` is whatever the inner read returned, or `READ_FAILED` when it returned none. A 200 therefore does not mean every address succeeded.
 
@@ -236,6 +240,23 @@ A `-32010` error always carries `error.data.reason`, a stable string that is app
 | `RATE_LIMITED` | The node rate-limited the request |
 | `MAX_FEE_RATE` | The fee exceeds the node's configured maximum fee rate |
 | `NODE_WARMING_UP` | The node is still loading and cannot accept the transaction |
+
+## Indexer fee JSON-RPC result codes
+
+The indexer fee methods return these string codes inside a successful JSON-RPC `result`, not in a JSON-RPC `error` object. They are distinct from the numeric envelope errors above, so direct callers must inspect `result.code` even when the envelope itself succeeded:
+
+```json
+{ "jsonrpc": "2.0", "id": 1, "result": { "error": "indexer not ready", "code": "INDEXER_NOT_READY", "retryable": true } }
+```
+
+| Code | Meaning | Methods | Retry? |
+|---|---|---|---|
+| `INDEXER_NOT_READY` | The indexer has not finished initializing, or `oraclefeequote` has no indexed block to quote against | `feequote`, `feeschedule`, `oraclefeequote`, `preflight`, `feequotedryrun` | Yes: retry with backoff; the body carries `"retryable": true` |
+| `INDEXER_INTERNAL` | The fee computation failed unexpectedly; the indexer logs the failure and returns a generic message | `feequote`, `feeschedule`, `oraclefeequote`, `preflight` | No automatic retry signal: the body carries no `retryable` field and the explorer treats it as final. A caller may retry later, but must not loop on it |
+
+The explorer's four fee proxy routes map both codes to HTTP 502 [`UPSTREAM_ERROR`](#explorer-rest-api). It preserves `"retryable": true` only for `INDEXER_NOT_READY`; `INDEXER_INTERNAL` produces an `UPSTREAM_ERROR` body without a retry signal. Results without a `code`, including input validation refusals, are request verdicts rather than outages.
+
+These result codes follow the same append-only rule as every other code on this page.
 
 ## Where the specs live
 

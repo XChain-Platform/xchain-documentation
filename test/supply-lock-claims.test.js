@@ -326,12 +326,30 @@ test('XCHAIN supply pages describe closure as dependent on all three locks', () 
 
 test('the source facts the implicit edit restrictions rest on still hold', { skip: skipNoIndexer }, () => {
     const issue = readSrc('actions/issue.js');
+    const tokenInfo = readSrc('db/issues/token_info.js');
     assert.match(issue, /tokenInfo\['SUPPLY'\][\s\S]*DECIMALS \(locked\)/,
         'ISSUE no longer refuses DECIMALS edits while current supply is positive');
+    assert.match(tokenInfo, /key=='DECIMALS' && data\[key\] > value[\s\S]*continue;/,
+        'token state no longer ignores DECIMALS decreases');
     for(const field of ['CALLBACK_BLOCK', 'CALLBACK_TICK', 'CALLBACK_AMOUNT']){
         assert.match(issue, new RegExp(`${field} \\(supply distributed\\)`),
             `ISSUE no longer refuses ${field} edits while supply is distributed`);
     }
+});
+
+test('NFT and ISSUE specs describe the current-supply DECIMALS lock', () => {
+    const nft = fs.readFileSync(path.join(DOC_ROOT, 'protocol', 'nft-standard.md'), 'utf8');
+    const issue = fs.readFileSync(path.join(DOC_ROOT, 'protocol', 'actions', 'issue.md'), 'utf8');
+    for(const prose of [nft, issue]){
+        assert.match(prose, /current supply/,
+            'DECIMALS guidance no longer names current supply');
+        assert.match(prose, /full burn/,
+            'DECIMALS guidance no longer covers the zero-supply state after a burn');
+        assert.match(prose, /lower value[^.]*no effect/,
+            'DECIMALS guidance no longer explains ignored decreases');
+    }
+    assert.doesNotMatch(nft, /DECIMALS` cannot be changed once supply exists/);
+    assert.doesNotMatch(issue, /DECIMALS` can not be changed after `TICK` supply/);
 });
 
 test('the issuer guide names state-dependent edit restrictions beyond locks', () => {
