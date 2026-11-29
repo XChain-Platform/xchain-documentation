@@ -442,14 +442,14 @@ Its `screenshots-pinned` check asks whether the images the console holds are the
 > ROUTE B: FUNDED TEST WALLET (live test networks, no real money)
 >
 > 1. On the first screen, tap "Import wallet". Enter the recovery phrase at the end of these notes and any password.
-> 2. Turn on Developer mode. Open Settings and set Network to "Testnet". Every wallet starts on the main networks, so the test balances (5 TBTC, 25 TLTC, 200,000 TDOGE) appear only after this step.
+> 2. Open Settings, choose Network, and select "Testnet". Every wallet starts on the main networks, so the test balances (5 TBTC, 25 TLTC, 200,000 TDOGE) appear only after this step.
 > 3. Receive shows an address and QR code; the camera icon scans one. Send works to any testnet address, including the wallet's own.
 > 4. To see offline signing, tap Send, continue a send to the confirmation screen, turn on Airplane Mode, then confirm: the device signs with no network and shows "Signed. Not broadcast yet." Turn Airplane Mode off and tap "Broadcast now".
 > 5. Settings > Safety has Biometric unlock (Face ID). Settings > Privacy has switches for the optional services.
 >
 > The app is open source under AGPL-3.0-or-later.
 
-Route A and Route B follow Apple's live App Review notes as read from App Store Connect on 2026-10-24 (version 0.341.4, waiting for review), with two deliberate differences. Step 2 keeps "Turn on Developer mode." because builds since xchain-wallet 962b56b1b offer Testnet only in Developer mode, which the live notes do not yet say. The offline-signing sentence of Apple's step 3 is its own step 4 here, so the compose-before-Airplane-Mode order stays checkable; Apple's step 4 is step 5. Paste this block, not the console's copy.
+Starting with the next iOS build that contains xchain-wallet 43f824d8d, Testnet is selectable from the Network setting without enabling Developer mode. Route A and Route B otherwise follow Apple's live App Review notes as read from App Store Connect on 2026-10-24 (version 0.341.4, waiting for review), with one deliberate difference. The offline-signing sentence of Apple's step 3 is its own step 4 here, so the compose-before-Airplane-Mode order stays checkable; Apple's step 4 is step 5. Paste this block, not the console's copy.
 
 This text is written to keep two things true, and they must stay true on any future edit: it never mentions a private test environment or asks a reviewer to reach anything not publicly reachable, and there is no review-only configuration or review-detection logic anywhere in the build.
 
@@ -483,7 +483,7 @@ There is no sign-in, so the account fields stay empty and the demo wallet goes i
 
 Preparing the wallet is four steps, and none of them can be left until the console is open:
 
-⬜ Install the build being submitted, create or import a throwaway wallet, turn on Developer mode, and set Network to "Testnet" in Settings.
+⬜ Install the build being submitted, create or import a throwaway wallet, and select "Testnet" from the Network setting.
 ⬜ Fund it on **BTC testnet (TBTC)**, from a public faucet or the project's own test-network funding wallet. A few thousand of the smallest unit is enough; the demo spends almost nothing, and a large test balance on a phrase published to a reviewer is a balance somebody else will move. **Fund that chain and no other, and this is not a preference.** The wallet reaches three test networks and they are not equally usable: a balance only appears once the chain's indexer has processed the block the funding transaction landed in, and on 2026-08-06 the DOGE test network's indexer was 32 days and 756,703 blocks behind, while the LTC test network's newest indexed block was 38 hours old. Money sent to either would have been real, confirmed, visible on a block explorer, and absent from the app. The endpoint check named in the pre-submission gate now measures this and prints `NOT FUNDABLE` beside any test network that cannot show a fresh balance, so run it first and fund whichever chain it reports as the current one rather than trusting this paragraph's date.  
 ⬜ Confirm the balance is visible **in the app**, not only on a block explorer. This is the whole point of the check: it exercises the same indexer path the reviewer's device will use, from a network that is on no allowlist.  
 ⬜ Walk the demo steps above end to end on a device, including the airplane-mode step in the order written, and only then paste the phrase, the password and the send-to address into the review notes.
