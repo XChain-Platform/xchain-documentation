@@ -3,7 +3,7 @@
 
 # dApp Bridge: `window.xchain`
 
-The Chrome MV3 extension exposes a typed `window.xchain` provider to dApps. The TypeScript contract and discovery helpers live in the wallet repository's private `@xchain-wallet/bridge-spec` workspace package. Its type definitions describe the public surface; this page also calls out places where the current extension runtime is narrower than those types.
+The Chrome MV3 extension exposes a typed `window.xchain` provider to dApps. The TypeScript contract and discovery helpers live in the public `@dankest-llc/xchain-connect` package at `packages/connect` and are published to npm. Its type definitions describe the public surface; this page also calls out places where the current extension runtime is narrower than those types.
 
 ## Scope
 
@@ -39,7 +39,7 @@ The manifest injects the content script at `document_start` into the top documen
 Detection should not assume the provider is ready immediately on page load. The content script appends a second script to the page, and that script dispatches `xchain#initialized` after installing the provider.
 
 ```ts
-import { isXChainAvailable, getProvider, PROVIDER_READY_EVENT } from '@xchain-wallet/bridge-spec';
+import { isXChainAvailable, getProvider, PROVIDER_READY_EVENT } from '@dankest-llc/xchain-connect';
 
 if (isXChainAvailable()) {
     const provider = window.xchain;
@@ -66,7 +66,7 @@ provider.isXChainWallet // true
 ## Quick start
 
 ```ts
-import { getProvider } from '@xchain-wallet/bridge-spec';
+import { getProvider } from '@dankest-llc/xchain-connect';
 
 const xchain = await getProvider({ timeoutMs: 3000 });
 if (!xchain) throw new Error('XChain Wallet not available');
@@ -160,7 +160,7 @@ Except for `getSupportedChains`, read methods require an existing connected-site
 
 `ChainDescriptor` exposes `id`, `coin`, `displayName`, `networkKind`, `color`, a web-loadable `icon` URL, `addressTypes`, `defaultAddressType`, `supportedActions`, and `uriScheme`. It omits endpoints, fee strategy, and derivation templates. The bundled registry contains Bitcoin, Litecoin, and Dogecoin on mainnet, testnet, and regtest. Verified remote descriptors and valid Developer Mode custom chains can extend the live catalogue.
 
-The descriptor's `supportedActions` reports protocol capabilities for that chain. It does not report what `signAction` accepts. The bridge signing handler currently accepts only `SEND` and `SWEEP`.
+The descriptor's `supportedActions` reports protocol capabilities for that chain. It does not report what `signAction` accepts. The wallet's bundled enabled-action list controls the bridge signing surface, with additional chain-specific eligibility checks where required.
 
 Raw balance fields are integer base units encoded as decimal strings. Use `BigInt` or a big-number library. The formatted fields are decimal strings for display and must not be converted through a JavaScript `number` when exactness matters.
 
@@ -181,7 +181,9 @@ The current handler does not canonicalize the message, so `signedMessage` equals
 
 ### `signAction(params) → Promise<SignActionResult>`
 
-The current handler accepts only `SEND` and `SWEEP`. It submits a supported action through the wallet's normal flow, signs it, broadcasts it, and returns once broadcast produces a transaction ID.
+The current handler accepts actions from the wallet's bundled enabled-action list. It submits an eligible action through the wallet's normal flow, signs it, broadcasts it, and returns once broadcast produces a transaction ID.
+
+Generic actions require a non-empty top-level `from` address. `SEND` and `SWEEP` may instead put their source in `params.fromAddress`, which is why `SignActionParams.from` is optional in the TypeScript interface. A request missing the applicable source fails with `INVALID_PARAMS` before any approval or password prompt.
 
 A `SEND` uses the published parameter names:
 
@@ -210,7 +212,7 @@ For `SWEEP`, the published type supplies `fromAddress`, `toAddress`, and an opti
 An unsupported action resolves as:
 
 ```ts
-{ ok: false; error: 'UNSUPPORTED_ACTION'; supportedActions: ['SEND', 'SWEEP']; message?: string }
+{ ok: false; error: 'UNSUPPORTED_ACTION'; supportedActions: string[]; message?: string }
 ```
 
 ### `signPsbt(params) → Promise<SignPsbtResult>`
@@ -278,9 +280,9 @@ The timestamps are Unix epoch milliseconds. The formatter rejects any field cont
 `<origin>` comes from the content-script trust boundary, not from `signIn` parameters. `appId` is page supplied and does not identify the requesting site by itself. A relying backend must verify the signature and use `validateSignInChallenge` to check the expected `appId`, origin, nonce, timestamp, and expiry.
 
 ```ts
-import { makeSignInParams, parseSignInChallenge, validateSignInChallenge } from '@xchain-wallet/bridge-spec';
+import { generateNonce, parseSignInChallenge, validateSignInChallenge } from '@dankest-llc/xchain-connect';
 
-const params = makeSignInParams('mydapp.example');
+const params = { appId: 'mydapp.example', nonce: generateNonce() };
 const result = await provider.signIn(params);
 if (!result.ok) { /* handle result.error */ }
 
@@ -299,7 +301,7 @@ if (!parts || failure !== null) { /* reject */ }
 
 `parallel` accepts 1 to 20 `SignActionParams` entries and processes them sequentially in input order. The extension's current `ApprovalBroker` does not implement the optional grouped-approval hook, so each supported action opens its own approval window. A rejection or failure becomes the result for that slot and processing continues with later entries.
 
-There is no atomic multi-chain settlement. Successfully approved actions broadcast independently, and earlier broadcasts are not rolled back when a later entry fails. Only `SEND` and `SWEEP` are signable; every unsupported action produces an `UNSUPPORTED_ACTION` entry.
+There is no atomic multi-chain settlement. Successfully approved actions broadcast independently, and earlier broadcasts are not rolled back when a later entry fails. Each entry is checked against the same enabled-action list as `signAction`; every unsupported action produces an `UNSUPPORTED_ACTION` entry.
 
 ```ts
 const results = await provider.parallel([
@@ -381,7 +383,7 @@ The provider resolves failures as `{ ok: false, error, message? }` for `connect`
 | `CHAIN_NOT_SUPPORTED` | The chain is unknown or outside this site's chain grant. Both internal cases map to this public code. |
 | `ACCOUNT_NOT_AUTHORIZED` | The requested co-signer account is unavailable or unauthorized. |
 | `ADDRESS_NOT_AUTHORIZED` | An address or derivation path is unknown or outside this site's account grant. |
-| `UNSUPPORTED_ACTION` | `signAction` received anything other than `SEND` or `SWEEP`. The result includes `supportedActions`. |
+| `UNSUPPORTED_ACTION` | `signAction` received an action outside the wallet's enabled list or one that fails an action-specific eligibility rule. The result includes `supportedActions`. |
 | `INVALID_PARAMS` | The request is missing required data, has an invalid signing path or batch shape, or otherwise fails bridge validation. |
 | `CHALLENGE_EXPIRED` | Reserved by the public result union. The current `signIn` handler does not emit it; `validateSignInChallenge` reports an expired challenge through its returned validation message. |
 | `BROADCAST_FAILED` | An action was signed but its network broadcast failed. `signPsbt` does not broadcast. |
@@ -407,13 +409,102 @@ console.log(result.txid);
 The bridge protocol version is independent of the wallet package version:
 
 ```ts
-import { BRIDGE_SPEC_VERSION, BRIDGE_SUPPORTED_VERSIONS } from '@xchain-wallet/bridge-spec';
+import { BRIDGE_SPEC_VERSION, BRIDGE_SUPPORTED_VERSIONS } from '@dankest-llc/xchain-connect';
 
 // BRIDGE_SPEC_VERSION: "0.1.0"
 // BRIDGE_SUPPORTED_VERSIONS: ["0.1.0"]
 ```
 
 The injected provider also reports `version: "0.1.0"`, while wallet workspace packages use the wallet release version. `connect.requiredBridgeVersion` accepts exact versions, caret and tilde ranges, comparison ranges, comma or whitespace conjunctions, and `||` alternatives. An unparseable or unmatched range fails closed with `BRIDGE_VERSION_MISMATCH`.
+
+## Wallet request protocol 0.2.0
+
+New integrations use the MIT-licensed `@dankest-llc/xchain-connect` browser package. It calls the typed `window.xchain` provider when the Chromium extension exposes bridge protocol 0.2.0 or later. On every other supported shell, it packs the same `{method, params}` request into an `xchain:request` link and opens the wallet's existing approval page.
+
+The protocol constants are `BRIDGE_SPEC_VERSION` with value `"0.2.0"` and `BRIDGE_SUPPORTED_VERSIONS` with value `["0.1.0", "0.2.0"]`.
+
+The package adds transport selection, request-link encoding, pending-request storage, browser-return handling, and public explorer balance reads. The extension provider keeps its connection, permission, co-signing, batching, and event methods for callers with a live extension channel. Links, `window.xchain`, and callbacks need no license; the wallet and SDK remain AGPL-licensed with a commercial option.
+
+Create one client when the page loads, fetch a login nonce at the same time, and call the wallet method synchronously from the user's click so browsers preserve the launch gesture:
+
+```ts
+import { createClient } from '@dankest-llc/xchain-connect';
+
+const xchain = createClient({
+    app: { name: 'Example App' },
+    return: 'https://app.example.com/wallet-return',
+});
+
+loginButton.addEventListener('click', () => {
+    xchain.login({
+        appId: 'app.example.com',
+        nonce: loginNonce,
+        chainId: 'bitcoin-mainnet',
+    }).then(handleWalletResult);
+});
+```
+
+The client defaults `return` to the current page URL without its fragment. A request can instead name an HTTPS `callback`, or name both. When both are present, they must share one origin. HTTP is permitted only for localhost when the wallet is in Developer Mode.
+
+Protocol 0.2.0 exposes the following shared request methods:
+
+| Method | Purpose |
+|---|---|
+| `login` | Choose up to five addresses and sign a separate Login with XChain challenge for each one. `signIn` remains a deprecated alias, and the `XChain Sign-In v2` challenge prefix remains wire-compatible. |
+| `signMessage` | Sign the exact message. P2TR returns a `bip322-simple` signature; other supported address types return `legacy`. |
+| `signAction` | Validate and approve an SDK-shaped `{chainId, from, action, params}` request, verify the built transaction against the approved intent, sign it, and broadcast it. |
+| `signPsbt` | Sign the listed input paths and return the signed PSBT without broadcasting it. A PSBT shaped as a BIP-322 `to_sign` transaction is refused. |
+| `getBalances` | Read normalized public explorer balances through the package. The provider's granted-site balance method remains available through `window.xchain`. |
+
+`login` returns the selected addresses in `addresses` and repeats the first selection in the top-level `address`, `chainId`, `challenge`, `signature`, and `signatureFormat` fields. A relying server uses `sdk.auth.verifyLogin` to verify every address, the app id, origin, single-use nonce, timestamp, and expiry. The verifier recognizes `legacy` and `bip322-simple` signatures and returns a validation result instead of throwing for an invalid login.
+
+`signAction` accepts only the wallet's evidence-backed enabled actions. It refuses action-controlled transaction fields such as `legs`, `prebuiltPsbt`, `utxos`, `customOutputs`, and `encoding` before approval. It also refuses per-asset sweeps, ineligible chain-gated actions, pre-launch mainnet actions, and actions that require multiple transactions. Single two-phase P2SH, P2WSH, and Taproot pairs remain eligible because their carrier scripts and reveals are checked against the approved intent.
+
+### Request link envelope and answers
+
+The link grammar is:
+
+```text
+xchain:request?v=1&req=<base64url(UTF-8 JSON envelope)>
+```
+
+The link has no coin code. `v` is required and must be `1`. The request envelope accepts only these keys:
+
+```ts
+{
+    v: 1,
+    id: string,
+    method: 'login' | 'signMessage' | 'signAction' | 'signPsbt',
+    params: object,
+    return?: string,
+    callback?: string,
+    state?: string,
+    exp: number,
+    app?: { name: string },
+    browser?: 'chrome' | 'firefox' | 'edge' | 'safari' | 'samsung',
+}
+```
+
+`id` contains 128 random bits and is single use. `exp` is at most 10 minutes ahead and is checked again when the approval appears. At least one of `return` and `callback` is required. Each target is at most 2,048 characters, uses HTTPS except for Developer Mode localhost, and contains no credentials or fragment. The complete published HTTPS link is at most 16,384 characters. An unknown envelope key, version, or method is refused; an unknown version or method shows a **needs a newer wallet** message and opens nothing.
+
+Sites publish the request as `https://wallet.xchain.io/link/?uri=<percent-encoded link>`. The wallet also accepts `https://xchain.io/wallet/link/`. The browser package keeps the pending request id, method, nonce, and state in local storage and removes a returned `#xchain=` result from the address bar after reading it.
+
+A browser return sends `<return>#xchain=<base64url(result)>`, which keeps the answer out of request logs and Referer headers. A server callback sends the result as an unauthenticated HTTPS POST, so only its signatures prove anything. When both paths are used, the wallet includes a random `claim` in the fragment and POST body; a server starts a session only for the browser that presents the matching claim. A callback-only login has no claim, completes on the POST alone behind an **another device** warning, and has lower assurance because a real-time relay can phish it.
+
+The package accepts an unsolicited successful login only behind a **Continue as** bar and marks it `solicited: false`. Any other result without a matching pending request returns `NO_PENDING_REQUEST`.
+
+A link never unlocks, signs, sends or shares anything by itself; a request link lands on the approval page, where the only ways forward are Approve, with the password, and Reject, and the answer goes only to the site that page names.
+
+### Protocol 0.2.0 error additions
+
+Protocol 0.2.0 retains the existing result shape `{ok:false, error, message?}` and adds these stable codes:
+
+| Code | Meaning |
+|---|---|
+| `REQUEST_EXPIRED` | The request envelope expired before approval completed. |
+| `REQUEST_TOO_LARGE` | The browser package or wallet refused a request that exceeded the published link cap. |
+| `RESULT_TOO_LARGE` | The wallet could not deliver a result within the return or callback body cap. |
+| `NO_PENDING_REQUEST` | The browser package received a non-login result with no matching pending request. |
 
 ## Test dApp
 

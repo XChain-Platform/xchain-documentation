@@ -22,7 +22,7 @@ The wallet exposes all 32 current user-encodable ACTION types, a built-in DEX su
 - **Staking + delegation**: STAKE / UNSTAKE / DELEGATE contract versions are offered across supported chains; validator and capability versions plus COLLECT rewards are Bitcoin-only. The wallet includes the staking dashboard, delegation form, and operator dashboard
 - **Cross-chain flows**: single-fill cross-chain swaps, federation-matched cross-chain orders, cross-chain templates, a parallel composer for multi-chain submission, a per-chain SDK registry, and link / swap coordinators
 - **Multisig coordinator**: create n-of-m configs, paste-inbox for partial PSBTs, AnimatedQrFrames PSBT-QR transport, session state machine, MuSig2 round labels, schema-v2 per-address multi-config support, camera scanner, and cosigner account provisioning
-- **dApp bridge (`window.xchain`)**: the extension injects a provider typed by `@xchain-wallet/bridge-spec`: connect, getAccounts, getBalances, signMessage, signPsbt, signAction, signIn (Sign-In with XChain), and event subscriptions; the extension service worker enforces per-origin permission grants
+- **dApp bridge (`window.xchain`)**: the extension injects a provider typed by `@dankest-llc/xchain-connect`: connect, getAccounts, getBalances, signMessage, signPsbt, signAction, signIn (Login with XChain), and event subscriptions; the extension service worker enforces per-origin permission grants
 - **Air-gapped PSBT signing**: BIP21 / multisig PSBT envelope / chunked PSBT-QR; QR scanner + AnimatedQrFrames for offline cosigner round-trips; `prefers-reduced-motion` honored with manual frame stepping
 - **Sign-screen safety rails**: plain-English action decoder shows `to` / `amount` / `asset` as the user typed them, even if the encoder fabricates output; per-action expectation summaries; explicit user confirmation
 - **Onboarding and recovery**: create / import / Counterwallet-migrate / dry-run-restore / discover-used-addresses gap-limit scan; view-private-key + export-WIF gated by a "Before you continue" warning in an unlocked session (no password re-entry; a locked wallet must be unlocked first)
@@ -32,6 +32,7 @@ The wallet exposes all 32 current user-encodable ACTION types, a built-in DEX su
 - **URI scheme handling**: mobile registers handlers for `bitcoin:`, `dogecoin:`, `litecoin:`, and `xchain:` URIs; desktop declares all four and makes itself the default handler for `xchain:` (the coin schemes only after an opt-in); the web shell registers `web+xchain:` and attempts `xchain:` where the browser allows it; the extension declares `web+xchain:` in its manifest, but no shipped build acts on it, since the extension ships only for Chromium browsers, which ignore that key (it is kept for a future Firefox port)
 - **Automatic Donation System (ADS)**: opt-out micro-donation appended to each submitted action; consent captured at onboarding; configurable per chain in Settings; invisible in normal use with no extra line on sign screens
 - **Connected sites + permissions**: the extension keeps a per-origin grant store, revocable from Settings, and surfaces approval UI for privileged dApp requests
+- **Watch apps and iPhone Duo**: the Apple Watch app, named XChain, is embedded in and set up from the iOS app; the Wear OS app, also named XChain, ships beside and pairs with the Android app in the same Google Play listing on the Play lane only, with no watch build in the direct-download APK; both show balances with a one-tap switch between token units and fiat value, token detail with artwork and a 7-day price line, wallet alerts, a receive QR, and a status screen with Hide amounts, with complications on Apple Watch and a Tile and complication on Wear OS; the watch holds no keys, signs nothing and approves nothing, so a pending request offers only Open on phone; and the same iOS app supports iPhone Duo, preserving the open screen, form values and an open confirm through folding and unfolding without a reload, while an open vertical fold splits Home into balances on one side and token detail or an open review on the other with the divider on the fold.
 
 ## Documentation
 
@@ -49,6 +50,7 @@ The wallet exposes all 32 current user-encodable ACTION types, a built-in DEX su
 | [Shell; Extension](shell-extension.md) | Chrome MV3 architecture, manifest, service worker, content script, injected provider, approval popup |
 | [Shell; Desktop](shell-desktop.md) | Electron main / renderer split, OS keychain, WebHID hardware transports, electron-builder packaging, auto-updater |
 | [Shell; Web](shell-web.md) | Vite SPA, mobile responsiveness, extension-detect banner, session-only key handling |
+| [Shell; Watch](shell-watch.md) | Apple Watch and Wear OS phone-managed boundaries, alert delivery, privacy, and mobile auto pay behavior |
 | [Build & Release](build-release.md) | Synchronized versioning, Chrome Web Store submission, electron-builder, signing, release-hashes |
 | [Reproducible Builds](reproducible-builds.md) | Level-2 reproducibility: scope, scaffolding audit, run-twice verification, drift sources |
 | [Testing](testing.md) | Smoke gates, Playwright E2E, a11y audit, repro-build audit, manifest audit, bridge-e2e, hw-sign-e2e |
@@ -122,7 +124,7 @@ Builds target Windows, macOS, and Linux via electron-builder. The pre-signing Li
 
 ### dApp integration
 
-Third-party dApps integrate via the `window.xchain` provider injected by the extension. The desktop preload's `window.xchainWalletBridge` is an internal renderer-to-main API, not the public dApp provider. Consume the typed `@xchain-wallet/bridge-spec` package for full TypeScript types of every public method, parameter, and result envelope. See [Bridge](bridge.md) for the full API.
+Third-party dApps integrate via the `window.xchain` provider injected by the extension. The desktop preload's `window.xchainWalletBridge` is an internal renderer-to-main API, not the public dApp provider. Consume the typed `@dankest-llc/xchain-connect` package for full TypeScript types of every public method, parameter, and result envelope. See [Bridge](bridge.md) for the full API.
 
 ## Repository Layout
 
@@ -137,7 +139,7 @@ xchain-wallet/
 │   ├── extension/               Chrome MV3 extension shell (popup + full-screen + side panel)
 │   ├── desktop/                 Electron desktop shell (Windows / macOS / Linux)
 │   ├── mobile/                  Capacitor Android / iOS shell wrapping the web build
-│   ├── bridge-spec/             window.xchain TypeScript type definitions
+│   ├── connect/                 window.xchain TypeScript types and reference client (npm, own semver)
 │   ├── signers-ledger/          Ledger hardware signer (WebHID transport)
 │   ├── signers-trezor/          Trezor hardware signer (Connect transport)
 │   └── test-dapp/               reference dApp exercising the bridge

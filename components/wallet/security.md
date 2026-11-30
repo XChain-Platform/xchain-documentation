@@ -39,7 +39,7 @@ The published shells are the web app, the desktop app for macOS, Windows, and Li
 
 - **MITM against SDK endpoints.** Built-in mainnet and testnet Explorer, Encoder, and Hub endpoints use HTTPS. Built-in regtest endpoints use loopback HTTP. Settings accepts remote endpoint overrides only over HTTPS, while HTTP is limited to regtest or loopback hosts.
 - **Malicious Hub / Explorer.** Remote services cannot sign because private keys remain in the wallet. Token-balance and action rows can request local light-client verification against quorum-signed checkpoints, but the UI currently keys balance verification by address and token and action verification by action index. It does not compare the returned proven amount or action payload with the separately fetched row before badging it. Native-coin balances and UTXOs are not in the XChain state tree and remain informational. A malicious service can also withhold data or proofs.
-- **Malicious Encoder.** The in-wallet action-confirm pipeline builds one PSBT before approval and blocks missing or unexpected addressed outputs. It checks inline OP_RETURN action bytes exactly, verifies P2SH/P2WSH carrier scripts and payloads through the SDK, and checks Taproot envelope reveals. The same PSBT is previewed and signed. Bare `MULTISIGN` carrier content remains shape-checked rather than byte-checked, and change to a wallet-owned address is allowed by the output-set check. The extension dApp bridge's `signAction` (`SEND` and `SWEEP`) runs the same output-set, action-byte, carrier-script and envelope checks on the built transaction against what the user approved, before any signer is called; a mismatch is refused with nothing signed or broadcast (see [Threat Model Detail](threat-model.md#a-compromised-encoder-swaps-an-output)). Two limits remain on the bridge path, listed under Sign-screen safety rails below.
+- **Malicious Encoder.** The in-wallet action-confirm pipeline builds one PSBT before approval and blocks missing or unexpected addressed outputs. It checks inline OP_RETURN action bytes exactly, verifies P2SH/P2WSH carrier scripts and payloads through the SDK, and checks Taproot envelope reveals. The same PSBT is previewed and signed. Bare `MULTISIGN` carrier content remains shape-checked rather than byte-checked, and change to a wallet-owned address is allowed by the output-set check. The dApp bridge's `signAction` runs the same output-set, action-byte, carrier-script and envelope checks on the built transaction against what the user approved, before any signer is called; a mismatch is refused with nothing signed or broadcast (see [Threat Model Detail](threat-model.md#a-compromised-encoder-swaps-an-output)). Two limits remain on the bridge path, listed under Sign-screen safety rails below.
 
 ### Proof verification (SPV)
 
@@ -53,8 +53,24 @@ The wallet calls the SDK light client through `packages/core/src/flows/verifyBal
 ### dApp-bridge threats
 
 - **Origin spoofing.** The content script verifies the page message's event origin, replaces any page-supplied origin with `window.location.origin`, and the background rejects unstamped or unconnected requests.
-- **Approval bypass.** Connected sites are scoped by origin, chain, and account. `signMessage`, `signPsbt`, `signAction`, `coSign`, and `signIn` route through approval UI; `parallel` accepts up to 20 signing requests and the current extension opens a separate approval for each one. The public `signAction` bridge currently supports `SEND` and `SWEEP`. Stored `never` action policy rejects before signing, and successful prompts can save message or action policy. The explicit exception is Developer Mode localhost auto-sign: after a real approval, an opt-in 5-minute or 1-hour setting can reuse a password held only in service-worker memory. The default is off. Per-origin throttling and the user blocklist run before bridge signing.
-- **Replay across origins.** Sign-In with XChain formats a challenge containing the stamped origin, selected address, nonce, timestamp, and expiry. The formatter rejects its reserved separator in page-supplied `appId` or nonce values, and expiry is capped at one hour.
+- **Approval bypass.** Connected sites are scoped by origin, chain, and account. `login`, `signMessage`, `signPsbt`, `signAction`, `coSign`, and the deprecated `signIn` alias route through approval UI; `parallel` accepts up to 20 signing requests and the current extension opens a separate approval for each one. `signAction` accepts only the wallet's evidence-backed enabled actions and refuses action-controlled transaction fields before approval. Stored `never` action policy rejects before signing, and successful prompts can save message or action policy. The explicit exception is Developer Mode localhost auto-sign: after a real approval, an opt-in 5-minute or 1-hour setting can reuse a password held only in service-worker memory. The default is off. Per-origin throttling and the user blocklist run before bridge signing.
+- **Replay across origins.** Login with XChain formats a challenge containing the stamped origin, selected address, nonce, timestamp, and expiry. The formatter rejects its reserved separator in page-supplied `appId` or nonce values, and expiry is capped at one hour.
+
+### Links and link requests
+
+- **Link identity.** In link mode, the approval card says that the page was opened from a link and names, in punycode, the origin that will receive the answer. The origin comes from `return` or `callback`; any site-supplied app name is neutralized and shown only as secondary information.
+- **No stored trust from links.** A link never creates or uses a site grant, never offers **Always allow**, and never uses Developer Mode localhost auto-sign. Its chain and address checks run against the vault only, and blocking a link origin uses the user blocklist.
+- **Replay.** Each request id is single use. `exp` is at most 10 minutes ahead and is rechecked when the approval appears. The site's login nonce is single use, and login verification caps the window at 60 minutes.
+- **Flooding.** The wallet permits one pending link request, which never replaces or covers an open approval or a held Send. A wallet-wide link throttle allows 5 per 60 seconds.
+- **No navigation without a tap.** An error before the approval appears shows a notice with a button to return to the site.
+- **Parsing.** The wallet applies a length cap before decoding, requires the base64url character set, accepts only closed envelope keys, caps depth, and uses a null-prototype parse. An unknown version or method shows a **needs a newer wallet** message and opens nothing.
+- **Locked wallet.** The request waits through unlock, and the approval still asks for the password.
+- **Server callbacks.** A callback is an HTTPS POST with no cookies and no redirects followed, a 10-second timeout, and a 10 KB body. Outside Developer Mode, it is refused for loopback and private address ranges on the address resolved at connect time. Callbacks are unauthenticated, so only the signatures in the body prove anything. A broadcast txid is still shown when delivery fails.
+- **Claim.** The wallet mints a random value per request and sends it only when there is a browser return, in both the fragment and the POST body, so a server starts a session only for the browser that presents it. A login with a callback and no return completes on the POST alone behind an **another device** warning and has lower assurance because a real-time relay can phish it.
+- **Wrong browser.** A login return that reaches a browser with no pending request is offered only behind a **Continue as** bar, which guards against login fixation. Any other unsolicited result is dropped.
+- **Login forgery through signPsbt.** A PSBT shaped as a BIP-322 `to_sign` transaction is refused, so it cannot forge a taproot login.
+
+A link never unlocks, signs, sends or shares anything by itself; a request link lands on the approval page, where the only ways forward are Approve, with the password, and Reject, and the answer goes only to the site that page names.
 
 ### User-error threats
 
@@ -105,10 +121,10 @@ sequenceDiagram
     Signer-->>WalletHost: signed transaction
 ```
 
-These checks make encoder tampering blocking rather than merely visible. They also run on the dApp bridge's `signAction` path for `SEND` and `SWEEP`: the built transaction is checked against the approved intent before signing, and a mismatch is refused with nothing signed or broadcast. Known limits on the bridge path:
+These checks make encoder tampering blocking rather than merely visible. They also run on every enabled dApp bridge `signAction` path: the built transaction is checked against the approved intent before signing, and a mismatch is refused with nothing signed or broadcast. Bridge-path safeguards include:
 
-- The bridge approval does not yet show the miner fee.
-- On two-step data transactions, the outputs of the second transaction are not yet checked against the approval.
+- The bridge approval shows the miner fee.
+- On two-step data transactions, the P2SH and P2WSH carrier scripts and the Taproot reveal are checked against the approval before signing.
 
 The other limits are explicit: a bare `MULTISIGN` carrier is recognized by output shape without an independent content-byte check, carrier output value is not independently predicted on chunk lanes, and wallet-owned change outputs are accepted. The confirmation screen's total debit and exact fee display remain important review data for those cases.
 
