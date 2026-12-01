@@ -632,8 +632,9 @@ so the indexed mainnet history starts clean at the launch instant. The instant i
   whenever they appear.
 - **It comes from a pinned seed source.** Each chain has a list of seed source addresses whose
   pre-launch transactions are admitted. The per-chain seed source list is consensus data: it is
-  filled after the key ceremony and is not known to this document. The per-chain lists are
-  `PRELAUNCH_SEED_SOURCES` in `protocol/constants.js`, keyed `<COIN>:mainnet` and empty until the key ceremony.
+  `PRELAUNCH_SEED_SOURCES` in `protocol/constants.js`, keyed `<COIN>:mainnet`. Bitcoin mainnet pins
+  the GAS genesis issuer `1XChain3M4uRwcHqt4XuhVBUQ8cL4qQsA`; the Litecoin and Dogecoin lists remain
+  empty until their seed sources are known and pinned after the key ceremony.
 
 **User actions are gated.** PRICE format 1 and ATTEST formats 0 and 2 are user actions, not validator
 actions, so a pre-launch one is skipped like any other user action unless it comes from a seed source.
