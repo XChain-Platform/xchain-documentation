@@ -312,7 +312,7 @@ test('XCHAIN supply pages describe closure as dependent on all three locks', () 
         ['gas.md', 'concepts/gas.md', '## The XCHAIN Token'],
         ['whitepaper.md', 'whitepaper.md', '### 13.2 The XCHAIN monetary model'],
         ['xchain-genesis.md monetary model', 'operations/xchain-genesis.md', '## Monetary model (why)'],
-        ['xchain-genesis.md launch step', 'operations/xchain-genesis.md', '## Step 1: Open the mint (launch)'],
+        ['xchain-genesis.md Gate 5 sequence', 'operations/xchain-genesis.md', '## Gate 5: Prelaunch sequence'],
     ];
     for(const [label, rel, heading] of pages){
         const prose = section(fs.readFileSync(path.join(DOC_ROOT, rel), 'utf8'), heading, label);
