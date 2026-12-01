@@ -29,10 +29,10 @@
  *   2. The cap in §13.3 equals the cap the genesis runbook documents as the
  *      pinned `MAX_SUPPLY`, so prose and runbook cannot drift apart.
  *   3. The snapshot pins named in §13.3 equal the genesis pins in the runbook.
- *   4. The open-mint terms (per-mint quantity, the 1,000 per-address cap, no
- *      closing date) appear in both places and agree, and the superseded
- *      uncapped wording appears in neither.
- *   5. The retired placeholder, and the absolutes that only held while it
+ *   4. The open-mint terms (per-mint quantity, per-address cap and 60-day
+ *      block window) appear in both places and agree.
+ *   5. The Gate 5 prelaunch stages remain in their required order.
+ *   6. The retired placeholder, and the absolutes that only held while it
  *      stood, appear nowhere in the published set.
  *
  * Nothing here is typed as an expected constant except the two identities the
@@ -109,7 +109,7 @@ describe('white paper §13.3 genesis figures', () => {
 
     test('the allocation table closes on the stated cap', () => {
         const rows = allocationRows(genesis);
-        assert.ok(rows.length >= 6, `expected the allocation legs, parsed ${rows.length} rows`);
+        assert.ok(rows.length >= 5, `expected the allocation legs, parsed ${rows.length} rows`);
 
         const cap = num(genesis.match(/\*\*([\d,]+)\*\* units/)[1]);
         const allocated = rows.reduce((t, r) => t + r.amount, 0);
@@ -166,26 +166,49 @@ describe('§13.3 agrees with the genesis runbook', () => {
         const perMint = /1,000 XCHAIN per (?:`MINT`|mint)/;
         assert.match(genesis, perMint, '§13.3 states the per-mint quantity');
         assert.match(flat(runbook), perMint, 'the runbook states the per-mint quantity');
-        const perAddress = /capped at 1,000 XCHAIN\s+per address/;
+        const perAddress = /1,000 XCHAIN per (?:mint and per address|`MINT`[^.]*per address)/;
         assert.match(genesis, perAddress, '§13.3 states the 1,000 per-address cap');
         assert.match(flat(runbook), perAddress, 'the runbook states the 1,000 per-address cap');
-        assert.doesNotMatch(genesis, /no per-address cap/, 'the uncapped terms were superseded by the 2026-08-22 fairness ruling');
-        assert.doesNotMatch(flat(runbook), /no per-address cap/, 'the uncapped terms were superseded by the 2026-08-22 fairness ruling');
-        assert.match(genesis, /no closing date/, '§13.3 states the leg has no closing date');
+        assert.match(genesis, /MINT_STOP_BLOCK[^.]*8,640[^.]*60-day window/,
+            '§13.3 states the stop-height projection and 60-day window');
+        assert.match(flat(runbook), /`MINT_STOP_BLOCK=MINT_START_BLOCK\+8640`/,
+            'the runbook states the stop-height projection');
+        assert.match(flat(runbook), /8,640 blocks represents 60 days/,
+            'the runbook states the projected window duration');
+    });
+
+    test('the Gate 5 stages stay in operational order', () => {
+        const gate = section(runbook, '## Gate 5: Prelaunch sequence');
+        const stages = [
+            'GAS issues 50,000,000 XCHAIN',
+            'treasury sends 5,000 XCHAIN to each validator',
+            'GAS bridges 10,000,000 XCHAIN',
+            'GAS issues the mint terms',
+            'GAS multi-sends 40,000,000 XCHAIN',
+            'Soak the system'
+        ];
+        let cursor = -1;
+        for (const stage of stages) {
+            const next = gate.indexOf(stage, cursor + 1);
+            assert.ok(next > cursor, `missing or out-of-order Gate 5 stage: ${stage}`);
+            cursor = next;
+        }
+        assert.match(gate, /LOCK_MINT[\s\S]*LOCK_MINT_SUPPLY[\s\S]*LOCK_MAX_SUPPLY/,
+            'the three terminal locks follow the mint window');
     });
 });
 
 describe('the published set carries no superseded absolutes', () => {
 
     // Each phrase was accurate only while §13.3 deferred the figures. With a
-    // 30% airdrop and treasury, liquidity and validator legs published, any
+    // The holder airdrop and treasury and reward-pool legs are published; any
     // page still carrying one contradicts the token page next to it.
     const retired = [
         { re: /announced separately/i,               why: 'the genesis-figures deferral is retired' },
-        { re: /created only through public [Mm]ints/, why: 'only the 25% open-mint leg is publicly minted' },
-        { re: /no operator allocation/i,             why: 'treasury, liquidity and validator legs are published in §13.3' },
-        { re: /no community airdrop/i,               why: 'the 30% Counterparty/Dogeparty holder airdrop is published in §13.3' },
-        { re: /no treasury or market allocation/i,   why: 'both legs are published in §13.3' }
+        { re: /created only through public [Mm]ints/, why: 'only the open-mint leg is publicly minted' },
+        { re: /no operator allocation/i,             why: 'treasury and reward-pool legs are published in §13.3' },
+        { re: /no community airdrop/i,               why: 'the Counterparty/Dogeparty holder airdrop is published in §13.3' },
+        { re: /no treasury or market allocation/i,   why: 'the treasury leg is published in §13.3' }
     ];
 
     for (const { re, why } of retired) {

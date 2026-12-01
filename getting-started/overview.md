@@ -51,7 +51,7 @@ The gas token, **XCHAIN**, is conservative by design:
 - **Rewards are paid, not minted**: validator rewards come from a pre-funded pool.
 - **Demand** comes from fee payment and staking lockup.
 
-The genesis distribution honors the communities that pioneered Bitcoin-native tokens: a snapshot reserving tick-name ownership for prior holders, plus a 30% airdrop to those same Counterparty and Dogeparty holders. The rest of the cap is 25% open mint, 20% treasury, 10% market and liquidity, 9.7% independent validators and 5.3% pre-funded validator reward pool, with **0% to the team**. No ICO, no pre-mint, no insider faucet; the open-mint leg is first-come at 1,000 XCHAIN per mint, capped at 1,000 XCHAIN per address, with no closing date. Full figures and the snapshot pins are in the [white paper](../whitepaper.md#133-genesis-and-fair-launch).
+The launch distribution honors the communities that pioneered Bitcoin-native tokens: genesis reserves tick-name ownership for prior holders, while GAS multi-sends a 50,000,000 XCHAIN airdrop to XCP and XDP holders. The remaining allocation is up to 30,000,000 through a 60-day public mint, 15,000,000 to the treasury, and 5,000,000 to the validator reward pool, with **0 to the team**. No ICO, no pre-mint, no insider faucet; each address can mint 1,000 XCHAIN during the window. Final supply depends on mint participation and lands between 70,000,000 and the 100,000,000 cap. Full figures and the snapshot pins are in the [white paper](../whitepaper.md#133-genesis-and-fair-launch).
 
 XChain is open source (AGPL-3.0) with a commercial license available for proprietary use.
 
