@@ -2527,9 +2527,13 @@ const ANCHOR_ATTEST_BARRIER_ACTIVATION = Object.freeze({
 const MAINNET_LAUNCH_ACTIVATION = Object.freeze({ mainnet: 1798761600, testnet: 9999999999, regtest: 0 });
 
 // PRELAUNCH_SEED_SOURCES: the source addresses admitted on a mainnet coin before the launch gate
-// opens, keyed "<COIN>:mainnet". Empty, as the indexer registry row is, until a release pins the
-// seed sources after the key ceremony and adds a key per coin.
-const PRELAUNCH_SEED_SOURCES = Object.freeze({});
+// opens, keyed "<COIN>:mainnet". Bitcoin pins the GAS genesis issuer; Litecoin and Dogecoin stay
+// empty until their seed sources are known and pinned after the key ceremony.
+const PRELAUNCH_SEED_SOURCES = Object.freeze({
+    'BTC:mainnet': Object.freeze(['1XChain3M4uRwcHqt4XuhVBUQ8cL4qQsA']),
+    'LTC:mainnet': Object.freeze([]),
+    'DOGE:mainnet': Object.freeze([]),
+});
 
 module.exports = {
     MAX_ACTION_DATA_LENGTH,
