@@ -31,8 +31,10 @@
  *   3. The snapshot pins named in §13.3 equal the genesis pins in the runbook.
  *   4. The open-mint terms (per-mint quantity, per-address cap and 60-day
  *      block window) appear in both places and agree.
- *   5. The Gate 5 prelaunch stages remain in their required order.
- *   6. The retired placeholder, and the absolutes that only held while it
+ *   5. The operator-issued 70,000,000 XCHAIN prelaunch allocation is explicit
+ *      in the white paper, overview and Gate 5 runbook.
+ *   6. The Gate 5 prelaunch stages remain in their required order.
+ *   7. The retired placeholder, and the absolutes that only held while it
  *      stood, appear nowhere in the published set.
  *
  * Nothing here is typed as an expected constant except the two identities the
@@ -50,6 +52,7 @@ const path = require('node:path');
 const DOC_ROOT   = path.join(__dirname, '..');
 const WHITEPAPER = path.join(DOC_ROOT, 'whitepaper.md');
 const RUNBOOK    = path.join(DOC_ROOT, 'operations', 'xchain-genesis.md');
+const OVERVIEW   = path.join(DOC_ROOT, 'getting-started', 'overview.md');
 
 const read = (p) => fs.readFileSync(p, 'utf8');
 // Line wrapping is an authoring artifact: "BTC mainnet block\n950,000" and
@@ -80,6 +83,7 @@ function markdownFiles(dir, out = []) {
 
 const whitepaper = read(WHITEPAPER);
 const runbook    = read(RUNBOOK);
+const overview   = read(OVERVIEW);
 const genesis    = section(whitepaper, '### 13.3 Genesis and fair launch');
 
 // The allocation table: | name | XCHAIN | share | notes |. Header and the
@@ -177,6 +181,28 @@ describe('§13.3 agrees with the genesis runbook', () => {
             'the runbook states the projected window duration');
     });
 
+    test('the operator-issued prelaunch allocation is explicit', () => {
+        const issuedBeforeLaunch = /(?:Before launch, GAS issues 70,000,000 XCHAIN|GAS issues 70,000,000 XCHAIN before launch)/;
+        assert.match(flat(genesis), issuedBeforeLaunch,
+            '§13.3 must state that GAS issues 70,000,000 XCHAIN before launch');
+        assert.match(flat(overview), issuedBeforeLaunch,
+            'the overview must state that GAS issues 70,000,000 XCHAIN before launch');
+
+        const gate = flat(section(runbook, '## Gate 5: Prelaunch sequence'));
+        assert.match(gate,
+            /GAS issues 50,000,000 XCHAIN[^.]*15,000,000[^.]*5,000,000/,
+            'Gate 5 must state every operator-issued prelaunch allocation leg');
+
+        for (const [label, prose] of [
+            ['whitepaper.md', whitepaper],
+            ['getting-started/overview.md', overview],
+            ['operations/xchain-genesis.md', runbook]
+        ]) {
+            assert.doesNotMatch(prose, /\b(?:no|zero) pre-mint\b/i,
+                `${label} uses a broad pre-mint denial despite the operator-issued allocation`);
+        }
+    });
+
     test('the Gate 5 stages stay in operational order', () => {
         const gate = section(runbook, '## Gate 5: Prelaunch sequence');
         const stages = [
@@ -200,8 +226,8 @@ describe('§13.3 agrees with the genesis runbook', () => {
 
 describe('the published set carries no superseded absolutes', () => {
 
-    // Each phrase was accurate only while §13.3 deferred the figures. With a
-    // The holder airdrop and treasury and reward-pool legs are published; any
+    // Each phrase was accurate only while §13.3 deferred the figures. With the
+    // holder airdrop and treasury and reward-pool legs published, any
     // page still carrying one contradicts the token page next to it.
     const retired = [
         { re: /announced separately/i,               why: 'the genesis-figures deferral is retired' },

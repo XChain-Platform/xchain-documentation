@@ -13,7 +13,7 @@ validator **reward pool**. XCHAIN exists on the **BTC chain only**.
 
 ## Monetary model (why)
 
-- **Genesis cap, no pre-mint.** XCHAIN starts with a `MAX_SUPPLY` of 100,000,000 (8
+- **Genesis cap, zero-supply bootstrap.** XCHAIN starts with a `MAX_SUPPLY` of 100,000,000 (8
   decimals), and the genesis `ISSUE` carries no `MINT_SUPPLY`, so supply starts at zero. Genesis
   sets none of `LOCK_MAX_SUPPLY`, `LOCK_MINT_SUPPLY`, or `LOCK_MINT`. Until those locks are set,
   the cap is editable, owner issuance remains open, and burns can reopen public-mint headroom.
@@ -41,7 +41,7 @@ genesis action:
 | `TICK` | `XCHAIN` | The reserved gas tick |
 | `MAX_SUPPLY` | `100000000` | Current ceiling; not locked at genesis |
 | `DECIMALS` | `8` | Editable only while current `SUPPLY` is `0` |
-| `MINT_SUPPLY` | empty | **No pre-mint**; supply starts at 0 |
+| `MINT_SUPPLY` | empty | The genesis supply starts at 0 |
 | owner | GAS address | Only GAS can re-`ISSUE` (tune caps / open the window) |
 | `MINT_START_BLOCK` | `999999999` | Far-future sentinel: the token exists but is un-mintable until the operator lowers this |
 
