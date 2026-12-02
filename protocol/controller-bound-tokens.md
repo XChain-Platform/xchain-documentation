@@ -763,7 +763,7 @@ deposited before the flag day is still gated, and a denial leaves that balance i
 Because a guard's decision and side effects are consensus-relevant, the VM engine and the
 indexer must deploy **atomically** across the fleet: every validator must run the same guard
 code at the same height, or they would disagree on whether an action settled. Until a token or
-account actually binds a controller, the feature is inert on mainnet: uncontrolled tokens take
+account actually binds a controller, the feature is live from genesis on mainnet, but uncontrolled tokens take
 the zero-overhead NULL path.
 
 For the current protocol activation heights, see [Protocol Activation](./protocol-activation.md).

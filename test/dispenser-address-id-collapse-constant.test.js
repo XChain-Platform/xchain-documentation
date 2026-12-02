@@ -9,20 +9,22 @@ const path = require('node:path');
 const { test } = require('node:test');
 
 const CONSTANTS = require('../protocol/constants.js');
-const { assertMainnetUnarmedTestnetArmable } = require('./helpers/block_time_gate_map.js');
 const FLAG_DAYS = fs.readFileSync(path.resolve(__dirname, '../protocol/flag-days.md'), 'utf8');
 
 function assertCanonicalMap(map) {
-    assertMainnetUnarmedTestnetArmable(map);
+    assert.deepEqual(Object.keys(map).sort(), ['mainnet', 'regtest', 'testnet']);
+    assert.equal(map.mainnet, 0);
+    assert.equal(map.regtest, 0);
+    assert.ok(Number.isInteger(map.testnet) && map.testnet >= 1000000000 && map.testnet < 9999999999);
 }
 
-test('the address-id collapse gate is the canonical testnet-armable block-time map', () => {
+test('the address-id collapse gate is the canonical mainnet-active block-time map', () => {
     assertCanonicalMap(CONSTANTS.DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION);
 });
 
 test('the map guard permits only a testnet block-time activation', () => {
     const map = CONSTANTS.DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION;
-    assert.throws(() => assertCanonicalMap({ ...map, mainnet: 1700000000 }));
+    assert.throws(() => assertCanonicalMap({ ...map, mainnet: 1 }));
     assert.throws(() => assertCanonicalMap({ ...map, regtest: 1 }));
     assert.throws(() => assertCanonicalMap({ ...map, testnet: 800000 }));
     assert.doesNotThrow(() => assertCanonicalMap({ ...map, testnet: 1700000000 }));

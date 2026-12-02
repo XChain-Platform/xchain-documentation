@@ -58,7 +58,7 @@ Format-specific behavior can have its own gate even when the ACTION name is alre
 Version `4` uses the height-keyed `bet_feed_list_edit_activation.BET_FEED_LIST_EDIT_ACTIVATION` row:
 at or above the configured height, the creator of an open feed may edit its allow and block list
 references; below it, Version `4` is invalid. The row is
-armed on every testnet chain at that chain's own height, unarmed on mainnet, and active on regtest
+armed on every testnet chain at that chain's own height, live from genesis on mainnet, and active on regtest
 from genesis. It must be armed through the normal flag-day process before the format is accepted on
 mainnet.
 
@@ -101,9 +101,9 @@ re-runs an action handler, a deploy validator, or the VM.
 | Service | Carries |
 |---|---|
 | `xchain-indexer` | `protocol_changes.js` (contract-era gates) + the state-commitment and validator-era activation modules |
-| `xchain-vm` | the seven contract-era VM gate constants (async ban, binary-alloc metering, deploy-linter hardening, state-key NUL-reject, state-key type normalization, metering eval-order fix, call-spread metering) plus the own-date `REST_PATTERN_METER_GATE_BLOCK_TIME` (destructuring rest-pattern metering and the deploy rejection of rest positions the meter cannot reach; it does not ride the contract-era instant, its value is on [Flag-Day Values](./flag-days.md), and its indexer twin is `REST_PATTERN_METER`) plus the own-date `TOSTRING_SIZE_METER_GATE_BLOCK_TIME` (the toString size meter module in `index/tostring_size_meter.js`, whose rule is `index/armed_harness/tostring_size_meter.js`; while active, the metered URI, escape, `parseInt` and `parseFloat` globals convert a non-string argument once and charge the converted length, and `padStart` and `padEnd` coerce their length before charging; it sits at the unarmed sentinel on mainnet, testnet runs it from the v0.25.0 shared instant and regtest from genesis, and its indexer twin is `TOSTRING_SIZE_METER`) plus `JSON_STRINGIFY_HOOK_GATE_BLOCK_TIME` (hook-aware depth guarding for values transformed by `JSON.stringify`; it keys on its own flag day, arms testnet at its own instant and stays inert on mainnet until the operator arms it, its status is on [Flag-Day Values](./flag-days.md), and its indexer twin is `JSON_STRINGIFY_HOOK`) plus five constant-less contract-era riders that key on the binary-alloc instant instead of minting a constant ([Cohort A riders that mint no constant](#cohort-a-riders-that-mint-no-constant)) plus fourteen per-coin height-keyed maps: `PKG3_SANDBOX_ACTIVATION` (the armed runtime half of VM deploy-lint Pkg 3, [below](#additional-armed-gates-service-carried)), the genesis-armed `EXEC_LINT_ACTIVATION` and `LINT_GLOBAL_ALIAS_ACTIVATION`, `LINT_BANNED_WITH_ACTIVATION` (the deploy linter's `with`-statement ban, which the indexer's DEPLOY lint resolves through its `vm_lint_banned_with_heights` registry row; armed on testnet at each chain's own height, unarmed on mainnet until an operator arms it; regtest runs it from genesis), the mainnet-unarmed `LINT_OPTIONAL_CHAIN_ACTIVATION` ([VM gates](#vm-gates-service-carried)), `BIGINT_SURFACE_STRIP_ACTIVATION` in `index/bigint_surface_strip_heights.js` (armed on testnet at each chain's own height, unarmed on mainnet until an operator arms it; regtest runs it from genesis), `LINT_DESTRUCTURE_ACTIVATION` in `index/lint_destructure_heights.js` (the deploy linter's destructuring checks, which the indexer's DEPLOY lint resolves through its `vm_lint_destructure_heights` registry row; armed on testnet at each chain's own height, unarmed on mainnet until an operator arms it; regtest runs it from genesis), and seven maps that are null on every mainnet chain until an operator arms them, armed on testnet at each chain's own height, with regtest running each from genesis and each twinned by the indexer registry row named after it: `LINT_SYNTAX_DEPTH_ACTIVATION` in `index/lint_syntax_depth_heights.js` (deploy and execute-time lint refuse a source nested past the fixed syntactic depth before any recursive pass runs; twin `vm_lint_syntax_depth_heights`), `GAS_CEILING_EXHAUSTED_ACTIVATION` in `index/gas_ceiling_exhausted_heights.js` (a run whose gas tracker crossed its ceiling settles as out of resource with gasUsed at the ceiling, whichever path it reached the host by; twin `gas_ceiling_exhausted_heights`), `RESOURCE_FAULT_SIGNAL_ACTIVATION` in `index/resource_fault_signal_heights.js` (out_of_stack requires a trip report from the in-isolate depth guards rather than a thrown value a contract can construct, and a memory-limit disposal settles as out_of_memory instead of timeout; twin `resource_fault_signal_heights`), `HOST_ERROR_STACK_STRIP_ACTIVATION` in `index/host_error_stack_strip_heights.js` (an error thrown on the host side reaches the contract with an empty stack instead of harness frame text; twin `host_error_stack_strip_heights`), `JSON_STRINGIFY_REENTRY_ACTIVATION` in `index/json_stringify_reentry_heights.js` (a nested `JSON.stringify` on the value-hook path returns its own result instead of overwriting the outer call's; twin `json_stringify_reentry_heights`), `HOST_FAULT_HALT_ACTIVATION` in `index/host_fault_halt_heights.js` (a wrapper compile or setup fault halts the host instead of settling as a contract error; it is null on every mainnet chain and armed on testnet at each chain's own height, later than the other six, regtest runs it from genesis, and its indexer twin is the `host_fault_halt_heights` registry row) and `NATIVE_STACK_TERMINAL_ACTIVATION` in `index/native_stack/activation.js` (a native stack overflow becomes the same terminal out_of_stack the depth counter raises, and frames and pushed argument lists count against the depth budget; twin `native_stack_terminal_heights`) plus ten network-keyed block-time maps, all unarmed on mainnet: `ACCESSOR_OWN_KEY_ACTIVATION` in `readonly-accessors.js` (a readonly snapshot lookup resolves only own keys, so an inherited name such as `constructor` reads as absent; testnet and regtest run it from genesis, and its indexer twin is `READONLY_ACCESSOR_OWN_KEY`), `GAS_CEILING_SUCCESS_ACTIVATION` in `gas.js` (a run that reached the host as a success although a charge crossed the gas ceiling inside the isolate fails instead; it is a static on `GasTracker`, not a module export; it is armed on testnet at its own instant and unarmed on mainnet, regtest runs it from genesis, and its indexer twin is `GAS_CEILING_SUCCESS`), `ITER_SET_METER_ACTIVATION` in `index/runtime/activations.js` (meters iterator helpers, String well-formedness and the Set algebra family, and while active also turns on call-spread metering; testnet runs it from its own instant and regtest from genesis, and its indexer twin is `ITER_SET_METER`), `STATE_KEY_STORABLE_ACTIVATION` in `index/runtime/activations.js` (while active, `state.set()` refuses keys longer than 256 UTF-16 units or containing a code point above U+FFFF so every accepted key fits the indexer's `contract_state.state_key` column; testnet runs it from its own instant and regtest from genesis, and its indexer twin is `STATE_KEY_STORABLE`), `LINT_REGEX_GROUP_DEPTH_ACTIVATION` in `index/runtime/lint_gates/regex_group_depth.js` (re-exported by `index/runtime/activations.js`; while active, the deploy linter and the execute-time lint refuse a regex literal whose groups nest more than 64 deep, before acorn validates its body by recursion; testnet runs it from its own instant and regtest from genesis, and its indexer twin is `LINT_REGEX_GROUP_DEPTH`), `APPLY_LENGTH_METER_ACTIVATION` in `index/apply_length_meter.js` (charges long-argument `Function.prototype.apply` by argument count and `ArrayBuffer` `resize`, `transfer` and `transferToFixedLength` by their new byte length; testnet runs it from its own instant and regtest from genesis, and its indexer twin is `APPLY_LENGTH_METER`), `HOST_CALL_BOUNDS_ACTIVATION` in `index/host_call_bounds.js` (an emission refused at the cap is not billed, a value that contains itself throws a catchable TypeError instead of faulting out_of_stack, and a host-call argument holds the same nesting a plain `JSON.stringify` of it does; testnet runs it from the v0.24.0 shared instant and regtest from genesis, and its indexer twin is `HOST_CALL_BOUNDS`), `STRING_RECEIVER_METER_ACTIVATION` in `index/string_receiver_meter.js` (meters the String receiver length; testnet runs it from the v0.25.0 shared instant and regtest from genesis, and its indexer twin is `STRING_RECEIVER_METER`), `STRING_RESULT_METER_ACTIVATION` in `index/string_result_meter.js` (meters String HTML and `String.raw` results; testnet runs it from the v0.25.0 shared instant and regtest from genesis, and its indexer twin is `STRING_RESULT_METER`) and `PER_ELEMENT_METER_ACTIVATION` in `index/per_element_meter.js` (charges iterator-helper callbacks and yields, Set algebra over a non-Set argument, `String.raw` segments and object spread and rest per element; testnet runs it from the v0.24.0 shared instant and regtest from genesis, and its indexer twin is `PER_ELEMENT_METER`) |
+| `xchain-vm` | the seven contract-era VM gate constants (async ban, binary-alloc metering, deploy-linter hardening, state-key NUL-reject, state-key type normalization, metering eval-order fix, call-spread metering) plus the own-date `REST_PATTERN_METER_GATE_BLOCK_TIME` (destructuring rest-pattern metering and the deploy rejection of rest positions the meter cannot reach; it does not ride the contract-era instant, its value is on [Flag-Day Values](./flag-days.md), and its indexer twin is `REST_PATTERN_METER`) plus the own-date `TOSTRING_SIZE_METER_GATE_BLOCK_TIME` (the toString size meter module in `index/tostring_size_meter.js`, whose rule is `index/armed_harness/tostring_size_meter.js`; while active, the metered URI, escape, `parseInt` and `parseFloat` globals convert a non-string argument once and charge the converted length, and `padStart` and `padEnd` coerce their length before charging; it is live from genesis on mainnet, testnet runs it from the v0.25.0 shared instant and regtest from genesis, and its indexer twin is `TOSTRING_SIZE_METER`) plus `JSON_STRINGIFY_HOOK_GATE_BLOCK_TIME` (hook-aware depth guarding for values transformed by `JSON.stringify`; it keys on its own flag day, arms testnet at its own instant and is live from genesis on mainnet, its status is on [Flag-Day Values](./flag-days.md), and its indexer twin is `JSON_STRINGIFY_HOOK`) plus five constant-less contract-era riders that key on the binary-alloc instant instead of minting a constant ([Cohort A riders that mint no constant](#cohort-a-riders-that-mint-no-constant)) plus fourteen per-coin height-keyed maps: `PKG3_SANDBOX_ACTIVATION` (the armed runtime half of VM deploy-lint Pkg 3, [below](#additional-armed-gates-service-carried)), the genesis-armed `EXEC_LINT_ACTIVATION` and `LINT_GLOBAL_ALIAS_ACTIVATION`, `LINT_BANNED_WITH_ACTIVATION` (the deploy linter's `with`-statement ban, which the indexer's DEPLOY lint resolves through its `vm_lint_banned_with_heights` registry row; armed on testnet at each chain's own height, live from genesis on mainnet; regtest runs it from genesis), the mainnet-genesis-active `LINT_OPTIONAL_CHAIN_ACTIVATION` ([VM gates](#vm-gates-service-carried)), `BIGINT_SURFACE_STRIP_ACTIVATION` in `index/bigint_surface_strip_heights.js` (armed on testnet at each chain's own height, live from genesis on mainnet; regtest runs it from genesis), `LINT_DESTRUCTURE_ACTIVATION` in `index/lint_destructure_heights.js` (the deploy linter's destructuring checks, which the indexer's DEPLOY lint resolves through its `vm_lint_destructure_heights` registry row; armed on testnet at each chain's own height, live from genesis on mainnet; regtest runs it from genesis), and seven maps that are live from genesis on every mainnet chain, armed on testnet at each chain's own height, with regtest running each from genesis and each twinned by the indexer registry row named after it: `LINT_SYNTAX_DEPTH_ACTIVATION` in `index/lint_syntax_depth_heights.js` (deploy and execute-time lint refuse a source nested past the fixed syntactic depth before any recursive pass runs; twin `vm_lint_syntax_depth_heights`), `GAS_CEILING_EXHAUSTED_ACTIVATION` in `index/gas_ceiling_exhausted_heights.js` (a run whose gas tracker crossed its ceiling settles as out of resource with gasUsed at the ceiling, whichever path it reached the host by; twin `gas_ceiling_exhausted_heights`), `RESOURCE_FAULT_SIGNAL_ACTIVATION` in `index/resource_fault_signal_heights.js` (out_of_stack requires a trip report from the in-isolate depth guards rather than a thrown value a contract can construct, and a memory-limit disposal settles as out_of_memory instead of timeout; twin `resource_fault_signal_heights`), `HOST_ERROR_STACK_STRIP_ACTIVATION` in `index/host_error_stack_strip_heights.js` (an error thrown on the host side reaches the contract with an empty stack instead of harness frame text; twin `host_error_stack_strip_heights`), `JSON_STRINGIFY_REENTRY_ACTIVATION` in `index/json_stringify_reentry_heights.js` (a nested `JSON.stringify` on the value-hook path returns its own result instead of overwriting the outer call's; twin `json_stringify_reentry_heights`), `HOST_FAULT_HALT_ACTIVATION` in `index/host_fault_halt_heights.js` (a wrapper compile or setup fault halts the host instead of settling as a contract error; it is live from genesis on every mainnet chain and armed on testnet at each chain's own height, later than the other six, regtest runs it from genesis, and its indexer twin is the `host_fault_halt_heights` registry row) and `NATIVE_STACK_TERMINAL_ACTIVATION` in `index/native_stack/activation.js` (a native stack overflow becomes the same terminal out_of_stack the depth counter raises, and frames and pushed argument lists count against the depth budget; twin `native_stack_terminal_heights`) plus ten network-keyed block-time maps, all live from genesis on mainnet: `ACCESSOR_OWN_KEY_ACTIVATION` in `readonly-accessors.js` (a readonly snapshot lookup resolves only own keys, so an inherited name such as `constructor` reads as absent; testnet and regtest run it from genesis, and its indexer twin is `READONLY_ACCESSOR_OWN_KEY`), `GAS_CEILING_SUCCESS_ACTIVATION` in `gas.js` (a run that reached the host as a success although a charge crossed the gas ceiling inside the isolate fails instead; it is a static on `GasTracker`, not a module export; it is armed on testnet at its own instant and live from genesis on mainnet, regtest runs it from genesis, and its indexer twin is `GAS_CEILING_SUCCESS`), `ITER_SET_METER_ACTIVATION` in `index/runtime/activations.js` (meters iterator helpers, String well-formedness and the Set algebra family, and while active also turns on call-spread metering; testnet runs it from its own instant and regtest from genesis, and its indexer twin is `ITER_SET_METER`), `STATE_KEY_STORABLE_ACTIVATION` in `index/runtime/activations.js` (while active, `state.set()` refuses keys longer than 256 UTF-16 units or containing a code point above U+FFFF so every accepted key fits the indexer's `contract_state.state_key` column; testnet runs it from its own instant and regtest from genesis, and its indexer twin is `STATE_KEY_STORABLE`), `LINT_REGEX_GROUP_DEPTH_ACTIVATION` in `index/runtime/lint_gates/regex_group_depth.js` (re-exported by `index/runtime/activations.js`; while active, the deploy linter and the execute-time lint refuse a regex literal whose groups nest more than 64 deep, before acorn validates its body by recursion; testnet runs it from its own instant and regtest from genesis, and its indexer twin is `LINT_REGEX_GROUP_DEPTH`), `APPLY_LENGTH_METER_ACTIVATION` in `index/apply_length_meter.js` (charges long-argument `Function.prototype.apply` by argument count and `ArrayBuffer` `resize`, `transfer` and `transferToFixedLength` by their new byte length; testnet runs it from its own instant and regtest from genesis, and its indexer twin is `APPLY_LENGTH_METER`), `HOST_CALL_BOUNDS_ACTIVATION` in `index/host_call_bounds.js` (an emission refused at the cap is not billed, a value that contains itself throws a catchable TypeError instead of faulting out_of_stack, and a host-call argument holds the same nesting a plain `JSON.stringify` of it does; testnet runs it from the v0.24.0 shared instant and regtest from genesis, and its indexer twin is `HOST_CALL_BOUNDS`), `STRING_RECEIVER_METER_ACTIVATION` in `index/string_receiver_meter.js` (meters the String receiver length; testnet runs it from the v0.25.0 shared instant and regtest from genesis, and its indexer twin is `STRING_RECEIVER_METER`), `STRING_RESULT_METER_ACTIVATION` in `index/string_result_meter.js` (meters String HTML and `String.raw` results; testnet runs it from the v0.25.0 shared instant and regtest from genesis, and its indexer twin is `STRING_RESULT_METER`) and `PER_ELEMENT_METER_ACTIVATION` in `index/per_element_meter.js` (charges iterator-helper callbacks and yields, Set algebra over a non-Set argument, `String.raw` segments and object spread and rest per element; testnet runs it from the v0.24.0 shared instant and regtest from genesis, and its indexer twin is `PER_ELEMENT_METER`) |
 | `xchain-hub` | the nine validator-era gate modules it consumes (checkpoint, equivocation header, stake-weighted quorum, anchor reward, archive reward, cross-chain royalty canonical, retraction signing, attestation relay, price signature tally). The tenth Cohort B gate, attestation admission, is indexer-only |
-| `xchain-decoder` | the thirteen activation maps evaluated in the decoder's own parse path, ten keyed on block time and three on per-chain local height; [Decoder-carried gates](#decoder-carried-gates) lists each map and the decoder module that carries it |
+| `xchain-decoder` | the six activation maps consumed in the decoder's own parse path: `ORACLE_FEE_OUTPUT_ACTIVATION`, `ORACLE_FEE_SET_CAPTURE_ACTIVATION`, `DISPENSER_EXPIRY_REALIGN_ACTIVATION` and `BATCH_SUBCOMMAND_OUTPUT_CAPTURE_ACTIVATION` (block-time-keyed) plus `ENVELOPE_RECOGNITION_ACTIVATION` and `ENVELOPE_CARRIER_RECOGNITION_ACTIVATION` (per-chain local height) |
 | `xchain-sync`, `xchain-explorer`, `xchain-sdk` | the subset each needs to verify or display |
 
 Because the values are byte-identical everywhere, a heterogeneous fleet and any from-genesis replay
@@ -174,16 +174,15 @@ shorthand for "a BTC height per rule, in two batches" rather than a single share
 whole cohort.
 
 The cohort is its **armed** rules. `constants.js` also carries validator-era maps that sit outside
-it. Four of them are **armed at genesis** (`0`) on mainnet under the
+it. Five of them are **armed at genesis** (`0`) on mainnet under the
 [mainnet genesis arm](#the-mainnet-genesis-arm): `SNAPSHOT_BURIAL_ACTIVATION`,
 `ANCHOR_REWARD_DERIVE_ACTIVATION`, `ROLLCALL_ACTIVATION` (keyed on the BTC
-`EPOCH_HEIGHT` a ROLLCALL carries) and `ATTEST_RESPONSIBLE_WIDENING_ACTIVATION`. Arming them at `0`
+`EPOCH_HEIGHT` a ROLLCALL carries), `ATTEST_RESPONSIBLE_WIDENING_ACTIVATION`, and
+`ATTEST_RESPONSE_MIRROR_ACTIVATION`. Arming them at `0`
 was state-neutral on the indexed mainnet history, which holds no validator, roll call or
 attestation, so none of them needed a mainnet flag day; they are still not counted in the cohort
-table above. `ATTEST_RESPONSE_MIRROR_ACTIVATION` is the one of the five that still holds `null` on
-mainnet, which is the encoding of "never" and the fail-closed default until an operator ratifies a
-height; the 2026-09-09 ruling holds it back until its quorum defect is closed. It was also the one
-of them unarmed on **testnet**; it was ratified there at block 151324 in the v0.15.0 train, so
+table above. `ATTEST_RESPONSE_MIRROR_ACTIVATION` was the one of them unarmed on **testnet**; it was
+ratified there at block 151324 in the v0.15.0 train, so
 testnet exercises the hub response-mirror path alongside regtest from that height on.
 The enumeration is the **height-keyed validator-era** maps
 specifically: the block-time [decoder-carried gates](#decoder-carried-gates) also read `null` as
@@ -202,27 +201,25 @@ with no arming ruling, and the 2026-10-09 ruling accepts it as live with the val
 restarted wire set is active on mainnet. Stragglers **fork**.
 
 `ARCHIVE_MATCH_COUNT_ACTIVATION` gates validation that an archive head's `MATCH_COUNT` equals its
-archive member count. It remains inert on mainnet until the operator arms it. Testnet is armed per
+archive member count. It is live from genesis on mainnet. Testnet is armed per
 chain through the map's `BTC:testnet`, `LTC:testnet` and `DOGE:testnet` heights in
 [`constants.js`](./constants.js), and regtest is genesis-active. The map is indexed on
-[Flag-Day Values](./flag-days.md#canonical-activation-maps) without presenting the mainnet sentinel
-as an activation instant.
+[Flag-Day Values](./flag-days.md#canonical-activation-maps).
 
 `ANCHOR_BUNDLE_ORDER_ACTIVATION` gates validation that ANCHOR bundle CHAIN sections and PUBKEY pairs
-are in ascending byte order. It remains inert on mainnet until the operator arms it. Testnet is
+are in ascending byte order. It is live from genesis on mainnet. Testnet is
 armed per chain through the map's `BTC:testnet`, `LTC:testnet` and `DOGE:testnet` heights in
 [`constants.js`](./constants.js), and regtest is genesis-active. The map is indexed on
-[Flag-Day Values](./flag-days.md#canonical-activation-maps) without presenting the mainnet sentinel
-as an activation instant.
+[Flag-Day Values](./flag-days.md#canonical-activation-maps).
 
 `PRICE_V1_CANONICAL_ACTIVATION` gates the [PRICE](./actions/price.md) v1 canonical form: a `VALUE`
 and `FEE` with no leading zero and within the length caps `PRICE_V1_VALUE_MAX_LENGTH` and
-`PRICE_V1_FEE_MAX_LENGTH`, keyed on the action's own block time. It remains inert on mainnet until
-the operator arms it, is armed on BTC, LTC and DOGE testnet at an instant of its own, and regtest
+`PRICE_V1_FEE_MAX_LENGTH`, keyed on the action's own block time. It is live from genesis on mainnet,
+is armed on BTC, LTC and DOGE testnet at an instant of its own, and regtest
 is genesis-active. That testnet instant is in the registry row
 `price_scale_activation.PRICE_V1_CANONICAL_ACTIVATION`
 (`xchain-indexer/src/protocol_changes/shared_rows_2.js`). [Flag-Day Values](./flag-days.md) lists its
-testnet instant among the testnet arms and adds the gate to the mainnet table once mainnet is armed.
+testnet instant among the testnet arms.
 
 `ANCHOR_FOLD_ACTIVATION` gates [ANCHOR](./actions/anchor.md) version 3, the folded bundle that
 carries every checkpointed chain section plus at most one archive section in one transaction. It
@@ -230,8 +227,8 @@ is keyed on the anchor's own DOGE mined height like `ANCHOR_ACTIVATION` and alwa
 it. Below the gate, version 3 is `invalid: VERSION (unknown)`; at or above it, versions 0, 1 and 2
 stay valid. The fold changes the publishing shape, but `anchor_archive` minting stops only when
 `ANCHOR_ARCHIVE_FOLD_TERM_ACTIVATION` and `ANCHOR_FOLD_ACTIVATION` are both active. If either gate
-is inactive, v1 archive rewards retain their pre-fold behavior. The fold gate uses the house
-UNARMED sentinel on mainnet. Testnet is armed per chain through the map's `BTC:testnet`,
+is inactive, v1 archive rewards retain their pre-fold behavior. The fold gate is live from genesis
+on mainnet. Testnet is armed per chain through the map's `BTC:testnet`,
 `LTC:testnet` and `DOGE:testnet` heights in [`constants.js`](./constants.js). Its regtest entry is
 null by default, and `XC_ANCHOR_FOLD_REGTEST_ACTIVATION` arms it for a private regtest venue.
 
@@ -243,7 +240,7 @@ the same regtest variable arms both gates at the same height.
 `ATTEST_BATCH_HEAD_STATE_HASH_ACTIVATION` gates the state-hash class for the batch-completion stamp
 on a surviving version 5 attestation head. At or above it, a version 6 continuation that completes
 with a reassembly or quorum failure changes the state hash through the stamped head, so a follower
-that drops the stamp halts on the mismatch. Mainnet stays unarmed until a release arms it there.
+that drops the stamp halts on the mismatch. The gate is live from genesis on mainnet.
 Testnet is armed at each chain's own height (`BTC:testnet` 156230, `LTC:testnet` 4912984,
 `DOGE:testnet` 67989993), and regtest is genesis-active.
 
@@ -252,11 +249,11 @@ Testnet is armed at each chain's own height (`BTC:testnet` 156230, `LTC:testnet`
 own block height. At or above it, a bridged copy whose origin issuer detached its allow or block
 list gets that list detached too; below it, the copy's list stays attached. It is armed on testnet
 at each chain's own height (`BTC:testnet` 155001, `LTC:testnet` 4906040, `DOGE:testnet`
-67962387), stays unarmed on mainnet until the operator arms it, and regtest is genesis-active.
+67962387), is live from genesis on mainnet, and regtest is genesis-active.
 
 `BET_FEED_LIST_EDIT_ACTIVATION` is the per-chain height gate reserved for edits to an open BET
 feed's allow-list and block-list references. It is armed on testnet at each chain's own height and
-stays unarmed on mainnet until a release arms it there, while
+is live from genesis on mainnet, while
 regtest exercises the gated path from genesis.
 
 `EXECUTE_NATIVE_METERED_GAS_ACTIVATION` is an indexer-only per-chain height gate for native-paid
@@ -308,7 +305,7 @@ BTC-height-keyed (Cohort B) gates genesis-active as well, with exceptions in eve
   - `PRICE_ZERO_VALIDITY_ACTIVATION`, which bounds an on-chain PRICE to the range the hub accepts.
 - **Thirteen more time-keyed rules are not genesis-active on testnet either**: they were registered
   after the public testnet launch, and the v0.23.0 release cut armed all of them on testnet together
-  at one shared instant of their own, while mainnet keeps them unarmed until an operator arms it
+  at one shared instant of their own, while mainnet runs them from genesis
   (the instant and status are on [Flag-Day Values](./flag-days.md)):
   - `DISPENSER_REFILL`, which makes a dispenser refill that adds escrow consult the token's trade
     controller.
@@ -338,7 +335,7 @@ BTC-height-keyed (Cohort B) gates genesis-active as well, with exceptions in eve
     on its origin chain after the request's deadline.
 - **Six more time-keyed rules are not genesis-active on testnet either**: they were registered
   after the v0.23.0 cut, and the v0.24.0 release cut armed all of them on testnet together at one
-  later shared instant of their own, while mainnet keeps them unarmed until an operator arms it
+  later shared instant of their own, while mainnet runs them from genesis
   (the instant and status are on [Flag-Day Values](./flag-days.md)):
   - `EMISSION_DEPTH_EXECUTE_ONLY`, which stamps the incremented call depth only on an EXECUTE
     emission, so other emissions keep the emitter's depth.
@@ -354,13 +351,13 @@ BTC-height-keyed (Cohort B) gates genesis-active as well, with exceptions in eve
     array its injector built.
 - **One more time-keyed rule arms testnet at an instant of its own**: the v0.24.0 release cut first
   armed it with the six rules above, but its instant later moved past the recorded testnet history
-  it protects, so it does not share their instant; mainnet keeps it unarmed until an operator arms
+  it protects, so it does not share their instant; mainnet runs it from genesis
   it (the instant and status are on [Flag-Day Values](./flag-days.md)):
   - `LEGACY_ANCHOR_REWARD_PIN`, which stops the anchor reward mint from minting a pinned legacy
     reward tuple again.
 - **Three more time-keyed rules are not genesis-active on testnet either**: they were registered
   after the v0.24.0 cut, and the v0.25.0 release cut armed all of them on testnet together at one
-  later shared instant of their own, while mainnet keeps them unarmed until an operator arms it
+  later shared instant of their own, while mainnet runs them from genesis
   (the instant and status are on [Flag-Day Values](./flag-days.md)):
   - `STRING_RECEIVER_METER`, the indexer twin of the VM's `STRING_RECEIVER_METER_ACTIVATION`,
     which meters the String receiver length.
@@ -375,37 +372,37 @@ BTC-height-keyed (Cohort B) gates genesis-active as well, with exceptions in eve
   - `ISSUE_CARET_TICK_NO_CREATE`, which refuses token creation through a caret `^<id>` TICK that
     resolves to no existing token.
 - **One more time-keyed rule is not genesis-active on testnet**: it arms testnet at an instant of its
-  own, while mainnet keeps it unarmed until an operator arms it (the instant and status are on
+  own, while mainnet runs it from genesis (the instant and status are on
   [Flag-Day Values](./flag-days.md)):
   - `FILE_MULTIPART`, which accepts FILE versions 1 (multipart manifest) and 2 (file part); before it
     activates both versions are rejected as an unknown version (see [FILE](./actions/file.md)).
 - **One more time-keyed rule is not genesis-active on testnet**: it arms testnet at an instant of its
-  own, while mainnet keeps it unarmed until an operator arms it (the instant and status are on
+  own, while mainnet runs it from genesis (the instant and status are on
   [Flag-Day Values](./flag-days.md)):
   - `STATE_KEY_STORABLE`, the indexer twin of the VM's `STATE_KEY_STORABLE_ACTIVATION`, which makes
     `state.set()` refuse keys that cannot fit the indexer's `contract_state.state_key` column.
 - **One more time-keyed rule is not genesis-active on testnet**: it arms testnet at an instant of its
-  own, while mainnet keeps it unarmed until an operator arms it (the instant and status are on
+  own, while mainnet runs it from genesis (the instant and status are on
   [Flag-Day Values](./flag-days.md)):
   - `ORDER_GET_ADDRESS_COIN`, which checks a cross-chain ORDER's `GET_ADDRESS` against the address
     format of `GET_COIN`'s network, as SWAP does; before it the local chain's format applies (see
     [ORDER](./actions/order.md)).
 - **One more time-keyed rule is not genesis-active on testnet**: it arms testnet at an instant of its
-  own, while mainnet keeps it unarmed until an operator arms it (the instant and status are on
+  own, while mainnet runs it from genesis (the instant and status are on
   [Flag-Day Values](./flag-days.md)):
   - `STATE_VALUE_ASTRAL_ESCAPE`, an indexer-only rule under which every contract state write stores
     the value's JSON text with each character above U+FFFF written as its `\uXXXX\uXXXX` escape
     pair, so the `contract_state.state_value` column accepts it; `JSON.parse` returns the same value
     either way.
 - **One more time-keyed rule is not genesis-active on testnet**: it arms testnet at an instant of its
-  own, while mainnet keeps it unarmed until an operator arms it (the instant and status are on
+  own, while mainnet runs it from genesis (the instant and status are on
   [Flag-Day Values](./flag-days.md)):
   - `LINT_REGEX_GROUP_DEPTH`, the indexer twin of the VM's `LINT_REGEX_GROUP_DEPTH_ACTIVATION`, which
     makes the deploy linter and the execute-time lint refuse a regex literal whose groups nest more
     than 64 deep.
 - **Five more time-keyed rules are not genesis-active on testnet**: each arms BTC, LTC and DOGE
   testnet at an instant of its own through a per-chain key, which the indexer prefers over the bare
-  testnet key, while mainnet keeps them unarmed until an operator arms it (the instant and status are
+  testnet key, while mainnet runs them from genesis (the instant and status are
   on [Flag-Day Values](./flag-days.md)):
   - `AMOUNT_REPRESENTABILITY_ACTIVATION`, which requires an amount to be a plain unsigned decimal
     numeral whose integer part fits the ledger's DECIMAL(60,18) capacity.
@@ -498,7 +495,7 @@ The execute-time lint and global-alias gates are active from genesis on every ne
 armed at 0 on 2026-09-09 under the
 [mainnet genesis arm](#the-mainnet-genesis-arm) (no contract has ever been deployed or executed on
 mainnet, so there is no verdict to reinterpret), and testnet and regtest have run both from genesis
-since they were built. The optional-chain gate is the exception: it is unarmed on mainnet by ruling,
+since they were built. The optional-chain gate is the exception: it is live from genesis on mainnet by ruling,
 armed on testnet at measured per-chain heights, and genesis-active on regtest. They are listed here rather than in the armed table above because they are
 registered in the VM rather than in the indexer's registry; a future change to any height in
 BOTH copies is a flag day under the [notice policy](./upgrade-notice-policy.md).
@@ -507,7 +504,7 @@ BOTH copies is a flag day under the [notice policy](./upgrade-notice-policy.md).
 |---|---|---|---|---|
 | **Execute-time source lint** (`EXEC_LINT_ACTIVATION`, re-runs the deploy syntax validation against a contract's stored source at execute time and fails the execution deterministically when that source no longer passes the bans active for the block; the check is metered as gas, so it moves `gasUsed`) | per-chain local height | **armed at genesis** (0 for BTC, LTC and DOGE, ruled 2026-09-09); testnet and regtest genesis-active | forks | `xchain-vm/src/index/runtime/activation_heights.js` (`EXEC_LINT_ACTIVATION`, resolver `isExecLintActive`); twin registry row `vm_exec_lint_activation.VM_EXEC_LINT_ACTIVATION` in `xchain-indexer/src/protocol_changes/gates_3.js`, pinned to byte equality by the consensus-params suites in both repos. A height armed on one side only forks the fleet |
 | **Deploy-lint global-alias refinement** (`LINT_GLOBAL_ALIAS_ACTIVATION`, makes the banned-global deploy rules resolve sloppy-mode `this` and the `globalThis` self-reference chain as reads of the same global object, which moves DEPLOY verdicts on error-severity `CONSENSUS_RULES`) | per-chain local height | **armed at genesis** (0 for BTC, LTC and DOGE, ruled 2026-09-09); testnet and regtest genesis-active | forks | `xchain-vm/src/index/runtime/activation_heights.js` (`LINT_GLOBAL_ALIAS_ACTIVATION`, resolver `isLintGlobalAliasActive`); twin registry row `vm_lint_global_alias_activation.VM_LINT_GLOBAL_ALIAS_ACTIVATION` in `xchain-indexer/src/protocol_changes/gates_3.js`, pinned the same way |
-| **Deploy-lint optional-chain look-through** (`LINT_OPTIONAL_CHAIN_ACTIVATION`, makes the banned-global and Math-object deploy rules look through a parenthesized optional chain such as `(globalThis?.globalThis).Promise` or `(globalThis?.Math).pow(2, 3)`, which moves DEPLOY verdicts on error-severity `CONSENSUS_RULES`) | per-chain local height | **unarmed** on BTC, LTC and DOGE mainnet by ruling; testnet armed at each chain's own height (`BTC:testnet` 155001, `LTC:testnet` 4906040, `DOGE:testnet` 67962387); regtest genesis-active | forks | `xchain-vm/src/index/lint_optional_chain_heights.js` (`LINT_OPTIONAL_CHAIN_ACTIVATION`, resolver `isLintOptionalChainActive`); twin registry row `vm_lint_optional_chain_heights.VM_LINT_OPTIONAL_CHAIN_ACTIVATION` in `xchain-indexer/src/protocol_changes/gates_4.js`, pinned to its VM twin by the indexer's consensus suites |
+| **Deploy-lint optional-chain look-through** (`LINT_OPTIONAL_CHAIN_ACTIVATION`, makes the banned-global and Math-object deploy rules look through a parenthesized optional chain such as `(globalThis?.globalThis).Promise` or `(globalThis?.Math).pow(2, 3)`, which moves DEPLOY verdicts on error-severity `CONSENSUS_RULES`) | per-chain local height | genesis-active on BTC, LTC and DOGE mainnet; testnet armed at each chain's own height (`BTC:testnet` 155001, `LTC:testnet` 4906040, `DOGE:testnet` 67962387); regtest genesis-active | forks | `xchain-vm/src/index/lint_optional_chain_heights.js` (`LINT_OPTIONAL_CHAIN_ACTIVATION`, resolver `isLintOptionalChainActive`); twin registry row `vm_lint_optional_chain_heights.VM_LINT_OPTIONAL_CHAIN_ACTIVATION` in `xchain-indexer/src/protocol_changes/gates_4.js`, pinned to its VM twin by the indexer's consensus suites |
 
 ## Decoder-carried gates
 
@@ -525,15 +522,15 @@ height.
 | **Oracle-fee set-membership capture** (`ORACLE_FEE_SET_CAPTURE_ACTIVATION`, resolves a DISPENSER v2 edit/refill oracle-fee output by set membership over every open Mode B dispenser of the paying source) | block time | mainnet **armed** at the same contract-era instant as the oracle-fee output capture above, which it may never precede (ruled 2026-09-09 under the [mainnet genesis arm](#the-mainnet-genesis-arm); identity on mainnet history, which holds no dispenser); testnet and regtest genesis-active (0) | forks | `protocol/constants.js`, vendored into `xchain-decoder/src/protocol/constants.js` |
 | **Dispenser expiry realignment** (`DISPENSER_EXPIRY_REALIGN_ACTIVATION`, soft-expires open dispensers *after* the block's transaction loop, where the indexer's measurement point already is) | block time | mainnet **armed at genesis** (0, ruled 2026-09-09 under the [mainnet genesis arm](#the-mainnet-genesis-arm)); testnet and regtest genesis-active (0) | forks | `protocol/constants.js`, vendored into `xchain-decoder/src/protocol/constants.js` |
 | **Dispenser cancellation grace capture** (`DISPENSER_CANCEL_GRACE_ACTIVATION`, keeps a just-expired cancelling dispenser in the payment capture set through the indexer's close delay) | block time | mainnet, testnet and regtest genesis-active (0) | forks | `protocol/constants.js`, vendored into `xchain-decoder/src/protocol/constants/activation.js` |
-| **Dispenser purge grace** (`DISPENSER_PURGE_GRACE_ACTIVATION`, retains a soft-expired dispenser until its cancellation grace period passes) | block time | mainnet parked at `9999999999`; testnet armed at the value published on [Flag-Day Values](./flag-days.md); regtest genesis-active (0) | forks | `protocol/constants.js`, vendored into `xchain-decoder/src/protocol/constants/activation.js` |
-| **Dispenser cancellation parent floor** (`DISPENSER_CANCEL_GRACE_PARENT_FLOOR_ACTIVATION`, anchors the cancellation capture floor to the earlier of block time and parent protocol time) | block time | mainnet parked at `9999999999`; testnet armed at the value published on [Flag-Day Values](./flag-days.md); regtest genesis-active (0) | forks | `protocol/constants.js`, vendored into `xchain-decoder/src/protocol/constants/activation.js` |
-| **Dispenser address-id collapse** (`DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION`, collapses batch registrations by resolved address id instead of raw address spelling) | block time | mainnet parked at `9999999999`; testnet armed at the value published on [Flag-Day Values](./flag-days.md); regtest genesis-active (0) | forks | `protocol/constants.js`, vendored into `xchain-decoder/src/protocol/constants/activation.js` |
-| **Exact integer dispenser expiration** (`EXACT_INTEGER_EXPIRATION_ACTIVATION`, applies the indexer's exact decimal integer rule to DISPENSER expiration wire values) | block time | mainnet unarmed (`null`); testnet armed at the value published on [Flag-Day Values](./flag-days.md); regtest genesis-active (0). It must never activate earlier than the indexer's `EXACT_INTEGER_WIRE_FIELDS` on the same network | forks | `protocol/constants.js`, vendored into `xchain-decoder/src/protocol/constants/activation.js` |
-| **Wide dispenser expiration** (`DISPENSER_WIDE_EXPIRATION_ACTIVATION`, accepts indexer-valid unsigned 64-bit DISPENSER expirations in the decoder's exact Number range) | block time | mainnet parked at `9999999999`; testnet armed at the value published on [Flag-Day Values](./flag-days.md); regtest genesis-active (0) | forks | `protocol/constants.js`, vendored as `DISPENSER_WIDE_EXPIRATION_GATES` in `xchain-decoder/src/protocol/constants/dispenser_wide_expiration.js` |
+| **Dispenser purge grace** (`DISPENSER_PURGE_GRACE_ACTIVATION`, retains a soft-expired dispenser until its cancellation grace period passes) | block time | mainnet genesis-active (0); testnet armed at the value published on [Flag-Day Values](./flag-days.md); regtest genesis-active (0) | forks | `protocol/constants.js`, vendored into `xchain-decoder/src/protocol/constants/activation.js` |
+| **Dispenser cancellation parent floor** (`DISPENSER_CANCEL_GRACE_PARENT_FLOOR_ACTIVATION`, anchors the cancellation capture floor to the earlier of block time and parent protocol time) | block time | mainnet genesis-active (0); testnet armed at the value published on [Flag-Day Values](./flag-days.md); regtest genesis-active (0) | forks | `protocol/constants.js`, vendored into `xchain-decoder/src/protocol/constants/activation.js` |
+| **Dispenser address-id collapse** (`DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION`, collapses batch registrations by resolved address id instead of raw address spelling) | block time | mainnet genesis-active (0); testnet armed at the value published on [Flag-Day Values](./flag-days.md); regtest genesis-active (0) | forks | `protocol/constants.js`, vendored into `xchain-decoder/src/protocol/constants/activation.js` |
+| **Exact integer dispenser expiration** (`EXACT_INTEGER_EXPIRATION_ACTIVATION`, applies the indexer's exact decimal integer rule to DISPENSER expiration wire values) | block time | mainnet genesis-active (0); testnet armed at the value published on [Flag-Day Values](./flag-days.md); regtest genesis-active (0). It must never activate earlier than the indexer's `EXACT_INTEGER_WIRE_FIELDS` on the same network | forks | `protocol/constants.js`, vendored into `xchain-decoder/src/protocol/constants/activation.js` |
+| **Wide dispenser expiration** (`DISPENSER_WIDE_EXPIRATION_ACTIVATION`, accepts indexer-valid unsigned 64-bit DISPENSER expirations in the decoder's exact Number range) | block time | mainnet genesis-active (0); testnet armed at the value published on [Flag-Day Values](./flag-days.md); regtest genesis-active (0) | forks | `protocol/constants.js`, vendored as `DISPENSER_WIDE_EXPIRATION_GATES` in `xchain-decoder/src/protocol/constants/dispenser_wide_expiration.js` |
 | **BATCH sub-command output capture** (`BATCH_SUBCOMMAND_OUTPUT_CAPTURE_ACTIVATION`, decides which native-coin outputs to persist from a BATCH's sub-commands instead of only its top-level ACTION name, so a batched COINPAY or Mode B DISPENSER stops spending a coin and settling nothing) | block time | mainnet **armed**, at the same instant the indexer's `BATCH_ISSUANCE_LIMITS` carries; testnet and regtest genesis-active (0) | forks | `protocol/constants.js`, vendored into `xchain-decoder/src/protocol/constants.js` |
-| **Taproot envelope recognition** (`ENVELOPE_RECOGNITION_ACTIVATION`, and with it every [envelope consensus rule](./taproot-envelope.md): end-indexed witness parsing, annex refusal, input-0 binding, mixed-carrier and multi-envelope rejection) | per-chain **local height** | `BTC:mainnet` 960850, `LTC:mainnet` 3153500 (both crossed 2026-08-03), `DOGE` **null on every network**; testnet and regtest genesis-active (0) | forks | `xchain-decoder/src/XChainDecoder.js`, mirrored in `xchain-encoder/src/build/crypto_networks.js` |
-| **Taproot envelope carrier recognition** (`ENVELOPE_CARRIER_RECOGNITION_ACTIVATION`, makes the [mixed-carrier rule](./taproot-envelope.md#rules-that-decide-whether-an-envelope-is-an-action) count a recognized carrier that contributes no payload, such as an `XCHN` OP_RETURN carrying only the magic; below it such a carrier does not block the envelope) | per-chain **local height** | mainnet **null on every chain** (unpinned; pinning is a deploy-train decision), `DOGE` **null on every network**; BTC and LTC testnet and regtest genesis-active (0) | forks, once pinned | `protocol/constants.js`, vendored into `xchain-decoder/src/protocol/constants.js` |
-| **P2WSH source walkback stop** (`P2WSH_WALKBACK_SEGWIT_GATE_ACTIVATION`, stops source resolution from walking through `OP_0 <32-byte>` outputs once the chain supports segwit) | per-chain **local height** | BTC and LTC genesis-active on all networks (0); DOGE mainnet and testnet unarmed (`null`) pending history scans; DOGE regtest genesis-active (0) | forks | `protocol/constants.js`, vendored into `xchain-decoder/src/protocol/constants/activation.js` |
+| **Taproot envelope recognition** (`ENVELOPE_RECOGNITION_ACTIVATION`, and with it every [envelope consensus rule](./taproot-envelope.md): end-indexed witness parsing, annex refusal, input-0 binding, mixed-carrier and multi-envelope rejection) | per-chain **local height** | `BTC:mainnet` 960850, `LTC:mainnet` 3153500 (both crossed 2026-08-03), `DOGE:mainnet` genesis-active (0); BTC and LTC testnet and regtest genesis-active (0), DOGE testnet and regtest remain `null` | forks | `xchain-decoder/src/XChainDecoder.js`, mirrored in `xchain-encoder/src/build/crypto_networks.js` |
+| **Taproot envelope carrier recognition** (`ENVELOPE_CARRIER_RECOGNITION_ACTIVATION`, makes the [mixed-carrier rule](./taproot-envelope.md#rules-that-decide-whether-an-envelope-is-an-action) count a recognized carrier that contributes no payload, such as an `XCHN` OP_RETURN carrying only the magic; below it such a carrier does not block the envelope) | per-chain **local height** | mainnet genesis-active on every chain (0), `DOGE` testnet and regtest remain `null`; BTC and LTC testnet and regtest genesis-active (0) | forks, once pinned | `protocol/constants.js`, vendored into `xchain-decoder/src/protocol/constants.js` |
+| **P2WSH source walkback stop** (`P2WSH_WALKBACK_SEGWIT_GATE_ACTIVATION`, stops source resolution from walking through `OP_0 <32-byte>` outputs once the chain supports segwit) | per-chain **local height** | BTC and LTC genesis-active on all networks (0); DOGE mainnet genesis-active (0) and testnet unarmed (`null`); DOGE regtest genesis-active (0) | forks | `protocol/constants.js`, vendored into `xchain-decoder/src/protocol/constants/activation.js` |
 
 Every decoder-carried activation map appears by name in the canonical activation-map index on
 [Flag-Day Values](./flag-days.md). The generator reads the exported maps from `constants.js`, while
@@ -584,29 +581,20 @@ SEND, PRICE), zero dispensers, zero stakes, zero validators, zero attestations a
 
 **The rule.** A gate whose rule touches only action types, tables or artifacts that do not exist in
 that history cannot change any verdict a from-genesis replay reaches, so arming it at `0` is
-state-neutral: no coordinated flag day, no arming window, no straggler to halt. A gate that CAN
-reinterpret the history keeps a future instant under the [notice policy](./upgrade-notice-policy.md).
-Exactly one gate is in the second class: `UNCAPPED_MAX_SUPPLY_ZERO`, because `MAX_SUPPLY = 0` is on
-essentially every imported name. The ruling reserves its arm for T, the mainnet launch instant, and
-nothing earlier, but does not itself arm the constant. The operator has not yet armed this gate
-with T: its mainnet value remains the unarmed sentinel, mainnet does not apply the uncapped reading,
-and [Flag-Day Values](./flag-days.md) lists it among the unarmed gates.
+state-neutral: no coordinated flag day, no arming window, no straggler to halt. Every such mainnet
+gate is now live from genesis. Only `MAINNET_LAUNCH_ACTIVATION` remains waiting for the mainnet
+launch instant under the [notice policy](./upgrade-notice-policy.md).
 
 **What the arm covers, and what it deliberately leaves.** Every registry gate and activation map that
-was unarmed on mainnet before the ruling now reads `0` in its mainnet position in every repository
-that declares it, with four named exceptions: `UNCAPPED_MAX_SUPPLY_ZERO` (future launch instant T,
-above; the gate remains unarmed);
-`ATTEST_RESPONSE_MIRROR_ACTIVATION` (stays `null` until its quorum defect is closed);
-`ORACLE_FEE_SET_CAPTURE_ACTIVATION` (arms at its base gate's own contract-era instant, the earliest
-its ordering permits, which is identity all the same); and the staged SPV commitments
-(`STATE_SUBTREE`, `ESCROW_LOCKED_LEAF`), whose mainnet key is absent by design until their shadow
-window has run. `CROSS_CHAIN_ROYALTY` was already armed and is unchanged.
+was dormant on mainnet before the ruling now reads `0` in its mainnet position in every repository
+that declares it. The pinned validators and checkpoints, `PRELAUNCH_SEED_SOURCES`, and
+`MAINNET_LAUNCH_ACTIVATION` are launch controls rather than dormant consensus gates and are unchanged.
 
 **The witness.** The claim is proved, not argued: the same OLD-versus-ON from-genesis replay harness
 the batch cost-weighting flag day was accepted on is run once per mainnet chain with the whole set
 armed, and must report the consensus hash chain identical end to end on Bitcoin and Dogecoin
 (Litecoin is vacuous). Any gate that reddens the witness leaves the genesis set and joins
-`UNCAPPED_MAX_SUPPLY_ZERO` on a future instant. The two places the witness is expected to look hardest
+`MAINNET_LAUNCH_ACTIVATION` on its future instant. The two places the witness is expected to look hardest
 are `EMISSION_ISSUANCE_LIMITS` (identity unless the genesis import ever put two ISSUEs in one
 transaction) and the archive preimage gates (they read the 56 anchors).
 

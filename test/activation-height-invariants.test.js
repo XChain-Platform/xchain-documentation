@@ -54,14 +54,14 @@ function semverCompare(a, b) {
 
 describe('mirror-admission activation heights', () => {
     for (const name of Object.keys(MIRROR_MAPS)) {
-        test(name + ' carries exactly the coin x network key set, null on mainnet and a height on testnet', () => {
+        test(name + ' carries exactly the coin x network key set, genesis-active on mainnet and height-armed on testnet', () => {
             const map = constants[name];
             assert.deepEqual(Object.keys(map).sort(), EXPECTED_KEYS, name + ' key set drifted');
             for (const coin of COINS) {
                 const mainKey = coin + ':mainnet';
                 const testKey = coin + ':testnet';
-                assert.equal(map[mainKey], null,
-                    name + "['" + mainKey + "'] is " + map[mainKey] + ', expected null under the mainnet write hold');
+                assert.equal(map[mainKey], 0,
+                    name + "['" + mainKey + "'] is " + map[mainKey] + ', expected genesis-active mainnet');
                 assert.ok(Number.isSafeInteger(map[testKey]) && map[testKey] > 0,
                     name + "['" + testKey + "'] is " + map[testKey] + ', expected a positive safe integer height');
             }

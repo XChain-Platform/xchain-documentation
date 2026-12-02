@@ -27,10 +27,10 @@ const CONFIGURATION_PAGES = [
     'components/explorer/configuration.md',
 ];
 
-test('fold gates use the public-network sentinel and remain inert on regtest', () => {
+test('fold gates are genesis-active on mainnet, sentinel-parked on testnet, and inert on regtest', () => {
     for (const mapName of ['ANCHOR_FOLD_ACTIVATION', 'ARCHIVE_SECTION_VERDICT_STATE_HASH_ACTIVATION']) {
         const map = constants[mapName];
-        assert.equal(map.mainnet, 9999999999, `${mapName}.mainnet must use the UNARMED sentinel`);
+        assert.equal(map.mainnet, 0, `${mapName}.mainnet must be genesis-active`);
         assert.equal(map.testnet, 9999999999, `${mapName}.testnet must use the UNARMED sentinel`);
         assert.equal(map.regtest, null, `${mapName}.regtest must remain null by default`);
     }

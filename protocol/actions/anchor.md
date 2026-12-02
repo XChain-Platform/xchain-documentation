@@ -67,8 +67,7 @@ above it, versions 0, 1 and 2 are still valid: the fold adds a wire, it does not
 unfolded ones, so a publisher mid-rollout (or a network that never arms the fold) keeps
 publishing v0 bundles and v1/v2 archive batches exactly as before.
 
-`ANCHOR_FOLD_ACTIVATION` uses the house UNARMED sentinel on mainnet: it is ruled and unscheduled
-there, and stays inert until the year 2286. Testnet is armed per chain through the map's
+`ANCHOR_FOLD_ACTIVATION` is live from genesis on mainnet. Testnet is armed per chain through the map's
 `BTC:testnet`, `LTC:testnet` and `DOGE:testnet` heights in [`constants.js`](../constants.js); the
 bare `testnet` key is only the fallback for a chain with no key of its own. Its regtest entry is
 `null` by default. `XC_ANCHOR_FOLD_REGTEST_ACTIVATION` can arm that entry at DOGE height zero or a
@@ -78,15 +77,15 @@ selected height for a private venue without scheduling either public network.
 section-count rule. A v3 with `SECTION_COUNT` 0 is an empty fold and is never a legal v3 wire:
 at or above this gate it is `invalid: SECTION_COUNT (empty fold)`. Before activation, indexers
 retain the earlier acceptance behavior only for consensus replay compatibility; that behavior
-does not make a zero-section fold valid for publishers to emit. The reject gate uses the house
-UNARMED sentinel on mainnet. Testnet is armed per chain through its `BTC:testnet`, `LTC:testnet`
+does not make a zero-section fold valid for publishers to emit. The reject gate is live from genesis
+on mainnet. Testnet is armed per chain through its `BTC:testnet`, `LTC:testnet`
 and `DOGE:testnet` keys; the bare `testnet` key is only the UNARMED fallback for a chain with no
 key of its own. Regtest is `0`, so the reject rule is live from genesis wherever v3 is armed.
 
 `ARCHIVE_SECTION_VERDICT_STATE_HASH_ACTIVATION` is the companion gate for the v3 archive
 section's verdict scope (see [Version 3 only](#version-3-only) below). It carries the fold's values
-on every network, so testnet is armed per chain at the same heights. Mainnet holds the same
-UNARMED sentinel, and regtest is `null` by default. The same
+on every network, so testnet is armed per chain at the same heights. Mainnet is live from genesis,
+and regtest is `null` by default. The same
 `XC_ANCHOR_FOLD_REGTEST_ACTIVATION` setting arms both regtest gates at the same height, because
 the section-scoped verdict is armed only with the fold.
 
@@ -107,8 +106,8 @@ The conjunction is evaluated on both consensus planes that can admit the reward:
   `BLOCK_INDEX`. Once both are active there, that head cannot prove an `anchor_archive`
   reward tuple.
 
-Mainnet and every testnet chain slot use the house UNARMED sentinel for the term gate, so
-neither public network terminates legacy archive rewards until an operator arms it. Regtest
+Mainnet runs the term gate from genesis, while every testnet chain slot uses the house UNARMED
+sentinel until an operator arms it. Regtest
 is genesis-active at height 0, but the conjunction still requires the regtest fold gate to
 be armed. The current public-network state is listed on [Flag-Day Values](../flag-days.md).
 

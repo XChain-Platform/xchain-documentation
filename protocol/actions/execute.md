@@ -79,8 +79,8 @@ ceiling, and returns the converted output amount in the existing `requiredFeeSat
 does not create a wire gas field. Native quotes for `BATCH`, including a batch that contains an
 `EXECUTE`, remain refused.
 
-`EXECUTE_NATIVE_METERED_GAS_ACTIVATION` is UNARMED on mainnet and every testnet chain until the
-v0.28.0 release writes post-roll heights. Regtest is UNPINNED and enters the rule only when
+`EXECUTE_NATIVE_METERED_GAS_ACTIVATION` is live from genesis on mainnet and remains UNARMED on
+every testnet chain until the v0.28.0 release writes post-roll heights. Regtest is UNPINNED and enters the rule only when
 `XC_EXECUTE_NATIVE_METERED_GAS_REGTEST_ACTIVATION` arms it. See [Flag-Day Values](../flag-days.md)
 and [Protocol Activation](../protocol-activation.md).
 
