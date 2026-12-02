@@ -292,10 +292,11 @@ pinned checkpoint is present. `getPinnedCheckpoint(coin)` returns `null` today.
 ## Contract state availability
 
 `verifyContractStateProof` verifies a proof wherever the `contract_state_root`
-sub-tree is committed: from genesis on the BTC, LTC and DOGE mainnets and
-testnets, and from block 10000 on BTC regtest. Below that height on BTC regtest,
-and on LTC and DOGE regtest, the explorer answers a typed 409
-`CONTRACT_STATE_NOT_COMMITTED` and there is no proof to verify.
+sub-tree is committed: from genesis on the BTC, LTC and DOGE testnets, from each
+mainnet chain's key collation height (BTC 962500, LTC 3160000, DOGE 6335000),
+and from block 10000 on BTC regtest. Below those heights, and on LTC and DOGE
+regtest, the explorer answers a typed 409 `CONTRACT_STATE_NOT_COMMITTED` and
+there is no proof to verify.
 
 ---
 
