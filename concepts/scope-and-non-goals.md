@@ -144,8 +144,7 @@ and regtest, and its mainnet activation heights have passed
 availability follows the network launch. The reference wallet is already wired in as its first
 consumer, verifying balances and action history against the checkpoint locally. Locked-balance
 and contract-state proofs ship with the same path but are a separately staged commitment: its escrow
-leaf is armed on regtest, the three testnets and mainnet, while its contract-state sub-root is armed
-on regtest and the three testnets and unarmed on mainnet until its own activation. Until you run a node or verify a checkpoint, a lightweight
+leaf and its contract-state sub-root are both armed on regtest, the three testnets and mainnet. Until you run a node or verify a checkpoint, a lightweight
 wallet trusts the explorer it queries, so treat third-party API data as trusted-source unless
 you verify it against your own node.
 
