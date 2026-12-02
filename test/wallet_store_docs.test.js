@@ -39,7 +39,7 @@ function routeB(text) {
 function assertCurrentRouteB(text) {
     const route = flatten(routeB(text));
     assert.doesNotMatch(route, /turn on Developer mode/i);
-    assert.match(route, /Open Settings, choose Network, and select "Testnet"/);
+    assert.match(route, /Open Settings and set Network to "Testnet"/);
 }
 
 test('Route B selects Testnet without telling the reviewer to turn on Developer mode', () => {

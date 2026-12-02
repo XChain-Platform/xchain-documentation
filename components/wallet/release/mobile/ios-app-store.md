@@ -442,7 +442,7 @@ Its `screenshots-pinned` check asks whether the images the console holds are the
 > ROUTE B: FUNDED TEST WALLET (live test networks, no real money)
 >
 > 1. On the first screen, tap "Import wallet". Enter the recovery phrase at the end of these notes and any password.
-> 2. Open Settings, choose Network, and select "Testnet". Every wallet starts on the main networks, so the test balances (5 TBTC, 25 TLTC, 200,000 TDOGE) appear only after this step.
+> 2. Open Settings and set Network to "Testnet". Every wallet starts on the main networks, so the test balances (5 TBTC, 25 TLTC, 200,000 TDOGE) appear only after this step.
 > 3. Receive shows an address and QR code; the camera icon scans one. Send works to any testnet address, including the wallet's own.
 > 4. To see offline signing, tap Send, continue a send to the confirmation screen, turn on Airplane Mode, then confirm: the device signs with no network and shows "Signed. Not broadcast yet." Turn Airplane Mode off and tap "Broadcast now".
 > 5. Settings > Safety has Biometric unlock (Face ID). Settings > Privacy has switches for the optional services.
