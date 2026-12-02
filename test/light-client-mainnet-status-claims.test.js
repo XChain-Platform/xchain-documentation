@@ -24,8 +24,9 @@
  *   1. While both maps carry a mainnet height, the whitepaper and the scope page
  *      never call the base path pending a flag-day on mainnet, and never tie the
  *      escrow and contract-state proofs to "the same gate" as that base path.
- *   2. Those same pages still say the escrow and contract-state proofs are
- *      unarmed on mainnet, so a rewrite cannot overclaim in the other direction.
+ *   2. Those same pages say the staged commitment's escrow leaf is armed on
+ *      mainnet and its contract-state sub-root is unarmed there, so a rewrite
+ *      can neither overclaim nor understate either half.
  *
  * Run: node --test test/light-client-mainnet-status-claims.test.js   (Node 22)
  *
@@ -51,7 +52,8 @@ const STALE = [
     /unarmed on mainnet with the rest of it/i,
     /remaining work is mainnet flag-day activation/i,
 ];
-const STAGED_UNARMED = /separately staged commitment[^.]*unarmed on mainnet/i;
+const STAGED_UNARMED = /separately staged commitment[^.]*contract-state sub-root[^.]*unarmed on mainnet/i;
+const ESCROW_ARMED = /escrow\s+leaf is armed on (?:testnet, regtest and mainnet|regtest, the three testnets and mainnet)/i;
 
 function readDoc(rel) {
     return fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -69,8 +71,9 @@ function assertLightClientStatus(name, text) {
             + 'protocol/constants.js arms both of its maps there; fix the prose, not the constant');
     }
     assert.match(text, STAGED_UNARMED,
-        `${name} no longer says the escrow and contract-state proofs are a separately staged `
-        + 'commitment that is unarmed on mainnet');
+        `${name} no longer says the staged commitment's contract-state sub-root is unarmed on mainnet`);
+    assert.match(text, ESCROW_ARMED,
+        `${name} no longer says the staged commitment's escrow leaf is armed on mainnet`);
 }
 
 test('the base light-client maps both carry a mainnet height', () => {
