@@ -13,7 +13,7 @@ A pure function library. Takes contract code + state + inputs + block context. R
 
 - **Deterministic execution**: identical results on every indexer node replaying the same block
 - **V8 sandbox isolation**: contracts run in `isolated-vm` with a separate heap, no access to host process, filesystem, or network
-- **AST-based gas metering**: `acorn` parses the source, injects `__gas()` at control flow points, `astring` regenerates, fully deterministic, not wall-clock
+- **AST-based gas metering**: `acorn` parses the source, metered helpers rewrite size-dependent allocators, gas charges cover control flow and calls, deterministic depth guards bound recursion, and `astring` regenerates the source
 - **JSON bridge protocol**: host-side gateway functions communicate with the isolate via JSON-serialized arguments and type-prefixed return values
 - **21 emittable action types**: SEND, DESTROY, ISSUE, MINT, ORDER, DISPENSER, DIVIDEND, AIRDROP, CALLBACK, FILE, LIST, COINPAY, SWEEP, LINK, BROADCAST, MESSAGE, VOTE, ATTEST, SLASH, plus `emit.execute` (cross-contract call) and `emit.crossExecute` (cross-chain call via XCALL)
 - **External attestation gateway**: `xchain.attestation.request(...)` and `getResponse(...)`. Contracts ask an HTTPS endpoint or an approved LLM, and the validator network writes a signed answer back on-chain that re-enters the contract through a callback. See [Smart Contracts; Attestation Framework](../../concepts/smart-contracts.md#asking-the-outside-world-the-attestation-framework).

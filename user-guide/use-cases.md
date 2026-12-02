@@ -27,7 +27,7 @@ Attach a piece of digital art or media to a token using on-chain file storage an
 
 XChain actions involved: ISSUE, FILE (to store the content), LINK (to associate it with the token).
 
-**Large files.** A file too large for one transaction can still be published. XChain splits it into parts, each its own transaction, and the network reassembles them byte-for-byte. A multi-part file is one manifest plus its parts. The wallet's Publish file, Attach artwork and Gated publish forms offer it as an upload method. A file can have up to 65,535 parts and 262,140,000,000 bytes (about 262 GB), so the practical limit is the cost of its transactions. A gated file is limited to 64 MiB (67,108,864 bytes).
+**Large files.** A file too large for one transaction can still be published. XChain splits it into parts, each its own transaction, and the network reassembles them byte-for-byte. A multi-part file is one manifest plus its parts. The wallet's Publish file, Attach artwork and Gated publish forms offer it as an upload method. A file can have up to 65,535 parts, and each part holds up to 389,920 bytes as a Taproot envelope part or 8,114 bytes as a Standard part, so the wallet can publish a file of up to about 25.5 GB with envelope parts or about 531 MB with Standard parts. Within those limits, the practical limit is the cost of the transactions. A gated file is limited to 64 MiB (67,108,864 bytes).
 
 ### Token-Gated Encrypted Content and Packs
 

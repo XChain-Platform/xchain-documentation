@@ -540,37 +540,42 @@ function collectGateRowSlots(sources, network, add, enforceUniform = true) {
  * constant arm needs no such test, because `NAME_MAINNET_TIME` says in its own
  * name that it is a time.
  *
- * A call is also fine when its gate was collected some other way, which is how a
- * constant no call consumes still reaches the page under its own prefix.
+ * A slot is also fine when it names the same gate and network through a constant
+ * no readable call consumes. The constant pass publishes that value under its
+ * own prefix. Matching only the gate name is not enough: the other network slot
+ * can still carry a value that no collector read.
  *
  * The array row `['NAME', 'X.Y.Z', mainnet_time, ...]` is the same declaration
  * in the part files' shape, and is checked by the same arm: the row's `[` is
  * where a call's `(` is, and the arguments read identically from either.
  */
-function assertEveryDeclarationParsed(sources, parsedCalls, parsedConstLines, parsedNames, checkConstants = true) {
+function assertEveryDeclarationParsed(
+    sources, parsedCalls, parsedConstLines, selfPublishedConstants, checkConstants = true,
+) {
     const unparsed = [];
     const registry = sources.scannable;
     const constants = registryConstants(sources);
 
     for (const m of registry.matchAll(/(?:addChange\s*\(|\[)\s*(['"])([A-Za-z0-9_]+)\1\s*,\s*(['"])[0-9.]+\3\s*,/g)) {
         if (parsedCalls.has(m.index)) continue;
-        if (parsedNames.has(m[2])) continue;
         const open = m.index + m[0].search(/[([]/);
         const slots = [
-            ['mainnet_time', timeSlotLiteral(registry, open, 2, constants)],
-            ['testnet_time', timeSlotLiteral(registry, open, 3, constants)],
+            ['mainnet_time', 'MAINNET', timeSlotLiteral(registry, open, 2, constants)],
+            ['testnet_time', 'TESTNET', timeSlotLiteral(registry, open, 3, constants)],
         ];
         // An unreadable slot is refused on its own: the other slot resolving to
         // a quiet value says nothing about what this one would have published.
-        const unreadable = slots.filter(([, resolved]) => resolved !== null && resolved.unreadable !== undefined);
-        for (const [slot, resolved] of unreadable) {
+        const unreadable = slots.filter(([, , resolved]) => resolved !== null && resolved.unreadable !== undefined);
+        for (const [slot, , resolved] of unreadable) {
             const expr = resolved.unreadable.split('\n')[0].slice(0, 60);
             unparsed.push(`${sources.where(m.index)}: declaration of ${m[2]} at ${slot} with an unreadable expression \`${expr}\``);
         }
         if (unreadable.length > 0) continue;
-        const hit = slots.find(([, resolved]) => resolved !== null);
+        const hit = slots.find(([, network, resolved]) => resolved !== null
+            && !(resolved.via === `${m[2]}_${network}_TIME`
+                && selfPublishedConstants.has(resolved.via)));
         if (!hit) continue;
-        const [slot, resolved] = hit;
+        const [slot, , resolved] = hit;
         const via = resolved.via === null ? '' : ` (via ${resolved.via})`;
         unparsed.push(`${sources.where(m.index)}: declaration of ${m[2]} at ${slot} ${resolved.time}${via}`);
     }
@@ -723,9 +728,9 @@ function registryConstants(sources) {
  * `1_786_060_800` matched whole, failed the digits test, resolved to null, and
  * the gate left the page in silence; `1786060800 + 86400` matched only its
  * PREFIX and published an instant a day early. Neither reached
- * `assertEveryDeclarationParsed`, because `collectGates` records the call in
- * `parsedCalls` and its gate in `parsedNames` whether or not the slot resolved,
- * and the check skips on exactly those two sets. Both were reproduced against
+ * `assertEveryDeclarationParsed`, because `collectGates` records the matched
+ * head in `parsedCalls` whether or not the slot resolved, and the completeness
+ * check skips calls the primary parser matched. Both were reproduced against
  * fixtures before this was written; the live registry carries neither shape
  * today, so this closes a latent hole rather than correcting a published row.
  *
@@ -778,15 +783,15 @@ function registryCalls(sources) {
             testnet: slot(m[3], m[1], m.index),
         });
     }
-    const parsedNames = new Set(calls.map((call) => call.gate));
+    const selfPublishedConstants = new Set();
     for (const d of declaredTimeConstants(sources)) {
-        if (!consumed.has(d.name)) parsedNames.add(d.prefix);
+        if (!consumed.has(d.name)) selfPublishedConstants.add(d.name);
     }
     assertEveryDeclarationParsed(
         sources,
         new Set(calls.map((call) => call.index)),
         new Set(),
-        parsedNames,
+        selfPublishedConstants,
         false,
     );
     return { calls, consumed };
@@ -812,7 +817,7 @@ function collectGates(indexerSrc = INDEXER_SRC) {
     // can tell a declaration it READ from one it never saw.
     const parsedCalls = new Set();
     const parsedConstLines = new Set();
-    const parsedNames = new Set();
+    const selfPublishedConstants = new Set();
 
     // COLLECT FROM THE COMMENT-STRIPPED COPY (registrySources blanks it). Dead
     // code inside a comment is not a declaration, so a retired gate parked in
@@ -828,7 +833,6 @@ function collectGates(indexerSrc = INDEXER_SRC) {
     const { calls, consumed } = registryCalls(sources);
     for (const call of calls) {
         parsedCalls.add(call.index);
-        parsedNames.add(call.gate);
         if (call.mainnet !== null) add(call.gate, call.mainnet, sources.fileAt(call.index));
     }
 
@@ -841,14 +845,14 @@ function collectGates(indexerSrc = INDEXER_SRC) {
     // A constant some call consumes is published under that call's gate name
     // above; only a constant no call reads is published under its own prefix.
     for (const d of declaredTimeConstants(sources)) {
+        if (!consumed.has(d.name) && !rowConsumed.has(d.name)) selfPublishedConstants.add(d.name);
         if (d.network !== 'MAINNET') continue;
         parsedConstLines.add(d.line);
         if (consumed.has(d.name) || rowConsumed.has(d.name)) continue;
-        parsedNames.add(d.prefix);
         add(d.prefix, d.value, sources.fileAt(d.index));
     }
 
-    assertEveryDeclarationParsed(sources, parsedCalls, parsedConstLines, parsedNames);
+    assertEveryDeclarationParsed(sources, parsedCalls, parsedConstLines, selfPublishedConstants);
 
     // The sibling modules remain a fallback for older indexer trees.
     collectSiblingGates(indexerSrc, add);

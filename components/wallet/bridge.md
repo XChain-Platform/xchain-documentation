@@ -215,6 +215,8 @@ An unsupported action resolves as:
 { ok: false; error: 'UNSUPPORTED_ACTION'; supportedActions: string[]; message?: string }
 ```
 
+This shape is returned for an action kind outside the enabled list or for a `BATCH` containing a refused leg. An enabled action that fails an action-specific eligibility rule uses the same error code without `supportedActions`, so check `Array.isArray(result.supportedActions)` before reading the list.
+
 ### `signPsbt(params) → Promise<SignPsbtResult>`
 
 Signs a dApp-supplied PSBT after explicit approval. The current extension requires `signingPaths` to be a non-empty array even though the type marks it optional.
@@ -263,11 +265,11 @@ The co-signer account must exist, be enabled, and belong to an account in the si
 Sign-In with XChain asks the user to choose from addresses inside the site's account and chain grants, builds a challenge, signs it, and returns the structured fields plus the exact challenge string.
 
 ```ts
-{ appId: string; nonce?: string; expiresInMs?: number; chains?: CoinId[] }
+{ appId: string; nonce?: string; expiresInMs?: number; chains?: (CoinId | ChainId)[] }
 → { ok: true; address; chainId; challenge; challengeParts; signature } | BridgeErrorResult
 ```
 
-Here `chains` is a coin-family filter such as `['bitcoin']`, matching the published type. The default expiry window is five minutes, and the handler caps a requested window at one hour. If `nonce` is omitted or empty, the wallet generates a random 16-byte hex nonce.
+Each `chains` entry is either a coin family such as `bitcoin`, which allows every network for that coin, or a full chain id such as `bitcoin-testnet`, which allows only that network. The default expiry window is five minutes, and the handler caps a requested window at one hour. If `nonce` is omitted or empty, the wallet generates a random 16-byte hex nonce.
 
 The v2 wire format is:
 
@@ -299,7 +301,7 @@ if (!parts || failure !== null) { /* reject */ }
 
 ### `parallel(actions) → Promise<SignActionResult[]>`
 
-`parallel` accepts 1 to 20 `SignActionParams` entries and processes them sequentially in input order. The extension's current `ApprovalBroker` does not implement the optional grouped-approval hook, so each supported action opens its own approval window. A rejection or failure becomes the result for that slot and processing continues with later entries.
+`parallel` accepts 1 to 20 `SignActionParams` entries and processes them sequentially in input order. The extension's current `ApprovalBroker` does not implement the optional grouped-approval hook, so each supported action opens its own approval window. A rejection or failure becomes the result for that slot and processing continues with later entries. Per-entry `UNSUPPORTED_ACTION` results use the same split as `signAction`: out-of-list kinds include `supportedActions`, while eligibility refusals omit it.
 
 There is no atomic multi-chain settlement. Successfully approved actions broadcast independently, and earlier broadcasts are not rolled back when a later entry fails. Each entry is checked against the same enabled-action list as `signAction`; every unsupported action produces an `UNSUPPORTED_ACTION` entry.
 
@@ -383,7 +385,7 @@ The provider resolves failures as `{ ok: false, error, message? }` for `connect`
 | `CHAIN_NOT_SUPPORTED` | The chain is unknown or outside this site's chain grant. Both internal cases map to this public code. |
 | `ACCOUNT_NOT_AUTHORIZED` | The requested co-signer account is unavailable or unauthorized. |
 | `ADDRESS_NOT_AUTHORIZED` | An address or derivation path is unknown or outside this site's account grant. |
-| `UNSUPPORTED_ACTION` | `signAction` received an action outside the wallet's enabled list or one that fails an action-specific eligibility rule. The result includes `supportedActions`. |
+| `UNSUPPORTED_ACTION` | `signAction` received an action outside the enabled list, a `BATCH` contained a refused leg, or an enabled action failed an eligibility rule. Out-of-list and refused-leg results include `supportedActions`; eligibility refusals omit it. |
 | `INVALID_PARAMS` | The request is missing required data, has an invalid signing path or batch shape, or otherwise fails bridge validation. |
 | `CHALLENGE_EXPIRED` | Reserved by the public result union. The current `signIn` handler does not emit it; `validateSignInChallenge` reports an expired challenge through its returned validation message. |
 | `BROADCAST_FAILED` | An action was signed but its network broadcast failed. `signPsbt` does not broadcast. |

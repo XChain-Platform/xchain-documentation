@@ -12,7 +12,7 @@ This action allows for the sending of plaintext and encrypted messages between a
 | `DESTINATION`       | String | Address of the message or key recipient              |
 | `ENCRYPTION_METHOD` | String | Encryption Method (1=ECIES, 2=ECDH, 3=AES)          |
 | `ENCRYPTION_KEY`    | String | Public key to be used to exchange messages            |
-| `ENCRYPTED_MESSAGE` | String | Message encrypted with shared key                    |
+| `ENCRYPTED_MESSAGE` | String | Lowercase hex-encoded ciphertext                     |
 | `PLAINTEXT_MESSAGE` | String | Plaintext message (visible to all!)                  |
 
 ## Encryption Methods

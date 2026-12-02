@@ -38,7 +38,7 @@ The gas schedule defines the cost of each metered operation. These values are se
 
 | Operation | Key | Cost | Description |
 |---|---|---|---|
-| Computation | `VM_COMPUTATION` | 1 | Charged at each `__gas()` injection point (loop iterations, branches, function calls). Indexed `for` loops are charged **twice per iteration**: see note below |
+| Computation | `VM_COMPUTATION` | 1 | Charged at each `__gas()` injection point and by allocator helpers for string growth or copied elements. Injection points include loop iterations, branches and function calls. Indexed `for` loops are charged **twice per iteration**: see note below |
 | State read | `VM_STATE_READ` | 100 | `state.get()`, `state.has()`, `getBalance()`, `getTokenInfo()`, `getPollResult()`, `attestation.getResponse()`, `contract.getStake()`, `contract.getTotalStaked()`, `contract.getStakers()` |
 | State write | `VM_STATE_WRITE` | 200 | `state.set()` |
 | State delete | `VM_STATE_DELETE` | 100 | `state.delete()` |

@@ -233,6 +233,8 @@ test('all three gate-collection paths still find their gates', { skip: noIndexer
 function fixtureRegistry(body) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'flagday-registry-'));
     fs.writeFileSync(path.join(dir, 'protocol_changes.js'), body);
+    fs.mkdirSync(path.join(dir, 'protocol_changes'));
+    fs.writeFileSync(path.join(dir, 'protocol_changes', 'core.js'), 'const UNARMED = 9999999999;\n');
     return dir;
 }
 
@@ -505,6 +507,30 @@ test('an unreadable row with a time-keyed network slot is loud on every arm', ()
         const dir = fixtureRegistry("this.addChange('REAL', '1.0.0', 1786060800, 0, 0, 0, 0, 0);\n" + body);
         for (const arm of arms) assert.throws(() => gen[arm](dir), /declaration of/);
     }
+});
+
+test('same-name constants do not hide another unread network slot', () => {
+    const fixtures = [
+        'const FOO_MAINNET_TIME = 1786060800;\n["FOO", "0.2.0", FOO_MAINNET_TIME, 1792303200, 0, 0, 0, 0],',
+        'const FOO_TESTNET_TIME = 1792303200;\n["FOO", "0.2.0", 1786060800, FOO_TESTNET_TIME, 0, 0, 0, 0],',
+        'const FOO_MAINNET_TIME = UNARMED;\n["FOO", "0.2.0", FOO_MAINNET_TIME, UNARMED, 0, 0, 0, 0],',
+        'const FOO_MAINNET_TIME = 1786060800;\nconst BAR_TESTNET_TIME = 1792303200;\n["FOO", "0.2.0", FOO_MAINNET_TIME, BAR_TESTNET_TIME, 0, 0, 0, 0],',
+    ];
+    const arms = ['collectGates', 'collectTestnetArms', 'collectTestnetUnarmed', 'collectMainnetUnarmed'];
+    for (const body of fixtures) {
+        const dir = fixtureRegistry("this.addChange('REAL', '1.0.0', 1786060800, 0, 0, 0, 0, 0);\n" + body);
+        for (const arm of arms) assert.throws(() => gen[arm](dir), /declaration of FOO/);
+    }
+});
+
+test('same-name constants may publish every time-bearing slot of an unread row', () => {
+    const dir = fixtureRegistry(
+        'const FOO_MAINNET_TIME = 1786060800;\n'
+        + 'const FOO_TESTNET_TIME = 1792303200;\n'
+        + '["FOO", "0.2.0", FOO_MAINNET_TIME, FOO_TESTNET_TIME, 0, 0, 0, 0],\n',
+    );
+    assert.deepStrictEqual(gen.collectGates(dir).map((g) => g.gate), ['FOO']);
+    assert.deepStrictEqual(gen.collectTestnetArms(dir), [{ gate: 'FOO', time: 1792303200 }]);
 });
 
 test('unreadable rows with non-time testnet slots stay quiet', () => {

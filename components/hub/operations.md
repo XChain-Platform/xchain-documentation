@@ -378,6 +378,7 @@ These series are served on the metrics endpoint only when [`METRICS_ENABLED`](./
 | `xchain_oracle_publisher_takeover_published_total` | Counter | None | Takeover windows this hub went on to publish; flat while attempts climb means takeovers are not reaching chain. |
 | `xchain_oracle_publisher_takeover_declined_unproven_total` | Counter | None | Takeovers this hub declined because it has never observed an on-chain PRICE batch (a deaf feed, not a healthy leader). |
 | `xchain_oracle_publisher_takeover_declined_read_error_total` | Counter | None | Takeovers this hub declined because its own DB could not say whether the window was already on chain. |
+| `xchain_oracle_publisher_takeover_read_retry_exhausted_total` | Counter | None | Takeover windows this hub stopped covering after its own DB stayed unreadable through every retry; each remains uncovered until restart. |
 | `xchain_oracle_publisher_takeover_deferred_total` | Counter | None | Takeover attempts deferred because the leader may already have a batch in flight. |
 | `xchain_oracle_publisher_takeover_unlanded_windows` | Gauge | None | Takeover windows past the election that have not yet reached the send queue. |
 | `xchain_oracle_publisher_takeover_armed` | Gauge | None | 1 when a failover window is configured and this hub has proven it would see a leader batch land; 0 means takeover cannot fire. |

@@ -96,7 +96,7 @@ The Virtual Machine is implemented as the standalone `xchain-vm` module; a libra
 flowchart TD
     subgraph VM["xchain-vm module"]
         ISOVM["isolated-vm<br>V8 Isolate (one per EXECUTE)<br>Sandbox: no Date, no random, no network"]
-        GASMETER["AST-based Gas Meter<br>acorn parse → inject __gas() → astring regenerate<br>Charges per control flow point"]
+        GASMETER["AST-based Gas Meter<br>rewrite allocators → inject gas → add depth guards<br>astring regenerate"]
         GATEWAY["Gateway (xchain.*)<br>State, Emit, Math, Oracle, CrossChain via JSON bridge protocol<br>21 emittable action types"]
         RESULT["Result: stateChanges, stateDeletes, emittedActions, gasUsed, returnValue, logs"]
 

@@ -9,7 +9,7 @@
 flowchart TD
     SRC["Contract Source Code"]
     ACORN["acorn (parse AST, ES2020)"]
-    METER["metering.js (inject __gas() calls<br>at control flow points)"]
+    METER["metering.js (rewrite allocators,<br>inject gas, add depth guards)"]
     ASTR["astring (regenerate source<br>from modified AST)"]
     ISOLATE["isolated-vm (V8 isolate)"]
     SANDBOX["sandbox.js (strip non-deterministic globals)"]
@@ -46,7 +46,7 @@ flowchart TD
 | `index.js` | XChainVM class: main entry point, orchestrates isolate lifecycle, injects gateway, compiles and executes contracts |
 | `isolate.js` | V8 isolate creation (`createIsolate`), throwaway isolate for syntax validation (`createThrowawayIsolate`), compilation (`compileScript`), cached data extraction, safe disposal |
 | `sandbox.js` | Strips non-deterministic globals (Date, Math.random, setTimeout, etc.), replaces Math with frozen deterministic subset, preserves `Function` reference for contract wrapper |
-| `metering.js` | AST-based gas injection: parses source with acorn, injects `__gas()` at control flow points, regenerates with astring. Also provides `hasGasIdentifier()` for deploy-time validation |
+| `metering.js` | AST-based metering: parses source with acorn, rewrites size-dependent allocators, injects control-flow and call charges, adds deterministic depth guards, and regenerates with astring. Also provides `hasGasIdentifier()` for deploy-time validation |
 | `gas.js` | GasTracker class: validates gas schedule (non-negative integers), accumulates gas charges per operation, enforces ceiling, throws GasExhaustedError on overflow |
 | `gateway.js` | Builds the `xchain` gateway object: context accessors, state CRUD, ledger queries, oracle, cross-chain, **external attestation (`xchain.attestation.*`)**, **contract-targeted staking (`xchain.contract.*`)**, emit API, math, control flow, logging |
 | `gateway-emit.js` | Emit API builder: assembles the 19 action types (SEND through MESSAGE and VOTE, plus `execute` for cross-contract calls and `crossExecute` for cross-chain calls) and charges gas per emit. It keeps `crossExecute`, the id preimage builders and their golden vectors; the same-chain emits (`execute` and SEND through VOTE) live in `gateway_emit/same_chain.js` and the shared parameter checks in `gateway_emit/param_validation.js` |
@@ -123,7 +123,13 @@ When a gateway method throws a typed error, the `bridge()` wrapper catches it an
 
 ## AST-Based Gas Metering
 
-The VM uses deterministic, structure-based gas metering rather than wall-clock timing. Before execution, the contract source is transformed in three phases:
+The VM uses deterministic, structure-based gas metering rather than wall-clock timing. Before execution, the contract source is transformed in five phases, with a separate top-level entry charge:
+
+### Phase 0: Allocator Rewriting
+
+The pristine AST is rewritten so operations whose cost grows with their output use metered helpers. This covers string `+` and `+=`, tagged and untagged template literals, array and object spread, and, when their protocol gates are active, call or constructor argument spread and destructuring-rest sources. The helpers charge for string growth or copied elements. Legacy string and spread helpers apply a 256-unit growth threshold; the per-element activation charges object spread and rest from the first copied key. See [Protocol Activation](../../protocol/protocol-activation.md) and [Flag-Day Values](../../protocol/flag-days.md) for the gated variants.
+
+After allocator rewriting, the transform inserts `__gas(1)` after the top-level directive prologue. When native-stack terminal metering is active, it also charges the top-level frame by its deterministic weight.
 
 ### Phase 1: Control Flow Injection
 
@@ -141,7 +147,11 @@ Binary expression chains deeper than 10 levels (e.g., `a + b + c + d + ...` with
 
 ### Phase 3: Call Expression Injection
 
-Every `CallExpression` (except `__gas` calls themselves) is wrapped as `(__gas(1), originalCall())`. This uses `acorn-walk.ancestor` to find the parent node and replace the call in-place.
+Every `CallExpression`, except `__gas` and allocator-helper calls that already charge by size, is wrapped as `(__gas(1), originalCall())`. This uses `acorn-walk.ancestor` to find the parent node and replace the call in-place.
+
+### Phase 4: Deterministic Depth Guards
+
+Every contract function body is wrapped with `__depth_enter()` and a `try`/`finally` that always calls `__depth_exit()`. This enforces the fixed [maximum stack depth](./configuration.md#resource-limits) with an [`out_of_stack`](./operations.md) fault. The phase runs last, so the synthetic guard calls are not themselves wrapped by the gas-injection passes. Under native-stack terminal metering, each guard charges a deterministic frame weight and the top-level frame is charged too.
 
 The injected `__gas()` function is an `ivm.Reference` callback that calls `GasTracker.chargeComputation()` on the host side, with typed error encoding for `GasExhaustedError`.
 

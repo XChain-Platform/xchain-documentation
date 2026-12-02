@@ -143,7 +143,7 @@ const CAPACITY_PAGES = [
 
 // Multisig capacity stated on a PER-KEY basis, in any of the spellings the
 // corpus used. Deliberately anchored on the word "key", so it cannot match
-// protocol/token-gated-content.md's unrelated "+~61 bytes envelope" ECIES
+// protocol/token-gated-content.md's unrelated "62 bytes" ECIES envelope
 // overhead, which is a correct sentence about a different subject.
 const PER_KEY_CAPACITY = /\d{2}\s*(?:data\s+)?bytes\s*(?:per|\/)\s*key/i;
 
