@@ -112,7 +112,7 @@ Clear a standing GOVTOKEN delegation
 - `DEPOSIT` defaults to 0. When present it must be a non-negative amount and at least `POLL_DEPOSIT_MIN` (a deployment-level floor, 0 by default).
 - `DEPOSIT > 0` requires `SOURCE` to hold that amount of the GAS tick (XCHAIN), read at the create action's `(block, action)` for cross-validator determinism; insufficient balance produces `invalid: insufficient funds (DEPOSIT)`.
 - A valid `DEPOSIT > 0` debits `SOURCE` and writes an escrow row at the v0 `action_index`, released at finalization (see Deposit flow).
-- At or above the `VOTE_SETTLEMENT_EXACT_ACTIVATION` height a `DEPOSIT` with a nonzero digit past the 8th decimal place is `invalid: DEPOSIT (more than 8 decimal places)`, in any spelling (`1e-9` included; trailing zeros are fine). The escrow locks and releases at 8 decimal places, so a finer amount would credit more or less than it locked. Below the height such a value is accepted and locked rounded to 8 places. The height is unarmed on mainnet and testnet and active from genesis on regtest.
+- At or above the `VOTE_SETTLEMENT_EXACT_ACTIVATION` height a `DEPOSIT` with a nonzero digit past the 8th decimal place is `invalid: DEPOSIT (more than 8 decimal places)`, in any spelling (`1e-9` included; trailing zeros are fine). The escrow locks and releases at 8 decimal places, so a finer amount would credit more or less than it locked. Below the height such a value is accepted and locked rounded to 8 places. The height is active from genesis on mainnet and regtest, and unarmed on testnet.
 
 #### Callback fields (v0, optional; make the poll binding)
 - Leaving `CALLBACK_CONTRACT` empty makes the poll advisory; the other four callback fields are then ignored.
@@ -139,7 +139,7 @@ Clear a standing GOVTOKEN delegation
 - A synthesized v2 is allocated a real `action_index` so its `poll_results` rows and mappings have a deterministic, rollback-correct source.
 
 ### Version 3 (set or clear delegation)
-- `TICK` must be a real, issued token. At or above the `VOTE_V3_TICK_EXISTENCE_ACTIVATION` height a `TICK` with no valid ISSUE row is `invalid: TICK (unknown)` and no delegation row is stored. Below the height the check refuses only a lookup that returns nothing at all, so an unknown `TICK` is accepted and its delegation row stored. The height is unarmed on mainnet and testnet, and a regtest venue arms it with `XC_VOTE_V3_TICK_EXISTENCE_REGTEST_ACTIVATION`.
+- `TICK` must be a real, issued token. At or above the `VOTE_V3_TICK_EXISTENCE_ACTIVATION` height a `TICK` with no valid ISSUE row is `invalid: TICK (unknown)` and no delegation row is stored. Below the height the check refuses only a lookup that returns nothing at all, so an unknown `TICK` is accepted and its delegation row stored. The height is live from genesis on mainnet, unarmed on testnet, and armed on regtest by `XC_VOTE_V3_TICK_EXISTENCE_REGTEST_ACTIVATION`.
 - `DELEGATE_TO` blank clears a standing delegation; when set it cannot equal `SOURCE`.
 - `MEMO`, when present, is bounded by `MAX_MESSAGE_LENGTH`.
 - The latest valid v3 per `(TICK, delegator)` wins (last-write-wins); rows are an append-only event log.

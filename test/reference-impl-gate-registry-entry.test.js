@@ -152,7 +152,7 @@ describe('reference registry ENTRY reads', () => {
         const armed = entry.get(key).testnet;
         assert.ok(Number.isSafeInteger(armed) && armed > 1 && armed < entry.UNARMED, `testnet ${armed}`);
         assert.deepEqual(entry.get(key), {
-            mainnet: entry.UNARMED,
+            mainnet: 0,
             'BTC:testnet': armed,
             'LTC:testnet': armed,
             'DOGE:testnet': armed,
@@ -163,7 +163,7 @@ describe('reference registry ENTRY reads', () => {
         assert.equal(entry.activeAt(key, 'regtest', null, undefined, 0), true);
         assert.equal(entry.activeAt(key, 'testnet', null, undefined, 1), false);
         assert.equal(entry.activeAt(key, 'testnet', null, undefined, armed), true);
-        assert.equal(entry.activeAt(key, 'mainnet', null, undefined, armed), false);
+        assert.equal(entry.activeAt(key, 'mainnet', null, undefined, armed), true);
     });
 
     test('publishes the bridge row-fields terminal gate armed per testnet coin and on regtest', () => {
@@ -171,7 +171,7 @@ describe('reference registry ENTRY reads', () => {
         assert.equal(entry.has(key), true);
         const row = entry.get(key);
         assert.deepEqual(Object.keys(row), ['mainnet', 'BTC:testnet', 'LTC:testnet', 'DOGE:testnet', 'testnet', 'regtest']);
-        assert.equal(row.mainnet, entry.UNARMED);
+        assert.equal(row.mainnet, 0);
         assert.equal(row.testnet, entry.UNARMED);
         assert.equal(row.regtest, 0);
         for (const coin of ['BTC', 'LTC', 'DOGE']) {

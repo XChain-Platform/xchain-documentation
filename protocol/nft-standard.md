@@ -144,9 +144,8 @@ validation:
   record blocks the edit. An edit that identifies the child by its compact `^id`
   reference does not carry a period-separated parent name, so it does not run the
   parent-owner or parent-escrow checks at any height; the child-owner and
-  child-escrow checks still apply. The gate is currently unarmed on mainnet,
-  so full-name mainnet child edits remain under the below-gate rules whenever
-  mainnet user actions are admitted.
+  child-escrow checks still apply. The gate is live from genesis on mainnet,
+  so full-name mainnet child edits require only the child owner.
 - Each child has its **own independent ownership record**; selling the parent's
   ownership does not move the children, and vice versa. Below the independent-edit
   gate, that separate transfer does not by itself grant the buyer full-name edit

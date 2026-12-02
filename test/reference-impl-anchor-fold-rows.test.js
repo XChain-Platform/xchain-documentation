@@ -51,7 +51,7 @@ describe('reference registry anchor fold rows', () => {
         );
     });
 
-    test('keeps both activation maps inert on mainnet and armed at the v0.21.3 testnet heights', (t) => {
+    test('keeps both activation maps active on mainnet and armed at the v0.21.3 testnet heights', (t) => {
         // These cases wait for this repo's SHARED-block twin to carry the pair.
         if (present.length !== 2) {
             t.skip('anchor fold registry rows are not present yet');
@@ -60,7 +60,7 @@ describe('reference registry anchor fold rows', () => {
         withEnv(undefined, () => {
             for (const key of KEYS) {
                 assert.deepEqual(registry.get(key), {
-                    mainnet: 9999999999,
+                    mainnet: 0,
                     'BTC:testnet': 155001,
                     'LTC:testnet': 4906040,
                     'DOGE:testnet': 67962387,
@@ -82,7 +82,7 @@ describe('reference registry anchor fold rows', () => {
         });
     });
 
-    test('stays inactive below the sentinel on public networks', (t) => {
+    test('is active on mainnet and stays inactive below the testnet sentinel', (t) => {
         // These cases wait for this repo's SHARED-block twin to carry the pair.
         if (present.length !== 2) {
             t.skip('anchor fold registry rows are not present yet');
@@ -90,7 +90,7 @@ describe('reference registry anchor fold rows', () => {
         }
         withEnv(undefined, () => {
             for (const key of KEYS) {
-                assert.equal(registry.activeAt(key, 'mainnet', null, 99999999, null), false);
+                assert.equal(registry.activeAt(key, 'mainnet', null, 99999999, null), true);
                 assert.equal(registry.activeAt(key, 'testnet', null, 99999999, null), false);
             }
         });

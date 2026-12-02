@@ -91,7 +91,7 @@ test('the per-network status the pages state matches TICK_NAMESPACE_ACTIVATION i
     const expected = [];
     if (gate.regtest === 0) expected.push('active on regtest');
     if (perCoinTestnet) expected.push('armed on testnet');
-    if (gate.mainnet === SENTINEL) expected.push('not active on mainnet');
+    if (gate.mainnet === 0) expected.push('live from genesis on mainnet');
     assert.equal(expected.length, 3,
         'TICK_NAMESPACE_ACTIVATION moved: update the status sentence on ' + STATUS_PAGES.join(' and ') + ', then this test');
     // Scoped to the paragraphs naming the gate: other gates on the same page use the same words.

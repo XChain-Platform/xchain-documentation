@@ -64,12 +64,11 @@ describe('ANCHOR_FOLD_ACTIVATION / ARCHIVE_SECTION_VERDICT_STATE_HASH_ACTIVATION
         }
     });
 
-    test('both gates use the public-network sentinel and stay null on regtest', () => {
+    test('both gates are genesis-active on mainnet, sentinel-parked on testnet, and null on regtest', () => {
         for (const mapName of ['ANCHOR_FOLD_ACTIVATION', 'ARCHIVE_SECTION_VERDICT_STATE_HASH_ACTIVATION']) {
             const map = constants[mapName];
-            for (const net of ['mainnet', 'testnet']) {
-                assert.equal(map[net], 9999999999, `${mapName}.${net} must use the UNARMED sentinel`);
-            }
+            assert.equal(map.mainnet, 0, `${mapName}.mainnet must be genesis-active`);
+            assert.equal(map.testnet, 9999999999, `${mapName}.testnet must use the UNARMED sentinel`);
             assert.equal(map.regtest, null, `${mapName}.regtest must remain null by default`);
         }
     });

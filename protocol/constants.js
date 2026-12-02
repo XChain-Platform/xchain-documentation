@@ -253,7 +253,7 @@ const THRESHOLD_SCALE = 18;
 const MULTIPART_FILE_MAX_PARTS = 65535;
 const MULTIPART_FILE_MAX_BYTES = 262140000000;
 const FILE_MULTIPART_ACTIVATION_TIME = {
-    mainnet: null,
+    mainnet: 0,
     testnet: 1794787200,
     regtest: 0,
 };
@@ -489,10 +489,10 @@ const CHECKPOINT_COMMITMENT_ACTIVATION = {
 // verification (the signed preimage changes), so hubs and every verifier (indexers, SDK, explorer,
 // sync) must run the new code before the armed height.
 //
-// Mainnet is unpinned (null). Testnet is armed per chain by the <COIN>:testnet keys; the bare
-// testnet key is only the fallback. Regtest is 0 so the rail drill exercises it.
+// Mainnet is active from genesis. Testnet is armed per chain by the <COIN>:testnet keys; the
+// bare testnet key is only the fallback. Regtest is 0 so the rail drill exercises it.
 const CHECKPOINT_SUPERSEDE_ACTIVATION = {
-    mainnet: null,
+    mainnet: 0,
     'BTC:testnet': 158557,
     'LTC:testnet': 4949697,
     'DOGE:testnet': 68035864,
@@ -569,10 +569,10 @@ const ANCHOR_ACTIVATION = {
 };
 
 // Gates validation that an archive head's MATCH_COUNT equals its archive member count.
-// Mainnet stays inert until the operator arms the check; testnet is armed per chain by the
-// <COIN>:testnet keys (the bare testnet key is the fallback); regtest is genesis-active.
+// Mainnet is active from genesis; testnet is armed per chain by the <COIN>:testnet keys
+// (the bare testnet key is the fallback); regtest is genesis-active.
 const ARCHIVE_MATCH_COUNT_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     'BTC:testnet': 155001,
     'LTC:testnet': 4906040,
     'DOGE:testnet': 67962387,
@@ -581,10 +581,10 @@ const ARCHIVE_MATCH_COUNT_ACTIVATION = {
 };
 
 // Gates validation of CHAIN sections and PUBKEY pairs in ascending byte order.
-// Mainnet stays inert until the operator arms the check; testnet is armed per chain by the
-// <COIN>:testnet keys (the bare testnet key is the fallback); regtest is genesis-active.
+// Mainnet is active from genesis; testnet is armed per chain by the <COIN>:testnet keys
+// (the bare testnet key is the fallback); regtest is genesis-active.
 const ANCHOR_BUNDLE_ORDER_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     'BTC:testnet': 155001,
     'LTC:testnet': 4906040,
     'DOGE:testnet': 67962387,
@@ -650,11 +650,11 @@ const ANCHOR_REWARD_MIRROR_MATURITY = 144;   // ~24h of BTC blocks
 // ALL indexers atomically, like every sibling ANCHOR gate. Keyed on the anchor's OWN DOGE
 // block_index, the ANCHOR_ACTIVATION convention, never on SNAPSHOT_BLOCK.
 //
-// Mainnet uses the house UNARMED sentinel: ruled and unscheduled, inert until 2286. Testnet is
-// armed per chain by the <COIN>:testnet keys; the bare testnet key is only the fallback.
+// Mainnet is active from genesis. Testnet is armed per chain by the <COIN>:testnet keys;
+// the bare testnet key is only the fallback.
 // Regtest stays null unless XC_ANCHOR_FOLD_REGTEST_ACTIVATION arms both fold gates together.
 const ANCHOR_FOLD_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     'BTC:testnet': 155001,
     'LTC:testnet': 4906040,
     'DOGE:testnet': 67962387,
@@ -663,9 +663,10 @@ const ANCHOR_FOLD_ACTIVATION = {
 };
 
 // Terminates legacy v1 anchor_archive rewards only where ANCHOR_FOLD_ACTIVATION is also active.
-// Public-network slots are unarmed; regtest exercises the term from genesis once the fold is armed.
+// Mainnet is active from genesis; testnet is armed per chain, and regtest exercises the term
+// from genesis once the fold is armed.
 const ANCHOR_ARCHIVE_FOLD_TERM_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     'BTC:testnet': 156230,
     'LTC:testnet': 4912984,
     'DOGE:testnet': 67989993,
@@ -685,11 +686,11 @@ const ANCHOR_ARCHIVE_FOLD_TERM_ACTIVATION = {
 // ARMED ONLY WITH THE FOLD in practice: a section-scoped verdict has no folded action to scope
 // before v3 exists, so its value must equal ANCHOR_FOLD_ACTIVATION on every network.
 //
-// Mainnet uses the house UNARMED sentinel: ruled and unscheduled, inert until 2286. Testnet is
-// armed per chain by the <COIN>:testnet keys; the bare testnet key is only the fallback.
+// Mainnet is active from genesis. Testnet is armed per chain by the <COIN>:testnet keys;
+// the bare testnet key is only the fallback.
 // XC_ANCHOR_FOLD_REGTEST_ACTIVATION arms this regtest entry with the fold, never ahead of it.
 const ARCHIVE_SECTION_VERDICT_STATE_HASH_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     'BTC:testnet': 155001,
     'LTC:testnet': 4906040,
     'DOGE:testnet': 67962387,
@@ -710,10 +711,10 @@ const ARCHIVE_SECTION_VERDICT_STATE_HASH_ACTIVATION = {
 // where stake-weighted quorum is active. Consensus-relevant (it moves the archive head and
 // wrapper-section quorum verdicts), so hubs must run the new code before the armed height.
 //
-// Mainnet is unpinned (null). Testnet is armed per chain by the <COIN>:testnet keys; the bare
-// testnet key is only the fallback. Regtest is 0: with no rolled epoch the set equals oracle_publish.
+// Mainnet is active from genesis. Testnet is armed per chain by the <COIN>:testnet keys; the
+// bare testnet key is only the fallback. Regtest is 0: with no rolled epoch the set equals oracle_publish.
 const ARCHIVE_ROLLCALL_PRESENCE_ACTIVATION = {
-    mainnet: null,
+    mainnet: 0,
     'BTC:testnet': 158557,
     'LTC:testnet': 4949697,
     'DOGE:testnet': 68035864,
@@ -801,7 +802,7 @@ function resolveRegtestGatesActivation(env){
     return null;   // fail CLOSED; the service copies also warn on stderr
 }
 const ROLLCALL_GATES_ACTIVATION = {
-    mainnet: null,        // INERT placeholder: the operator owns this height
+    mainnet: 0,           // ARMED at genesis
     testnet: 152208,      // SIZED 2026-09-08: the first epoch boundary (151200 + 1008) after the v0.16.0 roll, which lands between the 151200 and 152208 closes
     regtest: resolveRegtestGatesActivation(process.env),   // ARMS AT 0 when the venue sets XC_ROLLCALL_GATES_REGTEST_ACTIVATION
 };
@@ -894,7 +895,7 @@ const ATTEST_ADMISSION_ACTIVATION = {
 // Gate the state-hash class for the batch-completion stamp on a surviving v5 attest head.
 // Keep the per-chain testnet values aligned with the consensus gate registry.
 const ATTEST_BATCH_HEAD_STATE_HASH_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     'BTC:testnet': 156230,
     'LTC:testnet': 4912984,
     'DOGE:testnet': 67989993,
@@ -970,7 +971,7 @@ const ATTEST_RELAY_ACTIVATION = {
 // allowances from fee escrow before splitting the remainder. Public networks use
 // the sentinel until armed; regtest activates at genesis.
 const ATTEST_RELAY_FEE_ACTIVATION = Object.freeze({
-    mainnet: 9999999999,
+    mainnet: 0,
     'BTC:testnet': 156230,
     'LTC:testnet': 4912984,
     'DOGE:testnet': 67989993,
@@ -1070,7 +1071,7 @@ const ATTEST_RESPONSIBLE_WIDENING = {
 // Kept value-identical to the registry row attest_response_mirror_activation.ATTEST_RESPONSE_MIRROR_ACTIVATION
 // by the activation-constants parity suite.
 const ATTEST_RESPONSE_MIRROR_ACTIVATION = {
-    mainnet: null,        // INERT: operator-owned height, unratified. The legacy on-chain response path runs byte for byte.
+    mainnet: 0,           // ARMED at genesis; the mirror response path applies from the first mainnet request.
     testnet: 151324,      // ARMED 2026-09-07 at the chain tip on the operator ruling: exercising the mirror on testnet is the point of this train, so it activates on deploy rather than waiting on a future height.
     regtest: 0,           // ARMED at genesis so the e2e mirror venue exercises the mirror path
 };
@@ -1095,7 +1096,7 @@ const ATTEST_RESPONSE_MIRROR_ACTIVATION = {
 // (the hub's src/attestation/attest_zero_conf_gate.js reads it)
 // by the activation-constants parity suite.
 const ATTEST_ZERO_CONF_ACTIVATION = {
-    mainnet: null,        // INERT: operator-owned height, unratified. Ratified only after the mirror arms there.
+    mainnet: 0,           // ARMED at genesis together with the mainnet response mirror.
     testnet: 151800,      // SIZED 2026-09-08 (tip 151483 at 07:32Z, about 5 blocks/h): above the 151324 mirror floor and past the v0.16.0 indexer-then-hub roll; keyed on the request block.
     regtest: 0,           // ARMED at genesis so the e2e mirror venue exercises the flip
 };
@@ -1213,11 +1214,11 @@ const ORACLE_FEE_SET_CAPTURE_ACTIVATION = {
 // ledger's DECIMAL(60,18) capacity. Below it the legacy text-shape validator is
 // preserved so replay does not re-grade committed actions.
 //
-// Mainnet is held under the standing write hold. Testnet has live history, so it is
-// armed per coin at the COIN:testnet instants below rather than from genesis, and the
-// bare testnet key keeps the sentinel. Regtest is genesis-active so replay exercises it.
+// Mainnet is active from genesis. Testnet has live history, so it is armed per coin at the
+// COIN:testnet instants below rather than from genesis, and the bare testnet key keeps the
+// sentinel. Regtest is genesis-active so replay exercises it.
 const AMOUNT_REPRESENTABILITY_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     'BTC:testnet': 1791061097,
     'LTC:testnet': 1791061097,
     'DOGE:testnet': 1791061097,
@@ -1333,11 +1334,11 @@ const DISPENSER_CANCEL_GRACE_ACTIVATION = {
 // gate from DISPENSER_CANCEL_GRACE_ACTIVATION because capture eligibility and row
 // retention change independently.
 //
-// Mainnet remains unarmed so existing history is not reinterpreted. Testnet is
-// armed at the cut's flag day under the ruling that every testnet gate arms.
+// Mainnet is active from genesis. Testnet is armed at the cut's flag day under the
+// ruling that every testnet gate arms.
 // Regtest is genesis-active so the grace-aware purge path is exercised there.
 const DISPENSER_PURGE_GRACE_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     testnet: 1792454400,
     regtest: 0,
 };
@@ -1348,11 +1349,11 @@ const DISPENSER_PURGE_GRACE_ACTIVATION = {
 // The earlier parent clock keeps the capture set open across the first block
 // past the indexer's close-delay boundary.
 //
-// Mainnet waits on the dispenser history re-measure ruled 2026-10-17. Testnet is
-// armed at the cut's flag day under the ruling that every testnet gate arms.
+// Mainnet is active from genesis. Testnet is armed at the cut's flag day under the
+// ruling that every testnet gate arms.
 // Regtest is genesis-active so the parent-anchored floor is exercised there.
 const DISPENSER_CANCEL_GRACE_PARENT_FLOOR_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     testnet: 1792454400,
     regtest: 0,
 };
@@ -1363,13 +1364,11 @@ const DISPENSER_CANCEL_GRACE_PARENT_FLOOR_ACTIVATION = {
 // This keeps one registration for values that resolve to the same table key and
 // avoids a duplicate-key insert selecting a different dispenser by accident.
 //
-// Testnet is armed at its cut flag day and regtest is genesis-active. Mainnet
-// remains unarmed: from batch capture activation at 1786838400 until this gate
-// is armed, collation-equivalent raw spellings can select the first expiration
-// through a duplicate-key insert. Arming changes persisted rows and needs a
-// fleet flag day plus a historical audit.
+// Mainnet and regtest are active from genesis, and testnet is armed at its cut flag day.
+// At and above the gate, collation-equivalent raw spellings collapse to one resolved
+// address id before registration.
 const DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     testnet: 1792454400,
     regtest: 0,
 };
@@ -1377,47 +1376,44 @@ const DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION = {
 // Keep exact integer expiration recognition no earlier than the indexer's
 // EXACT_INTEGER_WIRE_FIELDS gate on the same network. The rule changes the
 // decoder's payment-output capture set, so every decoder must deploy before an
-// armed block-time threshold. Keep mainnet unarmed pending an operator audit.
+// armed block-time threshold. Mainnet and regtest are active from genesis.
 // Vendor this map value-identically into the decoder and pin it in conformance.
 const EXACT_INTEGER_EXPIRATION_ACTIVATION = {
-    mainnet: null,
+    mainnet: 0,
     testnet: 1792605600,
     regtest: 0,
 };
 
 // Widen accepted dispenser expiration values at this block-time threshold.
-// Keep mainnet parked and activate regtest at genesis. Vendor this map under
+// Mainnet and regtest are active from genesis. Vendor this map under
 // the same declaration name used by the decoder's height-setting tooling, then
 // export it with the activation suffix for the canonical flag-day index.
 const DISPENSER_WIDE_EXPIRATION_GATES = {
-    mainnet: 9999999999,
+    mainnet: 0,
     testnet: 1792605600,
     regtest: 0,
 };
 
 // Stop P2WSH source walkback at each chain's local-height threshold once that
-// chain supports segwit. Keep DOGE mainnet and testnet unarmed until their
-// histories are scanned. Vendor this map value-identically into the decoder and
-// pin it in conformance.
+// chain supports segwit. DOGE mainnet is active from genesis; DOGE testnet stays
+// unarmed until its history is scanned. Vendor this map value-identically into the
+// decoder and pin it in conformance.
 const P2WSH_WALKBACK_SEGWIT_GATE_ACTIVATION = {
     BTC:  { mainnet: 0, testnet: 0, regtest: 0 },
     LTC:  { mainnet: 0, testnet: 0, regtest: 0 },
-    DOGE: { mainnet: null, testnet: null, regtest: 0 },
+    DOGE: { mainnet: 0, testnet: null, regtest: 0 },
 };
 
 // DISPENSER_FRESHNESS_SHAPE_ACTIVATION: the processing chain's own height
 // at/above which a non-null get_first_seen result with the wrong shape is fatal
 // instead of degrading to the legacy fail-open null.
 //
-// Each mainnet chain remains operator-owned and must be armed below its existing
-// freshness boundary. The bare mainnet entry keeps unknown coins inert. Testnet
-// is genesis-active because the tracker path is unreachable there, while regtest
-// is genesis-active so the strict path is exercised.
+// Mainnet, testnet and regtest exercise the strict path from genesis.
 const DISPENSER_FRESHNESS_SHAPE_ACTIVATION = {
-    'BTC:mainnet':  null,
-    'LTC:mainnet':  null,
-    'DOGE:mainnet': null,
-    mainnet:        null,
+    'BTC:mainnet':  0,
+    'LTC:mainnet':  0,
+    'DOGE:mainnet': 0,
+    mainnet:        0,
     testnet:        0,
     regtest:        0,
 };
@@ -1430,7 +1426,7 @@ const DISPENSER_FRESHNESS_SHAPE_ACTIVATION = {
 //
 // WHY IT EXISTS: capture reads the top-level action string. `decodedData.startsWith("COINPAY|")`
 // is FALSE for `BATCH|0|COINPAY|0|x;COINPAY|0|y`, and the matching `startsWith("DISPENSER|")`
-// used to resolve oracle-fee addresses is false for a batched DISPENSER, so a BATCH carrying
+// that resolves oracle-fee addresses is false for a batched DISPENSER, so a BATCH carrying
 // either action persists NO settlement output and NO oracle-fee output. The indexer only ever
 // sees outputs the decoder persisted, so a batched COINPAY reaches it with an empty
 // COIN_DESTINATION and settles nothing, and a batched Mode B DISPENSER is rejected for a missing
@@ -1453,10 +1449,9 @@ const DISPENSER_FRESHNESS_SHAPE_ACTIVATION = {
 //     Capture without that ledger lets N COINPAY sub-commands settle N obligations from ONE
 //     payment, which is the defect that ledger closes; arming capture first would open it.
 //
-// null means DISARMED (never active), the fail-closed default: mainnet keeps the legacy
-// top-level-only view until the operator ratifies an instant, chosen with the fleet's upgrade
-// state in hand, because arming it too early forks the chain and arming it in the past rewrites
-// agreed history. testnet and regtest are genesis-on, matching BOTH sibling gates there
+// Mainnet is armed at the same contract-era instant as BATCH_ISSUANCE_LIMITS, so the
+// sub-command view and its cumulative settlement ledger switch together. Testnet and
+// regtest are genesis-on, matching BOTH sibling gates there
 // (FIX_OUTPUT_FANOUT and BATCH_ISSUANCE_LIMITS are all-zeros off mainnet), so the venues exercise
 // the sub-command path from block 0.
 //
@@ -1507,7 +1502,7 @@ const BATCH_SUBCOMMAND_OUTPUT_CAPTURE_ACTIVATION = {
 const ENVELOPE_RECOGNITION_ACTIVATION = {
     BTC:  { mainnet: 960850, testnet: 0, regtest: 0 },
     LTC:  { mainnet: 3153500, testnet: 0, regtest: 0 },
-    DOGE: { mainnet: null, testnet: null, regtest: null },
+    DOGE: { mainnet: 0, testnet: null, regtest: null },
 };
 
 // ENVELOPE_CARRIER_RECOGNITION_ACTIVATION (spec §3.8): the LOCAL block height
@@ -1520,17 +1515,16 @@ const ENVELOPE_RECOGNITION_ACTIVATION = {
 // and LTC mainnet: changing what §3.8 refuses is a second recognition change
 // that every decoder must flip at the same height, and below it the decoder
 // behaves exactly as shipped, so replay of indexed history is byte-identical.
-// Mainnet is deliberately unpinned (null = never active); pinning it is an
-// operator deploy-train decision. testnet/regtest are genesis-active, and DOGE
-// is null everywhere (no envelope). Once pinned, every decoder on that
+// Mainnet, testnet and regtest are genesis-active. DOGE has no envelope, so its
+// carrier-recognition entry is operationally irrelevant. Every decoder on a
 // chain+network MUST run the value before its height or the fleet forks on
 // the first envelope beside a marker-only XCHN OP_RETURN; verify by reading
 // the armed map out of each RUNNING container. Vendored byte-equal into
 // xchain-decoder/src/protocol/constants.js.
 const ENVELOPE_CARRIER_RECOGNITION_ACTIVATION = {
-    BTC:  { mainnet: null, testnet: 0, regtest: 0 },
-    LTC:  { mainnet: null, testnet: 0, regtest: 0 },
-    DOGE: { mainnet: null, testnet: null, regtest: null },
+    BTC:  { mainnet: 0, testnet: 0, regtest: 0 },
+    LTC:  { mainnet: 0, testnet: 0, regtest: 0 },
+    DOGE: { mainnet: 0, testnet: null, regtest: null },
 };
 
 // ── FILE payload compression (spec Part B) ───────────────────────────────────
@@ -1674,8 +1668,8 @@ const PRICE_SIG_TALLY_ACTIVATION = {
 // chain against that chain's blocks. The bound is ADDED to the existing selection,
 // never swapped for it, so arming can only narrow which rounds are selectable.
 //
-// Mainnet and regtest stay unarmed; testnet is armed per coin at the COIN:testnet heights
-// below. It makes the freshest selectable round one batch window old, which fits inside the
+// Mainnet is active from genesis and regtest stays unarmed; testnet is armed per coin at the
+// COIN:testnet heights below. It makes the freshest selectable round one batch window old, which fits inside the
 // pinned price staleness bound only while the batch cadence ceiling holds, so each network
 // arms at a coordinated height once that is proven against its own publisher; a regtest
 // stack publishes no batch at all, so its seeded rounds carry no landing clock and arming
@@ -1683,7 +1677,7 @@ const PRICE_SIG_TALLY_ACTIVATION = {
 // price_fee_batch_landed_activation.PRICE_FEE_BATCH_LANDED_ACTIVATION by the activation-constants
 // parity suite.
 const PRICE_FEE_BATCH_LANDED_ACTIVATION = {
-    mainnet: null,
+    mainnet: 0,
     'BTC:testnet': 155001,
     'LTC:testnet': 4906040,
     'DOGE:testnet': 67962387,
@@ -1693,10 +1687,10 @@ const PRICE_FEE_BATCH_LANDED_ACTIVATION = {
 
 // PRICE_ZERO_VALIDITY_ACTIVATION: the action block-time boundary at/above which
 // PRICE values must lie strictly inside (0, PRICE_MAX), matching the hub's bound.
-// Mainnet remains operator-owned. Public testnet uses a future instant so existing
-// history is not re-graded, and regtest is genesis-active for venue coverage.
+// Mainnet and regtest are active from genesis. Public testnet uses a future instant so
+// existing history is not re-graded.
 const PRICE_ZERO_VALIDITY_ACTIVATION = {
-    mainnet: null,
+    mainnet: 0,
     testnet: 1790812800,
     regtest: 0,
 };
@@ -1753,10 +1747,10 @@ const XCHAIN_PRICE_MAX_CHANGE_PER_ROUND = 0.10;
 // above a chain's height, the indexer accepts a price snapshot up to
 // ORACLE_MAX_PRICE_AGE_HOURLY_SECONDS old instead of the legacy
 // ORACLE_MAX_PRICE_AGE_SECONDS limit for fee pricing, fee views, attest
-// settlement and VM oracle data. Mainnet is not armed, testnet is armed per coin at the
-// COIN:testnet heights below, and regtest is genesis-active so tests exercise the rule.
+// settlement and VM oracle data. Mainnet is active from genesis, testnet is armed per coin
+// at the COIN:testnet heights below, and regtest is genesis-active so tests exercise the rule.
 const ORACLE_PRICE_AGE_HOURLY_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     testnet: 9999999999,
     'BTC:testnet': 154778,
     'LTC:testnet': 4905005,
@@ -1769,14 +1763,13 @@ const ORACLE_PRICE_AGE_HOURLY_ACTIVATION = {
 // first oracle round from which hubs group rounds into hourly windows. It is
 // keyed on the round number, not local time, so every hub switches at the same
 // round. Every armed value must be a multiple of ORACLE_HOURLY_WINDOW_ROUNDS.
-// Mainnet is not armed, testnet is armed at the round number below, and regtest starts
-// at round zero so tests exercise the hourly window from genesis.
+// Mainnet and regtest start at round zero, and testnet is armed at the round number below.
 //
 // ORDERING INVARIANT, graded by OF-11: on each network, every COIN:network key
 // of ORACLE_PRICE_AGE_HOURLY_ACTIVATION crosses before the round named by
 // ORACLE_HOURLY_WINDOW_FIRST_ROUND finalizes.
 const ORACLE_HOURLY_WINDOW_FIRST_ROUND = {
-    mainnet: 9999999999,
+    mainnet: 0,
     testnet: 5082,
     regtest: 0,
 };
@@ -1784,10 +1777,10 @@ const ORACLE_HOURLY_WINDOW_FIRST_ROUND = {
 // ORACLE_ROUND_TIME_ACTIVATION: canonical authority for registry row
 // oracle_round_time_activation.ORACLE_ROUND_TIME_ACTIVATION. At and above a
 // chain's height, the signed PRICE v0 timestamp is the nominal round start and
-// followers refuse any other timestamp. Mainnet is not armed, testnet is armed per coin
-// at the COIN:testnet heights below, and regtest is genesis-active so tests exercise the rule.
+// followers refuse any other timestamp. Mainnet is active from genesis, testnet is armed per
+// coin at the COIN:testnet heights below, and regtest is genesis-active so tests exercise the rule.
 const ORACLE_ROUND_TIME_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     testnet: 9999999999,
     'BTC:testnet': 155158,
     'LTC:testnet': 4907593,
@@ -1818,13 +1811,9 @@ const ORACLE_HOURLY_WINDOW_ROUNDS = 6;
 // Regtest is 0 on every row. Regtest stacks are rebuilt from genesis, so a fresh
 // stack exercises the new rule set end to end rather than the migration.
 //
-// Mainnet is armed ABOVE the tip on purpose: a height the operator arms deliberately,
-// never one that silently already passed. A MAJOR train may be cut and deployed with
-// its mainnet height set to a value the chain has not reached; the fleet then runs
-// the new binary under the OLD rules until that height, which is the whole point of
-// the rolling-upgrade window.
-// A height at or below the BTC tip it was computed from is a fork shipped as a
-// release, and the release-completeness gate refuses it.
+// The launch-era mainnet rule sets below are active from genesis. A future MAJOR train
+// may use a height above the current tip to provide a rolling-upgrade window, but none
+// of the rows published here leaves mainnet dormant.
 //
 // Each row carries the ruling date, the tip its heights were computed from and the
 // window, per the comment discipline the feature gates already follow. Nothing here
@@ -1835,9 +1824,8 @@ const TRAIN_ACTIVATION = {
     // earlier rule set to migrate from: the launch binary IS the first rule set, and
     // a floor above genesis would leave the pre-floor range resolving to nothing.
     '1.0.0': { mainnet: 0, testnet: 0, regtest: 0 },
-    // The XCHAIN bridge rule set, armed at the v0.19.0 cut. Mainnet holds the house
-    // sentinel until a release train sizes the mainnet arm. The checkpoint cross-check
-    // is already enforced on every network where the bridge is armed.
+    // The XCHAIN bridge rule set, armed at the v0.19.0 cut. Mainnet is active from
+    // genesis, and the checkpoint cross-check is enforced wherever the bridge is armed.
     // Testnet: SIZED 2026-09-16, re-cut 16:33Z, from chain_tip TBTC 152,716 + 71 blocks,
     // which is ceil(10 h / 508.8 s per block measured over the preceding 99 blocks), about
     // 10.0 h. The first sizing (11:53Z, 152,716 itself) was overrun by the chain while the
@@ -1846,12 +1834,11 @@ const TRAIN_ACTIVATION = {
     // fleet roll must finish inside (over 6x the 90 minute roll budget), and every testnet
     // bridge height below sits above it on the same BTC clock, so a node lacking this rule
     // set halts before it can grade a bridge action.
-    '0.19.0': { mainnet: 9999999999, testnet: 152787, regtest: 0 },
+    '0.19.0': { mainnet: 0, testnet: 152787, regtest: 0 },
     // The mirror-admission rule set, armed at the v0.20.0 cut: the producer and consumer
     // admission maps and the anchor-attest barrier replace the effective_time binding, so a
     // node without them grades an admission-stamped row under the rule it replaced. Mainnet
-    // holds the house sentinel because the whole family is null on mainnet under the
-    // 2026-08-29 write hold. Testnet: SIZED 2026-09-17 22:45Z, chain_tip TBTC 152,891 + 225
+    // is active from genesis. Testnet: SIZED 2026-09-17 22:45Z, chain_tip TBTC 152,891 + 225
     // blocks, which is ceil(36 h / 576.7 s per block), about 36.0 h. The cadence is measured
     // over a trailing window as long as the lead being sized (53 h here), never the last 99
     // blocks: a 99-block window on a testnet difficulty burst is noise, and it is what pulled
@@ -1867,8 +1854,8 @@ const TRAIN_ACTIVATION = {
     // mirror-admission family below re-slides onto the same instant plus its own 17 h and 6 h
     // offsets. LTC:testnet mirror admission ships disabled on this train and is
     // untouched by this reslide; it arms on a later train.
-    '0.20.0': { mainnet: 9999999999, testnet: 154074, regtest: 0 },
-    '0.21.0': { mainnet: 9999999999, testnet: 154566, regtest: 0 },
+    '0.20.0': { mainnet: 0, testnet: 154074, regtest: 0 },
+    '0.21.0': { mainnet: 0, testnet: 154566, regtest: 0 },
 };
 
 // STAKE v1 signing-key REUSE flag day, keyed on the processing chain's OWN
@@ -1889,19 +1876,16 @@ const TRAIN_ACTIVATION = {
 // reasons about are both counted in the processing chain's own blocks, and the
 // per-coin COOLDOWN_BLOCKS differ (BTC 1000, LTC 4032, DOGE 10080).
 //
-// Mainnet is the inert null: the instant is operator-owned and is sized above the
-// fleet's deploy tip on the train that arms it, never at or below a height already
-// passed (a passed height re-grades history for a from-genesis replay and not for a
-// long-running node, and the two diverge at the first hash comparison). Regtest is
-// genesis-active so the e2e venue exercises the armed rule. Testnet is armed ahead
+// Mainnet and regtest are active from genesis, so both exercise the post-activation
+// rule throughout their histories. Testnet is armed ahead
 // per coin, at the tip measured 2026-09-11 plus 21 days of that chain's blocks
 // rounded up, rather than at genesis: testnet carries live public staking history and
 // a genesis arming there would re-grade STAKE v1 actions already in it.
 const STAKE_KEY_REUSE_ACTIVATION = {
-    'BTC:mainnet':  null,         // INERT: operator-owned, sized above the deploy tip on the arming train
-    'LTC:mainnet':  null,         // INERT: capability STAKE is BTC-only; carried for shape
-    'DOGE:mainnet': null,         // INERT: capability STAKE is BTC-only; carried for shape
-    mainnet:        null,         // INERT: a coin with no entry above inherits the unarmed posture
+    'BTC:mainnet':  0,            // ARMED at genesis
+    'LTC:mainnet':  0,            // ARMED at genesis; capability STAKE is BTC-only, carried for shape
+    'DOGE:mainnet': 0,            // ARMED at genesis; capability STAKE is BTC-only, carried for shape
+    mainnet:        0,            // ARMED fallback for a coin with no entry above
     'BTC:testnet':  156000,       // SIZED 2026-09-11: chain_tip 151,991 + 3,024 (21d @144/day) = 155,015, rounded up
     'LTC:testnet':  4897000,      // SIZED 2026-09-11: chain_tip 4,883,971 + 12,096 (21d @576/day) = 4,896,067, rounded up
     'DOGE:testnet': 67920000,     // SIZED 2026-09-11: chain_tip 67,887,900 + 30,240 (21d @1440/day) = 67,918,140, rounded up
@@ -1924,17 +1908,16 @@ const STAKE_KEY_REUSE_ACTIVATION = {
 // Height-keyed, not date-keyed: a SWEEP settles in the processing chain's own block
 // and the ledger hash it lands in is that chain's.
 //
-// Mainnet is the inert null: the instant is operator-owned and is sized above the
-// fleet's deploy tip on the train that arms it. Regtest is genesis-active so the e2e
-// venue exercises the armed rule. Testnet is armed per coin at the SAME heights as
+// Mainnet and regtest are active from genesis, so both exercise the post-activation
+// rule throughout their histories. Testnet is armed per coin at the SAME heights as
 // STAKE_KEY_REUSE_ACTIVATION on purpose, both gates shipping on one train so the fleet
 // rehearses one crossing per coin; the heights sit 21 days of blocks above the tips
 // re-measured 2026-09-11 (BTC 151,994, LTC 4,883,984, DOGE 67,888,041), rounded up.
 const SWEEP_ZERO_LEG_ACTIVATION = {
-    'BTC:mainnet':  null,         // INERT: operator-owned, sized above the deploy tip on the arming train
-    'LTC:mainnet':  null,         // INERT: operator-owned, sized above the deploy tip on the arming train
-    'DOGE:mainnet': null,         // INERT: operator-owned, sized above the deploy tip on the arming train
-    mainnet:        null,         // INERT: a coin with no entry above inherits the unarmed posture
+    'BTC:mainnet':  0,            // ARMED at genesis
+    'LTC:mainnet':  0,            // ARMED at genesis
+    'DOGE:mainnet': 0,            // ARMED at genesis
+    mainnet:        0,            // ARMED fallback for a coin with no entry above
     'BTC:testnet':  156000,       // SIZED 2026-09-11: chain_tip 151,994 + 3,024 (21d @144/day) = 155,018, rounded up; shared with STAKE_KEY_REUSE_ACTIVATION
     'LTC:testnet':  4897000,      // SIZED 2026-09-11: chain_tip 4,883,984 + 12,096 (21d @576/day) = 4,896,080, rounded up; shared with STAKE_KEY_REUSE_ACTIVATION
     'DOGE:testnet': 67920000,     // SIZED 2026-09-11: chain_tip 67,888,041 + 30,240 (21d @1440/day) = 67,918,281, rounded up; shared with STAKE_KEY_REUSE_ACTIVATION
@@ -1959,9 +1942,9 @@ const SWEEP_ZERO_LEG_ACTIVATION = {
 // 67,889,993 measured 2026-09-12), so one testnet number is already passed on two of them at
 // boot and unreachable on the third.
 //
-// Mainnet is the house sentinel on every key until a release train sizes the mainnet arm.
-// The destination already checks every credit against the origin chain's quorum-signed
-// ANCHOR checkpoint on each network where the bridge is armed.
+// Mainnet is armed at each coin's XChain genesis height, with a genesis-active fallback.
+// The destination checks every credit against the origin chain's quorum-signed ANCHOR
+// checkpoint on each network where the bridge is armed.
 // Testnet is SIZED AT THE v0.19.0 CUT, one dated instant per chain, from the three chain tips
 // and their last-99-block cadences read in one sitting (2026-09-16 16:33Z, the re-cut after
 // the 11:53Z sizing was overrun: TBTC 152,716 at 508.8 s per block, TLTC 4,887,644 at 141.8 s,
@@ -1973,10 +1956,10 @@ const SWEEP_ZERO_LEG_ACTIVATION = {
 // 0.19.0 testnet boundary on the BTC clock. Regtest is genesis-active so the e2e venue
 // exercises the armed rule.
 const XCHAIN_BRIDGE_ACTIVATION = {
-    'BTC:mainnet':  9999999999,
-    'LTC:mainnet':  9999999999,
-    'DOGE:mainnet': 9999999999,
-    mainnet:        9999999999,   // fallback for a coin with no entry above
+    'BTC:mainnet':  950000,
+    'LTC:mainnet':  3120000,
+    'DOGE:mainnet': 6240000,
+    mainnet:        0,   // fallback for a coin with no entry above
     'BTC:testnet':  152929,       // SIZED 2026-09-16, re-cut 16:33Z: chain_tip 152,716 + 213 (30 h at 508.8 s/blk), about 30.1 h, the origin, last
     'LTC:testnet':  4887898,      // SIZED 2026-09-16, re-cut 16:33Z: chain_tip 4,887,644 + 254 (10 h at 141.8 s/blk), about 10.0 h
     'DOGE:testnet': 67902062,     // SIZED 2026-09-16, re-cut 16:33Z: chain_tip 67,900,748 + 1314 (10 h at 27.4 s/blk), about 10.0 h
@@ -1993,13 +1976,13 @@ const XCHAIN_BRIDGE_ACTIVATION = {
 // XCHAIN's, so a train that armed v3 without the XCHAIN bridge behind it would admit locks
 // that nothing can ever finalize and that no burn can ever return.
 //
-// Mainnet and the bare testnet fallback stay at the sentinel. BTC, LTC and DOGE testnet are
-// armed at the v0.21.0 freeze heights, and every mint they settle is proven against the
+// Mainnet is active from genesis and the bare testnet fallback stays at the sentinel. BTC,
+// LTC and DOGE testnet are armed at the v0.21.0 freeze heights, and every mint is proven against the
 // origin's anchored checkpoint before any effect. The hub reads this map at BTC's slot
 // because snapshot_block is a BTC height, so an arming cut must size BTC to arm last in wall
 // clock. Regtest is genesis-active.
 const TOKEN_BRIDGE_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     'BTC:testnet': 154567, // set by the v0.21.0 freeze height plan
     'LTC:testnet': 4903068, // set by the v0.21.0 freeze height plan
     'DOGE:testnet': 67951140, // set by the v0.21.0 freeze height plan
@@ -2026,10 +2009,10 @@ const TOKEN_BRIDGE_ACTIVATION = {
 //   walking the edit chain; below that gate the legacy create-index read runs, and the
 //   membership the federation signs would not be the membership the chain enforced.
 //
-// Mainnet holds at the house sentinel until the train that arms it sizes a dated instant;
-// testnet is armed per coin at the COIN:testnet heights below. Regtest is genesis-active.
+// Mainnet is active from genesis; testnet is armed per coin at the COIN:testnet heights
+// below. Regtest is genesis-active.
 const TOKEN_POLICY_INHERITANCE_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     'BTC:testnet': 154567, // set by the v0.21.0 freeze height plan
     'LTC:testnet': 4903068, // set by the v0.21.0 freeze height plan
     'DOGE:testnet': 67951140, // set by the v0.21.0 freeze height plan
@@ -2041,7 +2024,7 @@ const TOKEN_POLICY_INHERITANCE_ACTIVATION = {
 // Canonical authority for the registry row list_meta_activation.LIST_META_ACTIVATION.
 // At and above the height, LIST formats 4 and 5, injected metadata legs and their fee bind.
 const LIST_META_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     testnet: 9999999999,
     'BTC:testnet': 155001,
     'LTC:testnet': 4906040,
@@ -2079,7 +2062,7 @@ const LIST_OWNER_ACTIVATION = {
 // Canonical authority for the registry row list_share_activation.LIST_SHARE_ACTIVATION.
 // At and above the height, LIST format 2, shared-edit fees and the shared-edit member cap bind.
 const LIST_SHARE_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     testnet: 9999999999,
     'BTC:testnet': 154777,
     'LTC:testnet': 4905004,
@@ -2091,7 +2074,7 @@ const LIST_SHARE_ACTIVATION = {
 // list_share_producer_activation.LIST_SHARE_PRODUCER_ACTIVATION. This per-network gate binds
 // hub leader polling, follower validation, archive legs and by-reference snapshots.
 const LIST_SHARE_PRODUCER_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     testnet: 154777,
     regtest: 0,
 };
@@ -2102,7 +2085,7 @@ const LIST_SHARE_PRODUCER_ACTIVATION = {
 // must be at or above MIRROR_ADMISSION_CONSUMER_ACTIVATION and
 // TOKEN_POLICY_INHERITANCE_ACTIVATION.
 const LIST_SHARE_CONSUMER_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     testnet: 9999999999,
     'BTC:testnet': 154777,
     'LTC:testnet': 4905004,
@@ -2114,7 +2097,7 @@ const LIST_SHARE_CONSUMER_ACTIVATION = {
 // and above the height, LIST type 3 binds. LIST_UNION_ACTIVATION must be at or above
 // LIST_SHARE_CONSUMER_ACTIVATION.
 const LIST_UNION_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     testnet: 9999999999,
     'BTC:testnet': 154777,
     'LTC:testnet': 4905004,
@@ -2125,7 +2108,7 @@ const LIST_UNION_ACTIVATION = {
 // Canonical authority for the registry row list_transfer_activation.LIST_TRANSFER_ACTIVATION.
 // At and above the height, LIST format 3 binds.
 const LIST_TRANSFER_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     testnet: 9999999999,
     'BTC:testnet': 154777,
     'LTC:testnet': 4905004,
@@ -2137,7 +2120,7 @@ const LIST_TRANSFER_ACTIVATION = {
 // list_address_ref_activation.LIST_ADDRESS_REF_ACTIVATION. At and above the height, ^<id>
 // address items bind.
 const LIST_ADDRESS_REF_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     testnet: 9999999999,
     'BTC:testnet': 154777,
     'LTC:testnet': 4905004,
@@ -2157,7 +2140,7 @@ const LIST_ADDRESS_REF_ACTIVATION = {
 // gate is armed at or below it, because a mirror of a shared ticker list holds only
 // coin-qualified items.
 const LIST_TICK_COIN_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     testnet: 9999999999,
     'BTC:testnet': 154777,
     'LTC:testnet': 4905004,
@@ -2171,7 +2154,7 @@ const LIST_TICK_COIN_ACTIVATION = {
 // At and above the height, ISSUE edits of an existing child use the child's owner and
 // escrow state without repeating the parent-owner and parent-escrow checks.
 const CHILD_TOKEN_INDEPENDENT_EDITS_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     'BTC:testnet': 157235,
     'LTC:testnet': 4930600,
     'DOGE:testnet': 68012800,
@@ -2196,11 +2179,10 @@ const CHILD_TOKEN_INDEPENDENT_EDITS_ACTIVATION = {
 // ahead of the fee and budget checks, so a mined ISSUE of a listed name that is refused
 // today on fee would flip its verdict string on replay.
 //
-// Mainnet holds at the house sentinel until the train that arms it sizes a dated instant
-// and a replica measures zero mined ISSUEs of a short or listed name, valid or invalid;
-// testnet is armed per coin at the COIN:testnet heights below. Regtest is genesis-active.
+// Mainnet is active from genesis; testnet is armed per coin at the COIN:testnet heights
+// below. Regtest is genesis-active.
 const TICK_NAMESPACE_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     'BTC:testnet': 154567, // set by the v0.21.0 freeze height plan
     'LTC:testnet': 4903068, // set by the v0.21.0 freeze height plan
     'DOGE:testnet': 67951140, // set by the v0.21.0 freeze height plan
@@ -2356,8 +2338,8 @@ function resolveMirrorAdmissionRegtest(env){
 // Number.isFinite guard; a bare `height >= MAP[key]` arms a null key at height 0, because
 // `0 >= null` is true in JavaScript.
 //
-// Mainnet is null under the 2026-08-29 write hold. Testnet is sized at the release cut from
-// the measured tip plus the roll window plus slack, per key, because testnet carries live
+// Mainnet is active from genesis. Testnet is sized at the release cut from the measured tip
+// plus the roll window plus slack, per key, because testnet carries live
 // public ledgers and the height is the whole protection. The v7 HUB_SCHEMA_VERSION roll
 // completes BEFORE any network's activation height: the heights map rides frames that carry
 // no schema_version, so a v7 indexer above the activation against a v6 hub would see no
@@ -2414,9 +2396,9 @@ function resolveMirrorAdmissionRegtest(env){
 // cadence varies by more than 2x across windows, so it is re-checked at the cut AND again
 // immediately before the roll, not once.
 const MIRROR_ADMISSION_ACTIVATION = Object.freeze({
-    'BTC:mainnet':  null,   // INERT under the 2026-08-29 mainnet write hold
-    'LTC:mainnet':  null,
-    'DOGE:mainnet': null,
+    'BTC:mainnet':  0,   // ARMED at genesis
+    'LTC:mainnet':  0,
+    'DOGE:mainnet': 0,
     'BTC:testnet':  154234, // set by the v0.21.0 freeze height plan
     'LTC:testnet':  4903068, // set by the v0.21.0 freeze height plan
     'DOGE:testnet': 67936053, // set by the v0.21.0 freeze height plan
@@ -2426,9 +2408,9 @@ const MIRROR_ADMISSION_ACTIVATION = Object.freeze({
 });
 
 const MIRROR_ADMISSION_CONSUMER_ACTIVATION = Object.freeze({
-    'BTC:mainnet':  null,
-    'LTC:mainnet':  null,
-    'DOGE:mainnet': null,
+    'BTC:mainnet':  0,
+    'LTC:mainnet':  0,
+    'DOGE:mainnet': 0,
     'BTC:testnet':  154291, // set by the v0.21.0 freeze height plan
     'LTC:testnet':  4903291, // set by the v0.21.0 freeze height plan
     'DOGE:testnet': 67936888, // set by the v0.21.0 freeze height plan
@@ -2463,10 +2445,10 @@ const ADMIT_CHAIN_MARGIN_BLOCKS = Object.freeze({
 });
 
 const ADMIT_CHAIN_MARGIN_ACTIVATION = Object.freeze({
-    mainnet:        null,
-    'DOGE:mainnet': null,
+    mainnet:        0,
+    'DOGE:mainnet': 0,
     'DOGE:testnet': 67989993,
-    'LTC:mainnet':  null,
+    'LTC:mainnet':  0,
     'LTC:testnet':  4949697,
     regtest:        0,
 });
@@ -2511,7 +2493,7 @@ const ANCHOR_ATTEST_ARRIVAL_MARGIN_S = 64800;   // 18 h
 // would otherwise leave the early-opening node alone in carrying a weaker completeness
 // guarantee, and one map removes that window.
 const ANCHOR_ATTEST_BARRIER_ACTIVATION = Object.freeze({
-    mainnet: null,        // INERT under the 2026-08-29 mainnet write hold
+    mainnet: 0,           // ARMED at genesis
     // SIZED 2026-09-16 20:41Z, RE-SLID 2026-09-19 and 2026-09-23 on the BTC clock, the same
     // instant as the family's BTC CONSUMER height, so the one member that keeps BOTH
     // completeness certificates gains them together instead of carrying a lone extra rule for

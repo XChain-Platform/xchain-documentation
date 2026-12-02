@@ -141,8 +141,8 @@ test('the child independent-edit map mirrors the ISSUE handler gate', { skip: in
     }
     assert.equal(
         CHILD_TOKEN_INDEPENDENT_EDITS_ACTIVATION.mainnet,
-        9999999999,
-        'the documented mainnet caveat must change when the gate is armed',
+        0,
+        'the child independent-edit gate must be live from genesis on mainnet',
     );
     assert.match(source, /if\(parts\.length>1\)/, 'parent checks no longer depend on a dotted wire TICK');
     assert.match(source, /str\.substring\(0,1\)!='\^'/, 'full-name gate no longer excludes caret references');
@@ -158,15 +158,19 @@ test('the child-token pages distinguish creation from activation-gated edits', (
     assert.match(issue, /invalid: TICK \(parent issued by another address\)/);
     assert.match(issue, /invalid: TICK \(parent ownership escrowed\)/);
     assert.match(issue, /compact `\^id` reference has no parent name and skips the parent checks/);
-    const caveatPages = [
-        nft,
-        issue,
+    const statusPages = [
+        ['protocol/nft-standard.md', nft],
+        ['protocol/actions/issue.md', issue],
         ...['dispenser.md', 'order.md', 'swap.md']
-            .map((name) => fs.readFileSync(path.join(PROTOCOL_DIR, 'actions', name), 'utf8')),
-        ...['creating-tokens.md', 'faq.md']
-            .map((name) => fs.readFileSync(path.join(DOC_ROOT, 'user-guide', name), 'utf8')),
+            .map((name) => [`protocol/actions/${name}`, fs.readFileSync(path.join(PROTOCOL_DIR, 'actions', name), 'utf8')]),
+        ['user-guide/creating-tokens.md', fs.readFileSync(path.join(DOC_ROOT, 'user-guide', 'creating-tokens.md'), 'utf8')],
     ];
-    for (const page of caveatPages) {
-        assert.match(page, /currently unarmed on mainnet/, 'a child-edit page omits the mainnet gate state');
+    for (const [relativePath, page] of statusPages) {
+        assert.match(page, /live from genesis on mainnet/, `${relativePath} omits the armed mainnet gate state`);
+        assert.doesNotMatch(
+            page,
+            /(?:currently\s+)?(?:unarmed|inert|pending|unpinned) on mainnet/i,
+            `${relativePath} still calls the child independent-edit gate dormant on mainnet`,
+        );
     }
 });
