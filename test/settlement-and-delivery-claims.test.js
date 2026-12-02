@@ -274,9 +274,9 @@ test('the cross-chain royalty source facts still hold', { skip: skipNoIndexer },
             `${label} no longer denies a non-portable leg above the flag day, so the verdict `
             + 'the spec names for it is stale');
     }
-    assert.match(changes, /\['CROSS_CHAIN_ROYALTY',\s*'[0-9.]+',\s*0,\s*0,/,
-        'CROSS_CHAIN_ROYALTY is no longer live from genesis on mainnet and testnet; cross-chain.md '
-        + 'says the flag day is live from genesis there and must move with it');
+    assert.match(changes, /\['CROSS_CHAIN_ROYALTY',\s*'[0-9.]+',\s*0,\s*0,\s*ccRoyaltyRegtestTime,\s*961000,\s*0,\s*0\]/,
+        'CROSS_CHAIN_ROYALTY no longer opens at mainnet block 961000 with no mainnet time gate and '
+        + 'testnet from genesis; cross-chain.md and controller-bound-tokens.md quote that and must move with it');
 });
 
 test('the cross-chain guide carries the royalty availability caveat', () => {

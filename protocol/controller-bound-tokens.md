@@ -481,8 +481,9 @@ acceptance rule is keyed on the local block (`protocol_changes.js`). The standin
 rule is to flip the canonical gate first or together with the create-side gate, never
 create-side first. On mainnet the canonical flip activated at `snapshot_block` height `961000`
 (BTC anchor ~2026-08-04). That height has passed, so the value is now replay history rather than
-a pending deploy deadline. The create-side acceptance gate (`CROSS_CHAIN_ROYALTY`) is live from
-genesis on mainnet, testnet and regtest, and [Flag-Day Values](./flag-days.md) carries its status.
+a pending deploy deadline. The create-side acceptance gate (`CROSS_CHAIN_ROYALTY`) has no mainnet
+time gate: it opens at mainnet block `961000`, the same height as the canonical flip, so the two
+open together and the create side never opens first. Testnet and regtest run it from genesis.
 
 ---
 

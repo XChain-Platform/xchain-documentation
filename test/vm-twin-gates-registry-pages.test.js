@@ -14,7 +14,7 @@ const ROOT = path.resolve(__dirname, '..');
 const ACTIVATION = fs.readFileSync(path.join(ROOT, 'protocol', 'protocol-activation.md'), 'utf8');
 const FLAG_DAYS = fs.readFileSync(path.join(ROOT, 'protocol', 'flag-days.md'), 'utf8');
 // Full sha of the xchain-vm commit these registry pages were checked against.
-const XCHAIN_TWIN_COMMIT = '09cd5c86262489422166096618b20f6a3f381d1c';
+const XCHAIN_TWIN_COMMIT = '84c150066cc8c653f7784b19b828c82f3e621fb2';
 const vm = sibling('xchain-vm', ['src/index.js', 'src/index']);
 const REQUIRED_VM_TWINS = Object.freeze([
     ['GAS_CEILING_SUCCESS_ACTIVATION', 'GAS_CEILING_SUCCESS'],
