@@ -31,7 +31,7 @@ Bitcoin-family blockchains:
   chain (such as `BTC.PEPECASH`). That credit needs both the hub federation's signature and
   proof against the origin chain's [signed checkpoint](../protocol/xchain-bridge.md#trust-model).
   It is not trustless because both validator quorums remain trust assumptions. On the
-  public networks the bridge runs on testnet only and is not active on mainnet (see
+  public networks the bridge is armed on testnet and on mainnet (see
   [Token Bridge](./token-bridge.md)).
 - **A smart-contract VM** that orchestrates the protocol's validated ACTIONs, can reach the
   outside world through validator-attested HTTPS/AI calls, and can be staked against (see
@@ -111,7 +111,7 @@ ships, cross-chain functionality stays **among the supported UTXO chains**: swap
 cross-chain contract calls ([XCALL](../protocol/actions/xcall.md)), and token transfers
 ([XBRIDGE](../protocol/actions/xbridge.md)). Swaps and XCALL are coordinated (not custodied) by
 the hub. An XBRIDGE credit needs both the hub federation's signature and proof against the
-origin chain's signed checkpoint. It is not active on mainnet.
+origin chain's signed checkpoint. It is armed on mainnet from BTC height 950000, LTC height 3120000 and DOGE height 6240000.
 
 What stays out of scope on every roadmap: custodial bridge contracts, wrapped external
 assets, and pooled cross-ecosystem liquidity.

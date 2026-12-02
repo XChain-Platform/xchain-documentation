@@ -55,7 +55,8 @@ covers both roles: the bettor who backs an outcome, and the oracle who runs the 
   lists (shown on an open market the connected address created; it replaces, keeps or detaches the
   allow and block list references with BET v4, for bets placed afterwards). In watcher mode each one
   builds an unsigned transaction instead of signing. Edit lists does not check whether the network
-  has activated BET v4, so on mainnet, where v4 is not yet enabled, the indexer rejects the edit.
+  has activated BET v4, so on a testnet chain below its v4 activation height the indexer rejects
+  the edit; mainnet runs v4 from genesis.
   Every other market term is fixed at creation, so correcting an outcome, token, fee or deadline
   still means Cancel plus "Copy to a new market".
 - **Oracle record**: `OracleRecord.jsx`. An oracle's history and fees earned, for judging a market

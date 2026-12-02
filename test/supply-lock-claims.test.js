@@ -187,13 +187,10 @@ test('the source facts the zero-max-supply wording rests on still hold', { skip:
     assert.match(changes, /const UNARMED = 9999999999;/,
         'the indexer no longer defines UNARMED as the 9999999999 sentinel');
     assert.match(changes,
-        /UNCAPPED_MAX_SUPPLY_ZERO_MAINNET_TIME\s*=\s*(?:UNARMED|9999999999)/,
-        'protocol_changes.js no longer parks UNCAPPED_MAX_SUPPLY_ZERO_MAINNET_TIME on the '
-        + 'unarmed sentinel. If the operator has named the mainnet launch instant, '
-        + 'the "### Supply" wording in user-guide/creating-tokens.md and "The mainnet genesis '
-        + 'arm" in protocol/protocol-activation.md must be updated in the same commit and this '
-        + 'assertion retired: zero max supply then means uncapped on mainnet too, and the guide '
-        + 'must stop telling mainnet issuers to avoid it.');
+        /UNCAPPED_MAX_SUPPLY_ZERO_MAINNET_TIME\s*=\s*0;/,
+        'protocol_changes.js no longer arms UNCAPPED_MAX_SUPPLY_ZERO_MAINNET_TIME at genesis. '
+        + 'The "### Supply" wording in user-guide/creating-tokens.md says a zero max supply is '
+        + 'uncapped on mainnet from genesis and must be updated in the same commit.');
     assert.match(mint, /isEnabled\('UNCAPPED_MAX_SUPPLY_ZERO'/,
         'mint.js no longer resolves the uncapped exemption through '
         + 'isEnabled(\'UNCAPPED_MAX_SUPPLY_ZERO\'), so the guide\'s gate-conditional wording '
@@ -203,21 +200,20 @@ test('the source facts the zero-max-supply wording rests on still hold', { skip:
 test('the Supply section qualifies the zero-max-supply sentinel by network', () => {
     assert.match(supplySection, /mainnet/i,
         'creating-tokens.md "### Supply" describes a zero max supply without naming mainnet. '
-        + 'The uncapped reading is live on testnet/regtest only; on mainnet the gate is '
-        + 'unarmed and mint.js refuses every positive mint against a zero ceiling.');
+        + 'The uncapped reading is live on every network, mainnet from genesis.');
     assert.match(supplySection, /protocol-activation\.md/,
         'creating-tokens.md "### Supply" no longer links protocol/protocol-activation.md, so a '
         + 'reader cannot look up when the uncapped reading turns on for mainnet');
-    assert.match(supplySection, /flag-days\.md/,
-        'creating-tokens.md "### Supply" no longer links Flag-Day Values, so a reader cannot '
-        + 'verify that the mainnet UNCAPPED_MAX_SUPPLY_ZERO gate remains unarmed');
-    assert.match(supplySection, /not active[^.]*no published activation date/i,
-        'creating-tokens.md "### Supply" no longer says that the uncapped reading is inactive '
-        + 'and unscheduled on mainnet');
+    assert.match(supplySection,
+        /That reading is live from genesis on mainnet and is also in force on testnet and regtest\./,
+        'creating-tokens.md "### Supply" no longer says that the uncapped reading is live from '
+        + 'genesis on mainnet and in force on testnet and regtest');
+    assert.ok(!/not active[^.]*no published activation date|refuses every positive mint/i.test(supplySection),
+        'creating-tokens.md "### Supply" again tells mainnet issuers the uncapped reading is '
+        + 'inactive, while the UNCAPPED_MAX_SUPPLY_ZERO mainnet slot is armed at genesis');
     assert.ok(!/zero means the supply is unlimited/.test(supplySection),
         'creating-tokens.md "### Supply" states unconditionally that a max supply of zero means '
-        + 'unlimited supply. That is true on testnet and regtest only while the mainnet arm of '
-        + 'UNCAPPED_MAX_SUPPLY_ZERO sits on its sentinel.');
+        + 'unlimited supply without naming where the UNCAPPED_MAX_SUPPLY_ZERO gate is live.');
 });
 
 test('the source fact the LOCK_CALLBACK wording rests on still holds', { skip: skipNoIndexer }, () => {

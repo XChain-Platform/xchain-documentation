@@ -163,8 +163,8 @@ WARN.
 ## Activation
 
 `XCHAIN_BRIDGE_ACTIVATION` is a standalone height-keyed module, the same shape as every other
-flag day: regtest active from genesis, testnet and mainnet held at the platform's sentinel until
-armed. It is keyed `'<COIN>:<network>'`, with the bare network key as the fallback for a chain
+flag day: regtest active from genesis, testnet armed per chain, and mainnet armed per chain at
+BTC height 950000, LTC height 3120000 and DOGE height 6240000. It is keyed `'<COIN>:<network>'`, with the bare network key as the fallback for a chain
 that has no slot of its own. The bridge arms on three chains at once and their heights are not
 comparable (a BTC testnet tip is around 152,000 while a DOGE testnet tip is around 67,900,000),
 so one number per network would be already passed on two chains and out of reach on the third;

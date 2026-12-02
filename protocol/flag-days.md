@@ -20,9 +20,9 @@ belongs to, and what happens to a node that misses one, see
 
 ## Native EXECUTE metering height gate
 
-`EXECUTE_NATIVE_METERED_GAS_ACTIVATION` is UNARMED on mainnet and every testnet chain until the v0.28.0
-release writes post-roll heights. Its regtest slot is UNPINNED and becomes active only when
-`XC_EXECUTE_NATIVE_METERED_GAS_REGTEST_ACTIVATION` arms it. This gate is height-keyed, so it has
+`EXECUTE_NATIVE_METERED_GAS_ACTIVATION` is live from genesis on mainnet and UNARMED on
+every testnet chain until the v0.28.0 release writes post-roll heights. Its regtest slot is UNPINNED
+and becomes active only when `XC_EXECUTE_NATIVE_METERED_GAS_REGTEST_ACTIVATION` arms it. This gate is height-keyed, so it has
 no timestamp row in the time-keyed table below. Its before and after rule is documented under
 [EXECUTE](./actions/execute.md#top-level-gas-budget-and-fees).
 

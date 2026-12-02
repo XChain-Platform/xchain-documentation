@@ -489,8 +489,8 @@ const CHECKPOINT_COMMITMENT_ACTIVATION = {
 // verification (the signed preimage changes), so hubs and every verifier (indexers, SDK, explorer,
 // sync) must run the new code before the armed height.
 //
-// Mainnet is active from genesis. Testnet is armed per chain by the <COIN>:testnet keys; the
-// bare testnet key is only the fallback. Regtest is 0 so the rail drill exercises it.
+// Mainnet runs from genesis. Testnet is armed per chain by the <COIN>:testnet keys; the bare
+// testnet key is only the fallback. Regtest is 0 so the rail drill exercises it.
 const CHECKPOINT_SUPERSEDE_ACTIVATION = {
     mainnet: 0,
     'BTC:testnet': 158557,
@@ -711,8 +711,8 @@ const ARCHIVE_SECTION_VERDICT_STATE_HASH_ACTIVATION = {
 // where stake-weighted quorum is active. Consensus-relevant (it moves the archive head and
 // wrapper-section quorum verdicts), so hubs must run the new code before the armed height.
 //
-// Mainnet is active from genesis. Testnet is armed per chain by the <COIN>:testnet keys; the
-// bare testnet key is only the fallback. Regtest is 0: with no rolled epoch the set equals oracle_publish.
+// Mainnet runs from genesis. Testnet is armed per chain by the <COIN>:testnet keys; the bare
+// testnet key is only the fallback. Regtest is 0: with no rolled epoch the set equals oracle_publish.
 const ARCHIVE_ROLLCALL_PRESENCE_ACTIVATION = {
     mainnet: 0,
     'BTC:testnet': 158557,

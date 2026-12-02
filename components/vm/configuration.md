@@ -49,7 +49,7 @@ The gas schedule defines the cost of each metered operation. These values are se
 | Cross-chain call request | `VM_XCALL_REQUEST` | 2000 | Additional fee on top of `VM_EMISSION` for `emit.crossExecute()`; the federation relay work. The call also pre-pays its remote `gasLimit` plus `VM_XCALL_CALLBACK`, with **no refund** of unused remote gas |
 | Cross-chain callback ceiling | `VM_XCALL_CALLBACK` | 20000 | Fixed gas ceiling the result/expiry callback runs against on the source chain, pre-paid at `emit.crossExecute()` time |
 
-Context accessors (`getBlockHeight`, `getSourceAddress`, etc.), control flow (`revert`, `require`), and logging (`log`, `isLogFull`, `getLogCount`) are gas-free. `oracle.getSnapshotAge()` is also gas-free. Its unit depends on the snapshot-age seconds flag day (`ORACLE_SNAPSHOT_AGE_SECONDS_ACTIVATION`): consensus seconds at and after it, whole blocks before it. The gate is armed on BTC testnet at height 156230, LTC testnet at height 4912984, DOGE testnet at height 67989993, and from genesis on regtest. Mainnet is not yet armed, so mainnet contracts still receive whole blocks. A contract that compares the value to a limit must state which unit the limit is in.
+Context accessors (`getBlockHeight`, `getSourceAddress`, etc.), control flow (`revert`, `require`), and logging (`log`, `isLogFull`, `getLogCount`) are gas-free. `oracle.getSnapshotAge()` is also gas-free. Its unit depends on the snapshot-age seconds flag day (`ORACLE_SNAPSHOT_AGE_SECONDS_ACTIVATION`): consensus seconds at and after it, whole blocks before it. The gate is armed on BTC testnet at height 156230, LTC testnet at height 4912984, DOGE testnet at height 67989993, and from genesis on regtest. Mainnet is armed from genesis, so mainnet contracts receive consensus seconds. A contract that compares the value to a limit must state which unit the limit is in.
 
 > **Indexed `for` loops cost 2 × `VM_COMPUTATION` per iteration.** The metering transform injects a charge at the top of the loop body *and* a second charge into the update expression (`for (…; i++)` is rewritten as `for (…; (__gas(1), i++))`) so each iteration is metered twice. A `for` loop of N iterations therefore costs `2 × N × VM_COMPUTATION`. `while`, `do-while`, `for-in`, and `for-of` loops have no update expression and cost `1 × VM_COMPUTATION` per iteration. Budget gas ceilings for indexed `for` loops accordingly.
 
@@ -71,7 +71,7 @@ Context accessors (`getBlockHeight`, `getSourceAddress`, etc.), control flow (`r
 | Code size | `maxCodeSize` | 65,536 bytes | Maximum contract source code size (enforced at both deploy and execute) |
 | Block cache size | `maxBlockCacheSize` | 1,000 entries | Maximum compiled script entries cached per block |
 
-When `STATE_KEY_STORABLE_ACTIVATION` is active (testnet at the arm listed in [Flag-Day Values](../../protocol/flag-days.md), regtest from genesis, and mainnet still unarmed), `state.set()` also refuses keys longer than 256 UTF-16 units or containing a code point above U+FFFF; `state.delete()` is unchanged.
+When `STATE_KEY_STORABLE_ACTIVATION` is active (testnet at the arm listed in [Flag-Day Values](../../protocol/flag-days.md), regtest from genesis, and mainnet from genesis), `state.set()` also refuses keys longer than 256 UTF-16 units or containing a code point above U+FFFF; `state.delete()` is unchanged.
 
 ### Consensus Wall-Clock Budget
 
@@ -126,7 +126,7 @@ The return-value cap is measured in UTF-16 code units, with `String.length` over
 
 Gas is the primary execution bound. The wall-clock timeout exists only as a safety net for gas metering bugs; it should never trigger under normal operation. Its budget is a consensus quantity, not an operator setting: every validator runs a consensus execution against the same `CONSENSUS_MAX_WALL_MS`, so a node configured with a tighter `maxCpuTimeMs` cannot return a different status or a different `gasUsed` for the same execution.
 
-That guarantee covers configuration differences only, not host speed or load. The budget is fork-safe only while every builtin reachable on the network is metered, so that the gas ceiling runs out well inside the budget; an execution that finishes just under the budget on a fast host would otherwise time out on a slower one. On mainnet the string-receiver meter is not yet armed, and `String.prototype.trimLeft`, `trimRight`, `Number.parseInt` and `Number.parseFloat` can take about 15 to 29 seconds to exhaust the 1,000,000 gas ceiling, so that condition does not hold there yet.
+That guarantee covers configuration differences only, not host speed or load. The budget is fork-safe only while every builtin reachable on the network is metered, so that the gas ceiling runs out well inside the budget; an execution that finishes just under the budget on a fast host would otherwise time out on a slower one. Unmetered, `String.prototype.trimLeft`, `trimRight`, `Number.parseInt` and `Number.parseFloat` can take about 15 to 29 seconds to exhaust the 1,000,000 gas ceiling; the string-receiver meter that charges them is live from genesis on mainnet and armed on testnet at its own instant.
 
 ---
 

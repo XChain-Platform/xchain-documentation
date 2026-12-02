@@ -45,7 +45,7 @@ test('the BET list-edit activation is discoverable and described', () => {
     );
     const activation = read('protocol/protocol-activation.md');
     assert.match(activation, /bet_feed_list_edit_activation\.BET_FEED_LIST_EDIT_ACTIVATION/);
-    assert.match(activation, /armed on every testnet chain at that chain's own height, unarmed on mainnet, and active on regtest\s+from genesis/);
+    assert.match(activation, /armed on every testnet chain at that chain's own height, live from genesis on mainnet, and active on regtest\s+from genesis\./);
 });
 
 test('the SDK and user guide describe the feed-list edit surface', () => {
@@ -58,15 +58,15 @@ test('the SDK and user guide describe the feed-list edit surface', () => {
 });
 
 // The guide's status sentence must follow the indexer's gate row: a section that
-// reads as live while the row is unarmed costs a user the fee of a rejected edit.
+// reads as live where the row is unarmed costs a user the fee of a rejected edit.
 test('the user guide states where BET list editing is active, matching the indexer gate row', { skip: indexer.skip }, () => {
     const gates = fs.readFileSync(path.join(indexer.root, 'src/protocol_changes/gates_4.js'), 'utf8');
     const row = gates.match(/addGate\('bet_feed_list_edit_activation\.BET_FEED_LIST_EDIT_ACTIVATION', 'height', \{([^}]*)\}\)/);
     assert.ok(row, 'indexer gates_4.js no longer registers the BET list-edit gate');
     const value = (key) => (row[1].match(new RegExp("(?:^|\\s)'?" + key.replace(':', '\\:') + "'?:\\s*([^,\\s]+)")) || [])[1];
-    // Mainnet (and the bare testnet fallback) stay UNARMED; each testnet chain is armed at a real height.
+    // Mainnet runs from genesis, the bare testnet fallback stays UNARMED, and each testnet chain is armed at a real height.
     const drift = 'BET_FEED_LIST_EDIT_ACTIVATION moved: update the status note in user-guide/betting.md, then this test';
-    assert.equal(value('mainnet'), 'UNARMED', drift);
+    assert.equal(value('mainnet'), '0', drift);
     assert.equal(value('testnet'), 'UNARMED', drift);
     for (const key of ['BTC:testnet', 'LTC:testnet', 'DOGE:testnet']) {
         assert.ok(/^\d+$/.test(value(key) || '') && Number(value(key)) > 1, `${key}: ${value(key)}. ${drift}`);
@@ -74,9 +74,9 @@ test('the user guide states where BET list editing is active, matching the index
     assert.equal(value('regtest'), '0');
     const guide = read('user-guide/betting.md');
     const section = guide.split('### Editing membership lists')[1].split('\n### ')[0];
-    assert.match(section, /List editing is active on regtest and on every testnet chain, but not yet on mainnet/);
+    assert.match(section, /List editing is active on mainnet, on regtest and on every testnet chain/);
     assert.match(section, /`BET_FEED_LIST_EDIT_ACTIVATION`/);
-    assert.match(section, /each testnet chain activates at its own block height and which is not active on mainnet yet/);
+    assert.match(section, /live from genesis on mainnet and regtest, while each testnet chain activates at its own block height/);
     assert.match(section, /\(\.\.\/protocol\/protocol-activation\.md\)/);
 });
 
@@ -97,7 +97,7 @@ test('the whitepaper BET status note matches the indexer gate row', { skip: inde
     const row = gates.match(/addGate\('bet_feed_list_edit_activation\.BET_FEED_LIST_EDIT_ACTIVATION', 'height', \{([^}]*)\}\)/);
     assert.ok(row, 'indexer gates_4.js no longer registers the BET list-edit gate');
     const drift = 'BET_FEED_LIST_EDIT_ACTIVATION moved: update the BET status note in whitepaper.md, then this test';
-    assert.match(row[1], /mainnet:\s*UNARMED/, drift);
+    assert.match(row[1], /(?:^|\s)mainnet:\s*0,/, drift);
     const bullet = read('whitepaper.md').split('\n').find((l) => l.startsWith('- **BET**'));
-    assert.match(bullet, /\*\(v4 is gated by `BET_FEED_LIST_EDIT_ACTIVATION`: active on regtest and the BTC, LTC and DOGE testnets, not yet enabled on mainnet\)\*/);
+    assert.match(bullet, /\*\(v4 is gated by `BET_FEED_LIST_EDIT_ACTIVATION`: live from genesis on mainnet and regtest, and active on the BTC, LTC and DOGE testnets from each chain's own height\)\*/);
 });

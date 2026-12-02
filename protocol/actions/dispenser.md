@@ -277,7 +277,7 @@ The delay applies to first publishes as well, and that part is a **consensus req
 
 > **Setting up a user-oracle dispenser:** point at an oracle whose price is **already effective**. A PRICE v1 quote becomes effective 24 hours after publication, and a `DISPENSER` naming an oracle with no effective price is rejected outright (`invalid: ORACLE_ADDRESS (no effective oracle price)`). Oracle operators are normally a separate, ongoing service, so this only bites when you are standing up your own oracle for your own dispenser: publish first, wait out the window, then create.
 >
-> The rule is a **validity** check on the create, independent of how much the dispenser escrows, so it applies to an ownership dispenser and to an open-now-refill-later dispenser exactly as it does to a fully-escrowed one. It is enforced on create from genesis on testnet and regtest; the mainnet activation instant is not yet named, and until it is, a mainnet create that escrows nothing is only price-checked if and when it refills.
+> The rule is a **validity** check on the create, independent of how much the dispenser escrows, so it applies to an ownership dispenser and to an open-now-refill-later dispenser exactly as it does to a fully-escrowed one. It is enforced on create from genesis on mainnet, testnet and regtest.
 
 ### Oracle Usage Fee
 An oracle operator can charge a usage fee by publishing a non-zero `FEE` (see [`PRICE`](./price.md)). The charge lands **once, up front, on the address opening or refilling the dispenser**, never on buyers per dispense, and is paid as a real native-coin output inside the `DISPENSER` transaction:

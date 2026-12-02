@@ -248,7 +248,7 @@ the exact `subtract`: `a >= b` is `isAtLeastExact(xchain, a, b)` and `a <= b` is
 |---|---|---|
 | `xchain.oracle.getPrice(coinPair)` | 100 | Price data or null |
 | `xchain.oracle.getPriceAtRound(coinPair, round)` | 100 | Historical price or null |
-| `xchain.oracle.getSnapshotAge()` | 0 | Age of the latest finalized snapshot (number). The unit depends on the snapshot-age seconds flag day (`ORACLE_SNAPSHOT_AGE_SECONDS_ACTIVATION`): consensus seconds at and after it, whole blocks before it. The gate is armed on BTC testnet at height 156230, LTC testnet at height 4912984, DOGE testnet at height 67989993, and from genesis on regtest. Mainnet is not yet armed, so mainnet values remain whole blocks. `Number.MAX_SAFE_INTEGER` when no snapshot exists |
+| `xchain.oracle.getSnapshotAge()` | 0 | Age of the latest finalized snapshot (number). The unit depends on the snapshot-age seconds flag day (`ORACLE_SNAPSHOT_AGE_SECONDS_ACTIVATION`): consensus seconds at and after it, whole blocks before it. The gate is armed on BTC testnet at height 156230, LTC testnet at height 4912984, DOGE testnet at height 67989993, and from genesis on regtest. Mainnet is armed from genesis, so mainnet values are consensus seconds. `Number.MAX_SAFE_INTEGER` when no snapshot exists |
 
 ### Cross-Chain (100 gas each)
 | Method | Returns |
@@ -312,9 +312,9 @@ Every contract execution is bounded by hard limits:
 | Code size | 64 KB per contract |
 | Log entries | 100 per execution (1 KB each) |
 
-When `STATE_KEY_STORABLE_ACTIVATION` is active (testnet at the arm listed in [Flag-Day Values](../protocol/flag-days.md), regtest from genesis, and mainnet still unarmed), `state.set()` also refuses keys longer than 256 UTF-16 units or containing a code point above U+FFFF; `state.delete()` is unchanged.
+When `STATE_KEY_STORABLE_ACTIVATION` is active (testnet at the arm listed in [Flag-Day Values](../protocol/flag-days.md), regtest from genesis, and mainnet from genesis), `state.set()` also refuses keys longer than 256 UTF-16 units or containing a code point above U+FFFF; `state.delete()` is unchanged.
 
-When `STATE_VALUE_ASTRAL_ESCAPE` is active (testnet at the arm listed in [Flag-Day Values](../protocol/flag-days.md), regtest from genesis, and mainnet still unarmed), the indexer stores a state value's JSON text with each character above U+FFFF, such as an emoji, written as its `\uXXXX\uXXXX` escape pair. `JSON.parse` of the stored text returns the same value, and text with no such character is stored unchanged.
+When `STATE_VALUE_ASTRAL_ESCAPE` is active (testnet at the arm listed in [Flag-Day Values](../protocol/flag-days.md), regtest from genesis, and mainnet from genesis), the indexer stores a state value's JSON text with each character above U+FFFF, such as an emoji, written as its `\uXXXX\uXXXX` escape pair. `JSON.parse` of the stored text returns the same value, and text with no such character is stored unchanged.
 
 Gas is the primary execution bound. The wall-clock timeout exists only as a safety net for gas metering bugs; it should never trigger under normal operation.
 

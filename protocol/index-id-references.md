@@ -103,9 +103,9 @@ and [Flag-Day Values](./flag-days.md)):
   by every `SEND` that writes `TICK` as `^<tickid>`.
 
 Either way, a missed pack requires no handoff: the `SEND` settles valid and the recipient
-receives the token without the key. The gate is active from genesis on testnet and regtest
-and is not yet armed on mainnet, so on mainnet a `SEND` of a gated token must write `TICK`
-in full for the handoff rule to apply. The reference SDK keeps its existence check on
+receives the token without the key. The gate is active from genesis on mainnet, testnet and
+regtest, so a `SEND` of a gated token meets the handoff rule with `TICK` written either way.
+The reference SDK keeps its existence check on
 `GATE_TICKER` and never compacts it, but it does compact a `SEND`'s `TICK` by default, so
 build gated-token transfers with `compactTickers: false` on any network where the gate is
 not armed. See [FILE](./actions/file.md).

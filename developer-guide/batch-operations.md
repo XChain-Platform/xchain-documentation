@@ -224,7 +224,7 @@ What that means in practice:
 - The per-action caps above do not move: one `MINT` per distinct token, one top-level `ISSUE` and at most one `DEPLOY` per batch at the protocol level (the SDK builder does not compose a `DEPLOY` at all), weighted or not.
 - The count cap is still checked first, and every weight is at least 1, so more than 250 commands always busts the budget too.
 
-*The weighted budget is in force on every network. Its gate is armed at genesis, but the budget is only consulted where the batch limits above are active, so on mainnet it took effect at the same instant they did (the `BATCH_ISSUANCE_LIMITS` row in [Flag-Day Values](../protocol/flag-days.md#mainnet-time-keyed-gates)). Mainnet blocks before that instant have neither the command cap nor the budget. `BATCH_AIRDROP_LEG_WEIGHT_ACTIVATION` separately enables per-leg AIRDROP weighting: it is active from genesis on regtest, armed per chain on testnet, and unarmed on mainnet. The canonical rule is in the [BATCH spec](../protocol/actions/batch.md).*
+*The weighted budget is in force on every network. Its gate is armed at genesis, but the budget is only consulted where the batch limits above are active, so on mainnet it took effect at the same instant they did (the `BATCH_ISSUANCE_LIMITS` row in [Flag-Day Values](../protocol/flag-days.md#mainnet-time-keyed-gates)). Mainnet blocks before that instant have neither the command cap nor the budget. `BATCH_AIRDROP_LEG_WEIGHT_ACTIVATION` separately enables per-leg AIRDROP weighting: it is active from genesis on regtest, armed per chain on testnet, and live from genesis on mainnet. The canonical rule is in the [BATCH spec](../protocol/actions/batch.md).*
 
 ---
 

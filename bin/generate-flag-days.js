@@ -950,6 +950,29 @@ function collectMainnetUnarmed(indexerSrc = INDEXER_SRC) {
 }
 
 /**
+ * MAINNET slots armed at genesis (exactly `0`), as `{ gate }` sorted by name.
+ *
+ * A genesis-armed gate leaves no trace on the page: it has no instant for the table and
+ * no sentinel for the UNARMED note. The tests read this list to prove a gate's mainnet
+ * slot is `0` itself, which the absence from both other lists cannot tell apart from a
+ * `null` placeholder. Read from the same three declaration shapes as the other collectors.
+ */
+function collectMainnetGenesis(indexerSrc = INDEXER_SRC) {
+    const sources = registrySources(indexerSrc);
+    const found = new Map();
+    const add = (gate, time) => {
+        if (time === 0 && !found.has(gate)) found.set(gate, { gate });
+    };
+    const { calls, consumed } = registryCalls(sources);
+    for (const call of calls) if (call.mainnet !== null) add(call.gate, call.mainnet);
+    const rowConsumed = collectGateRowSlots(sources, 'mainnet', add);
+    for (const d of declaredTimeConstants(sources)) {
+        if (d.network === 'MAINNET' && !consumed.has(d.name) && !rowConsumed.has(d.name)) add(d.prefix, d.value);
+    }
+    return [...found.values()].sort((a, b) => a.gate.localeCompare(b.gate));
+}
+
+/**
  * Registry time rows whose MAINNET slot is `null` or the registry's `UNPINNED`
  * alias, as `{ gate }` sorted by name. That value parks an inert placeholder no
  * operator has ratified: it is not the UNARMED sentinel, so
@@ -1105,9 +1128,9 @@ belongs to, and what happens to a node that misses one, see
 
 ## Native EXECUTE metering height gate
 
-\`EXECUTE_NATIVE_METERED_GAS_ACTIVATION\` is UNARMED on mainnet and every testnet chain until the v0.28.0
-release writes post-roll heights. Its regtest slot is UNPINNED and becomes active only when
-\`XC_EXECUTE_NATIVE_METERED_GAS_REGTEST_ACTIVATION\` arms it. This gate is height-keyed, so it has
+\`EXECUTE_NATIVE_METERED_GAS_ACTIVATION\` is live from genesis on mainnet and UNARMED on
+every testnet chain until the v0.28.0 release writes post-roll heights. Its regtest slot is UNPINNED
+and becomes active only when \`XC_EXECUTE_NATIVE_METERED_GAS_REGTEST_ACTIVATION\` arms it. This gate is height-keyed, so it has
 no timestamp row in the time-keyed table below. Its before and after rule is documented under
 [EXECUTE](./actions/execute.md#top-level-gas-budget-and-fees).
 
@@ -1177,6 +1200,6 @@ if (require.main === module) {
 
 module.exports = {
     collectGates, collectTestnetArms, collectTestnetUnarmed, collectMainnetUnarmed,
-    collectMainnetUnpinned, collectCanonicalActivationMaps, coordinatedFlagDay, render, generate, utcInstant, utcDate,
+    collectMainnetGenesis, collectMainnetUnpinned, collectCanonicalActivationMaps, coordinatedFlagDay, render, generate, utcInstant, utcDate,
     DOC_ROOT, INDEXER_SRC, REGISTRY, OUTPUT, CANONICAL_CONSTANTS, TIMESTAMP_FLOOR, SENTINEL_FLOOR, COINS,
 };

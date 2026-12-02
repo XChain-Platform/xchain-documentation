@@ -163,7 +163,8 @@ test('the child-token pages distinguish creation from activation-gated edits', (
         ['protocol/actions/issue.md', issue],
         ...['dispenser.md', 'order.md', 'swap.md']
             .map((name) => [`protocol/actions/${name}`, fs.readFileSync(path.join(PROTOCOL_DIR, 'actions', name), 'utf8')]),
-        ['user-guide/creating-tokens.md', fs.readFileSync(path.join(DOC_ROOT, 'user-guide', 'creating-tokens.md'), 'utf8')],
+        ...['creating-tokens.md', 'faq.md']
+            .map((name) => [`user-guide/${name}`, fs.readFileSync(path.join(DOC_ROOT, 'user-guide', name), 'utf8')]),
     ];
     for (const [relativePath, page] of statusPages) {
         assert.match(page, /live from genesis on mainnet/, `${relativePath} omits the armed mainnet gate state`);

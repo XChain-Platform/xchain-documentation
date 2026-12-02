@@ -42,11 +42,11 @@ function assertPublished(flagDayText, catalogueText) {
 }
 
 test('the relay fee activation map publishes the registry network selectors', () => {
-    // Mainnet stays on the sentinel and regtest is on from genesis; a release cut armed
-    // every testnet selector at a real height, so each is off at height 1.
+    // Mainnet and regtest are on from genesis; a release cut armed every testnet selector
+    // at a real height, so each is off at height 1.
     const map = constants[MAP_NAME];
     assert.deepEqual(Object.keys(map), SELECTORS);
-    assert.equal(map.mainnet, SENTINEL);
+    assert.equal(map.mainnet, 0);
     assert.equal(map.regtest, 0);
     for (const key of TESTNET_SELECTORS) {
         assert.ok(Number.isSafeInteger(map[key]) && map[key] > 1 && map[key] < SENTINEL, `${key}: ${map[key]}`);
