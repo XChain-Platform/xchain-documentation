@@ -289,13 +289,13 @@ pinned checkpoint is present. `getPinnedCheckpoint(coin)` returns `null` today.
 
 ---
 
-## Not yet supported
+## Contract state availability
 
-- **Contract state on mainnet.** `verifyContractStateProof` ships and verifies
-  proofs today, but the `contract_state_root` sub-tree is armed only on BTC
-  regtest and the BTC, LTC and DOGE testnets. On mainnet the slot stays unarmed
-  pending its flag day, so the explorer answers a typed 409
-  `CONTRACT_STATE_NOT_COMMITTED` and there is no mainnet proof to verify yet.
+`verifyContractStateProof` verifies a proof wherever the `contract_state_root`
+sub-tree is committed: from genesis on the BTC, LTC and DOGE mainnets and
+testnets, and from block 10000 on BTC regtest. Below that height on BTC regtest,
+and on LTC and DOGE regtest, the explorer answers a typed 409
+`CONTRACT_STATE_NOT_COMMITTED` and there is no proof to verify.
 
 ---
 

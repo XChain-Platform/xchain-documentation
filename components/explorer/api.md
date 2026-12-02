@@ -1909,7 +1909,7 @@ A key with no value at the checkpoint height returns `leaf_value: null` (non-inc
 | 501 | `NO_STATE_TREE` | Server does not hold the state tree; point a full indexer DB at this instance |
 | 500 | `PROOF_STATE_ROOT_MISMATCH` | Server state tree disagrees with the signed checkpoint |
 
-**Availability.** The route is registered and served on every explorer instance. It returns a proof only where the `contract_state_root` slot is armed for that chain and height, and the typed 409 `CONTRACT_STATE_NOT_COMMITTED` below it. The slot is armed on BTC regtest and from genesis on the BTC, LTC and DOGE testnets; mainnet is deliberately unarmed pending its flag day, so a mainnet request gets the typed 409 rather than a proof.
+**Availability.** The route is registered and served on every explorer instance. It returns a proof only where the `contract_state_root` slot is armed for that chain and height, and the typed 409 `CONTRACT_STATE_NOT_COMMITTED` below it. The slot is armed on BTC regtest from block 10000 and from genesis on the BTC, LTC and DOGE mainnets and testnets, so only a BTC regtest request below 10000 or an LTC or DOGE regtest request gets the typed 409 rather than a proof.
 
 ---
 
