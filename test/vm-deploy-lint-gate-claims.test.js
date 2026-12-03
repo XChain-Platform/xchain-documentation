@@ -121,13 +121,17 @@ test('the activation page records the testnet arming of the with, destructure an
 });
 
 // The gated BigInt-surface strip: the names the VM removes and the Package 3 coupling the page states.
-const VM_STRIP_SOURCES = ['src/stripped-globals.js', 'src/sandbox.js'];
+const VM_STRIP_SOURCES = [
+    'src/stripped-globals.js',
+    'src/sandbox.js',
+    'src/sandbox/gated_surfaces.js',
+];
 const vmStrip = sibling('xchain-vm', VM_STRIP_SOURCES);
 
 function bigIntSurfaceNames(root) {
     const globals = fs.readFileSync(path.join(root, VM_STRIP_SOURCES[0]), 'utf8')
         .match(/const BIGINT_SURFACE_STRIPPED_GLOBAL_NAMES = Object\.freeze\(\[([\s\S]*?)\]\);/);
-    const methods = fs.readFileSync(path.join(root, VM_STRIP_SOURCES[1]), 'utf8')
+    const methods = fs.readFileSync(path.join(root, VM_STRIP_SOURCES[2]), 'utf8')
         .match(/const BIGINT_SURFACE_STRIPPED_PROTO_METHODS = Object\.freeze\(\[([\s\S]*?)\]\);/);
     assert.ok(globals && methods, 'xchain-vm no longer declares the BigInt-surface strip lists as frozen arrays');
     const names = [...globals[1].matchAll(/'(\w+)'/g), ...methods[1].matchAll(/method:\s*'(\w+)'/g)].map((m) => m[1]);
@@ -145,7 +149,8 @@ function assertBigIntSurface(architecture, names) {
 
 test('the sandbox page lists the gated BigInt-surface strip the VM ships', { skip: vmStrip.skip }, () => {
     const sandbox = fs.readFileSync(path.join(vmStrip.root, VM_STRIP_SOURCES[1]), 'utf8');
-    assert.match(sandbox, /buildStripScript\(\s*names,\s*stripWasm \|\| stripBigIntSurface\)/,
+    assert.match(sandbox,
+        /buildStripScript\(\s*names,\s*stripWasm \|\| stripBigIntSurface,\s*stripFloatSurface\s*\)/,
         'sandbox.js no longer runs the BigInt-surface strip under the Package 3 flag; '
         + 'architecture.md says it does, so reword the bullet and re-point this check');
     assertBigIntSurface(PAGES.architecture, bigIntSurfaceNames(vmStrip.root));

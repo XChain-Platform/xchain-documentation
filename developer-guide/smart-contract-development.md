@@ -427,6 +427,8 @@ module.exports = {
     },
 
     handleVerdict: function(xchain) {
+        xchain.require(xchain.getSourceAddress() === xchain.getContractAddress(),
+            'callback only');
         var requestId       = xchain.getInputParam(0);
         var providerId      = xchain.getInputParam(1);
         var status          = xchain.getInputParam(2);   // 'ok' | 'timeout' | 'no_quorum' | 'provider_error' | 'expired'
@@ -448,6 +450,8 @@ module.exports = {
 > **A note on callback param types.** The `callbackParams` you supply are echoed back through the VM parameter bus, which is string-typed, so **every element is delivered to the callback as a string**, regardless of the type you passed. A request that supplies `[42, true, null]` reaches the callback as `['42', 'true', 'null']`. This has always been the case; it is a property of the string-based wire format, not a recent change. Re-parse numeric or boolean context inside the callback with `parseInt`, `parseFloat`, or `JSON.parse` as the example above does for `roundId`.
 
 Inside the callback, `xchain.getSourceAddress()` returns the contract's own derived address; the platform invokes the callback as if the contract were calling itself. The callback runs in its own savepoint: if the callback throws or runs out of gas, the response is still recorded on-chain (so the request doesn't get retried) but the contract's state changes are rolled back.
+
+**Secure every callback.** A callback remains an ordinary exported method that any user EXECUTE can name with arbitrary params. Start it with the source check above before trusting its status or payload. A contract that tracks an outstanding request can also compare `requestId` with its stored pending id and read the successful response through `xchain.attestation.getResponse(requestId)`. That accessor returns only `ok` responses, so trust a non-ok status param only after the source check passes.
 
 ### Providers
 
@@ -512,7 +516,7 @@ Stakes within the activation window are not yet visible to these reads. The wind
 xchain.contract.slash(signingPubkey, 'XCHAIN', '50');
 ```
 
-- The slash can only target stakers of **this** contract; authorization is implicit; you cannot accidentally slash someone else's contract's stakers.
+- The slash can only target stakers of **this** contract, but the accessor does not authorize the caller. An exported method must check the caller against a stored owner or admin address.
 - Slashed tokens go to the destination you set at deploy time.
 - The slash reaches a staker's currently-active stake first; if there is still a remainder, it pulls from the cooldown-locked balance the staker has already begun withdrawing. (Stakers cannot escape an imminent slash by initiating an unstake.)
 - Over-slash is silently capped at the staker's available balance. Asking for more than the available balance does not throw, but malformed arguments do; see [Throws and argument validation](../protocol/contract-staking.md#throws-and-argument-validation).
@@ -648,6 +652,9 @@ The outcome always arrives as a callback into your contract:
 
 ```javascript
 onResult: function(xchain) {
+    // The framework callback runs with SOURCE equal to this contract's address.
+    xchain.require(xchain.getSourceAddress() === xchain.getContractAddress(),
+        'callback only');
     let callId       = xchain.getInputParam(0);
     let targetChain  = xchain.getInputParam(1);
     let status       = xchain.getInputParam(2);  // ok | reverted | out_of_gas | no_contract |

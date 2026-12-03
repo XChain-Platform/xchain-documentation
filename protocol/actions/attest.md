@@ -271,6 +271,7 @@ More than one round can finalize for the same request (for instance a round that
 - On a terminal status only, synthesizes an EXECUTE injecting the callback with params `[request_id, provider_id, status, response_payload, ...original_callback_params]`.
 - Every `original_callback_params` element is coerced to a string before injection (the VM parameter bus is string-typed), so a request that supplied `[42, true, null]` reaches the callback as `['42', 'true', 'null']`. Contracts must re-parse numeric or boolean context with `parseInt`, `parseFloat`, or `JSON.parse` as needed.
 - `SOURCE` is set to `contract_address` so `xchain.getSourceAddress() === xchain.getContractAddress()` inside the callback.
+- The callback method remains callable by any user EXECUTE. It must check the self-source equality before trusting the injected status or payload.
 - Callback is wrapped in a savepoint; a callback failure does NOT roll back the response row.
 
 ## Effects on v2 (expire)
@@ -279,6 +280,7 @@ More than one round can finalize for the same request (for instance a round that
 - Synthesizes an EXECUTE injecting the contract's callback with params `[request_id, provider_id, 'expired', '', ...original_callback_params]`.
 - As on the v1 path, every `original_callback_params` element is coerced to a string before injection; re-parse typed context inside the callback.
 - `SOURCE` is set to `contract_address` (matches the v1 callback convention).
+- The callback method remains user-callable and must verify the self-source equality before trusting its params.
 - Callback is wrapped in a savepoint; a callback failure does not roll back the status flip.
 
 ## Fee flow

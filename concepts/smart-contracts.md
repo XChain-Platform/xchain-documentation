@@ -280,7 +280,7 @@ block **after** the one where it was applied; the same one-block visibility rule
 | `xchain.contract.getStake(pubkey, token)` | 100 | Sum of active stake for `(pubkey, token)` targeting this contract. Returns `'0'` if none. |
 | `xchain.contract.getTotalStaked(token)` | 100 | Total active stake of `token` across all stakers of this contract. |
 | `xchain.contract.getStakers(token)` | 100 | Top stakers of `token` on this contract: `[{pubkey, amount}, ...]`, sorted descending, capped at 1000. |
-| `xchain.contract.slash(pubkey, token, amount)` | 500 | Slash `amount` of `token` from one staker on this contract. Routed to the deploy-time `SLASH_DESTINATION`. Authorization is implicit; malformed arguments throw. See [argument validation](../protocol/contract-staking.md#throws-and-argument-validation). |
+| `xchain.contract.slash(pubkey, token, amount)` | 500 | Slash `amount` of `token` from one staker on this contract. Routed to the deploy-time `SLASH_DESTINATION`. The accessor is contract-scoped but does not authorize the caller; malformed arguments throw. See [argument validation](../protocol/contract-staking.md#throws-and-argument-validation). |
 
 ## Deterministic Execution
 
@@ -356,7 +356,7 @@ sequenceDiagram
 
 The contract's first method (the one that called `request`) returns synchronously; its work in that block is done. The callback method runs in a separate EXECUTE later, when the answer is available. The callback runs as if the contract were calling itself: `xchain.getSourceAddress()` returns the contract's own derived address.
 
-Once the indexer admits a request, the platform invokes the callback exactly once: on success, on provider error, or on expiry. A contract never has to poll, never has to clean up stale requests, and never gets a "no answer" silently. A request that fails the indexer's validation (an unknown provider, a redundancy or deadline the provider does not allow, a payload over the provider's `max_request_bytes`) is never admitted: the emitting EXECUTE reverts with its state writes and sibling emissions, so no request exists and no callback fires.
+Once the indexer admits a request, the platform invokes the callback exactly once: on success, on provider error, or on expiry. That guarantee covers the platform's invocation only. The exported callback method remains callable by any user EXECUTE and must verify `xchain.getSourceAddress() === xchain.getContractAddress()` before trusting its params. A contract never has to poll, never has to clean up stale requests, and never gets a "no answer" silently. A request that fails the indexer's validation (an unknown provider, a redundancy or deadline the provider does not allow, a payload over the provider's `max_request_bytes`) is never admitted: the emitting EXECUTE reverts with its state writes and sibling emissions, so no request exists and no callback fires.
 
 ### Providers
 
@@ -403,6 +403,8 @@ module.exports = {
     },
 
     handleVerdict: function(xchain) {
+        xchain.require(xchain.getSourceAddress() === xchain.getContractAddress(),
+            'callback only');
         var requestId      = xchain.getInputParam(0);
         var providerId     = xchain.getInputParam(1);
         var status         = xchain.getInputParam(2);   // 'ok' | 'expired' | 'no_quorum' | 'provider_error' | 'timeout'
@@ -442,7 +444,7 @@ Provider-level limits the contract should know about:
 - **Asynchronous only.** A contract cannot block on a result; it must continue and react in the callback.
 - **One callback per admitted request, eventually.** Either the response, or expiry. Never both, never silent. A request the indexer rejects at creation reverts the calling EXECUTE instead, so it has no callback.
 - **Body encoding on response.** `RESPONSE_PAYLOAD` travels **base64-encoded** on the wire in ATTEST v1. The indexer decodes it to UTF-8 for storage and delivers it to the callback as a UTF-8 string. Binary content round-trips correctly as long as it is valid UTF-8 after decoding; arbitrary binary is not a supported use case.
-- **`getResponse(requestId)` is read-only.** It returns the previously-stored response after the callback has already fired, useful for contracts that want to revisit a past answer from a different method.
+- **`getResponse(requestId)` is read-only.** It is readable inside the callback and from later methods. It returns only an `ok` response, and returns `null` for non-ok outcomes or requests older than the 100 most recent fulfilled requests for this contract. Persist a result in contract state when it is needed long-term.
 
 For the wire-level lifecycle see [`protocol/actions/attest.md`](../protocol/actions/attest.md); for provider-specific payloads see [`protocol/providers/`](../protocol/providers/).
 
@@ -486,6 +488,7 @@ xchain.contract.slash(pubkey, 'XCHAIN', '50');
 ```
 
 - The slash can only target stakers of **this** contract. The accessor is scoped to the executing contract; cross-contract slashing isn't possible.
+- The accessor does not authorize the caller. Any exported method that calls it must check `xchain.getSourceAddress()` against a stored owner or admin address first.
 - Slashed tokens go to the destination locked at deploy time.
 - The slash reaches active stakes first; if there's a remainder, it pulls from any cooldown-queued balance the staker has already begun withdrawing. (Stakers can't escape an imminent slash by unstaking.)
 - Over-slash is silently capped at the staker's available balance. Asking for more than the available balance does not throw, but malformed arguments do; see [Throws and argument validation](../protocol/contract-staking.md#throws-and-argument-validation).

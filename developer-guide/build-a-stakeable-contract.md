@@ -251,7 +251,7 @@ await adminSession.execute({
 
 A few things to know about slashing:
 
-- **Authorization is implicit and per-contract.** A contract can only slash its own stakers, you cannot accidentally drain someone else's contract's stakers.
+- **Scope and caller authorization are separate.** A contract can slash only its own stakers, but the accessor does not check who invoked the exported method. The method must authorize the caller itself.
 - **Slash reaches active stake first, then cooldown-locked stake.** A staker cannot dodge a slash by initiating an unstake; the protocol pulls from the cooldown queue if the active stake isn't enough.
 - **Over-slash is silently capped.** If you ask to slash 100 but the staker only has 30 locked, it slashes 30 without an over-slash error. Malformed pubkey, token or amount arguments throw before a SLASH emission is added. Contract code can catch the exception; an uncaught exception fails the EXECUTE. See [Throws and argument validation](../protocol/contract-staking.md#throws-and-argument-validation).
 - **Slash amounts use the token's decimal grid.** Where `SLASH_GRID_ACTIVATION` is active, the indexer floors the amount to the token's decimals. An amount smaller than one base unit deducts nothing, writes no `slash_events` row, and still costs gas. See [Amount precision and flooring](../protocol/contract-staking.md#amount-precision-and-flooring).

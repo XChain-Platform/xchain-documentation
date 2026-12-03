@@ -24,6 +24,8 @@ same chain or field.
 | Module prefix | Principal registry row | Unit |
 |---|---|---|
 | `active_stake_collation_activation` | `ACTIVE_STAKE_COLLATION_ACTIVATION` | height |
+| `address_identity_policy_activation` | `ADDRESS_IDENTITY_POLICY_ACTIVATION` fixes token-policy checks to compare stored address identities and gated SEND handoffs to combine case variants of one recipient. | height |
+| `airdrop_leg_cap_activation` | `AIRDROP_LEG_CAP_ACTIVATION` bounds AIRDROP legs before expansion and charges every TICK LIST entry against one action-wide holder-lookup allowance. | height |
 | `airdrop_native_fee_tally_activation` | `AIRDROP_NATIVE_FEE_TALLY_ACTIVATION` | height |
 | `airdrop_native_fee_tally_rollback_activation` | `AIRDROP_NATIVE_FEE_TALLY_ROLLBACK_ACTIVATION` | height |
 | `airdrop_zero_legs_omitted_activation` | `AIRDROP_ZERO_LEGS_OMITTED_ACTIVATION` | height |
@@ -45,6 +47,7 @@ same chain or field.
 | `archive_section_verdict_activation` | `ARCHIVE_SECTION_VERDICT_STATE_HASH_ACTIVATION` | height |
 | `archive_v1_reissue_refusal_activation` | `ARCHIVE_V1_REISSUE_REFUSAL_ACTIVATION` | height |
 | `attest_admission_activation` | `ATTEST_ADMISSION_ACTIVATION` | height |
+| `attest_batch_sig_bound_activation` | `ATTEST_BATCH_SIG_BOUND_ACTIVATION` bounds ATTEST batch signature work by signature count and unique public key at the processing chain's landing height. | height |
 | `attest_broadcast_fee_activation` | `ATTEST_BROADCAST_FEE_CAP` | constant |
 | `attest_callback_batch_position_activation` | `ATTEST_CALLBACK_BATCH_POSITION_ACTIVATION` | height |
 | `attest_relay_activation` | `ATTEST_RELAY_ACTIVATION` | height |
@@ -63,6 +66,7 @@ same chain or field.
 | `bridge_policy_detach_activation` | `BRIDGE_POLICY_DETACH` | height |
 | `bridge_policy_refusal_record_activation` | `BRIDGE_POLICY_REFUSAL_RECORD_ACTIVATION` | height |
 | `bridge_row_fields_terminal_activation` | `BRIDGE_ROW_FIELDS_TERMINAL_ACTIVATION` | height |
+| `bridge_tick_hardening_activation` | `BRIDGE_TICK_HARDENING_ACTIVATION` refuses bridge locks and policy rows whose destination copy cannot fit the token namespace. | height |
 | `callback_compensation_activation` | `CALLBACK_COMPENSATES_EVERY_DEBITED_HOLDER` | height |
 | `capability_snapshot_proof_activation` | `CAPABILITY_SNAPSHOT_PROOF_ACTIVATION` | height |
 | `caret_ref_strict_activation` | `CARET_REF_STRICT_ACTIVATION` | height |
@@ -73,9 +77,11 @@ same chain or field.
 | `cross_chain_offer_list_export_activation` | `CROSS_CHAIN_OFFER_LIST_EXPORT` | height |
 | `cross_chain_remote_token_activation` | `CROSS_CHAIN_REMOTE_TOKEN_ACTIVATION` | height |
 | `cross_chain_royalty_activation` | `CROSS_CHAIN_ROYALTY_ACTIVATION` | height |
+| `deploy_rejected_chunk_storage_cap_activation` | `DEPLOY_REJECTED_CHUNK_STORAGE_CAP_ACTIVATION` stops a rejected chunked assembler from storing a second source-byte copy already held by its carriers. | height |
 | `dispense_cancelling_match_activation` | `DISPENSE_CANCELLING_MATCH_ACTIVATION` | time |
 | `dispense_payment_tally_scale_activation` | `DISPENSE_TALLY_EXACT_SCALE` and `DISPENSE_TALLY_LEGACY_SCALE` | constant |
 | `dispenser_caps_activation` | `DISPENSER_CAPS_ACTIVATION` | time |
+| `dispenser_canonical_wire_activation` | `DISPENSER_CANONICAL_WIRE_ACTIVATION` rejects non-canonical DISPENSER version spellings at the processing chain's own block index. | height |
 | `dispenser_delay_protocol_time_activation` | `DISPENSER_DELAY_PROTOCOL_TIME_ACTIVATION` | height |
 | `dispenser_fiat_pricing_activation` | `DISPENSER_FIAT_PRICING_ACTIVATION` | height |
 | `dispenser_freshness_activation` | `DISPENSER_FRESHNESS_ACTIVATION` | height |
@@ -95,6 +101,7 @@ same chain or field.
 | Module prefix | Principal registry row | Unit |
 |---|---|---|
 | `gas_ceiling_exhausted_heights` | `GAS_CEILING_EXHAUSTED_ACTIVATION` | height |
+| `guard_emission_depth_increment_activation` | `GUARD_EMISSION_DEPTH_INCREMENT_ACTIVATION` makes each controller-guard level consume the existing two depth steps while ordinary non-EXECUTE emissions keep the execute-only rule. | height |
 | `guard_emitted_host_discriminator_activation` | `GUARD_EMITTED_HOST_DISCRIMINATOR_ACTIVATION` | height |
 | `host_error_stack_strip_heights` | `HOST_ERROR_STACK_STRIP_ACTIVATION` | height |
 | `host_fault_halt_heights` | `HOST_FAULT_HALT_ACTIVATION` | height |
@@ -157,6 +164,7 @@ same chain or field.
 | `slash_historical_set_activation` | `SLASH_HISTORICAL_SET_ACTIVATION` | height |
 | `slash_ledger_consolidation_activation` | `SLASH_LEDGER_CONSOLIDATION_ACTIVATION` | height |
 | `stake_key_reuse_activation` | `STAKE_KEY_REUSE_ACTIVATION` | height |
+| `stake_ownership_consistency_activation` | `STAKE_OWNERSHIP_CONSISTENCY_ACTIVATION` uses one stake owner and signer set for membership, weight, burns, unstakes and reverts. | height |
 | `stake_weight_collation_activation` | `STAKE_WEIGHT_COLLATION_ACTIVATION` | height |
 | `state_commitment_activation` | `STATE_COMMITMENT_ACTIVATION` | height |
 | `state_key_collation_activation` | `STATE_KEY_COLLATION_ACTIVATION` | height |

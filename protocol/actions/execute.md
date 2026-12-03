@@ -89,6 +89,7 @@ When an `ATTEST v1` response (or `ATTEST v2` expiry) is accepted on-chain, the i
 
 - **No external `SOURCE`.** The synthesized EXECUTE's `SOURCE` is set to the contract's own derived address. Inside the callback, `xchain.getSourceAddress() === xchain.getContractAddress()`.
 - **Pre-built parameter list.** The first four params are always `[request_id, provider_id, status, response_payload]`; the original `callbackParams` from the v0 request follow.
+- **No exclusive method namespace.** A user EXECUTE can name the same exported callback method with arbitrary params. The self-source equality above identifies the framework call, and the method must check it before trusting callback params.
 
 Status values (`xchain.getInputParam(2)`): `ok` (response payload valid), `timeout`, `no_quorum`, `provider_error`, or `expired` (deadline reached with no v1).
 

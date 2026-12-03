@@ -63,6 +63,9 @@ BULK_SYNC_RAM_BUDGET=768
 | `UTXO_TRACKER_MAX_CONCURRENT_PROBES` | Concurrency cap for cheap probe requests, gated separately so a monitoring flood cannot consume the budget real queries need. Past the cap a probe is refused immediately with `429` and `Retry-After: 1` rather than queued. `0` disables the cap. | `16` |
 | `UTXO_TRACKER_MAX_CONCURRENT_REQUESTS` | Concurrency cap for everything that is not a probe, with the same immediate-`429` behaviour. `0` disables the cap. | `100` |
 | `UTXO_TRACKER_MAX_IN_FLIGHT_BODY_BYTES` | Caps the total worst-case JSON body bytes reserved before the request gates. A request whose reservation would exceed the cap is refused at once. | `10485760` (10 MiB) |
+| `UTXO_TRACKER_BODY_READ_TIMEOUT_MS` | Maximum milliseconds a non-empty request may hold its body-byte reservation while its body is still arriving. On expiry the tracker answers `408`, closes the connection and releases the reservation. | `10000` |
+| `UTXO_TRACKER_MAX_BODY_BYTES_PER_SOURCE` | Caps the worst-case JSON body bytes reserved at once by one untrusted source, preventing one source from consuming the public body pool. `0` disables the per-source cap. | one eighth of `UTXO_TRACKER_MAX_IN_FLIGHT_BODY_BYTES`, but never below `102400` bytes (`1310720`, or 1.25 MiB, under the default global budget) |
+| `UTXO_TRACKER_TRUSTED_BODY_BYTES_RESERVE` | Reserves part of the global body-byte budget for peers configured as trusted, bounding untrusted callers to the remainder. The effective reserve is `0` when no trusted peers are configured. | one eighth of `UTXO_TRACKER_MAX_IN_FLIGHT_BODY_BYTES` (`1310720`, or 1.25 MiB, under the default global budget) |
 
 ### Memory Budget
 
