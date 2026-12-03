@@ -415,8 +415,8 @@ test('the cross-chain guide covers the bridge with its scope and trust stated', 
     const bridge = section(crossChain, '## Moving a Token to Another Chain (XBRIDGE)', 'cross-chain.md');
     assert.match(bridge, /XCHAIN can be bridged[^.]*armed on mainnet from BTC height 950000, LTC height 3120000 and DOGE height 6240000/,
         'cross-chain.md bridge section no longer quotes the XCHAIN bridge mainnet heights');
-    assert.match(bridge, /Bridging other tokens[^.]*armed on mainnet from genesis/,
-        'cross-chain.md bridge section no longer says general-token bridging is armed on mainnet from genesis');
+    assert.match(bridge, /Bridging other tokens[^.]*armed on mainnet from the block after each chain's XChain genesis block/,
+        'cross-chain.md bridge section no longer says general-token bridging is armed on mainnet from the block after genesis');
     assert.doesNotMatch(bridge, /not active on mainnet|remains off on mainnet/,
         'cross-chain.md bridge section again calls the bridge off on mainnet');
     assert.match(bridge, /signed ANCHOR checkpoint/,
