@@ -147,7 +147,10 @@ Run these stages in order, using only sources pinned for prelaunch admission:
    `config['ADDRESS']['REWARD']`.
 2. The treasury sends 5,000 XCHAIN to each validator stake address. Each validator stakes its
    5,000 XCHAIN bond, waits the six-block activation delay, and confirms that federation
-   checkpoints and oracle prices flow.
+   checkpoints and oracle prices flow. Once the first mainnet anchor has landed, add
+   `anchor:no-recent-anchor` and `evaluator:rail:latestAnchor` to `XCHAIN_MONITOR_ARM` in the
+   mainnet evaluator's unit env and restart that unit, so a stale anchor pages from then
+   on.
 3. The treasury sends GAS 1 XCHAIN for the bridge fee, then GAS bridges 10,000,000 XCHAIN to
    the DOGE airdrop source.
 4. In the last prelaunch day, GAS issues the mint terms: `MAX_MINT=1000`,
