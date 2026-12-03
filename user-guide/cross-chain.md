@@ -125,7 +125,7 @@ SWAP and ORDER exchange one token for a different token with a counterparty. The
 
 In the wallet, **Move across chains** performs the move, and **Bridge settings** is where an issuer opts a token in.
 
-**What is live today.** XCHAIN can be bridged between Bitcoin and Litecoin or Dogecoin on testnet and regtest, and is armed on mainnet from BTC height 950000, LTC height 3120000 and DOGE height 6240000. Bridging other tokens through the issuer opt-in is active on regtest, armed on testnet behind `TOKEN_BRIDGE_ACTIVATION`, switching on for each testnet chain at that chain's own height, and armed on mainnet from genesis. [Flag-Day Values](../protocol/flag-days.md) lists where each activation stands.
+**What is live today.** XCHAIN can be bridged between Bitcoin and Litecoin or Dogecoin on testnet and regtest, and is armed on mainnet from BTC height 950000, LTC height 3120000 and DOGE height 6240000. Bridging other tokens through the issuer opt-in is active on regtest, armed on testnet behind `TOKEN_BRIDGE_ACTIVATION`, switching on for each testnet chain at that chain's own height, and armed on mainnet from the block after each chain's XChain genesis block. [Flag-Day Values](../protocol/flag-days.md) lists where each activation stands.
 
 **What it trusts.** The destination verifies the `cross_chain` federation's signature and proves the origin lock or burn against the origin chain's quorum-signed ANCHOR checkpoint before applying a credit. A record the checkpoint does not support is refused. This replaces the earlier hub-trusted mint, but is not trustless: it assumes the transfer-record quorum and checkpoint quorum did not both lie.
 

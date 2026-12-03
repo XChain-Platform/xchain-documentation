@@ -895,7 +895,9 @@ const ATTEST_ADMISSION_ACTIVATION = {
 // Gate the state-hash class for the batch-completion stamp on a surviving v5 attest head.
 // Keep the per-chain testnet values aligned with the consensus gate registry.
 const ATTEST_BATCH_HEAD_STATE_HASH_ACTIVATION = {
-    mainnet: 0,
+    'BTC:mainnet':  961000,    // above each genesis block: the bundled genesis dumps carry no attest_batch_head section
+    'LTC:mainnet':  3154250,
+    'DOGE:mainnet': 6319000,
     'BTC:testnet': 156230,
     'LTC:testnet': 4912984,
     'DOGE:testnet': 67989993,
@@ -1976,13 +1978,17 @@ const XCHAIN_BRIDGE_ACTIVATION = {
 // XCHAIN's, so a train that armed v3 without the XCHAIN bridge behind it would admit locks
 // that nothing can ever finalize and that no burn can ever return.
 //
-// Mainnet is active from genesis and the bare testnet fallback stays at the sentinel. BTC,
+// Mainnet is active per coin from one block above its XChain genesis block and the bare
+// testnet fallback stays at the sentinel. BTC,
 // LTC and DOGE testnet are armed at the v0.21.0 freeze heights, and every mint is proven against the
 // origin's anchored checkpoint before any effect. The hub reads this map at BTC's slot
 // because snapshot_block is a BTC height, so an arming cut must size BTC to arm last in wall
 // clock. Regtest is genesis-active.
 const TOKEN_BRIDGE_ACTIVATION = {
-    mainnet: 0,
+    'BTC:mainnet':  950001,
+    'LTC:mainnet':  3120001,
+    'DOGE:mainnet': 6240001,
+    mainnet:        0,   // fallback for a coin with no entry above
     'BTC:testnet': 154567, // set by the v0.21.0 freeze height plan
     'LTC:testnet': 4903068, // set by the v0.21.0 freeze height plan
     'DOGE:testnet': 67951140, // set by the v0.21.0 freeze height plan
@@ -2009,10 +2015,14 @@ const TOKEN_BRIDGE_ACTIVATION = {
 //   walking the edit chain; below that gate the legacy create-index read runs, and the
 //   membership the federation signs would not be the membership the chain enforced.
 //
-// Mainnet is active from genesis; testnet is armed per coin at the COIN:testnet heights
+// Mainnet is armed per coin at its LIST_EDIT_RESOLUTION_ACTIVATION height; testnet is armed
+// per coin at the COIN:testnet heights
 // below. Regtest is genesis-active.
 const TOKEN_POLICY_INHERITANCE_ACTIVATION = {
-    mainnet: 0,
+    'BTC:mainnet':  963000,
+    'LTC:mainnet':  3162000,
+    'DOGE:mainnet': 6338000,
+    mainnet:        6338000,   // fallback: the highest coin height above
     'BTC:testnet': 154567, // set by the v0.21.0 freeze height plan
     'LTC:testnet': 4903068, // set by the v0.21.0 freeze height plan
     'DOGE:testnet': 67951140, // set by the v0.21.0 freeze height plan
@@ -2085,7 +2095,10 @@ const LIST_SHARE_PRODUCER_ACTIVATION = {
 // must be at or above MIRROR_ADMISSION_CONSUMER_ACTIVATION and
 // TOKEN_POLICY_INHERITANCE_ACTIVATION.
 const LIST_SHARE_CONSUMER_ACTIVATION = {
-    mainnet: 0,
+    'BTC:mainnet':  963000,
+    'LTC:mainnet':  3162000,
+    'DOGE:mainnet': 6338000,
+    mainnet:        0,   // fallback for a coin with no entry above
     testnet: 9999999999,
     'BTC:testnet': 154777,
     'LTC:testnet': 4905004,
@@ -2097,7 +2110,10 @@ const LIST_SHARE_CONSUMER_ACTIVATION = {
 // and above the height, LIST type 3 binds. LIST_UNION_ACTIVATION must be at or above
 // LIST_SHARE_CONSUMER_ACTIVATION.
 const LIST_UNION_ACTIVATION = {
-    mainnet: 0,
+    'BTC:mainnet':  963000,
+    'LTC:mainnet':  3162000,
+    'DOGE:mainnet': 6338000,
+    mainnet:        0,   // fallback for a coin with no entry above
     testnet: 9999999999,
     'BTC:testnet': 154777,
     'LTC:testnet': 4905004,
@@ -2179,10 +2195,14 @@ const CHILD_TOKEN_INDEPENDENT_EDITS_ACTIVATION = {
 // ahead of the fee and budget checks, so a mined ISSUE of a listed name that is refused
 // today on fee would flip its verdict string on replay.
 //
-// Mainnet is active from genesis; testnet is armed per coin at the COIN:testnet heights
+// Mainnet is active per coin from one block above its XChain genesis block; testnet is armed
+// per coin at the COIN:testnet heights
 // below. Regtest is genesis-active.
 const TICK_NAMESPACE_ACTIVATION = {
-    mainnet: 0,
+    'BTC:mainnet':  950001,
+    'LTC:mainnet':  3120001,
+    'DOGE:mainnet': 6240001,
+    mainnet:        0,   // fallback for a coin with no entry above
     'BTC:testnet': 154567, // set by the v0.21.0 freeze height plan
     'LTC:testnet': 4903068, // set by the v0.21.0 freeze height plan
     'DOGE:testnet': 67951140, // set by the v0.21.0 freeze height plan

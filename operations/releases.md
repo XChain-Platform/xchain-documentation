@@ -688,7 +688,8 @@ instead of applying the block under the old rules, and below it the new binary r
 rules, which is the rolling-upgrade window. XBRIDGE arms per chain on testnet at BTC 152929,
 LTC 4887898 and DOGE 67902062 (`XCHAIN_BRIDGE_ACTIVATION`), the destinations first and the
 Bitcoin origin last so no lock is admitted that no destination will credit. Mainnet uses each
-coin's XChain genesis height, while token-bridge ISSUE and policy inheritance are live from genesis there.
+coin's XChain genesis height, token-bridge ISSUE arms one block above it, and policy inheritance arms at BTC 963000,
+LTC 3162000 and DOGE 6338000 (`LIST_EDIT_RESOLUTION_ACTIVATION`).
 XBRIDGE moves an XChain token between Bitcoin, Litecoin and Dogecoin as one supply: the
 origin chain locks the balance in a protocol escrow address, the validator federation signs
 the transfer record through the hub, and the destination credits it as an ordinary protocol
