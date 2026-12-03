@@ -1,0 +1,876 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-12-03T02:24:21.337Z",
+  "scale": [
+    {
+      "level": "L0",
+      "name": "None",
+      "evidence": "No test, a test with no dated run, or only a code read or review finding."
+    },
+    {
+      "level": "L1",
+      "name": "Unit",
+      "evidence": "A named hermetic test is green at the release commit on Node 22 with the VM binding loaded."
+    },
+    {
+      "level": "L2",
+      "name": "Parity or in-process",
+      "evidence": "Cross-repo parity or twin tests, or the in-process multi-hub tier with no coin node, is green at that commit."
+    },
+    {
+      "level": "L3",
+      "name": "Regtest drive",
+      "evidence": "Real transactions pass through encoder, node, decoder, indexer, and hubs on a dated rail with exact deltas and the armed map recorded."
+    },
+    {
+      "level": "L4",
+      "name": "Regtest adversarial",
+      "evidence": "L3 plus refusal verdicts driven end to end, a reorg across the action, and a stress-sweep family or drill with fixes replayed."
+    },
+    {
+      "level": "L5",
+      "name": "Testnet round trip",
+      "evidence": "A scripted, journaled public-testnet run with real keys records txids and every exact supply, escrow, and balance delta."
+    },
+    {
+      "level": "L6",
+      "name": "Testnet soak",
+      "evidence": "L5 plus four weeks of use on current rules under a monitor that would have alarmed."
+    },
+    {
+      "level": "L7",
+      "name": "Mainnet smoke",
+      "evidence": "The same script runs at canary size on mainnet at the running release, records txids, and proves the failure alarm pages."
+    }
+  ],
+  "verification": [
+    "Open each txid on the XChain explorer and an independent Bitcoin or Dogecoin explorer, then read the action, verdict, and balances.",
+    "Run a node and compare the state hash at the stated height.",
+    "Rerun the cited open-source journey script on testnet or regtest and compare journals.",
+    "Check that the ledger file is in a public repository under a signed release tag, then inspect its git history."
+  ],
+  "rows": [
+    {
+      "id": "AD-01",
+      "area": "AIRDROP, DIVIDEND, SWEEP, SLEEP",
+      "sentence": "An airdrop of a fixed amount to every address on a list debits exactly recipients times amount and charges 0.001 XCHAIN per recipient.",
+      "howTested": "Scripted airdrop on public testnet as part of the 2026-12-01 bridge round trip with every balance checked, plus the regtest rail suite.",
+      "knownLimits": "The one testnet run (bridged XCHAIN airdropped to three holders on Dogecoin) is published under the bridge rows; large lists and other chains were not run.",
+      "level": "L5",
+      "levelSource": "project-attested, evidence not yet published",
+      "stale": false,
+      "lastPass": null,
+      "evidence": {
+        "txs": [],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "AN-01",
+      "area": "Checkpoints and anchors",
+      "sentence": "A state checkpoint is finalized on schedule only when co-signers read the same hashes from their own indexers.",
+      "howTested": "Used on public testnet for four weeks or more, by users and the project federation, plus the regtest rail suite.",
+      "knownLimits": "Testnet only; mainnet is not covered.",
+      "level": "L6 testnet",
+      "levelSource": "project-attested, evidence not yet published",
+      "stale": false,
+      "lastPass": null,
+      "evidence": {
+        "txs": [],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "AN-02",
+      "area": "Checkpoints and anchors",
+      "sentence": "The daily anchor bundle lands on Dogecoin from the elected publisher, and the next publisher in rank takes over when it is silent.",
+      "howTested": "The project federation publishes the daily anchor on public testnet, plus the regtest rail suite.",
+      "knownLimits": "Testnet only; mainnet is not covered.",
+      "level": "L6 testnet, L0 current mainnet",
+      "levelSource": "project-attested, evidence not yet published",
+      "stale": false,
+      "lastPass": null,
+      "evidence": {
+        "txs": [],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "BR-01",
+      "area": "Bridge",
+      "sentence": "Locking XCHAIN on Bitcoin to a Dogecoin address moves the balance into bridge escrow and charges the 0.05 XCHAIN fee.",
+      "howTested": "Scripted round trip on public testnet with every balance checked against the explorer, plus the regtest rail suite.",
+      "knownLimits": "Only this Bitcoin-to-Dogecoin direction for XCHAIN itself was run; Litecoin was not run.",
+      "level": "L5",
+      "levelSource": "evidence",
+      "stale": false,
+      "lastPass": {
+        "date": "2026-12-02",
+        "venue": "testnet",
+        "coin": "BTC",
+        "commits": {}
+      },
+      "evidence": {
+        "txs": [
+          {
+            "txid": "359cc44a958b7e24c843a5965ec72752efe8e511953715d0baaa4e4156f3f4b8",
+            "chain": "TBTC",
+            "xchainExplorer": "https://explorer.xchain.io/TBTC/tx/359cc44a958b7e24c843a5965ec72752efe8e511953715d0baaa4e4156f3f4b8",
+            "independentExplorer": "https://mempool.space/testnet4/tx/359cc44a958b7e24c843a5965ec72752efe8e511953715d0baaa4e4156f3f4b8",
+            "note": null
+          },
+          {
+            "txid": "da4e4bc0120994f40c8d7d4e30c62202c7846fc0100ff74ee6d9d7b73ad02a2a",
+            "chain": "TDOGE",
+            "xchainExplorer": "https://explorer.xchain.io/TDOGE/tx/da4e4bc0120994f40c8d7d4e30c62202c7846fc0100ff74ee6d9d7b73ad02a2a",
+            "independentExplorer": null,
+            "note": "no independent explorer available"
+          },
+          {
+            "txid": "66c50a08e3e3e8b9cae4a57e20d14258ce532adf9f405624086c202691a51fc7",
+            "chain": "TDOGE",
+            "xchainExplorer": "https://explorer.xchain.io/TDOGE/tx/66c50a08e3e3e8b9cae4a57e20d14258ce532adf9f405624086c202691a51fc7",
+            "independentExplorer": null,
+            "note": "no independent explorer available"
+          },
+          {
+            "txid": "e884568a9b9cffca8c36b71f61bf1427f206ae3eea20875ce9de3e45450fbcf2",
+            "chain": "TDOGE",
+            "xchainExplorer": "https://explorer.xchain.io/TDOGE/tx/e884568a9b9cffca8c36b71f61bf1427f206ae3eea20875ce9de3e45450fbcf2",
+            "independentExplorer": null,
+            "note": "no independent explorer available"
+          },
+          {
+            "txid": "caed68dc037144bb0b23aed88a4bec1a3ace750a443138062e5255bdb1a57282",
+            "chain": "TDOGE",
+            "xchainExplorer": "https://explorer.xchain.io/TDOGE/tx/caed68dc037144bb0b23aed88a4bec1a3ace750a443138062e5255bdb1a57282",
+            "independentExplorer": null,
+            "note": "no independent explorer available"
+          }
+        ],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "BR-02",
+      "area": "Bridge",
+      "sentence": "Burning bridged XCHAIN on Dogecoin releases the exact amount back from escrow to a Bitcoin address.",
+      "howTested": "Scripted round trip on public testnet with every balance checked against the explorer, plus the regtest rail suite.",
+      "knownLimits": "Only the Dogecoin-to-Bitcoin return was run; Litecoin was not run.",
+      "level": "L5",
+      "levelSource": "evidence",
+      "stale": false,
+      "lastPass": {
+        "date": "2026-12-02",
+        "venue": "testnet",
+        "coin": "BTC",
+        "commits": {}
+      },
+      "evidence": {
+        "txs": [
+          {
+            "txid": "359cc44a958b7e24c843a5965ec72752efe8e511953715d0baaa4e4156f3f4b8",
+            "chain": "TBTC",
+            "xchainExplorer": "https://explorer.xchain.io/TBTC/tx/359cc44a958b7e24c843a5965ec72752efe8e511953715d0baaa4e4156f3f4b8",
+            "independentExplorer": "https://mempool.space/testnet4/tx/359cc44a958b7e24c843a5965ec72752efe8e511953715d0baaa4e4156f3f4b8",
+            "note": null
+          },
+          {
+            "txid": "da4e4bc0120994f40c8d7d4e30c62202c7846fc0100ff74ee6d9d7b73ad02a2a",
+            "chain": "TDOGE",
+            "xchainExplorer": "https://explorer.xchain.io/TDOGE/tx/da4e4bc0120994f40c8d7d4e30c62202c7846fc0100ff74ee6d9d7b73ad02a2a",
+            "independentExplorer": null,
+            "note": "no independent explorer available"
+          },
+          {
+            "txid": "66c50a08e3e3e8b9cae4a57e20d14258ce532adf9f405624086c202691a51fc7",
+            "chain": "TDOGE",
+            "xchainExplorer": "https://explorer.xchain.io/TDOGE/tx/66c50a08e3e3e8b9cae4a57e20d14258ce532adf9f405624086c202691a51fc7",
+            "independentExplorer": null,
+            "note": "no independent explorer available"
+          },
+          {
+            "txid": "e884568a9b9cffca8c36b71f61bf1427f206ae3eea20875ce9de3e45450fbcf2",
+            "chain": "TDOGE",
+            "xchainExplorer": "https://explorer.xchain.io/TDOGE/tx/e884568a9b9cffca8c36b71f61bf1427f206ae3eea20875ce9de3e45450fbcf2",
+            "independentExplorer": null,
+            "note": "no independent explorer available"
+          },
+          {
+            "txid": "caed68dc037144bb0b23aed88a4bec1a3ace750a443138062e5255bdb1a57282",
+            "chain": "TDOGE",
+            "xchainExplorer": "https://explorer.xchain.io/TDOGE/tx/caed68dc037144bb0b23aed88a4bec1a3ace750a443138062e5255bdb1a57282",
+            "independentExplorer": null,
+            "note": "no independent explorer available"
+          }
+        ],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "BR-05",
+      "area": "Bridge",
+      "sentence": "Two partial burns release exactly their sum, and escrow equals the remaining bridged supply after each.",
+      "howTested": "Scripted round trip on public testnet with every balance checked against the explorer, plus the regtest rail suite.",
+      "knownLimits": "Run once on Bitcoin and Dogecoin; Litecoin was not run.",
+      "level": "L5",
+      "levelSource": "evidence",
+      "stale": false,
+      "lastPass": {
+        "date": "2026-12-02",
+        "venue": "testnet",
+        "coin": "BTC",
+        "commits": {}
+      },
+      "evidence": {
+        "txs": [
+          {
+            "txid": "359cc44a958b7e24c843a5965ec72752efe8e511953715d0baaa4e4156f3f4b8",
+            "chain": "TBTC",
+            "xchainExplorer": "https://explorer.xchain.io/TBTC/tx/359cc44a958b7e24c843a5965ec72752efe8e511953715d0baaa4e4156f3f4b8",
+            "independentExplorer": "https://mempool.space/testnet4/tx/359cc44a958b7e24c843a5965ec72752efe8e511953715d0baaa4e4156f3f4b8",
+            "note": null
+          },
+          {
+            "txid": "da4e4bc0120994f40c8d7d4e30c62202c7846fc0100ff74ee6d9d7b73ad02a2a",
+            "chain": "TDOGE",
+            "xchainExplorer": "https://explorer.xchain.io/TDOGE/tx/da4e4bc0120994f40c8d7d4e30c62202c7846fc0100ff74ee6d9d7b73ad02a2a",
+            "independentExplorer": null,
+            "note": "no independent explorer available"
+          },
+          {
+            "txid": "66c50a08e3e3e8b9cae4a57e20d14258ce532adf9f405624086c202691a51fc7",
+            "chain": "TDOGE",
+            "xchainExplorer": "https://explorer.xchain.io/TDOGE/tx/66c50a08e3e3e8b9cae4a57e20d14258ce532adf9f405624086c202691a51fc7",
+            "independentExplorer": null,
+            "note": "no independent explorer available"
+          },
+          {
+            "txid": "e884568a9b9cffca8c36b71f61bf1427f206ae3eea20875ce9de3e45450fbcf2",
+            "chain": "TDOGE",
+            "xchainExplorer": "https://explorer.xchain.io/TDOGE/tx/e884568a9b9cffca8c36b71f61bf1427f206ae3eea20875ce9de3e45450fbcf2",
+            "independentExplorer": null,
+            "note": "no independent explorer available"
+          },
+          {
+            "txid": "caed68dc037144bb0b23aed88a4bec1a3ace750a443138062e5255bdb1a57282",
+            "chain": "TDOGE",
+            "xchainExplorer": "https://explorer.xchain.io/TDOGE/tx/caed68dc037144bb0b23aed88a4bec1a3ace750a443138062e5255bdb1a57282",
+            "independentExplorer": null,
+            "note": "no independent explorer available"
+          }
+        ],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "BR-06",
+      "area": "Bridge",
+      "sentence": "A token created on Dogecoin can be locked to Bitcoin and burned back.",
+      "howTested": "Scripted round trip on public testnet with every balance checked against the explorer, plus the regtest rail suite.",
+      "knownLimits": "Only tokens created on Dogecoin were run; Litecoin was not run.",
+      "level": "L5",
+      "levelSource": "evidence",
+      "stale": false,
+      "lastPass": {
+        "date": "2026-12-02",
+        "venue": "testnet",
+        "coin": "DOGE",
+        "commits": {}
+      },
+      "evidence": {
+        "txs": [
+          {
+            "txid": "a98329750dc998b679cff61631135871eaaf00a8ba3f24364e2b5b6993b25fc0",
+            "chain": "TDOGE",
+            "xchainExplorer": "https://explorer.xchain.io/TDOGE/tx/a98329750dc998b679cff61631135871eaaf00a8ba3f24364e2b5b6993b25fc0",
+            "independentExplorer": null,
+            "note": "no independent explorer available"
+          },
+          {
+            "txid": "18e30eb0ff8b9440742368f7b802b4681e47d617f4046a3fad49fb99bc48f2cb",
+            "chain": "TBTC",
+            "xchainExplorer": "https://explorer.xchain.io/TBTC/tx/18e30eb0ff8b9440742368f7b802b4681e47d617f4046a3fad49fb99bc48f2cb",
+            "independentExplorer": "https://mempool.space/testnet4/tx/18e30eb0ff8b9440742368f7b802b4681e47d617f4046a3fad49fb99bc48f2cb",
+            "note": null
+          },
+          {
+            "txid": "14c7621dc60e7d3980d0590ffbf6c21882094904ab4124a23f8cc71db5aef2d0",
+            "chain": "TBTC",
+            "xchainExplorer": "https://explorer.xchain.io/TBTC/tx/14c7621dc60e7d3980d0590ffbf6c21882094904ab4124a23f8cc71db5aef2d0",
+            "independentExplorer": "https://mempool.space/testnet4/tx/14c7621dc60e7d3980d0590ffbf6c21882094904ab4124a23f8cc71db5aef2d0",
+            "note": null
+          },
+          {
+            "txid": "db18ab4c0096aef567a7835d12c91714e4789f2cb877685da195c21b82174a7a",
+            "chain": "TDOGE",
+            "xchainExplorer": "https://explorer.xchain.io/TDOGE/tx/db18ab4c0096aef567a7835d12c91714e4789f2cb877685da195c21b82174a7a",
+            "independentExplorer": null,
+            "note": "no independent explorer available"
+          },
+          {
+            "txid": "deb06df772cd4f96e14718d33c9d8348c00c1e81fe0490bffe8e08ec18973505",
+            "chain": "TDOGE",
+            "xchainExplorer": "https://explorer.xchain.io/TDOGE/tx/deb06df772cd4f96e14718d33c9d8348c00c1e81fe0490bffe8e08ec18973505",
+            "independentExplorer": null,
+            "note": "no independent explorer available"
+          },
+          {
+            "txid": "6231c3f2330ecd6d29e6d8f4c5a58dd4e38a588d3d6085cecf98f8aa1721e0ac",
+            "chain": "TBTC",
+            "xchainExplorer": "https://explorer.xchain.io/TBTC/tx/6231c3f2330ecd6d29e6d8f4c5a58dd4e38a588d3d6085cecf98f8aa1721e0ac",
+            "independentExplorer": "https://mempool.space/testnet4/tx/6231c3f2330ecd6d29e6d8f4c5a58dd4e38a588d3d6085cecf98f8aa1721e0ac",
+            "note": null
+          },
+          {
+            "txid": "6638996b597e392250e0d1e3e6164768b66efaef4efbce60221feb4c36e16357",
+            "chain": "TBTC",
+            "xchainExplorer": "https://explorer.xchain.io/TBTC/tx/6638996b597e392250e0d1e3e6164768b66efaef4efbce60221feb4c36e16357",
+            "independentExplorer": "https://mempool.space/testnet4/tx/6638996b597e392250e0d1e3e6164768b66efaef4efbce60221feb4c36e16357",
+            "note": null
+          },
+          {
+            "txid": "f0a2f90ce5a8e86de04f276d9973d588ff84c0e374fb8e5e527764341d68c60f",
+            "chain": "TBTC",
+            "xchainExplorer": "https://explorer.xchain.io/TBTC/tx/f0a2f90ce5a8e86de04f276d9973d588ff84c0e374fb8e5e527764341d68c60f",
+            "independentExplorer": "https://mempool.space/testnet4/tx/f0a2f90ce5a8e86de04f276d9973d588ff84c0e374fb8e5e527764341d68c60f",
+            "note": null
+          }
+        ],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "BR-07",
+      "area": "Bridge",
+      "sentence": "A token created on Bitcoin can be locked to Dogecoin and burned back.",
+      "howTested": "Regtest rail suite (a private test network run by the project); not yet driven on public testnet and the project has no dated green record to publish. The Bitcoin-created token direction has no public testnet run yet.",
+      "knownLimits": "Not yet run on public testnet in this direction.",
+      "level": "L0",
+      "levelSource": "project-attested, evidence not yet published",
+      "stale": false,
+      "lastPass": null,
+      "evidence": {
+        "txs": [],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "BR-08",
+      "area": "Bridge",
+      "sentence": "Tokens can be locked and burned to and from Litecoin in both directions.",
+      "howTested": "Regtest rail suite (a private test network run by the project); not yet driven on public testnet and the project has no dated green record to publish. No Litecoin bridge run exists on public testnet yet.",
+      "knownLimits": "Litecoin bridging has not been run on public testnet in either direction.",
+      "level": "L0",
+      "levelSource": "project-attested, evidence not yet published",
+      "stale": false,
+      "lastPass": null,
+      "evidence": {
+        "txs": [],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "BR-09",
+      "area": "Bridge",
+      "sentence": "The first bridged credit of a token creates its origin record and child records with the right decimals and every lock set.",
+      "howTested": "Scripted round trip on public testnet with every balance checked against the explorer, plus the regtest rail suite.",
+      "knownLimits": "Proven for one token origin only.",
+      "level": "L5",
+      "levelSource": "evidence",
+      "stale": false,
+      "lastPass": {
+        "date": "2026-12-02",
+        "venue": "testnet",
+        "coin": "DOGE",
+        "commits": {}
+      },
+      "evidence": {
+        "txs": [
+          {
+            "txid": "a98329750dc998b679cff61631135871eaaf00a8ba3f24364e2b5b6993b25fc0",
+            "chain": "TDOGE",
+            "xchainExplorer": "https://explorer.xchain.io/TDOGE/tx/a98329750dc998b679cff61631135871eaaf00a8ba3f24364e2b5b6993b25fc0",
+            "independentExplorer": null,
+            "note": "no independent explorer available"
+          },
+          {
+            "txid": "18e30eb0ff8b9440742368f7b802b4681e47d617f4046a3fad49fb99bc48f2cb",
+            "chain": "TBTC",
+            "xchainExplorer": "https://explorer.xchain.io/TBTC/tx/18e30eb0ff8b9440742368f7b802b4681e47d617f4046a3fad49fb99bc48f2cb",
+            "independentExplorer": "https://mempool.space/testnet4/tx/18e30eb0ff8b9440742368f7b802b4681e47d617f4046a3fad49fb99bc48f2cb",
+            "note": null
+          },
+          {
+            "txid": "14c7621dc60e7d3980d0590ffbf6c21882094904ab4124a23f8cc71db5aef2d0",
+            "chain": "TBTC",
+            "xchainExplorer": "https://explorer.xchain.io/TBTC/tx/14c7621dc60e7d3980d0590ffbf6c21882094904ab4124a23f8cc71db5aef2d0",
+            "independentExplorer": "https://mempool.space/testnet4/tx/14c7621dc60e7d3980d0590ffbf6c21882094904ab4124a23f8cc71db5aef2d0",
+            "note": null
+          },
+          {
+            "txid": "db18ab4c0096aef567a7835d12c91714e4789f2cb877685da195c21b82174a7a",
+            "chain": "TDOGE",
+            "xchainExplorer": "https://explorer.xchain.io/TDOGE/tx/db18ab4c0096aef567a7835d12c91714e4789f2cb877685da195c21b82174a7a",
+            "independentExplorer": null,
+            "note": "no independent explorer available"
+          },
+          {
+            "txid": "deb06df772cd4f96e14718d33c9d8348c00c1e81fe0490bffe8e08ec18973505",
+            "chain": "TDOGE",
+            "xchainExplorer": "https://explorer.xchain.io/TDOGE/tx/deb06df772cd4f96e14718d33c9d8348c00c1e81fe0490bffe8e08ec18973505",
+            "independentExplorer": null,
+            "note": "no independent explorer available"
+          },
+          {
+            "txid": "6231c3f2330ecd6d29e6d8f4c5a58dd4e38a588d3d6085cecf98f8aa1721e0ac",
+            "chain": "TBTC",
+            "xchainExplorer": "https://explorer.xchain.io/TBTC/tx/6231c3f2330ecd6d29e6d8f4c5a58dd4e38a588d3d6085cecf98f8aa1721e0ac",
+            "independentExplorer": "https://mempool.space/testnet4/tx/6231c3f2330ecd6d29e6d8f4c5a58dd4e38a588d3d6085cecf98f8aa1721e0ac",
+            "note": null
+          },
+          {
+            "txid": "6638996b597e392250e0d1e3e6164768b66efaef4efbce60221feb4c36e16357",
+            "chain": "TBTC",
+            "xchainExplorer": "https://explorer.xchain.io/TBTC/tx/6638996b597e392250e0d1e3e6164768b66efaef4efbce60221feb4c36e16357",
+            "independentExplorer": "https://mempool.space/testnet4/tx/6638996b597e392250e0d1e3e6164768b66efaef4efbce60221feb4c36e16357",
+            "note": null
+          },
+          {
+            "txid": "f0a2f90ce5a8e86de04f276d9973d588ff84c0e374fb8e5e527764341d68c60f",
+            "chain": "TBTC",
+            "xchainExplorer": "https://explorer.xchain.io/TBTC/tx/f0a2f90ce5a8e86de04f276d9973d588ff84c0e374fb8e5e527764341d68c60f",
+            "independentExplorer": "https://mempool.space/testnet4/tx/f0a2f90ce5a8e86de04f276d9973d588ff84c0e374fb8e5e527764341d68c60f",
+            "note": null
+          }
+        ],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "BR-10",
+      "area": "Bridge",
+      "sentence": "For every foreign chain and token, the escrow on the origin chain is at least the bridged supply, and an independent recount agrees.",
+      "howTested": "Scripted round trip on public testnet with every balance checked against the explorer, plus the regtest rail suite.",
+      "knownLimits": "The escrow and supply checks of the testnet round trips are published under the bridge rows; Litecoin was not run.",
+      "level": "L5",
+      "levelSource": "project-attested, evidence not yet published",
+      "stale": false,
+      "lastPass": null,
+      "evidence": {
+        "txs": [],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "BR-18",
+      "area": "Bridge",
+      "sentence": "Bridged XCHAIN on Dogecoin can be sent, multi-sent and airdropped by its holder.",
+      "howTested": "Scripted round trip on public testnet with every balance checked against the explorer, plus the regtest rail suite.",
+      "knownLimits": "Run on Dogecoin only.",
+      "level": "L5",
+      "levelSource": "evidence",
+      "stale": false,
+      "lastPass": {
+        "date": "2026-12-02",
+        "venue": "testnet",
+        "coin": "DOGE",
+        "commits": {}
+      },
+      "evidence": {
+        "txs": [
+          {
+            "txid": "a98329750dc998b679cff61631135871eaaf00a8ba3f24364e2b5b6993b25fc0",
+            "chain": "TDOGE",
+            "xchainExplorer": "https://explorer.xchain.io/TDOGE/tx/a98329750dc998b679cff61631135871eaaf00a8ba3f24364e2b5b6993b25fc0",
+            "independentExplorer": null,
+            "note": "no independent explorer available"
+          },
+          {
+            "txid": "18e30eb0ff8b9440742368f7b802b4681e47d617f4046a3fad49fb99bc48f2cb",
+            "chain": "TBTC",
+            "xchainExplorer": "https://explorer.xchain.io/TBTC/tx/18e30eb0ff8b9440742368f7b802b4681e47d617f4046a3fad49fb99bc48f2cb",
+            "independentExplorer": "https://mempool.space/testnet4/tx/18e30eb0ff8b9440742368f7b802b4681e47d617f4046a3fad49fb99bc48f2cb",
+            "note": null
+          },
+          {
+            "txid": "14c7621dc60e7d3980d0590ffbf6c21882094904ab4124a23f8cc71db5aef2d0",
+            "chain": "TBTC",
+            "xchainExplorer": "https://explorer.xchain.io/TBTC/tx/14c7621dc60e7d3980d0590ffbf6c21882094904ab4124a23f8cc71db5aef2d0",
+            "independentExplorer": "https://mempool.space/testnet4/tx/14c7621dc60e7d3980d0590ffbf6c21882094904ab4124a23f8cc71db5aef2d0",
+            "note": null
+          },
+          {
+            "txid": "db18ab4c0096aef567a7835d12c91714e4789f2cb877685da195c21b82174a7a",
+            "chain": "TDOGE",
+            "xchainExplorer": "https://explorer.xchain.io/TDOGE/tx/db18ab4c0096aef567a7835d12c91714e4789f2cb877685da195c21b82174a7a",
+            "independentExplorer": null,
+            "note": "no independent explorer available"
+          },
+          {
+            "txid": "deb06df772cd4f96e14718d33c9d8348c00c1e81fe0490bffe8e08ec18973505",
+            "chain": "TDOGE",
+            "xchainExplorer": "https://explorer.xchain.io/TDOGE/tx/deb06df772cd4f96e14718d33c9d8348c00c1e81fe0490bffe8e08ec18973505",
+            "independentExplorer": null,
+            "note": "no independent explorer available"
+          },
+          {
+            "txid": "6231c3f2330ecd6d29e6d8f4c5a58dd4e38a588d3d6085cecf98f8aa1721e0ac",
+            "chain": "TBTC",
+            "xchainExplorer": "https://explorer.xchain.io/TBTC/tx/6231c3f2330ecd6d29e6d8f4c5a58dd4e38a588d3d6085cecf98f8aa1721e0ac",
+            "independentExplorer": "https://mempool.space/testnet4/tx/6231c3f2330ecd6d29e6d8f4c5a58dd4e38a588d3d6085cecf98f8aa1721e0ac",
+            "note": null
+          },
+          {
+            "txid": "6638996b597e392250e0d1e3e6164768b66efaef4efbce60221feb4c36e16357",
+            "chain": "TBTC",
+            "xchainExplorer": "https://explorer.xchain.io/TBTC/tx/6638996b597e392250e0d1e3e6164768b66efaef4efbce60221feb4c36e16357",
+            "independentExplorer": "https://mempool.space/testnet4/tx/6638996b597e392250e0d1e3e6164768b66efaef4efbce60221feb4c36e16357",
+            "note": null
+          },
+          {
+            "txid": "f0a2f90ce5a8e86de04f276d9973d588ff84c0e374fb8e5e527764341d68c60f",
+            "chain": "TBTC",
+            "xchainExplorer": "https://explorer.xchain.io/TBTC/tx/f0a2f90ce5a8e86de04f276d9973d588ff84c0e374fb8e5e527764341d68c60f",
+            "independentExplorer": "https://mempool.space/testnet4/tx/f0a2f90ce5a8e86de04f276d9973d588ff84c0e374fb8e5e527764341d68c60f",
+            "note": null
+          }
+        ],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "CT-01",
+      "area": "Contracts, BATCH, VOTE, CALLBACK, XCALL",
+      "sentence": "Deploying a contract with its manifest runs its constructor once, and the contract address holds exactly what was deposited.",
+      "howTested": "Used on public testnet for four weeks or more, by users and the project federation, plus the regtest rail suite.",
+      "knownLimits": null,
+      "level": "L6",
+      "levelSource": "project-attested, evidence not yet published",
+      "stale": false,
+      "lastPass": null,
+      "evidence": {
+        "txs": [],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "CT-05",
+      "area": "Contracts, BATCH, VOTE, CALLBACK, XCALL",
+      "sentence": "A contract call changes state and emits its actions all together; if one emitted action fails, all roll back and the fee is still charged.",
+      "howTested": "Project stress and reorg test runs on the regtest rail in November 2026, plus public testnet use.",
+      "knownLimits": "Rollback behaviour was exercised on the regtest rail; not yet run as a scripted journey on public testnet.",
+      "level": "L4",
+      "levelSource": "project-attested, evidence not yet published",
+      "stale": false,
+      "lastPass": null,
+      "evidence": {
+        "txs": [],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "IS-01",
+      "area": "ISSUE and token definition",
+      "sentence": "Issuing a new token on Bitcoin, paying 1.0 XCHAIN from balance, sets the right supply and owner and debits the exact fee.",
+      "howTested": "Used on public testnet for four weeks or more, by users and the project federation, plus the regtest rail suite.",
+      "knownLimits": null,
+      "level": "L6",
+      "levelSource": "project-attested, evidence not yet published",
+      "stale": false,
+      "lastPass": null,
+      "evidence": {
+        "txs": [],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "IS-05",
+      "area": "ISSUE and token definition",
+      "sentence": "A token issued with a supply lock cannot have its maximum supply raised later, and minting past the cap is refused.",
+      "howTested": "Covered by automated unit tests only; it has not been driven on a live network.",
+      "knownLimits": "Not yet run on a live network.",
+      "level": "L1",
+      "levelSource": "project-attested, evidence not yet published",
+      "stale": false,
+      "lastPass": null,
+      "evidence": {
+        "txs": [],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "LM-10",
+      "area": "LIST, LINK, ADDRESS, BROADCAST, MESSAGE, FILE",
+      "sentence": "A file uploaded on chain reads back byte for byte from the explorer and wallet, and a gated file can be sold with its key handed to the buyer.",
+      "howTested": "Regtest rail suite (a private test network run by the project); not yet driven on public testnet and the project has no dated green record to publish.",
+      "knownLimits": "Not yet run on public testnet.",
+      "level": "L3s",
+      "levelSource": "project-attested, evidence not yet published",
+      "stale": true,
+      "lastPass": null,
+      "evidence": {
+        "txs": [],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "LM-11",
+      "area": "LIST, LINK, ADDRESS, BROADCAST, MESSAGE, FILE",
+      "sentence": "A multipart file published on Bitcoin, Litecoin or Dogecoin reads as complete once every part is in.",
+      "howTested": "Regtest rail suite for Bitcoin only; no run on Litecoin or Dogecoin and none on public testnet.",
+      "knownLimits": "Litecoin and Dogecoin have no run at all; Bitcoin has no public testnet run.",
+      "level": "L3s on BTC, L0 on LTC and DOGE",
+      "levelSource": "project-attested, evidence not yet published",
+      "stale": true,
+      "lastPass": null,
+      "evidence": {
+        "txs": [],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "MD-01",
+      "area": "MINT and DESTROY",
+      "sentence": "Minting a token to yourself or to a chosen destination credits the exact amount and updates supply exactly.",
+      "howTested": "Used on public testnet for four weeks or more, by users and the project federation, plus the regtest rail suite.",
+      "knownLimits": null,
+      "level": "L6",
+      "levelSource": "project-attested, evidence not yet published",
+      "stale": false,
+      "lastPass": null,
+      "evidence": {
+        "txs": [],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "MD-05",
+      "area": "MINT and DESTROY",
+      "sentence": "During a token's mint window any address can mint 1,000 XCHAIN.",
+      "howTested": "Regtest rail suite (a private test network run by the project); not yet driven on public testnet and the project has no dated green record to publish.",
+      "knownLimits": "Not yet run on public testnet.",
+      "level": "L3s",
+      "levelSource": "project-attested, evidence not yet published",
+      "stale": true,
+      "lastPass": null,
+      "evidence": {
+        "txs": [],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "MD-06",
+      "area": "MINT and DESTROY",
+      "sentence": "The same address cannot mint twice under a per-address mint limit, including two mints in one block or a mint received as another's destination.",
+      "howTested": "Covered by automated unit tests only; it has not been driven on a live network.",
+      "knownLimits": "Not yet run on a live network.",
+      "level": "L1",
+      "levelSource": "project-attested, evidence not yet published",
+      "stale": false,
+      "lastPass": null,
+      "evidence": {
+        "txs": [],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "MK-01",
+      "area": "Markets: DISPENSER, ORDER, SWAP, COINPAY, BET",
+      "sentence": "Opening a dispenser that sells a token for native coin pays the buyer the exact amount for each payment.",
+      "howTested": "Used on public testnet for four weeks or more, by users and the project federation, plus the regtest rail suite.",
+      "knownLimits": null,
+      "level": "L6",
+      "levelSource": "project-attested, evidence not yet published",
+      "stale": false,
+      "lastPass": null,
+      "evidence": {
+        "txs": [],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "MK-02",
+      "area": "Markets: DISPENSER, ORDER, SWAP, COINPAY, BET",
+      "sentence": "A dispenser closes itself when its escrow runs out and never dispenses more than it holds.",
+      "howTested": "Regtest rail suite (a private test network run by the project); not yet driven on public testnet and the project has no dated green record to publish.",
+      "knownLimits": "Not yet run on public testnet.",
+      "level": "L3s",
+      "levelSource": "project-attested, evidence not yet published",
+      "stale": true,
+      "lastPass": null,
+      "evidence": {
+        "txs": [],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "MK-13",
+      "area": "Markets: DISPENSER, ORDER, SWAP, COINPAY, BET",
+      "sentence": "Two token-for-token orders match fully and partially with exact amounts, including repeating-decimal and 18-place prices.",
+      "howTested": "Regtest rail suite (a private test network run by the project); not yet driven on public testnet and the project has no dated green record to publish.",
+      "knownLimits": "Not yet run on public testnet.",
+      "level": "L3s",
+      "levelSource": "project-attested, evidence not yet published",
+      "stale": true,
+      "lastPass": null,
+      "evidence": {
+        "txs": [],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "MK-15",
+      "area": "Markets: DISPENSER, ORDER, SWAP, COINPAY, BET",
+      "sentence": "A token-for-coin order matches into a pending obligation, and a coin payment inside the window releases the tokens to the buyer.",
+      "howTested": "Regtest rail suite (a private test network run by the project); not yet driven on public testnet and the project has no dated green record to publish.",
+      "knownLimits": "Not yet run on public testnet.",
+      "level": "L3s",
+      "levelSource": "project-attested, evidence not yet published",
+      "stale": true,
+      "lastPass": null,
+      "evidence": {
+        "txs": [],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "MK-16",
+      "area": "Markets: DISPENSER, ORDER, SWAP, COINPAY, BET",
+      "sentence": "A coin payment that confirms after the two-hour expiry releases nothing, and the wallet warns the buyer before signing.",
+      "howTested": "Covered by automated unit tests only; it has not been driven on a live network.",
+      "knownLimits": "Not yet run on a live network.",
+      "level": "L1",
+      "levelSource": "project-attested, evidence not yet published",
+      "stale": false,
+      "lastPass": null,
+      "evidence": {
+        "txs": [],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "PR-01",
+      "area": "Prices and fees",
+      "sentence": "A price update signed by the federation lands on Dogecoin and the same rounds appear on the Bitcoin and Litecoin indexers.",
+      "howTested": "Used on public testnet for four weeks or more, by users and the project federation, plus the regtest rail suite.",
+      "knownLimits": "No dated evidence is published yet; mainnet is not covered.",
+      "level": "L6 testnet, L0 mainnet",
+      "levelSource": "project-attested, evidence not yet published",
+      "stale": false,
+      "lastPass": null,
+      "evidence": {
+        "txs": [],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "PR-08",
+      "area": "Prices and fees",
+      "sentence": "When the newest price is older than 75 minutes, fee-paying actions are refused with a clear reason and indexers resume without divergence when prices return.",
+      "howTested": "In-process automated tests only.",
+      "knownLimits": "Not yet run end to end on a live network.",
+      "level": "L2",
+      "levelSource": "project-attested, evidence not yet published",
+      "stale": false,
+      "lastPass": null,
+      "evidence": {
+        "txs": [],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "SD-01",
+      "area": "SEND and multi-send",
+      "sentence": "Sending a token to one address leaves both balances exactly right.",
+      "howTested": "Used on public testnet for four weeks or more, by users and the project federation, plus the regtest rail suite.",
+      "knownLimits": null,
+      "level": "L6",
+      "levelSource": "project-attested, evidence not yet published",
+      "stale": false,
+      "lastPass": null,
+      "evidence": {
+        "txs": [],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "SD-02",
+      "area": "SEND and multi-send",
+      "sentence": "A multi-send with several recipient formats credits every recipient exactly once.",
+      "howTested": "Regtest rail suite (a private test network run by the project); not yet driven on public testnet and the project has no dated green record to publish.",
+      "knownLimits": "Not yet run on public testnet; large multi-sends are not yet proven there.",
+      "level": "L3s",
+      "levelSource": "project-attested, evidence not yet published",
+      "stale": true,
+      "lastPass": null,
+      "evidence": {
+        "txs": [],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "ST-01",
+      "area": "Staking and validator actions",
+      "sentence": "Staking 5,000 XCHAIN with a signing key makes the key active after 6 blocks for every capability that amount qualifies for.",
+      "howTested": "Used on public testnet for four weeks or more, plus a dated rehearsal on the regtest rail.",
+      "knownLimits": "Mainnet has not been used.",
+      "level": "L6 testnet, L3 rehearsal",
+      "levelSource": "project-attested, evidence not yet published",
+      "stale": false,
+      "lastPass": null,
+      "evidence": {
+        "txs": [],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    },
+    {
+      "id": "ST-03",
+      "area": "Staking and validator actions",
+      "sentence": "Unstaking in full stops the key counting after 6 blocks, and the funds return after the 1000-block cooldown.",
+      "howTested": "Regtest rail suite (a private test network run by the project); not yet driven on public testnet and the project has no dated green record to publish.",
+      "knownLimits": "Not yet run on public testnet.",
+      "level": "L3s",
+      "levelSource": "project-attested, evidence not yet published",
+      "stale": true,
+      "lastPass": null,
+      "evidence": {
+        "txs": [],
+        "ciRun": null,
+        "journeyScript": null
+      }
+    }
+  ],
+  "escapes": []
+}
