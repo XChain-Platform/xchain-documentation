@@ -50,6 +50,7 @@ same chain or field.
 | `attest_batch_sig_bound_activation` | `ATTEST_BATCH_SIG_BOUND_ACTIVATION` bounds ATTEST batch signature work by signature count and unique public key at the processing chain's landing height. | height |
 | `attest_broadcast_fee_activation` | `ATTEST_BROADCAST_FEE_CAP` | constant |
 | `attest_callback_batch_position_activation` | `ATTEST_CALLBACK_BATCH_POSITION_ACTIVATION` | height |
+| `attest_mirror_lap_scan_activation` | `ATTEST_MIRROR_LAP_SCAN_ACTIVATION` scans ATTEST mirror requests in pinned laps over local rows and charges the per-block cap only to binds. | height |
 | `attest_relay_activation` | `ATTEST_RELAY_ACTIVATION` | height |
 | `attest_relay_fee_activation` | `ATTEST_RELAY_FEE_ACTIVATION` | height |
 | `attest_relay_response_deadline_activation` | `ATTEST_RELAY_RESPONSE_DEADLINE_ACTIVATION` | time |
