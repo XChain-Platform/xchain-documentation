@@ -23,6 +23,7 @@ All configuration is via environment variables (loaded from `.env` by dotenv). T
 | Variable | Description |
 |---|---|
 | `MINER_API_KEY` | When set, every JSON-RPC request must carry a matching `X-API-Key` header (401 otherwise). The read-only methods `ping`, `status` and `health` are exempt so healthchecks keep working; the bundled Docker healthcheck posts `health` with no key. Only read-only methods belong in this exempt set. Unset by default (no auth), mirroring the encoder/hub opt-in pattern. |
+| `MINER_CORS_ORIGIN` | Comma-separated browser origin allowlist for the JSON-RPC API. Unset disables CORS, so no web page can call the miner. The stack-wide `CORS_ORIGIN` is never read. An entry of `*` disables CORS unless `MINER_API_KEY` is set. |
 | `MINER_STALL_ERROR_THRESHOLD` | Consecutive failed mining cycles before the `health` probe reports the miner stalled. Defaults to `5`. A deliberate pause is never counted as a stall. |
 | `MINER_WALLET_GRACE_MS` | Cold-start grace period before a wallet that never became ready is reported as a stall by the `health` probe. Defaults to `60000` (60 seconds). |
 | `MINER_WALLET_FUNDED_FLOOR` | Balance threshold at or above which `status` reports `wallet_funded: true`; it does not gate mining. Defaults to `1` when unset, blank, non-numeric or non-positive. |
