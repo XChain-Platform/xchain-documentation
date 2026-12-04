@@ -36,12 +36,14 @@ Clients then send it on each request (the indexer reads the same value as
 `HUB_API_KEY`, the encoder-facing services as their own `*_ENCODER_API_KEY`,
 and so on).
 
-**`HUB_FEED_API_KEY`: empty keeps feed reads on the bulk key.** Set this to a
-separate read-only credential for hub-DB snapshots, WebSocket subscriptions,
-and `gethubs`. It grants no config reads and no push or other write method.
-`HUB_API_KEY` continues to authorize these feed reads for compatibility and
-remains the credential for ordinary pushes. Retraction pushes use
-`HUB_REORG_API_KEY` when that separate key is configured.
+**`HUB_FEED_API_KEY`: empty leaves outbound peer catch-up unauthenticated.** Set
+this to a separate read-only credential for hub-DB snapshots, WebSocket
+subscriptions, `gethubs`, and peer catch-up. It grants no config reads and no
+push or other write method. Outbound catch-up never sends `HUB_API_KEY`; with no
+feed key it sends no credential, and admission remains frozen if every peer
+refuses that request. A serving hub continues to accept `HUB_API_KEY` for feed
+reads during rolling deployment. Retraction pushes use `HUB_REORG_API_KEY` when
+that separate key is configured.
 
 **`SIGNING_PRIVKEY_SECRET`: empty means unsigned P2P messages and no
 federation identity.** `SIGNING_PRIVKEY_SECRET` is the Ed25519 private key (a
@@ -122,7 +124,7 @@ These variables are required regardless of operating mode.
 | `HUB_TRUST_PROXY` | No | `loopback, uniquelocal` | Express `trust proxy` setting. A containerized hub behind a local reverse proxy works with the default. Set to `false` to disable, a hop count (e.g. `1`), or a CIDR list for other topologies. See [Express docs](https://expressjs.com/en/guide/behind-proxies.html). |
 | `HUB_ALLOW_UNAUTHENTICATED` | No | `false` | A hub with no `HUB_API_KEY` refuses to boot in every mode, standalone and validator alike, because its write methods would let anyone corrupt the config oracle or drive consensus-affecting writes. Set to `true` to explicitly acknowledge running keyless (regtest/dev only). See OPERATIONS.md → Authentication. |
 | `HUB_API_KEY_PREVIOUS` | No | None | The previous `HUB_API_KEY`, still accepted beside it while a key rotation rolls out, on the same authenticated routes, snapshot, WebSocket and rate-limit checks. Only the variable name is ever logged. Unset accepts `HUB_API_KEY` alone. |
-| `HUB_FEED_API_KEY` | No | None | Read-only credential accepted for hub-DB snapshots, WebSocket subscriptions, and `gethubs`. It grants no config reads or writes. Unset keeps those reads on `HUB_API_KEY`; the bulk key remains valid for feed reads during rolling deployment. Treat as a credential. |
+| `HUB_FEED_API_KEY` | No | None | Read-only credential accepted for hub-DB snapshots, WebSocket subscriptions, and `gethubs`, and sent by outbound peer catch-up. It grants no config reads or writes. Catch-up never falls back to `HUB_API_KEY`: unset sends no credential and keeps admission frozen if every peer refuses. A serving hub still accepts the bulk key for feed reads during rolling deployment. Treat as a credential. |
 | `HUB_PUBLIC_API_URL` | No | None | Public feed base URL this hub advertises to signer-set peers and returns through `gethubs`. It has no derived default because `P2P_VALIDATOR_ADDR` is a signing address, not necessarily a reachable URL. Omit it to keep this hub out of discovery results. |
 | `HUB_CONFIG_SECRETS_API_KEY` | No | None | Separate API key authorizing `getallconfigs` requests that ask for the unredacted config tree. Set it to split the credential tier off the bulk `HUB_API_KEY`; unset, `HUB_API_KEY` unlocks both, and a hub declared `HUB_ALLOW_UNAUTHENTICATED` serves them unauthenticated either way. Deploy xchain-explorer and xchain-sync before a hub that sets this, since a consumer that does not send the flag receives a redacted password. Treat as a credential. |
 
