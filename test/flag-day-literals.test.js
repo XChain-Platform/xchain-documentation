@@ -135,6 +135,7 @@ test('the canonical activation-map index names every newly published gate', () =
         'ANCHOR_BUNDLE_ORDER_ACTIVATION',
         'ANCHOR_ARCHIVE_FOLD_TERM_ACTIVATION',
         'ATTEST_BATCH_HEAD_STATE_HASH_ACTIVATION',
+        'SLASH_ORACLE_ADMISSION_TAIL_ACTIVATION',
     ]) {
         assert.ok(names.includes(name), `${name} is missing from the canonical activation-map index`);
     }
@@ -159,6 +160,8 @@ test('every newly published activation map is value-identical to its source regi
             'anchor_archive_fold_term_activation.ANCHOR_ARCHIVE_FOLD_TERM_ACTIVATION',
         ATTEST_BATCH_HEAD_STATE_HASH_ACTIVATION:
             'stateHash.ATTEST_BATCH_HEAD_STATE_HASH_ACTIVATION',
+        SLASH_ORACLE_ADMISSION_TAIL_ACTIVATION:
+            'slash_oracle_admission_tail_activation.SLASH_ORACLE_ADMISSION_TAIL_ACTIVATION',
     };
 
     for (const [name, key] of Object.entries(rows)) {

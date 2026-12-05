@@ -255,6 +255,18 @@ feed's allow-list and block-list references. It is armed on testnet at each chai
 is live from genesis on mainnet, while
 regtest exercises the gated path from genesis.
 
+`SLASH_ORACLE_ADMISSION_TAIL_ACTIVATION` gates the XORACLE content reader used by
+[SLASH](./actions/slash.md). Below the gate, the legacy JSON reader cannot parse an XORACLE
+canonical after its mirror-admission tail is appended, so it skips the in-content round comparison
+and can mistake honest signatures from two different oracle rounds at one BTC anchor for an
+equivocation. At or above the gate, the reader accepts only a canonical admission tail, parses the
+JSON before it, requires both contents to declare integer `round` and `btc_block_height` fields,
+and rejects a pair whose rounds differ before any capability bond can burn. The gate reads the
+SLASH action's processing-chain `block_index`. It is live from genesis on mainnet and regtest and
+is armed on testnet at `BTC:testnet` 165100, `LTC:testnet` 5127700 and `DOGE:testnet` 68143300.
+The canonical map is in [`constants.js`](./constants.js), with a value-identical indexer registry
+twin under `slash_oracle_admission_tail_activation`.
+
 `EXECUTE_NATIVE_METERED_GAS_ACTIVATION` is an indexer-only per-chain height gate for native-paid
 top-level [EXECUTE](./actions/execute.md). Below the gate, a native-paid call owes only
 `VM_EXECUTE_BASE` and may run to the protocol gas ceiling. At or above the gate, the paid native
