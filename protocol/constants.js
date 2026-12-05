@@ -405,10 +405,10 @@ const EQUIV_HEADER_ACTIVATION = {
 // Reject different-round pairs before a public signature can burn an honest capability bond.
 const SLASH_ORACLE_ADMISSION_TAIL_ACTIVATION = {
     mainnet: 0,
-    'BTC:testnet': 165100,
-    'LTC:testnet': 5127700,
-    'DOGE:testnet': 68143300,
-    testnet: 165100,
+    'BTC:testnet': 165210,
+    'LTC:testnet': 5133800,
+    'DOGE:testnet': 68146200,
+    testnet: 165210,
     regtest: 0,
 };
 
@@ -1427,9 +1427,9 @@ const P2WSH_WALKBACK_SEGWIT_GATE_ACTIVATION = {
 // new gates. Vendor this map value-identically into the decoder and pin it in
 // conformance.
 const CARRIER_WALKBACK_KEY_BINDING_ACTIVATION = {
-    BTC:  { mainnet: 0, testnet: 165100, regtest: 0 },
-    LTC:  { mainnet: 0, testnet: 5127700, regtest: 0 },
-    DOGE: { mainnet: 0, testnet: 68143300, regtest: 0 },
+    BTC:  { mainnet: 0, testnet: 165210, regtest: 0 },
+    LTC:  { mainnet: 0, testnet: 5133800, regtest: 0 },
+    DOGE: { mainnet: 0, testnet: 68146200, regtest: 0 },
 };
 
 // DISPENSER_FRESHNESS_SHAPE_ACTIVATION: the processing chain's own height
