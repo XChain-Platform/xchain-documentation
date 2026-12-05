@@ -12,21 +12,24 @@ This action stakes tokens for validator participation, supporting both protocol 
 | `SIGNING_PUBKEY`        | String  | Ed25519 public key, 64 hex chars                                                      |
 | `TARGET_CONTRACT_INDEX` | Integer | v3 only: `action_index` of the stakeable contract                                    |
 | `TICK`                  | String  | v3 only: token ticker being staked (any token, not just XCHAIN)                      |
+| `KEY_PROOF`             | String  | v1 and v3 only: 128 lowercase hex chars, an Ed25519 signature by the key in `SIGNING_PUBKEY` over `XCHAIN-KEY-PROOF\|1\|NETWORK\|COIN\|SOURCE\|STAKE\|VERSION` (v3 appends `\|TARGET_CONTRACT_INDEX\|TICK`); required from `STAKE_KEY_PROOF_ACTIVATION` |
+
+`KEY_PROOF` signs a canonical message that binds the network, coin, source address, STAKE version, and the contract target and tick for v3. It is required on each chain from that chain's [`STAKE_KEY_PROOF_ACTIVATION`](../activation-catalogue.md#r-through-x) height.
 
 ## Formats
 
 ### Version `1` - New Capability Stake
-- `VERSION|AMOUNT|SIGNING_PUBKEY`
+- `VERSION|AMOUNT|SIGNING_PUBKEY|KEY_PROOF`
 
 ### Version `2` - Top-Up Capability Stake
 - `VERSION|AMOUNT|SIGNING_PUBKEY`
 
 ### Version `3` - Contract-Targeted Stake
-- `VERSION|AMOUNT|SIGNING_PUBKEY|TARGET_CONTRACT_INDEX|TICK`
+- `VERSION|AMOUNT|SIGNING_PUBKEY|TARGET_CONTRACT_INDEX|TICK|KEY_PROOF`
 
 ## Examples
 ```
-STAKE|1|1000.00000000|abc123...def
+STAKE|1|1000.00000000|abc123...def|keyproof...128hex
 New capability stake of 1000 XCHAIN bound to pubkey abc123...def
 ```
 
@@ -36,7 +39,7 @@ Top up the existing capability stake on pubkey abc123...def by 500 XCHAIN (new t
 ```
 
 ```
-STAKE|3|250.00000000|abc123...def|500|MYTOKEN
+STAKE|3|250.00000000|abc123...def|500|MYTOKEN|keyproof...128hex
 Stake 250 MYTOKEN against contract at action_index 500, signing as abc123...def (adds to existing row if one is already active, else creates a new row)
 ```
 

@@ -11,14 +11,17 @@ This action manages the signing key bound to a staked validator, supporting four
 | `SIGNING_PUBKEY`        | String  | Ed25519 public key, 64 hex chars; wire field is named `NEW_SIGNING_PUBKEY` in v0/v1 (rotate) and `SIGNING_PUBKEY` in v2/v3 (revoke); the indexer stores the value under `SIGNING_PUBKEY` for all versions |
 | `TARGET_CONTRACT_INDEX` | Integer | `action_index` of the stakeable contract (versions 1 and 3)                                        |
 | `TICK`                  | String  | Token ticker of the stake row to rotate or revoke (versions 1 and 3)                               |
+| `KEY_PROOF`             | String  | v0 and v1 only: 128 lowercase hex chars, an Ed25519 signature by the new key over `XCHAIN-KEY-PROOF\|1\|NETWORK\|COIN\|SOURCE\|DELEGATE\|VERSION` (v1 appends `\|TARGET_CONTRACT_INDEX\|TICK`); required from `STAKE_KEY_PROOF_ACTIVATION` |
+
+`KEY_PROOF` signs a canonical message that binds the network, coin, source address, DELEGATE version, and the contract target and tick for v1. It is required on each chain from that chain's [`STAKE_KEY_PROOF_ACTIVATION`](../activation-catalogue.md#r-through-x) height.
 
 ## Formats
 
 ### Version `0` - Capability Delegation
-- `VERSION|NEW_SIGNING_PUBKEY`
+- `VERSION|NEW_SIGNING_PUBKEY|KEY_PROOF`
 
 ### Version `1` - Contract-Targeted Delegation
-- `VERSION|NEW_SIGNING_PUBKEY|TARGET_CONTRACT_INDEX|TICK`
+- `VERSION|NEW_SIGNING_PUBKEY|TARGET_CONTRACT_INDEX|TICK|KEY_PROOF`
 
 ### Version `2` - Capability Revoke
 - `VERSION|SIGNING_PUBKEY`
@@ -28,12 +31,12 @@ This action manages the signing key bound to a staked validator, supporting four
 
 ## Examples
 ```
-DELEGATE|0|abc123...def
+DELEGATE|0|abc123...def|keyproof...128hex
 Rotate the signing key for the broadcaster's capability stake
 ```
 
 ```
-DELEGATE|1|abc123...def|500|MYTOKEN
+DELEGATE|1|abc123...def|500|MYTOKEN|keyproof...128hex
 Rotate the signing key for the broadcaster's (contract=500, tick=MYTOKEN) stake row
 ```
 

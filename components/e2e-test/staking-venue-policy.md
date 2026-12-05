@@ -75,7 +75,7 @@ intentionally-rejected one), or when it seats a fixed key that a declared venue 
 
 ```js
 // stake-teardown-ok: rejected on the AMOUNT format guard.
-let msg = 'STAKE|1|1000.123456789|' + freshPubkey()
+let msg = 'STAKE|1|1000.123456789|' + freshPubkey() + '|' + keyProof
 ```
 
 The reason is a sentence rather than a pragma, because the distinction that

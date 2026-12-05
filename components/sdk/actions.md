@@ -1454,7 +1454,11 @@ See [protocol/actions/stake.md](../../protocol/actions/stake.md).
 
 ```js
 // New capability stake against a fresh pubkey
-await sdk.stake({ version: 1, amount: '1000', signingPubkey: 'aabb...' });
+await sdk.stake(
+    { version: 1, amount: '1000', signingPubkey },
+    { sourceAddress },
+    signingKey // Required on armed chains; appends a trailing KEY_PROOF
+);
 
 // Top up the existing capability stake on the same pubkey
 await sdk.stake({ version: 2, amount: '500',  signingPubkey: 'aabb...' });
@@ -1465,8 +1469,10 @@ await sdk.session(wif).stakeToContract({
     signingPubkey: 'aabb...',
     targetContractIndex: 500,
     tick: 'MYTOKEN'
-});
+}, {}, {}, signingKey); // Required on armed chains; appends a trailing KEY_PROOF
 ```
+
+For v1 and v3, `signingKey` is required on chains where `STAKE_KEY_PROOF_ACTIVATION` is active and must match `signingPubkey`. It accepts a 32-byte Ed25519 seed or a 64-character hex seed. The SDK signs a source-bound proof and appends it as the final `KEY_PROOF` wire field. The raw `sdk.stake` builder also needs `sourceAddress`; a wallet session supplies its address automatically.
 
 | Field | Required | Description |
 |---|---|---|
@@ -1475,14 +1481,15 @@ await sdk.session(wif).stakeToContract({
 | `signingPubkey` | Yes | Ed25519 public key (64 hex characters) |
 | `targetContractIndex` | v3 only | `action_index` of the stakeable contract |
 | `tick` | v3 only | Ticker of the token being staked |
+| `keyProof` | v1/v3 on armed chains | Ed25519 signature (128 lowercase hex characters); appended by the SDK when `signingKey` is supplied |
 
 ### Formats
 
 | Version | Format |
 |---|---|
-| 1 | `VERSION\|AMOUNT\|SIGNING_PUBKEY` (new capability stake) |
+| 1 | `VERSION\|AMOUNT\|SIGNING_PUBKEY\|KEY_PROOF` (new capability stake) |
 | 2 | `VERSION\|AMOUNT\|SIGNING_PUBKEY` (capability top-up) |
-| 3 | `VERSION\|AMOUNT\|SIGNING_PUBKEY\|TARGET_CONTRACT_INDEX\|TICK` (contract-targeted) |
+| 3 | `VERSION\|AMOUNT\|SIGNING_PUBKEY\|TARGET_CONTRACT_INDEX\|TICK\|KEY_PROOF` (contract-targeted) |
 
 ### Cross-field validation (enforced by the indexer)
 
@@ -1552,15 +1559,21 @@ Rotate or revoke the signing key for a staked validator. Four versions with diff
 
 ```js
 // Capability delegation
-await sdk.delegate({ newSigningPubkey: 'ccdd...' });
+await sdk.delegate(
+    { newSigningPubkey },
+    { sourceAddress },
+    signingKey // Required on armed chains; appends a trailing KEY_PROOF
+);
 
 // Contract-targeted delegation (convenience wrapper forces version: 1)
 await sdk.session(wif).delegateForContract({
     newSigningPubkey: 'ccdd...',
     targetContractIndex: 500,
     tick: 'MYTOKEN'
-});
+}, {}, {}, signingKey); // Required on armed chains; appends a trailing KEY_PROOF
 ```
+
+For v0 and v1, `signingKey` is required on chains where `STAKE_KEY_PROOF_ACTIVATION` is active and must match `newSigningPubkey`. It accepts a 32-byte Ed25519 seed or a 64-character hex seed. The SDK signs a source-bound proof and appends it as the final `KEY_PROOF` wire field. The raw `sdk.delegate` builder also needs `sourceAddress`; a wallet session supplies its address automatically.
 
 DELEGATE also covers **revoke** (removing a previously delegated key without replacing it) via v2/v3:
 
@@ -1579,13 +1592,14 @@ await sdk.delegate({ version: 3, signingPubkey: 'aabb...', targetContractIndex: 
 | `signingPubkey` | v2/v3 | Existing Ed25519 public key to revoke (64 hex characters) |
 | `targetContractIndex` | v1/v3 | `action_index` of the stakeable contract |
 | `tick` | v1/v3 | Ticker of the stake row whose key is being managed |
+| `keyProof` | v0/v1 on armed chains | Ed25519 signature (128 lowercase hex characters); appended by the SDK when `signingKey` is supplied |
 
 ### Formats
 
 | Version | Format |
 |---|---|
-| 0 | `VERSION\|NEW_SIGNING_PUBKEY` (capability rotate) |
-| 1 | `VERSION\|NEW_SIGNING_PUBKEY\|TARGET_CONTRACT_INDEX\|TICK` (contract rotate) |
+| 0 | `VERSION\|NEW_SIGNING_PUBKEY\|KEY_PROOF` (capability rotate) |
+| 1 | `VERSION\|NEW_SIGNING_PUBKEY\|TARGET_CONTRACT_INDEX\|TICK\|KEY_PROOF` (contract rotate) |
 | 2 | `VERSION\|SIGNING_PUBKEY` (capability revoke) |
 | 3 | `VERSION\|SIGNING_PUBKEY\|TARGET_CONTRACT_INDEX\|TICK` (contract revoke) |
 
