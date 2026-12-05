@@ -72,5 +72,5 @@ test('decoder service summary matches the decoder-carried gate table', () => {
 
 test('decoder service count guard rejects the former six-map summary', () => {
     const oldRow = '| `xchain-decoder` | the six activation maps consumed in the decoder parse path |';
-    assert.throws(() => assertRowMatches(oldRow, decoderSection(PAGE)), /13-gate count/);
+    assert.throws(() => assertRowMatches(oldRow, decoderSection(PAGE)), /14-gate count/);
 });

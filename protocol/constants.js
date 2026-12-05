@@ -1406,6 +1406,21 @@ const P2WSH_WALKBACK_SEGWIT_GATE_ACTIVATION = {
     DOGE: { mainnet: 0, testnet: null, regtest: 0 },
 };
 
+// CARRIER_WALKBACK_KEY_BINDING_ACTIVATION: the processing chain's own height at/above
+// which source attribution through a script-hash or envelope commit is key-bound
+//. The P2SH/P2WSH walk-back reaches the funder only when input 0 reveals
+// the encoder's chunk-carrier script whose key hash is the funder's P2PKH, P2WPKH or
+// P2SH-P2WPKH hash; a Taproot envelope reaches the funder only when its leaf key
+// controls the funder output. Otherwise the source is the output spent. Mainnet is
+// active from genesis for the 1.0.0 reindex; testnet arms with the release's other
+// new gates. Vendor this map value-identically into the decoder and pin it in
+// conformance.
+const CARRIER_WALKBACK_KEY_BINDING_ACTIVATION = {
+    BTC:  { mainnet: 0, testnet: 165100, regtest: 0 },
+    LTC:  { mainnet: 0, testnet: 5127700, regtest: 0 },
+    DOGE: { mainnet: 0, testnet: 68143300, regtest: 0 },
+};
+
 // DISPENSER_FRESHNESS_SHAPE_ACTIVATION: the processing chain's own height
 // at/above which a non-null get_first_seen result with the wrong shape is fatal
 // instead of degrading to the legacy fail-open null.
@@ -2640,6 +2655,7 @@ module.exports = {
     EXACT_INTEGER_EXPIRATION_ACTIVATION,
     DISPENSER_WIDE_EXPIRATION_ACTIVATION: DISPENSER_WIDE_EXPIRATION_GATES,
     P2WSH_WALKBACK_SEGWIT_GATE_ACTIVATION,
+    CARRIER_WALKBACK_KEY_BINDING_ACTIVATION,
     DISPENSER_FRESHNESS_SHAPE_ACTIVATION,
     BATCH_SUBCOMMAND_OUTPUT_CAPTURE_ACTIVATION,
     ENVELOPE_RECOGNITION_ACTIVATION,
