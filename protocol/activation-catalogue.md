@@ -156,6 +156,7 @@ same chain or field.
 | `remote_token_admission_activation` | `REMOTE_TOKEN_ADMISSION_ACTIVATION` | height |
 | `resource_fault_signal_heights` | `RESOURCE_FAULT_SIGNAL_ACTIVATION` | height |
 | `retraction_signing_activation` | `RETRACTION_SIGNING_ACTIVATION` | height |
+| `revive_discriminator_activation` | `REVIVE_DISCRIMINATOR_ACTIVATION` | height |
 | `rollcall_activation` | `ROLLCALL_ACTIVATION` | epoch |
 | `rollcall_gates_activation` | `ROLLCALL_GATES_ACTIVATION` | epoch |
 | `same_token_offer_refusal_activation` | `SAME_TOKEN_OFFER_REFUSAL_ACTIVATION` | height |
@@ -166,8 +167,11 @@ same chain or field.
 | `slash_historical_set_activation` | `SLASH_HISTORICAL_SET_ACTIVATION` | height |
 | `slash_ledger_consolidation_activation` | `SLASH_LEDGER_CONSOLIDATION_ACTIVATION` | height |
 | `slash_oracle_admission_tail_activation` | `SLASH_ORACLE_ADMISSION_TAIL_ACTIVATION` | height |
+| `slash_revive_historical_exemption_activation` | `SLASH_REVIVE_HISTORICAL_EXEMPTION_ACTIVATION` | height |
+| `stake_key_proof_activation` | `STAKE_KEY_PROOF_ACTIVATION` | height |
 | `stake_key_reuse_activation` | `STAKE_KEY_REUSE_ACTIVATION` | height |
 | `stake_ownership_consistency_activation` | `STAKE_OWNERSHIP_CONSISTENCY_ACTIVATION` uses one stake owner and signer set for membership, weight, burns, unstakes and reverts. | height |
+| `stake_snapshot_meter_activation` | `STAKE_SNAPSHOT_METER_ACTIVATION` | height |
 | `stake_weight_collation_activation` | `STAKE_WEIGHT_COLLATION_ACTIVATION` | height |
 | `state_commitment_activation` | `STATE_COMMITMENT_ACTIVATION` | height |
 | `state_key_collation_activation` | `STATE_KEY_COLLATION_ACTIVATION` | height |
