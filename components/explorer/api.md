@@ -1930,6 +1930,7 @@ row's content key when correlating the same record across nodes.
 ```
 GET /{COIN}/api/feequote?action=ISSUE&params=0|NEWTICK&source=...&feeOutputSats=...
 POST /{COIN}/api/feequote   {"action":"ISSUE","params":"0|NEWTICK","source":"...","feeOutputSats":0}
+GET /{COIN}/api/feequoteexact?action=EXECUTE&params=0|contract|method&source=...&feeOutputSats=...
 GET /{COIN}/api/feeschedule
 GET /{COIN}/api/preflight?action=SEND&params=...&source=...&feeMode=xchain|native
 POST /{COIN}/api/preflight   {"action":"BATCH","params":"...","source":"...","feeMode":"xchain"}
@@ -1942,11 +1943,21 @@ A `GET` `feequote` is length-capped before the indexer is asked. If its `params`
 
 `POST /{COIN}/api/feequote` takes the same four fields (`action`, `params`, `source`, `feeOutputSats`) as a JSON body and returns the same response as the `GET`. Use it for a quote whose `params` will not fit a query string, such as a long `params` array. The [SDK](../sdk/explorer.md) switches on size: it sends the `GET` until the query string passes 6144 characters, and sends the `POST` beyond that. If the explorer answers the `POST` with `404` or `405`, as an explorer without the POST route does, the SDK retries the `GET` once; any other status is returned as an error without a retry. Direct callers can apply the same rule.
 
-For a native-paid top-level `EXECUTE` from `EXECUTE_NATIVE_METERED_GAS_ACTIVATION`, `feequote` obtains a
-dry-run gas estimate, adds a fixed safety margin, floors it at the execution base, caps it at the
-protocol gas ceiling, and returns the converted paid-output budget in `requiredFeeSats`. Clients
-should depend on `requiredFeeSats`, not any auxiliary estimate or margin field. Before the gate,
-the native EXECUTE quote remains the static base price.
+For a native-paid top-level `EXECUTE` from `EXECUTE_NATIVE_METERED_GAS_ACTIVATION`, public `feequote`
+does not run caller-selected VM code. It returns a refusal with `supported: false`, `denied: true`,
+and `valid: false`, names `feequoteexact`, and provides no fee amount. Before the gate, the native
+EXECUTE quote remains the static base price.
+
+`GET /{COIN}/api/feequoteexact` accepts only `EXECUTE` and the same `action`, `params`, `source`, and
+`feeOutputSats` query fields as `feequote`. It uses the explorer's configured indexer API key to ask
+the indexer's gated `feequoteexact` method, then returns that response body unchanged. The exact quote
+obtains a dry-run gas estimate, adds a fixed safety margin, floors it at the execution base, caps it at
+the protocol gas ceiling, and returns the converted paid-output budget in `requiredFeeSats`. A different
+action returns `400 INVALID_ACTION`. This route has a separate per-IP limit, 20 requests per minute by
+default; an exhausted limit returns `429 RATE_LIMITED` with `Retry-After`. If
+`EXPLORER_INDEXER_API_KEY` is not configured, it returns `503 INDEXER_API_KEY_NOT_CONFIGURED` without
+calling the indexer. Clients should depend on `requiredFeeSats`, not any auxiliary estimate or margin
+field.
 On LTC and DOGE, where the native coin is the only way to pay, a `BATCH` is quoted from one
 in-order dry-run of its exact wire: each sub-command is priced against the state the earlier ones
 leave, an `EXECUTE` sub-command the way a lone `EXECUTE` is, and `requiredFeeSats` clears the
@@ -2318,6 +2329,7 @@ A rate-limit or load-shed refusal on this endpoint is an HTTP `429` REST body (`
 | `GET /{COIN}/api/proof/contract-state/{idx}/{key}` | Contract-state SMT inclusion/non-inclusion proof (409 where the slot is unarmed) |
 | `GET /{COIN}/api/feequote` | Native-coin fee pre-flight quote |
 | `POST /{COIN}/api/feequote` | Same fee quote with the inputs in a JSON body, for quotes too large for a URL |
+| `GET /{COIN}/api/feequoteexact` | Rate-limited exact native-coin fee quote for `EXECUTE` |
 | `GET /{COIN}/api/feeschedule` | Native-coin fee schedule |
 | `GET /{COIN}/api/preflight` | Validity-first action pre-flight, independent of fee support |
 | `POST /{COIN}/api/preflight` | Same pre-flight with the inputs in a JSON body, for actions too large for a URL |

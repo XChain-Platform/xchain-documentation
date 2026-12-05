@@ -228,10 +228,12 @@ explorer (the indexer itself is not internet-facing):
   `valid: null` is the third answer for `DEPLOY`, which is priced straight from the gas schedule
   without running caller-supplied code. For top-level `EXECUTE` before
   `EXECUTE_NATIVE_METERED_GAS_ACTIVATION`, the native quote is likewise the static base price. From
-  that gate, the EXECUTE quote uses a rollback-only dry-run gas estimate, adds a fixed safety margin,
-  floors the result at `VM_EXECUTE_BASE`, caps it at the 1,000,000 protocol ceiling, and converts
-  that budget into `requiredFeeSats`. Field names that expose estimate details are not a protocol
-  contract; clients size the output from `requiredFeeSats`.
+  that gate, public `feequote` refuses `EXECUTE` without running the VM or returning a fee amount;
+  clients configured with an explorer exact-quote URL follow that refusal to the rate-limited
+  `GET /{COIN}/api/feequoteexact` route. The exact route uses a rollback-only dry-run gas estimate,
+  adds a fixed safety margin, floors the result at `VM_EXECUTE_BASE`, caps it at the 1,000,000
+  protocol ceiling, and converts that budget into `requiredFeeSats`. Field names that expose
+  estimate details are not a protocol contract; clients size the output from `requiredFeeSats`.
   On LTC/DOGE, where the native coin is the only fee lane, a `BATCH` is quoted from one in-order
   dry-run of its exact wire. Each sub-command is priced against the state left by earlier ones,
   and `requiredFeeSats` clears the batch's in-order `minAcceptable`. An `EXECUTE` sub-command is
