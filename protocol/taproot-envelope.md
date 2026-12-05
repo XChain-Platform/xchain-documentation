@@ -92,6 +92,14 @@ So the action's source is **the address that funded the commit** - the prevout o
 
 Commit inputs are signed `SIGHASH_ALL`, and the commit's input 0 is preserved across any replacement, because attribution hangs off it.
 
+From `CARRIER_WALKBACK_KEY_BINDING_ACTIVATION` (a per-chain local height, listed on [Flag-Day Values](./flag-days.md)) the funder is the source only when the envelope's key provably controls it. Anyone can pay an ordinary payment into a Taproot address whose tree holds an envelope leaf over their own key, so the funder alone proves nothing. The decoder takes the funder only when all three hold:
+
+1. The reveal's input 0 spends a native witness version 1 output with a 32-byte program. A P2SH-wrapped program, a version 2 or later program, or a version 1 program of another length is never executed, so its leaf proves nothing.
+2. The control block commits the leaf to that output key: the tapleaf hash, folded up the merkle path and used to tweak the control block's internal key, gives the output key with the control block's parity.
+3. The leaf's x-only `OP_CHECKSIG` key controls the funder. For a P2PKH, P2WPKH or P2SH-P2WPKH funder, `HASH160(0x02 || key)` or `HASH160(0x03 || key)` is the funder's key hash. For a P2TR funder, the output key is the leaf key itself, its BIP86 tweak, or its tweak by the leaf's single merkle sibling (a 2-of-3 account whose recovery leaves sit beside the envelope leaf).
+
+Otherwise the source is the commit output the reveal spends, which holds no tokens. Because leaf keys are x-only, a funder whose P2PKH address hashes an uncompressed key can never bind an envelope. The same rule binds the P2SH and P2WSH chunk lanes: the walk-back to the funder runs only when input 0 reveals the encoder's carrier script and its key controls the funder.
+
 ## Fees and the cancel path
 
 The commit output prefunds the reveal's fee. If rates move between the two, the reveal is re-signed under RBF; CPFP from the reveal's change output remains possible externally.
