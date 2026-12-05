@@ -57,9 +57,9 @@ test('the P2WSH walkback gate is the canonical per-chain height map', () => {
 
 test('the key-bound walk-back gate is the canonical per-chain height map', () => {
     assert.deepEqual(CONSTANTS.CARRIER_WALKBACK_KEY_BINDING_ACTIVATION, {
-        BTC:  { mainnet: 0, testnet: 165210, regtest: 0 },
-        LTC:  { mainnet: 0, testnet: 5133800, regtest: 0 },
-        DOGE: { mainnet: 0, testnet: 68146200, regtest: 0 },
+        BTC:  { mainnet: 0, testnet: 165450, regtest: 0 },
+        LTC:  { mainnet: 0, testnet: 5155700, regtest: 0 },
+        DOGE: { mainnet: 0, testnet: 68153400, regtest: 0 },
     });
 });
 
