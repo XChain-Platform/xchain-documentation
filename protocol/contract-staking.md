@@ -15,9 +15,9 @@ Contract-targeted staking uses new versions of three existing actions; capabilit
 | DEPLOY | v0 | **v1** (adds optional staking metadata) |
 
 ```
-STAKE|3|AMOUNT|SIGNING_PUBKEY|TARGET_CONTRACT_INDEX|TICK
+STAKE|3|AMOUNT|SIGNING_PUBKEY|TARGET_CONTRACT_INDEX|TICK|KEY_PROOF
 UNSTAKE|1|SIGNING_PUBKEY|TARGET_CONTRACT_INDEX|TICK[|AMOUNT]
-DELEGATE|1|NEW_SIGNING_PUBKEY|TARGET_CONTRACT_INDEX|TICK
+DELEGATE|1|NEW_SIGNING_PUBKEY|TARGET_CONTRACT_INDEX|TICK|KEY_PROOF
 DEPLOY|1|CODE_ENCODING|GAS_LIMIT|CONSTRUCTOR_PARAMS|COOLDOWN_BLOCKS|SLASH_DESTINATION
 ```
 
@@ -170,7 +170,7 @@ A pubkey staked in one system does NOT count toward the other. They are tracked 
 DEPLOY|1|<base64_code>|500000|<owner_address>|50|BURN
 
 // Stake 200 XCHAIN against contract #42 with a specific signing pubkey
-STAKE|3|200.00000000|abc...64hex...|42|XCHAIN
+STAKE|3|200.00000000|abc...64hex...|42|XCHAIN|keyproof...128hex
 
 // Contract method (in JS source):
 //   - any caller can check whether `pubkey` has at least 100 XCHAIN staked

@@ -207,7 +207,7 @@ PRICE v0 publishers are auto-qualified by the capability model. No special "Tier
 
 To become an `oracle_publish` publisher, stake against a pubkey using the standard STAKE action:
 ```
-STAKE|1|<AMOUNT>|<SIGNING_PUBKEY>      # new stake
+STAKE|1|<AMOUNT>|<SIGNING_PUBKEY>|<KEY_PROOF>      # new stake
 STAKE|2|<AMOUNT>|<SIGNING_PUBKEY>      # top-up of existing pubkey
 ```
 See [stake.md](stake.md) for the full action spec.
