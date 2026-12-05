@@ -165,6 +165,7 @@ same chain or field.
 | `slash_grid_activation` | `SLASH_GRID_ACTIVATION` | height |
 | `slash_historical_set_activation` | `SLASH_HISTORICAL_SET_ACTIVATION` | height |
 | `slash_ledger_consolidation_activation` | `SLASH_LEDGER_CONSOLIDATION_ACTIVATION` | height |
+| `slash_oracle_admission_tail_activation` | `SLASH_ORACLE_ADMISSION_TAIL_ACTIVATION` | height |
 | `stake_key_reuse_activation` | `STAKE_KEY_REUSE_ACTIVATION` | height |
 | `stake_ownership_consistency_activation` | `STAKE_OWNERSHIP_CONSISTENCY_ACTIVATION` uses one stake owner and signer set for membership, weight, burns, unstakes and reverts. | height |
 | `stake_weight_collation_activation` | `STAKE_WEIGHT_COLLATION_ACTIVATION` | height |

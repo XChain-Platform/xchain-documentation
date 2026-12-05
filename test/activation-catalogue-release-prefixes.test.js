@@ -98,6 +98,12 @@ const EXPECTED = [
         'G through P',
         'height',
     ],
+    [
+        'slash_oracle_admission_tail_activation',
+        'SLASH_ORACLE_ADMISSION_TAIL_ACTIVATION',
+        'R through X',
+        'height',
+    ],
     ['swap_edit_rematch_activation', 'SWAP_EDIT_REMATCH_ACTIVATION', 'R through X', 'height'],
     ['vm_lint_optional_chain_heights', 'VM_LINT_OPTIONAL_CHAIN_ACTIVATION', 'R through X', 'height'],
     [

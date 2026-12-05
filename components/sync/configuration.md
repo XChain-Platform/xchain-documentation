@@ -105,6 +105,8 @@ In client mode, the service connects to remote sync servers and replicates their
 | `BOOTSTRAP_RETRY_BASE_MS` | No | `2000` | Initial backoff delay in ms before the first bootstrap retry; doubles each round |
 | `BOOTSTRAP_RETRY_MAX_MS` | No | `60000` | Backoff ceiling in ms for bootstrap retries (60 seconds) |
 | `WS_MAX_PAYLOAD` | No | `1048576` | Maximum incoming WebSocket message size in bytes (1 MB) |
+| `WS_MAX_PENDING_BYTES_PER_SOURCE` | No | `max(16777216, 4 x WS_MAX_PAYLOAD)` | Bytes of parsed client messages that may wait behind the serialized event handler for one source; past it, sync disconnects that source and recovers by catch-up. Never below `WS_MAX_PAYLOAD`, so one maximum-size message always fits. |
+| `WS_MAX_PENDING_EVENTS_PER_SOURCE` | No | `1000` | Number of parsed client messages that may wait behind the serialized event handler for one source; past it, sync disconnects that source and recovers by catch-up. |
 | `SNAPSHOT_MAX_CONTENT` | No | `536870912` | Maximum HTTP response size for snapshot downloads in bytes (512 MB) |
 | `CLIENT_SOURCE_STALE_MS` | No | `180000` | How long (ms) without any WebSocket event from the source (block pushes or the periodic status heartbeat) before the replica's `/status` reports `source_height_stale: true`. |
 | `DISPENSERS_RECONCILE_EVERY` | No | `20` | Reconcile the decoder-replica `dispensers` table (which converges by snapshot, not the block stream) every Nth catch-up in steady state. |

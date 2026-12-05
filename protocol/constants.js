@@ -401,6 +401,17 @@ const EQUIV_HEADER_ACTIVATION = {
     regtest: 0,
 };
 
+// Parse and validate each XORACLE content's canonical mirror-admission tail before comparing rounds.
+// Reject different-round pairs before a public signature can burn an honest capability bond.
+const SLASH_ORACLE_ADMISSION_TAIL_ACTIVATION = {
+    mainnet: 0,
+    'BTC:testnet': 165100,
+    'LTC:testnet': 5127700,
+    'DOGE:testnet': 68143300,
+    testnet: 165100,
+    regtest: 0,
+};
+
 // CANONICAL_REORG_BUFFER / SNAPSHOT_BURIAL_ACTIVATION: a hub never resolves a
 // capability snapshot at the height it was handed. CapabilitySnapshot subtracts
 // CANONICAL_REORG_BUFFER first, because stake state at the tip is not reorg-safe, while the
@@ -2588,6 +2599,7 @@ module.exports = {
     FILE_MULTIPART_ACTIVATION_TIME,
     STAKE_WEIGHTED_QUORUM_ACTIVATION,
     EQUIV_HEADER_ACTIVATION,
+    SLASH_ORACLE_ADMISSION_TAIL_ACTIVATION,
     CANONICAL_REORG_BUFFER,
     SNAPSHOT_BURIAL_ACTIVATION,
     STATE_COMMITMENT_ACTIVATION,
