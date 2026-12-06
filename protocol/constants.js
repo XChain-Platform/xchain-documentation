@@ -2555,8 +2555,8 @@ const ANCHOR_ATTEST_BARRIER_ACTIVATION = Object.freeze({
 const MAINNET_LAUNCH_ACTIVATION = Object.freeze({ mainnet: 1798761600, testnet: 9999999999, regtest: 0 });
 
 // PRELAUNCH_SEED_SOURCES: the source addresses admitted on a mainnet coin before the launch gate
-// opens, keyed "<COIN>:mainnet". Bitcoin pins the GAS genesis issuer; Litecoin and Dogecoin stay
-// empty until their seed sources are known and pinned after the key ceremony.
+// opens, keyed "<COIN>:mainnet". Each list pins the known issuers, operators, and exchange sources
+// that may act during the closed mainnet interval.
 const PRELAUNCH_SEED_SOURCES = Object.freeze({
     'BTC:mainnet': Object.freeze([
         '1XChain3M4uRwcHqt4XuhVBUQ8cL4qQsA',
@@ -2575,12 +2575,22 @@ const PRELAUNCH_SEED_SOURCES = Object.freeze({
         'bc1q9w2qqxct7efgll5ls5zxe0yj9vshw2kq3mguxf',
         '33rEn6kS5AYBZ6kNBhLf3nkQJu4XYVoUGu',
         '37t67ZoU5QAi5gGqu72KKWMCEFxM2VvwGy',
+        '1FeesxM9LTEjBYVTkynK6jfDBgvksuh2WL',
+        '1RewardsRQTXMAytLt4bBQvPEscKsSEXt',
+        '1Donate1GERVKPW6GFQcnGeTa8dgL6Abyp',
+        '1Donate2LkbBrsanwCVRPWZCXAqQcvcqGz',
+        '1Donate3GBGSZzzrS9U9gUgURYKscAE6Yn',
     ]),
     'LTC:mainnet': Object.freeze([
         'ltc1qmmcah56dkqp366kqk58q403l987amvhw8f2yus',
         'ltc1qmz4u7a0h0d3hxycsq3wfxmm2h2967r2d576ral',
         'ltc1qjq8enz89uj07q9cpjrlmwnzgntsfn84xv8agnv',
         'ltc1q5py7yusxldws0959fkg98pujuy3nnu7z7s4rjs',
+        'LXChainCN6yjHVqqS9tYzYVYZ8CCZcSx72',
+        'Lfees7tszAx5Gqam2fuqf6biaX3LXafM4H',
+        'Ldonate18tNZcVThKm5MX33EjvhaanJ6Mg',
+        'Ldonate2io846q2e7q8dUArh3TNnaq9ENb',
+        'Ldonate3FfyqbYQAYxo3qjFLcu28oUdAfn',
     ]),
     'DOGE:mainnet': Object.freeze([
         'DAirdrop9CmEXL2YVb8sMxGztswhi51G3h',
@@ -2588,6 +2598,16 @@ const PRELAUNCH_SEED_SOURCES = Object.freeze({
         'DSGsZveqqLBZ9yYnTKZDMTpxq7r7EkpxQg',
         'D6X8bYYLmWx4ALaPGXrPgALyCsFp7ggets',
         'D7CDavvMwjtiJStdw5T3psCoJW1B8t7QwB',
+        'DGasfpttCnTijuuoAdiJ9sXJjG7vQ5pMkW',
+        'DFeesjvoMoVqd9UDuwDSAxzHMF5xZFgeG9',
+        'DDonate1RBcwGnCRNnVtwuCmQyWW1Gn25f',
+        'DDonate2o3Sg4phybp92oFpkmv8S9ZhGSV',
+        'DDonate3FCoUgi1bxW5r9c2p75uKTLw9qE',
+        'DStake11cTce9dg1juCoPGuowCE9NgtNho',
+        'DStake2n3SeDn33CTzZsJHgKuyA8g1ncDx',
+        'DStake3aWpemWNPfv1TxLG3LPCX6KyD67i',
+        'DStake46hYEN9jQ1vA2Ap47dwBpVcKW4yQ',
+        'DStake5yJd2WkDFNuiHviPzsrYe5H9CM7t',
     ]),
 });
 
