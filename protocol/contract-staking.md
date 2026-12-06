@@ -15,9 +15,9 @@ Contract-targeted staking uses new versions of three existing actions; capabilit
 | DEPLOY | v0 | **v1** (adds optional staking metadata) |
 
 ```
-STAKE|3|AMOUNT|SIGNING_PUBKEY|TARGET_CONTRACT_INDEX|TICK
+STAKE|3|AMOUNT|SIGNING_PUBKEY|TARGET_CONTRACT_INDEX|TICK|KEY_PROOF
 UNSTAKE|1|SIGNING_PUBKEY|TARGET_CONTRACT_INDEX|TICK[|AMOUNT]
-DELEGATE|1|NEW_SIGNING_PUBKEY|TARGET_CONTRACT_INDEX|TICK
+DELEGATE|1|NEW_SIGNING_PUBKEY|TARGET_CONTRACT_INDEX|TICK|KEY_PROOF
 DEPLOY|1|CODE_ENCODING|GAS_LIMIT|CONSTRUCTOR_PARAMS|COOLDOWN_BLOCKS|SLASH_DESTINATION
 ```
 
@@ -77,7 +77,7 @@ Array of stakers on `(token)` for **this** contract, sorted by `amount` descendi
 
 Slashes `amount` of `token` from the staker identified by `pubkey` on **this** contract. Slashed tokens are routed to the contract's `SLASH_DESTINATION` (locked at deploy time).
 
-- **Authorization is implicit.** The VM accessor only sees this contract's stakes; the slash can only target stakers of this contract.
+- **Scoped to this contract, not caller-authorized.** The VM accessor only sees this contract's stakes, so it cannot slash another contract's stakers. It does not check who invoked the exported method; contract code must authorize the caller before calling `slash`.
 - **Slash reaches active stakes first** (LIFO by activation block), then cooldown-locked balances if there's a remainder.
 - **Over-slash is silently capped** at the staker's available balance. Asking to slash 500 when only 200 is available takes 200 without an over-slash error. Malformed arguments still throw as described below.
 - **Atomic with the EXECUTE.** If the executing method reverts, the slash also rolls back.
@@ -167,14 +167,16 @@ A pubkey staked in one system does NOT count toward the other. They are tracked 
 
 ```javascript
 // Deploy a stakeable contract with 50-block cooldown, slashing to BURN
-DEPLOY|1|<base64_code>|500000||50|BURN
+DEPLOY|1|<base64_code>|500000|<owner_address>|50|BURN
 
 // Stake 200 XCHAIN against contract #42 with a specific signing pubkey
-STAKE|3|200.00000000|abc...64hex...|42|XCHAIN
+STAKE|3|200.00000000|abc...64hex...|42|XCHAIN|keyproof...128hex
 
 // Contract method (in JS source):
 //   - any caller can check whether `pubkey` has at least 100 XCHAIN staked
-//   - only the contract itself can slash via xchain.contract.slash
+//   - only the owner stored by initialize can invoke the slashing method
+// The slash accessor is scoped to this contract's stakers, but it does not
+// authorize the method caller. Exported methods must enforce that separately.
 // Return true when a >= b exactly, by the sign of the exact subtract ('-0' is zero).
 // xchain.math.gt/gte/lt/lte/eq/compare treat values within max(1e-12 relative, 1e-15) as
 // equal, so custody, cap and payment guards use this; `a <= b` is isAtLeastExact(xchain, b, a).
@@ -194,14 +196,22 @@ function isAtLeastExact(xchain, a, b) {
 module.exports = {
     meta: {
         name:        'Stake Gate',
-        description: 'Reads whether a signing pubkey holds at least 100 XCHAIN staked, and slashes on misbehavior.',
-        version:     '1.0.0'
+        description: 'Reads whether a signing pubkey holds at least 100 XCHAIN staked, and lets the stored owner slash a misbehaving staker.',
+        version:     '1.1.0'
+    },
+    initialize: function(xchain) {
+        xchain.require(xchain.state.get('owner') === null, 'already initialized');
+        var owner = xchain.getInputParam(0);
+        xchain.require(owner, 'owner address required');
+        xchain.state.set('owner', owner);
     },
     isStaked: function(xchain) {
         let pubkey = xchain.getInputParam(0)
         return isAtLeastExact(xchain, xchain.contract.getStake(pubkey, 'XCHAIN'), '100') ? 'yes' : 'no'
     },
     punishMisbehavior: function(xchain) {
+        xchain.require(xchain.getSourceAddress() === xchain.state.get('owner'),
+            'only owner can punish');
         let pubkey = xchain.getInputParam(0)
         // Malformed values throw here; catch the exception if this method should continue.
         // Slash 50 XCHAIN; funds go to BURN address per the deploy-time config.

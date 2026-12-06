@@ -17,7 +17,7 @@ Once created, your token can be sent between addresses, traded on the built-in e
 
 ## Choosing a Token Name (Ticker)
 
-Every token has a **ticker**; a short name that identifies it, similar to a stock symbol. Tickers on XChain can be 1 to 250 characters long. Once the tick-namespace rule (`TICK_NAMESPACE_ACTIVATION`) is active on your network, a brand-new top-level name must be at least four characters; sub-tokens such as `MYTOKEN.X` and names that already exist are not affected. The rule is active on regtest and armed on testnet, switching on for each testnet chain at that chain's own height; it is not active on mainnet yet. The heights are `TICK_NAMESPACE_ACTIVATION` in [protocol constants](../protocol/constants.js).
+Every token has a **ticker**; a short name that identifies it, similar to a stock symbol. Tickers on XChain can be 1 to 250 characters long. Once the tick-namespace rule (`TICK_NAMESPACE_ACTIVATION`) is active on your network, a brand-new top-level name must be at least four characters; sub-tokens such as `MYTOKEN.X` and names that already exist are not affected. The rule is active on regtest and armed on testnet, switching on for each testnet chain at that chain's own height; it is live from genesis on mainnet. The heights are `TICK_NAMESPACE_ACTIVATION` in [protocol constants](../protocol/constants.js).
 
 A few things to know when choosing a name:
 
@@ -37,7 +37,7 @@ Think of a parent token like a company, and sub-tokens like individual product l
 
 Each sub-token gets its own ownership record once it exists. Selling `MYTOKEN` does not hand over the sub-tokens already issued under it, and selling `MYTOKEN.SILVER` does not give the buyer any claim on the parent.
 
-On a network below the independent child-edit gate, editing with the full name `MYTOKEN.SILVER` also requires owning `MYTOKEN`, and neither ownership record may be in escrow. Editing through the sub-token's compact `^id` reference checks only the sub-token owner and escrow, even below the gate. At or above the gate, the sub-token owner can edit it in either form without the parent owner. The gate is currently unarmed on mainnet, so the below-gate rules apply there whenever mainnet user actions are admitted. See [NFT Standard collections](../protocol/nft-standard.md#collections).
+On a network below the independent child-edit gate, editing with the full name `MYTOKEN.SILVER` also requires owning `MYTOKEN`, and neither ownership record may be in escrow. Editing through the sub-token's compact `^id` reference checks only the sub-token owner and escrow, even below the gate. At or above the gate, the sub-token owner can edit it in either form without the parent owner. The gate is live from genesis on mainnet, so mainnet full-name edits require only the sub-token owner. See [NFT Standard collections](../protocol/nft-standard.md#collections).
 
 ---
 
@@ -49,7 +49,7 @@ When you create a token, you configure a set of properties that define how it be
 
 **Max Supply** is the ceiling on how many tokens can be outstanding at one time. Every mint is checked against the current supply plus the amount being minted, so while supply sits at the ceiling, further minting is refused. Destroying tokens lowers the current supply and frees that much headroom again, so a max supply is not a limit on how much can be issued over a token's lifetime. Think of it as a tank with a fixed capacity rather than a mine with a finite amount of ore: draining it makes room to refill. To close issuance for good, lock the minting paths (see Locking below) rather than relying on the ceiling alone.
 
-Setting a max supply of zero is the protocol's "uncapped" sentinel: no ceiling at all, which is appropriate for some use cases (like reward points that grow over time) but not others (like collectibles where scarcity matters). That reading is in force on testnet and regtest today. On mainnet it is not active and has no published activation date; it switches on only once a date appears in [Flag-Day Values](../protocol/flag-days.md). Until then, a mainnet token with a max supply of zero refuses every positive mint while its ceiling remains zero, so give it a positive ceiling; you can raise the ceiling later unless you set `LOCK_MAX_SUPPLY`. See [Protocol Activation](../protocol/protocol-activation.md) for how the switch-on works.
+Setting a max supply of zero is the protocol's "uncapped" sentinel: no ceiling at all, which is appropriate for some use cases (like reward points that grow over time) but not others (like collectibles where scarcity matters). That reading is live from genesis on mainnet and is also in force on testnet and regtest. You can set a positive ceiling instead and raise it later unless you set `LOCK_MAX_SUPPLY`. See [Protocol Activation](../protocol/protocol-activation.md) for how activation works.
 
 ### Decimals
 
@@ -139,7 +139,7 @@ Parameters you can lock include:
 - **LOCK_DESCRIPTION**: proves the token's description cannot be swapped out
 - **LOCK_SLEEP**: the token can never be paused by the SLEEP command; useful for tokens that must always be tradeable
 - **LOCK_CALLBACK**: the `CALLBACK` command can never be run against this token again. It does not preserve the recall terms for later use; it makes recall impossible. Do not set it if you may ever need to recall, revoke or settle the token
-- **LOCK_BRIDGE**: the token's bridge settings can never be changed again, by you or by any later owner: no destination chain can be added to or removed from `BRIDGE_CHAINS`, and `MIN_DEPTH` can never be raised or lowered. It is set through the bridge opt-in ([ISSUE format 7](../protocol/actions/issue.md#version-7---bridge-opt-in)), not the ordinary lock edit. The opt-in is active on regtest, armed on testnet chain by chain behind `TOKEN_BRIDGE_ACTIVATION`, and not active on mainnet (see [Flag-Day Values](../protocol/flag-days.md))
+- **LOCK_BRIDGE**: the token's bridge settings can never be changed again, by you or by any later owner: no destination chain can be added to or removed from `BRIDGE_CHAINS`, and `MIN_DEPTH` can never be raised or lowered. It is set through the bridge opt-in ([ISSUE format 7](../protocol/actions/issue.md#version-7---bridge-opt-in)), not the ordinary lock edit. The opt-in is active on regtest, armed on testnet chain by chain behind `TOKEN_BRIDGE_ACTIVATION`, and live from genesis on mainnet (see [Flag-Day Values](../protocol/flag-days.md))
 
 No single flag forecloses all supply creation. Set **LOCK_MINT** and **LOCK_MINT_SUPPLY** together to close both issuance paths, and add **LOCK_MAX_SUPPLY** if you also want the ceiling itself frozen.
 
@@ -185,7 +185,7 @@ Once your token exists, you can:
 - **Pay dividends** to eligible holders proportionally (see [DIVIDEND](../protocol/actions/dividend.md) for who is left out)
 - **Sleep** it temporarily to pause all trading
 - **Callback** (recall) tokens from all holders if you configured a callback at creation
-- **Opt into the bridge** to choose which chains the token may move to as the same asset, and optionally a deeper confirmation depth for each move (not active on mainnet; see [Moving a Token to Another Chain](./cross-chain.md#moving-a-token-to-another-chain-xbridge))
+- **Opt into the bridge** to choose which chains the token may move to as the same asset, and optionally a deeper confirmation depth for each move (armed on testnet and mainnet; see [Moving a Token to Another Chain](./cross-chain.md#moving-a-token-to-another-chain-xbridge))
 - **Bind a controller** to hand enforcement of transfers, trades, mints, burns, staking, or ownership changes to a contract you deploy, and drop it later subject to the cooldown you set
 
 Your token lives on the blockchain permanently. Even if every XChain node went offline, the token records remain embedded in Bitcoin, Litecoin, or Dogecoin transactions forever.

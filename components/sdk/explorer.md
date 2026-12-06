@@ -638,11 +638,24 @@ Native-coin fee pre-flight for a single action, proxied through the indexer's re
 
 Refuse to broadcast when `supported === false` or `valid === false`; a failed native-fee action forfeits the fee on-chain.
 
-For a native-paid top-level `EXECUTE` from `EXECUTE_NATIVE_METERED_GAS_ACTIVATION`, the indexer obtains a
-dry-run gas estimate, adds a fixed safety margin, floors it at the execution base, caps it at the
-protocol gas ceiling, and returns the converted budget in `requiredFeeSats`. Use that field as-is;
-the top-level action has no gas-budget wire field. Before the gate, the native EXECUTE quote is the
-base price.
+For a native-paid top-level `EXECUTE` from `EXECUTE_NATIVE_METERED_GAS_ACTIVATION`, public `feequote`
+refuses without running caller-selected VM code or returning a fee amount. Configure `exactQuoteUrl`
+to the explorer base URL for that coin to enable the exact fallback:
+
+```js
+const sdk = new XChainSDK({
+    network: 'litecoin-mainnet',
+    exactQuoteUrl: 'https://explorer.example.com'
+});
+```
+
+When the public result is an `EXECUTE` refusal with `supported: false`, `denied: true`, and an error
+naming `feequoteexact`, `quoteNativeFee`, `getFeeQuote`, and tier-1 preflight retry through
+`GET /{COIN}/api/feequoteexact` with the same fields. That exact route obtains a dry-run gas estimate,
+adds a fixed safety margin, floors it at the execution base, caps it at the protocol gas ceiling, and
+returns the converted budget in `requiredFeeSats`. Without `exactQuoteUrl`, the SDK returns the public
+refusal unchanged. Use `requiredFeeSats` as-is; the top-level action has no gas-budget wire field.
+Before the gate, the native EXECUTE quote is the base price.
 On LTC and DOGE, where the native coin is the only way to pay, a `BATCH` is quoted from one
 in-order dry-run of its exact wire: each sub-command is priced against the state the earlier ones
 leave, an `EXECUTE` sub-command the way a lone `EXECUTE` is, and `requiredFeeSats` clears the

@@ -80,13 +80,13 @@ test('render names the unpinned gates in their own sentence', () => {
     assert.ok(!/no mainnet instant/.test(gen.render(gates)), 'no sentence when nothing is unpinned');
 });
 
-test('the generated page names every live registry time gate that parks mainnet on null', (t) => {
+// The mainnet arming wrote a value into every registry time row, so the live registry parks
+// no mainnet slot on null and the page carries no unpinned sentence. The render tests above
+// keep proving the sentence appears for a fixture that does park one.
+test('the live registry parks no time gate\'s mainnet on null and the generated page names none', (t) => {
     if (!fs.existsSync(gen.REGISTRY)) return t.skip('sibling indexer checkout not present');
-    const unpinned = gen.collectMainnetUnpinned();
-    assert.ok(unpinned.length > 0, 'the registry has null-mainnet time rows today; an empty set proves nothing');
+    assert.deepStrictEqual(gen.collectMainnetUnpinned(), []);
     const page = fs.readFileSync(gen.OUTPUT, 'utf8');
-    for (const { gate } of unpinned) {
-        assert.ok(page.includes(`\`${gate}\``), `${gate} is missing from protocol/flag-days.md`);
-    }
+    assert.doesNotMatch(page, /no mainnet instant/);
     assert.strictEqual(page, gen.generate(), 'protocol/flag-days.md is stale: run node bin/generate-flag-days.js');
 });

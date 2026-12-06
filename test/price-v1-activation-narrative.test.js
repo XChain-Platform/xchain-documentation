@@ -20,7 +20,8 @@ function assertPriceV1ActivationNarrative(markdown) {
     assert.match(prose, /a `VALUE` and `FEE` with no leading zero/);
     assert.match(prose, /`PRICE_V1_VALUE_MAX_LENGTH` and `PRICE_V1_FEE_MAX_LENGTH`/);
     assert.match(prose, /keyed on the action's own block time/);
-    assert.match(prose, /inert on mainnet until the operator arms it/);
+    assert.match(prose, /live from genesis on mainnet/);
+    assert.doesNotMatch(prose, /inert on mainnet/);
     assert.match(prose, /armed on BTC, LTC and DOGE testnet/);
     assert.doesNotMatch(prose, /inert on mainnet and testnet/);
     assert.match(prose, /`price_scale_activation\.PRICE_V1_CANONICAL_ACTIVATION`/);

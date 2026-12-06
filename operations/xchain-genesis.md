@@ -13,17 +13,16 @@ validator **reward pool**. XCHAIN exists on the **BTC chain only**.
 
 ## Monetary model (why)
 
-- **Genesis cap, no pre-mint.** XCHAIN starts with a `MAX_SUPPLY` of 100,000,000 (8
+- **Genesis cap, zero-supply bootstrap.** XCHAIN starts with a `MAX_SUPPLY` of 100,000,000 (8
   decimals), and the genesis `ISSUE` carries no `MINT_SUPPLY`, so supply starts at zero. Genesis
   sets none of `LOCK_MAX_SUPPLY`, `LOCK_MINT_SUPPLY`, or `LOCK_MINT`. Until those locks are set,
   the cap is editable, owner issuance remains open, and burns can reopen public-mint headroom.
-- **Fair-mint distribution.** The genesis pass credits the pinned distribution buckets (the
-  snapshot-holder airdrop below), and the remainder of the cap is minted publicly: once the mint
-  window opens, anyone can `MINT` their share, 1,000 XCHAIN per mint, capped at 1,000 XCHAIN
-  per address, with no closing date. `ISSUE` of XCHAIN stays GAS-only and BTC-only, so only the operator can
-  author the token's caps and window, but minting itself is public. The allocation is published
-  in the white paper (§13.3), where it is the current pre-launch plan and **not yet final** until
-  the mainnet distribution runs.
+- **Launch distribution.** Before launch, GAS issues 50,000,000 XCHAIN for the holder airdrop,
+  15,000,000 to the treasury, and 5,000,000 to the reward pool. The public mint can add up to
+  30,000,000 more during a 60-day window: 1,000 XCHAIN per mint and per address. The genesis
+  airdrop credit path remains disarmed; the holder allocations are ordinary multi-leg `SEND`s.
+  `ISSUE` of XCHAIN stays GAS-only and BTC-only, so only the operator can author the token's caps
+  and window, but minting itself is public.
 - **Rewards are paid, not minted.** Validator rewards are paid by **debiting a pre-funded reward
   pool address** (`config['ADDRESS']['REWARD']`) and crediting the validator. See
   [COLLECT](../protocol/actions/collect.md) and [GAS](../concepts/gas.md).
@@ -42,7 +41,7 @@ genesis action:
 | `TICK` | `XCHAIN` | The reserved gas tick |
 | `MAX_SUPPLY` | `100000000` | Current ceiling; not locked at genesis |
 | `DECIMALS` | `8` | Editable only while current `SUPPLY` is `0` |
-| `MINT_SUPPLY` | empty | **No pre-mint**; supply starts at 0 |
+| `MINT_SUPPLY` | empty | The genesis supply starts at 0 |
 | owner | GAS address | Only GAS can re-`ISSUE` (tune caps / open the window) |
 | `MINT_START_BLOCK` | `999999999` | Far-future sentinel: the token exists but is un-mintable until the operator lowers this |
 
@@ -55,14 +54,20 @@ image. LTC and **all testnets/regtest launch clean** (genesis disabled); regtest
 the `XCHAIN_GENESIS_BLOCK` / `XCHAIN_GENESIS_LEDGER_HASH` / `XCHAIN_GENESIS_DUMP_HASH` env
 overrides.
 
-### Arming the XCP/XDP airdrop set
+### Disarmed genesis airdrop path
 
-The genesis pass can also credit the CP/DP snapshot holders their XCHAIN allocation, one
-hash-pinned `address,quantity` CSV per bucket. It is disabled everywhere today, and arming it
-is an edit to the coin bundle, never a per-node environment variable: the bucket set decides
-how much XCHAIN each holder mints and which synthetic transaction hash carries the credit, so
-a node that read it from its own environment could replay a different ledger than its peers
-while every other pin verified clean.
+The genesis pass can credit CP/DP snapshot holders from hash-pinned `address,quantity` CSVs,
+but this path stays disabled. The shipped mainnet coin-bundle fields are empty and must remain
+empty for launch. The actual 50,000,000 XCHAIN holder airdrop is operator-issued before launch,
+then sent with wallet CSV multi-send: 40,000,000 on BTC to XCP holders and 10,000,000 bridged to
+the DOGE airdrop source and sent to XDP holders. The genesis replay still reserves asset names;
+it does not allocate these balances.
+
+If this dormant mechanism is ever used on another deployment, arming it is an edit to the coin
+bundle, never a per-node environment variable: the bucket set decides how much XCHAIN each
+holder mints and which synthetic transaction hash carries the credit, so a node that read it
+from its own environment could replay a different ledger than its peers while every other pin
+verified clean.
 
 To arm a chain, set all five fields in `src/coins/<COIN>.js` under the network's `genesis`
 block, then re-vendor with `xchain-hub/bin/sync-coins.sh` so all ten consumer repos carry the
@@ -134,29 +139,48 @@ manifest tick or airdrop holder named by that family, and recompute the digest f
 above. A reindex must reproduce both the hash and action index; startup rejects a manifest or
 dump that differs from its `ledgerHash` or `dumpHash`.
 
-## Step 1: Open the mint (launch)
+## Gate 5: Prelaunch sequence
 
-Minting is governed entirely by the token's own genesis parameters. To open the launch window,
-broadcast a GAS-signed `ISSUE` for `XCHAIN` that lowers `MINT_START_BLOCK` to the launch height
-and sets the ratified fairness caps: `MAX_MINT=1000` (per-tx) and `MINT_ADDRESS_MAX=1000`
-(per-address, one full mint per address; §13.3 of the white paper). Because decimals stay
-editable while supply is zero, this launch `ISSUE` can still tune parameters.
+Run these stages in order, using only sources pinned for prelaunch admission:
 
-Until then, any `MINT` fails `invalid: MINT_START_BLOCK`. After the window opens, `MINT`s are
-public and bounded by `MAX_SUPPLY` (`invalid: mint exceeds MAX_SUPPLY` past the cap) and the
-per-tx / per-address caps if set.
+1. GAS issues 50,000,000 XCHAIN into GAS, 15,000,000 to the treasury, and 5,000,000 to
+   `config['ADDRESS']['REWARD']`.
+2. The treasury sends 5,000 XCHAIN to each validator stake address. Each validator stakes its
+   5,000 XCHAIN bond, waits the six-block activation delay, and confirms that federation
+   checkpoints and oracle prices flow. Once the first mainnet anchor has landed, add
+   `anchor:no-recent-anchor` and `evaluator:rail:latestAnchor` to `XCHAIN_MONITOR_ARM` in the
+   mainnet evaluator's unit env and restart that unit, so a stale anchor pages from then
+   on.
+3. The treasury sends GAS 1 XCHAIN for the bridge fee, then GAS bridges 10,000,000 XCHAIN to
+   the DOGE airdrop source.
+4. In the last prelaunch day, GAS issues the mint terms: `MAX_MINT=1000`,
+   `MINT_ADDRESS_MAX=1000`, `MINT_START_BLOCK` equal to the projected first BTC block at or
+   after the launch instant, and `MINT_STOP_BLOCK=MINT_START_BLOCK+8640`. The projection uses
+   144 BTC blocks per day, so 8,640 blocks represents 60 days. Any chosen start height must be
+   at or above the block carrying this `ISSUE`.
+5. GAS multi-sends 40,000,000 XCHAIN to the BTC XCP-holder list. The DOGE airdrop source
+   multi-sends 10,000,000 XCHAIN to the DOGE XDP-holder list.
+6. Soak the system. Public actions open at the launch activation, and public `MINT`s are then
+   bounded by the start and stop heights, `MAX_SUPPLY`, `MAX_MINT`, and `MINT_ADDRESS_MAX`.
 
-Genesis sets none of the supply locks. `LOCK_MAX_SUPPLY` closes cap edits,
-`LOCK_MINT_SUPPLY` closes owner issuance, and `LOCK_MINT` closes public minting. The planned
-permanent close depends on all three, with `LOCK_MINT` set only after the open mint is exhausted.
+After the mint window, GAS sets all three terminal locks: `LOCK_MINT` closes public minting,
+`LOCK_MINT_SUPPLY` closes owner issuance, and `LOCK_MAX_SUPPLY` freezes the ceiling. Depending
+on public participation, final supply is between 70,000,000 and 100,000,000 XCHAIN. Only after
+all three locks are set can fee burns only lower supply.
 
 > **Guard the GAS key like a treasury key.** Until the locks above are set, it authors the mint
 > window and caps and can issue `MINT_SUPPLY` to its own address.
 
-## Step 2: Seed the reward pool
+## Fees during prelaunch
 
-`SEND` the reward-pool allocation of XCHAIN (acquired through the public mint like anyone else,
-or from protocol fee income) to `config['ADDRESS']['REWARD']`.
+XCHAIN `ISSUE` edits, `SEND`, and `STAKE` owe no protocol fee when the transaction carries no
+`FEE_DESTINATION` output. `XBRIDGE` debits its 0.05 XCHAIN protocol fee from GAS, which is why
+the treasury funds GAS before the bridge. Miner fees are still required: BTC for GAS actions
+and validator stakes, and DOGE for the airdrop send and anchoring.
+
+## Reward-pool funding
+
+Gate 5 seeds `config['ADDRESS']['REWARD']` with 5,000,000 XCHAIN.
 
 The reward-pool address is keyed (operator-controlled), but its key is **not** needed for normal
 operation: `COLLECT` drains it purely through protocol ledger accounting. The key only matters if

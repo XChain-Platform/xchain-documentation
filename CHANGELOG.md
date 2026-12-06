@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-05
+
+### Added
+- The prelaunch address list and the mainnet validator set are filled in.
+- Mainnet consensus gates are documented as armed from genesis, with their heights.
+- The SPV state sub-trees, the VM block-time maps and the three VM time gates are documented as live on mainnet.
+- The SLASH admission-tail rule, the rejected holder scan and the ATTEST mirror lap scan are catalogued with their heights for this release.
+- The key-bound carrier walk-back gate and its envelope source rule are registered.
+- The public test ledger is published.
+
+### Changed
+- The explorer exact fee quote route, its key and its rate limit are documented, with the SDK fallback.
+- Native BATCH fee quotes on LTC and DOGE are documented.
+- New hub, indexer, encoder and miner settings are documented, including the miner CORS origin.
+- The wallet integration guide, URI request reference, server callback receiver and login verification pages are added.
+- Multisig signing request links, wallet background activity privacy and the live store listings are documented.
+- The watch app, foldable, Android Wear and iOS watch release pages are added.
+
+### Fixed
+- The protocol, architecture and service pages are corrected against the code.
+- The SLEEP behavior page is corrected.
+- XCHAIN prelaunch issuance and the launch distribution pages are revised.
+- The DECIMALS lock rule and the native BATCH quote guidance are corrected.
+
+### Security
+- The new hub, encoder, tracker and sync input limits are documented.
+- The trusted rate-limit peer setting and the validator spend halt settings are documented.
+- The wallet bridge security limits and the link request threats are corrected and expanded.
+
 ## [0.28.0] - 2026-11-22
 
 ### Added

@@ -479,12 +479,11 @@ The canonical format flip is keyed on the BTC-anchored `snapshot_block`
 (the activation-registry row `cross_chain_royalty_activation.CROSS_CHAIN_ROYALTY_ACTIVATION`, carried by the hub and indexer registry parts), while the create-side
 acceptance rule is keyed on the local block (`protocol_changes.js`). The standing ordering
 rule is to flip the canonical gate first or together with the create-side gate, never
-create-side first. Mainnet already meets that rule: the canonical flip activated at
-`snapshot_block` height `961000` (BTC anchor ~2026-08-04). That height has passed, so the
-value is now replay history rather than a pending deploy deadline. The create-side acceptance
-gate (`CROSS_CHAIN_ROYALTY`) is still ahead and is keyed on its own, later block time, listed on
-[Flag-Day Values](./flag-days.md#mainnet-time-keyed-gates) under its own date rather than the
-Cohort A instant.
+create-side first. On mainnet the canonical flip activated at `snapshot_block` height `961000`
+(BTC anchor ~2026-08-04). That height has passed, so the value is now replay history rather than
+a pending deploy deadline. The create-side acceptance gate (`CROSS_CHAIN_ROYALTY`) has no mainnet
+time gate: it opens at mainnet block `961000`, the same height as the canonical flip, so the two
+open together and the create side never opens first. Testnet and regtest run it from genesis.
 
 ---
 
@@ -763,7 +762,7 @@ deposited before the flag day is still gated, and a denial leaves that balance i
 Because a guard's decision and side effects are consensus-relevant, the VM engine and the
 indexer must deploy **atomically** across the fleet: every validator must run the same guard
 code at the same height, or they would disagree on whether an action settled. Until a token or
-account actually binds a controller, the feature is inert on mainnet: uncontrolled tokens take
+account actually binds a controller, the feature is live from genesis on mainnet, but uncontrolled tokens take
 the zero-overhead NULL path.
 
 For the current protocol activation heights, see [Protocol Activation](./protocol-activation.md).

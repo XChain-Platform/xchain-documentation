@@ -26,6 +26,12 @@ function unarmedRoster(markdown, network) {
     return match[1];
 }
 
+// The mainnet unarmed roster, or '' when the page has none because no registry gate parks
+// mainnet on the sentinel.
+function mainnetUnarmedRoster(markdown) {
+    return markdown.includes('UNARMED on mainnet**') ? unarmedRoster(markdown, 'mainnet') : '';
+}
+
 function thresholdSection(markdown) {
     const match = /### Unlock thresholds \(`GATE_MIN_AMOUNT`\)\n([\s\S]*?)(?=\n### )/.exec(markdown);
     assert.ok(match, 'token-gated-content.md is missing its unlock-threshold section');
@@ -41,20 +47,23 @@ function assertTickIdTotalClaims(markdown) {
     assert.match(section, /changes only whether the handoff is owed; it never changes which legs settle/);
 }
 
-test('the generated flag-day page lists the gated total gate as unarmed on mainnet only', () => {
-    assert.ok(unarmedRoster(FLAG_DAYS, 'mainnet').includes(`\`${GATE}\``),
-        `${GATE} is missing from the mainnet unarmed roster`);
+test('the generated flag-day page lists the gated total gate as armed at genesis on mainnet and armed on testnet', () => {
+    assert.ok(!mainnetUnarmedRoster(FLAG_DAYS).includes(`\`${GATE}\``),
+        `${GATE} is listed in the mainnet unarmed roster`);
+    assert.ok(!FLAG_DAYS.includes(`| \`${GATE}\` |`), `${GATE} has a mainnet instant row`);
     assert.ok(!unarmedRoster(FLAG_DAYS, 'testnet').includes(`\`${GATE}\``),
         `${GATE} is still in the testnet unarmed roster`);
 });
 
 test('the generated flag-day page is current with the indexer registry', { skip: noIndexer }, () => {
-    assert.ok(gen.collectMainnetUnarmed().some(({ gate }) => gate === GATE));
+    assert.ok(gen.collectMainnetGenesis().some(({ gate }) => gate === GATE));
+    assert.ok(!gen.collectMainnetUnarmed().some(({ gate }) => gate === GATE));
     assert.ok(!gen.collectTestnetUnarmed().some(({ gate }) => gate === GATE));
     // The registry row arms testnet at a real instant: off before it, on from it.
     const indexer = sibling('xchain-indexer', ['src/protocol_changes.js']);
     const row = require(path.join(indexer.root, 'src/protocol_changes.js'))
         .get(`send_gated_total_tick_id_activation.${GATE}`);
+    assert.equal(row.mainnet, 0, `${GATE} mainnet slot ${row.mainnet}`);
     assert.ok(Number.isSafeInteger(row.testnet) && row.testnet > 1 && row.testnet < gen.SENTINEL_FLOOR,
         `${GATE} testnet slot ${row.testnet}`);
     assert.equal(FLAG_DAYS, gen.generate());

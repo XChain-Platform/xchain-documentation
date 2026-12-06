@@ -42,7 +42,7 @@ A token follows the NFT pattern when its `ISSUE` satisfies **both**:
 
 | Property | Field | Why it matters |
 |---|---|---|
-| Indivisible | `DECIMALS` = `0` (or empty; `0` is the default) | The consensus layer rejects a decimal-point fraction of a 0-decimals token in every amount-bearing ACTION (`SEND`, `ORDER`, `SWAP`, `DISPENSER`, `DESTROY`, `AIRDROP`, `DIVIDEND`, `MINT`, …). An exponent-notation fraction such as `1e-1` is rejected only at and above the `AMOUNT_REPRESENTABILITY` flag-day ([Distribution and trading](#distribution-and-trading)). `DECIMALS` cannot be changed once supply exists. |
+| Indivisible | `DECIMALS` = `0` (or empty; `0` is the default) | The consensus layer rejects a decimal-point fraction of a 0-decimals token in every amount-bearing ACTION (`SEND`, `ORDER`, `SWAP`, `DISPENSER`, `DESTROY`, `AIRDROP`, `DIVIDEND`, `MINT`, …). An exponent-notation fraction such as `1e-1` is rejected only at and above the `AMOUNT_REPRESENTABILITY` flag-day ([Distribution and trading](#distribution-and-trading)). `DECIMALS` is locked while current supply is positive. Burned units do not count toward current supply, so after a full burn the owner can raise `DECIMALS` with another `ISSUE`; a lower value is accepted but has no effect. Raising it takes the token out of the NFT pattern permanently. |
 | Permanently capped | `LOCK_MAX_SUPPLY` = `1` | `MAX_SUPPLY` can never be raised. The lock freezes the cap, not minting: an owner re-`ISSUE` whose `MINT_SUPPLY` would take supply past the cap is refused only at and above the `ISSUE_MINT_SUPPLY_CUMULATIVE_CAP` flag-day ([Flag-Day Values](./flag-days.md)). Below it, only `LOCK_MINT_SUPPLY` = `1` stopped the owner minting past the cap. With the cumulative cap active (or `LOCK_MINT_SUPPLY` set from issuance), a 1-of-1 stays a 1-of-1 and an edition of 100 stays 100. |
 
 - `MAX_SUPPLY` = `1` → a **unique** (1-of-1).
@@ -144,9 +144,8 @@ validation:
   record blocks the edit. An edit that identifies the child by its compact `^id`
   reference does not carry a period-separated parent name, so it does not run the
   parent-owner or parent-escrow checks at any height; the child-owner and
-  child-escrow checks still apply. The gate is currently unarmed on mainnet,
-  so full-name mainnet child edits remain under the below-gate rules whenever
-  mainnet user actions are admitted.
+  child-escrow checks still apply. The gate is live from genesis on mainnet,
+  so full-name mainnet child edits require only the child owner.
 - Each child has its **own independent ownership record**; selling the parent's
   ownership does not move the children, and vice versa. Below the independent-edit
   gate, that separate transfer does not by itself grant the buyer full-name edit

@@ -58,6 +58,22 @@ test('native EXECUTE quote guidance uses a dry-run estimate plus safety margin',
     assert.doesNotMatch(gas, /`valid: null`[^.]*returned for `DEPLOY` and `EXECUTE`/s);
 });
 
+test('native BATCH quote guidance names the mandatory-native exception', () => {
+    const gas = read('concepts/gas.md');
+    assert.match(gas, /On LTC\/DOGE[^.]*`BATCH` is quoted from one in-order[\s\S]*dry-run/);
+    assert.match(gas, /`BATCH` gets an in-order native quote on LTC\/DOGE but remains refused on BTC/);
+    assert.match(gas, /`EXECUTE_NATIVE_METERED_GAS_ACTIVATION`/);
+    assert.match(gas, /`DEPLOY`, `XEXEC`, nested `BATCH`,[\s\S]*`ATTEST`, `VOTE`, and `XCALL`/);
+    assert.match(gas, /`deniedSubAction` names the offending sub-command/);
+    assert.doesNotMatch(gas, /`XEXEC`\/`BATCH` get neither/);
+    assert.doesNotMatch(gas, /does not make native BATCH quotes quotable/);
+    for (const rel of ['components/sdk/explorer.md', 'components/explorer/api.md']) {
+        const page = read(rel);
+        assert.match(page, /On LTC and DOGE[^.]*`BATCH` is quoted from one[\s\S]*in-order dry-run/);
+        assert.match(page, /On BTC[^.]*native `BATCH` quote stays refused/);
+    }
+});
+
 test('top-level EXECUTE guides do not claim a wire gas limit or unconditional full ceiling', () => {
     assert.doesNotMatch(read('protocol/xchain-uri-scheme.md'),
         /top-level `EXECUTE`[^.]*always runs under the protocol's gas ceiling/);

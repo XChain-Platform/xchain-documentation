@@ -117,7 +117,7 @@ always allowed, so an issuer can close a door but never strand anyone on the oth
   quorum's signature and proof against the origin chain's quorum-signed ANCHOR checkpoint
   before any effect. This replaces the earlier milestone-1 hub-trusted mint, but still assumes
   the two quorums did not both lie. A third-party issuer bridging real value should read that
-  section before opting in. Mainnet remains off until its activation height is armed.
+  section before opting in. Mainnet is armed from genesis.
 - **Reorg finality.** An applied mint is final and the origin escrow can drop on a reorg (see
   [Reorgs and finality](./xchain-bridge.md#reorgs-and-finality)). For a third-party token that is
   the issuer's own unbacked liability, not the platform's; `MIN_DEPTH` is the issuer's own price

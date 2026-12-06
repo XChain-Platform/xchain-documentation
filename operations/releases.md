@@ -495,7 +495,7 @@ Released 2026-09-30. [Release notes and artifacts](https://github.com/XChain-Pla
 
 A thirteen-component train: every code component except `xchain-contracts` moves to 0.21.0,
 `xchain-documentation` included. The manifest is classified major and carries a `trainActivation`
-block that arms the 0.21.0 rule set on testnet at Bitcoin height 154566; mainnet stays unarmed. Its
+block that arms the 0.21.0 rule set on testnet at Bitcoin height 154566; mainnet is live from genesis. Its
 Release notes list the per-gate testnet heights it changed since v0.20.1, among them the Litecoin
 mirror admission heights that v0.20.1 left null (producer 4903068, consumer 4903291) and the testnet
 arming of `TOKEN_BRIDGE_ACTIVATION` and `TOKEN_POLICY_INHERITANCE_ACTIVATION` at BTC 154567, LTC
@@ -652,7 +652,7 @@ signed-bootstrap restore refused as unsigned and fell back to syncing from
 genesis instead of verifying; the path is restored, and the release manifest
 repins `xchain-sync` to v0.19.1 alongside it. No activation height moves: the
 `trainActivation` block still arms rule set 0.19.0 on testnet at Bitcoin height
-152787, and mainnet stays at the sentinel.
+152787, and mainnet is live from genesis.
 
 ## v0.19.0
 
@@ -687,8 +687,9 @@ boundary: a v0.18.0 indexer or sync follower that reaches it halts with a durabl
 instead of applying the block under the old rules, and below it the new binary runs the old
 rules, which is the rolling-upgrade window. XBRIDGE arms per chain on testnet at BTC 152929,
 LTC 4887898 and DOGE 67902062 (`XCHAIN_BRIDGE_ACTIVATION`), the destinations first and the
-Bitcoin origin last so no lock is admitted that no destination will credit; mainnet stays at
-the sentinel on every row, as do token-bridge ISSUE and policy inheritance on every network.
+Bitcoin origin last so no lock is admitted that no destination will credit. Mainnet uses each
+coin's XChain genesis height, token-bridge ISSUE arms one block above it, and policy inheritance arms at BTC 963000,
+LTC 3162000 and DOGE 6338000 (`LIST_EDIT_RESOLUTION_ACTIVATION`).
 XBRIDGE moves an XChain token between Bitcoin, Litecoin and Dogecoin as one supply: the
 origin chain locks the balance in a protocol escrow address, the validator federation signs
 the transfer record through the hub, and the destination credits it as an ordinary protocol
@@ -730,17 +731,17 @@ halts with a durable marker when its signed manifest requires a rule set the bui
 not carry, publishing the verdict on health as `train_activation`. This train adds no row
 and no manifest block, so the fleet keeps resolving the 1.0.0 rule set. Six rules take
 their own activation: amounts must denote the number the ledger credits
-(`AMOUNT_REPRESENTABILITY_ACTIVATION`, unarmed off regtest); an on-chain PRICE is bounded
+(`AMOUNT_REPRESENTABILITY_ACTIVATION`, live from genesis on mainnet and regtest and armed per testnet chain); an on-chain PRICE is bounded
 to the range the hub accepts (`PRICE_ZERO_VALIDITY_ACTIVATION`, testnet from the start
-of October 2026 UTC on block time, mainnet unarmed); native-coin fee pricing gains a landed-batch bound
+of October 2026 UTC on block time, mainnet live from genesis); native-coin fee pricing gains a landed-batch bound
 carried by a new `batch_block_time` on price snapshots (`PRICE_FEE_BATCH_LANDED_ACTIVATION`,
-unarmed everywhere, hub half rolls first); a shapeless UTXO-tracker first-seen answer fails
-the DISPENSER freshness check closed (`DISPENSER_FRESHNESS_SHAPE_ACTIVATION`, genesis off
-mainnet); a retired STAKE v1 key may stake again once every row it held is cooled
+live from genesis on mainnet and regtest and armed per testnet chain, hub half rolls first); a shapeless UTXO-tracker first-seen answer fails
+the DISPENSER freshness check closed (`DISPENSER_FRESHNESS_SHAPE_ACTIVATION`, genesis-active
+on every network); a retired STAKE v1 key may stake again once every row it held is cooled
 (`STAKE_KEY_REUSE_ACTIVATION`, testnet BTC 156000, LTC 4897000, DOGE 67920000, sized
-2026-09-11 at the tips plus 21 days; mainnet unarmed); and a SWEEP writes no zero-amount
+2026-09-11 at the tips plus 21 days; mainnet live from genesis); and a SWEEP writes no zero-amount
 leg for a tick it holds at zero (`SWEEP_ZERO_LEG_ACTIVATION`, the same testnet heights,
-mainnet unarmed). Every testnet indexer must run this
+mainnet live from genesis). Every testnet indexer must run this
 release before October 2026 UTC begins and before the earliest stake-key height crosses. The
 indexer halts at boot when the live `validator_rewards` key omits `round_qualifier`, and
 that manual migration is now a deploy precondition. Markets against the native coin keep
@@ -785,7 +786,7 @@ explorer shows and searches it. It is required at mainnet genesis and arms on te
 2026-09-13 00:00:00Z, so every testnet indexer must run this release before that
 instant. The VM size-meters destructuring rest patterns and refuses the four
 unmeterable rest positions under a new `banned-rest` rule, moving the VM consensus
-epoch to 4, armed at genesis off mainnet and on 2027-01-01 on mainnet. Twenty-six mainnet
+epoch to 4, live from genesis on mainnet. Twenty-six mainnet
 activation maps and six mainnet time constants are armed at genesis under the 2026-09-09
 identity ruling, proven by a from-genesis replay witness that reproduced byte-identical
 state on Bitcoin and Dogecoin mainnet. The archive invalid-height key repair arms on
@@ -1268,8 +1269,8 @@ instead of hanging in its precheck.
 
 **This train changes state derived from existing bytes.** Responsible-set
 widening activates on Bitcoin testnet at block 150780, and from genesis on
-regtest. Mainnet has not ratified it and the rule is inert there. Below the
-height, and on an unratified network, behaviour is byte for byte unchanged, but
+regtest. The rule is live from genesis on mainnet. Below the
+height on another network, behaviour is byte for byte unchanged, but
 once a widened response lands, an indexer or hub on the old rules judges it
 differently: update every indexer and hub.
 

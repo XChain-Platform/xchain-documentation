@@ -21,7 +21,7 @@ const MARKERS = [
     'xchain-indexer/src/actions/dispense/pricing_paths.js',
     'xchain-indexer/src/actions/dispenser/validate_format.js',
     'armed on BTC, LTC and DOGE testnet',
-    'not yet armed on mainnet',
+    'genesis-active on mainnet and regtest',
 ];
 
 function rulesSection(markdown) {
@@ -62,6 +62,7 @@ function assertSettlementPriceRules(markdown) {
     const rules = rulesSection(markdown);
     for (const marker of MARKERS) assert.ok(rules.includes(marker), `Rules list is missing ${marker}`);
     assert.doesNotMatch(rules, /not yet armed on mainnet or any testnet/);
+    assert.doesNotMatch(rules, /not yet armed on mainnet/);
     assert.doesNotMatch(rules, /Behind `DISPENSER_SETTLEMENT_PRICE_ACTIVATION`, a dispenser priced by a user oracle/);
 }
 

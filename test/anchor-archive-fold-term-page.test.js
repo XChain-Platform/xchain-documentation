@@ -36,7 +36,7 @@ test('the ANCHOR page names both consensus planes used by the term', () => {
 test('the ANCHOR page states the term gate defaults for every network class', () => {
     const section = termSection(PAGE);
 
-    assert.match(section, /Mainnet and every testnet chain slot use the house UNARMED sentinel/);
+    assert.match(section, /Mainnet runs the term gate from genesis, while every testnet chain slot uses the house\s+UNARMED\s+sentinel/);
     assert.match(section, /Regtest\s+is genesis-active at height 0/);
     assert.match(section, /still requires the regtest fold gate to\s+be armed/);
 });

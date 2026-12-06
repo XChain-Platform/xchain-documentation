@@ -79,7 +79,7 @@ At the head of the pass, each chain applies at most `XPOLICY_MAX_PER_BLOCK` (5) 
 
 ## Trust model, stated plainly
 
-The record a lock or burn produces is signed by the hub's `cross_chain` federation and mirrored to every indexer. Before any effect, the destination verifies that quorum and `bridge_checkpoint_check.js` proves the origin lock or burn against the origin chain's quorum-signed ANCHOR checkpoint. A record the checkpoint does not support is refused. This replaces the earlier milestone-1 hub-trusted mint, but it is not trustless: the credit assumes the `cross_chain` quorum and checkpoint quorum did not both lie. See [Cross-Chain Bridge](../xchain-bridge.md#trust-model) for the full statement. The bridge remains off on mainnet until its mainnet activation height is armed.
+The record a lock or burn produces is signed by the hub's `cross_chain` federation and mirrored to every indexer. Before any effect, the destination verifies that quorum and `bridge_checkpoint_check.js` proves the origin lock or burn against the origin chain's quorum-signed ANCHOR checkpoint. A record the checkpoint does not support is refused. This replaces the earlier milestone-1 hub-trusted mint, but it is not trustless: the credit assumes the `cross_chain` quorum and checkpoint quorum did not both lie. See [Cross-Chain Bridge](../xchain-bridge.md#trust-model) for the full statement. On mainnet XCHAIN bridging is armed from BTC height 950000, LTC height 3120000 and DOGE height 6240000, and bridging other tokens from genesis.
 
 ## Reorgs and finality
 

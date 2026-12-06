@@ -282,7 +282,7 @@ The VM performs the following checks before deployment. Ahead of check 1, a **ne
 
 A second pre-parse bound, the **syntax-depth pre-check**, rejects source whose syntactic depth exceeds 200, with `syntax depth exceeds limit (200) at line N`, reported under the same `nesting-depth` rule. It counts every construct the parser and the gas-metering pass recurse on, not only delimiters, so it also catches delimiter-free shapes: a long chain of `+` or `!` operators, a long ternary or `else if` chain, or a long chained assignment such as `a = b = c = ...`. The SDK linter (`sdk.validateContract`, and `sdk.deploy` with `lint: 'block'`) and the `xchain-lint` CLI enforce it by default; its activation is described under [Syntax Validation](../components/vm/operations.md#syntax-validation-deploy-time). To stay under it, split long operator or ternary chains into named intermediate values, replace a long `else if` ladder with a lookup table or early returns, and split chained assignments into separate statements.
 
-A third pre-parse bound, the **regex group-depth pre-check**, applies while `LINT_REGEX_GROUP_DEPTH_ACTIVATION` is active (testnet at the arm listed in [Flag-Day Values](../protocol/flag-days.md), regtest from genesis, and mainnet still unarmed). It rejects a regular expression literal whose groups nest more than 64 deep, with `regex group depth exceeds limit (64) at line N`, reported under the same `nesting-depth` rule; an escaped `(` or one inside a character class does not count. The execute-time lint applies the same bound from the same instant. To stay under it, split a deeply nested pattern into smaller patterns.
+A third pre-parse bound, the **regex group-depth pre-check**, applies while `LINT_REGEX_GROUP_DEPTH_ACTIVATION` is active (testnet at the arm listed in [Flag-Day Values](../protocol/flag-days.md), regtest from genesis, and mainnet from genesis). It rejects a regular expression literal whose groups nest more than 64 deep, with `regex group depth exceeds limit (64) at line N`, reported under the same `nesting-depth` rule; an escaped `(` or one inside a character class does not count. The execute-time lint applies the same bound from the same instant. To stay under it, split a deeply nested pattern into smaller patterns.
 
 1. **V8 syntax check**; the code must parse as valid JavaScript
 2. **Acorn metering pass**; the code must be parseable by acorn (ES2020 maximum)
@@ -295,7 +295,7 @@ A third pre-parse bound, the **regex group-depth pre-check**, applies while `LIN
 9. **Banned WebAssembly check** (consensus-gated, Pkg 3 sandbox): any reference to the global `WebAssembly` is rejected.
 10. **Banned `with` statement check** (consensus-gated, its own `LINT_BANNED_WITH_ACTIVATION` gate): any `with` statement is rejected. A `with` block resolves free identifiers against an object at runtime, which would get past the name-based checks above and the gas-metering rewrite. Read the properties through the object instead (`obj.x`, not `with (obj) { x }`).
 
-Checks 7 and 9 ride the per-coin [`VM_DEPLOY_LINT_PKG3_ACTIVATION`](../protocol/protocol-activation.md#additional-armed-gates-service-carried) gate. It is active from genesis on testnet/regtest and active on mainnet at `BTC:mainnet` 961000, `LTC:mainnet` 3154250 and `DOGE:mainnet` 6319000, all of which have passed, so a deploy that trips either check is rejected today on every network. Check 8 rides its own `REST_PATTERN_METER` gate rather than the Pkg 3 one, and is likewise unconditionally active on testnet/regtest, so the `xchain-lint` CLI, the SDK linter and a regtest deploy all reject an unmeterable rest pattern today. Check 10 rides its own per-coin [`LINT_BANNED_WITH_ACTIVATION`](../protocol/protocol-activation.md#where-the-values-live) height gate: it is live from genesis on regtest, armed on testnet at each chain's own local block height (`BTC:testnet` 156230, `LTC:testnet` 4912984, `DOGE:testnet` 67989993), and unarmed on mainnet, while the `xchain-lint` CLI and the SDK linter enforce it by default, so a local lint, a regtest deploy or a testnet deploy above that height containing `with` is rejected today. The nesting-depth pre-check follows the same arming on its own `VM_LINT_NESTING_DEPTH_ACTIVATION` gate. The `VM_LINT_HARDENING` widenings under checks 3, 4, and 6 activate at the same instant as `VM_BANNED_ASYNC` and are default-on for the SDK and CLI already. Checks 4, 6, and 9 also match the global-object spellings of `Math`, `Promise`, and `WebAssembly` (`globalThis.Math.pow(...)`, and under the genesis-armed `LINT_GLOBAL_ALIAS_ACTIVATION` gate `this.Math.pow(...)` and `globalThis.globalThis.Promise`), so qualifying the name does not get it past the check. Under the `LINT_DESTRUCTURE_ACTIVATION` gate, which has the same arming as check 10, a destructured read such as `const { pow } = Math` or `const { Promise } = globalThis` is rejected too; see [Global-object spellings](../components/vm/operations.md#global-object-spellings).
+Checks 7 and 9 ride the per-coin [`VM_DEPLOY_LINT_PKG3_ACTIVATION`](../protocol/protocol-activation.md#additional-armed-gates-service-carried) gate. It is active from genesis on testnet/regtest and active on mainnet at `BTC:mainnet` 961000, `LTC:mainnet` 3154250 and `DOGE:mainnet` 6319000, all of which have passed, so a deploy that trips either check is rejected today on every network. Check 8 rides its own `REST_PATTERN_METER` gate rather than the Pkg 3 one, and is likewise unconditionally active on testnet/regtest, so the `xchain-lint` CLI, the SDK linter and a regtest deploy all reject an unmeterable rest pattern today. Check 10 rides its own per-coin [`LINT_BANNED_WITH_ACTIVATION`](../protocol/protocol-activation.md#where-the-values-live) height gate: it is live from genesis on regtest, armed on testnet at each chain's own local block height (`BTC:testnet` 156230, `LTC:testnet` 4912984, `DOGE:testnet` 67989993), and live from genesis on mainnet, while the `xchain-lint` CLI and the SDK linter enforce it by default, so a local lint, a regtest deploy or a testnet deploy above that height containing `with` is rejected today. The nesting-depth pre-check follows the same arming on its own `VM_LINT_NESTING_DEPTH_ACTIVATION` gate. The `VM_LINT_HARDENING` widenings under checks 3, 4, and 6 activate at the same instant as `VM_BANNED_ASYNC` and are default-on for the SDK and CLI already. Checks 4, 6, and 9 also match the global-object spellings of `Math`, `Promise`, and `WebAssembly` (`globalThis.Math.pow(...)`, and under the genesis-armed `LINT_GLOBAL_ALIAS_ACTIVATION` gate `this.Math.pow(...)` and `globalThis.globalThis.Promise`), so qualifying the name does not get it past the check. Under the `LINT_DESTRUCTURE_ACTIVATION` gate, which has the same arming as check 10, a destructured read such as `const { pow } = Math` or `const { Promise } = globalThis` is rejected too; see [Global-object spellings](../components/vm/operations.md#global-object-spellings).
 
 A non-blocking **float warning** is also generated if decimal number literals are detected in the code. This warning appears in the execution record but does not prevent deployment.
 
@@ -362,7 +362,7 @@ The gas ceiling is **1,000,000** per execution. Inline deployment gas is `VM_DEP
 ## Debugging
 
 - Use `xchain.log()` to add messages to the execution log (up to 100 entries, 1KB each)
-- Logs are preserved even when execution fails; check the execution record in the explorer
+- Logs are preserved even when execution fails, except when the execution host was terminated (an `out_of_resource:` error), where they are empty; check the execution record in the explorer
 - Use `xchain.revert('descriptive message')` for clear error reporting
 - The explorer shows full execution details: gas used, state changes, emitted actions, error messages
 
@@ -427,6 +427,8 @@ module.exports = {
     },
 
     handleVerdict: function(xchain) {
+        xchain.require(xchain.getSourceAddress() === xchain.getContractAddress(),
+            'callback only');
         var requestId       = xchain.getInputParam(0);
         var providerId      = xchain.getInputParam(1);
         var status          = xchain.getInputParam(2);   // 'ok' | 'timeout' | 'no_quorum' | 'provider_error' | 'expired'
@@ -448,6 +450,8 @@ module.exports = {
 > **A note on callback param types.** The `callbackParams` you supply are echoed back through the VM parameter bus, which is string-typed, so **every element is delivered to the callback as a string**, regardless of the type you passed. A request that supplies `[42, true, null]` reaches the callback as `['42', 'true', 'null']`. This has always been the case; it is a property of the string-based wire format, not a recent change. Re-parse numeric or boolean context inside the callback with `parseInt`, `parseFloat`, or `JSON.parse` as the example above does for `roundId`.
 
 Inside the callback, `xchain.getSourceAddress()` returns the contract's own derived address; the platform invokes the callback as if the contract were calling itself. The callback runs in its own savepoint: if the callback throws or runs out of gas, the response is still recorded on-chain (so the request doesn't get retried) but the contract's state changes are rolled back.
+
+**Secure every callback.** A callback remains an ordinary exported method that any user EXECUTE can name with arbitrary params. Start it with the source check above before trusting its status or payload. A contract that tracks an outstanding request can also compare `requestId` with its stored pending id and read the successful response through `xchain.attestation.getResponse(requestId)`. That accessor returns only `ok` responses, so trust a non-ok status param only after the source check passes.
 
 ### Providers
 
@@ -512,7 +516,7 @@ Stakes within the activation window are not yet visible to these reads. The wind
 xchain.contract.slash(signingPubkey, 'XCHAIN', '50');
 ```
 
-- The slash can only target stakers of **this** contract; authorization is implicit; you cannot accidentally slash someone else's contract's stakers.
+- The slash can only target stakers of **this** contract, but the accessor does not authorize the caller. An exported method must check the caller against a stored owner or admin address.
 - Slashed tokens go to the destination you set at deploy time.
 - The slash reaches a staker's currently-active stake first; if there is still a remainder, it pulls from the cooldown-locked balance the staker has already begun withdrawing. (Stakers cannot escape an imminent slash by initiating an unstake.)
 - Over-slash is silently capped at the staker's available balance. Asking for more than the available balance does not throw, but malformed arguments do; see [Throws and argument validation](../protocol/contract-staking.md#throws-and-argument-validation).
@@ -648,6 +652,9 @@ The outcome always arrives as a callback into your contract:
 
 ```javascript
 onResult: function(xchain) {
+    // The framework callback runs with SOURCE equal to this contract's address.
+    xchain.require(xchain.getSourceAddress() === xchain.getContractAddress(),
+        'callback only');
     let callId       = xchain.getInputParam(0);
     let targetChain  = xchain.getInputParam(1);
     let status       = xchain.getInputParam(2);  // ok | reverted | out_of_gas | no_contract |

@@ -79,8 +79,8 @@ ceiling, and returns the converted output amount in the existing `requiredFeeSat
 does not create a wire gas field. Native quotes for `BATCH`, including a batch that contains an
 `EXECUTE`, remain refused.
 
-`EXECUTE_NATIVE_METERED_GAS_ACTIVATION` is UNARMED on mainnet and every testnet chain until the
-v0.28.0 release writes post-roll heights. Regtest is UNPINNED and enters the rule only when
+`EXECUTE_NATIVE_METERED_GAS_ACTIVATION` is live from genesis on mainnet and remains UNARMED on
+every testnet chain until the v0.28.0 release writes post-roll heights. Regtest is UNPINNED and enters the rule only when
 `XC_EXECUTE_NATIVE_METERED_GAS_REGTEST_ACTIVATION` arms it. See [Flag-Day Values](../flag-days.md)
 and [Protocol Activation](../protocol-activation.md).
 
@@ -89,6 +89,7 @@ When an `ATTEST v1` response (or `ATTEST v2` expiry) is accepted on-chain, the i
 
 - **No external `SOURCE`.** The synthesized EXECUTE's `SOURCE` is set to the contract's own derived address. Inside the callback, `xchain.getSourceAddress() === xchain.getContractAddress()`.
 - **Pre-built parameter list.** The first four params are always `[request_id, provider_id, status, response_payload]`; the original `callbackParams` from the v0 request follow.
+- **No exclusive method namespace.** A user EXECUTE can name the same exported callback method with arbitrary params. The self-source equality above identifies the framework call, and the method must check it before trusting callback params.
 
 Status values (`xchain.getInputParam(2)`): `ok` (response payload valid), `timeout`, `no_quorum`, `provider_error`, or `expired` (deadline reached with no v1).
 

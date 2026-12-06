@@ -30,6 +30,7 @@ const SOURCE_PATHS = [
     'src/explorer/multipart_stream.js',
 ];
 const explorer = sibling('xchain-explorer', SOURCE_PATHS);
+const indexer = sibling('xchain-indexer', ['src/api/rpc/fees.js']);
 
 function source(rel) {
     return fs.readFileSync(path.join(explorer.root, rel), 'utf8');
@@ -77,6 +78,38 @@ function multipartErrors(sourceText) {
         if (!found.has(match[1])) found.set(match[1], Number(match[2]));
     }
     return found;
+}
+
+function indexerFeeRows(page = REGISTRY) {
+    const heading = '\n## Indexer fee JSON-RPC result codes\n';
+    const start = page.indexOf(heading);
+    assert.notEqual(start, -1, 'registry must carry the indexer fee result-code section');
+    const tail = page.slice(start + heading.length);
+    const end = tail.indexOf('\n## ');
+    const section = end === -1 ? tail : tail.slice(0, end);
+    const rows = new Map();
+    for (const match of section.matchAll(/^\| `([A-Z][A-Z0-9_]+)` \|.*$/gm)) rows.set(match[1], match[0]);
+    return rows;
+}
+
+function feeResultCodes(sourceText) {
+    const found = new Map();
+    for (const match of sourceText.matchAll(/return \{[^{}\n]*code:\s*'([A-Z][A-Z0-9_]+)'[^{}\n]*\};/g)) {
+        found.set(match[1], match[0]);
+    }
+    return found;
+}
+
+function outageCodes(sourceText) {
+    const match = sourceText.match(/const INDEXER_OUTAGE_CODES = new Set\(\[([^\]]+)\]\);/);
+    assert.ok(match, 'INDEXER_OUTAGE_CODES must remain a literal set; repoint this test if it moves');
+    return new Set([...match[1].matchAll(/'([A-Z][A-Z0-9_]+)'/g)].map((item) => item[1]));
+}
+
+function assertSameCodes(actual, expected) {
+    const missing = [...expected].filter((code) => !actual.has(code));
+    const phantom = [...actual.keys()].filter((code) => !expected.has(code));
+    assert.deepEqual({ missing, phantom }, { missing: [], phantom: [] });
 }
 
 test('INVALID_ACTION matches the explorer normalization check', { skip: explorer.skip }, () => {
@@ -150,3 +183,26 @@ test('multipart FILE refusals keep their registry statuses and API references', 
     const missing = REGISTRY.replace(/^\| `FILE_INCOMPLETE` \|.*\n/m, '');
     assert.throws(() => registryRow('FILE_INCOMPLETE', missing));
 });
+
+test('indexer fee result codes stay in lockstep with the registry and explorer',
+    { skip: explorer.skip || indexer.skip }, () => {
+        const indexerFees = fs.readFileSync(path.join(indexer.root, 'src/api/rpc/fees.js'), 'utf8');
+        const explorerFees = source('src/explorer/fees_preflight.js');
+        const emitted = feeResultCodes(indexerFees);
+        const expected = new Set(emitted.keys());
+        const documented = indexerFeeRows();
+        assertSameCodes(documented, expected);
+        assertSameCodes(new Map([...outageCodes(explorerFees)].map((code) => [code, ''])), expected);
+
+        for (const [code, helper] of emitted) {
+            registryRow(code);
+            assert.equal(documented.get(code).includes('`"retryable": true`'), helper.includes('retryable: true'),
+                `${code} retry guidance must match its emitting helper`);
+        }
+
+        const missing = REGISTRY.replace(/^\| `INDEXER_INTERNAL` \|.*\n/m, '');
+        assert.throws(() => assertSameCodes(indexerFeeRows(missing), expected), /INDEXER_INTERNAL/);
+        const marker = '| `INDEXER_INTERNAL` |';
+        const phantom = REGISTRY.replace(marker, '| `INDEXER_PHANTOM` |');
+        assert.throws(() => assertSameCodes(indexerFeeRows(phantom), expected), /INDEXER_PHANTOM/);
+    });

@@ -53,3 +53,14 @@ test('the two pages agree on the unit', () => {
         assert.match(text, /snapshot-age seconds flag day/);
     }
 });
+
+test('the two pages identify where the seconds gate is armed', () => {
+    for (const text of [apiRow(), gasNote()]) {
+        assert.doesNotMatch(text, /not yet pinned/i);
+        assert.match(text, /ORACLE_SNAPSHOT_AGE_SECONDS_ACTIVATION/);
+        assert.match(text, /BTC.*156230.*LTC.*4912984.*DOGE.*67989993/i);
+        assert.match(text, /genesis on regtest/i);
+        assert.match(text, /mainnet is armed from genesis/i);
+        assert.doesNotMatch(text, /not yet armed/i);
+    }
+});

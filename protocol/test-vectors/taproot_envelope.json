@@ -102,6 +102,8 @@
   "source_attribution": {
     "description": "Spec §3.4: the reveal's ins[0] is the commit output, a payload-dependent one-time P2TR address, so naive ins[0]-prevout attribution breaks ownership/gating/fees.",
     "rule": "source = the address funding the commit, i.e. the prevout of the COMMIT transaction's ins[0], mirroring how the funding transaction anchors identity in the chunk lanes",
+    "key_binding": "at/above CARRIER_WALKBACK_KEY_BINDING_ACTIVATION the funder is the source only when (a) the reveal's ins[0] spends a native witness v1 output with a 32-byte program, (b) the control block commits the envelope leaf to that output key (tapleaf hash folded up the merkle path, TapTweak of the internal key, matching parity), and (c) the leaf's x-only CHECKSIG key controls the funder: HASH160(0x02||key) or HASH160(0x03||key) equals a P2PKH, P2WPKH or P2SH-P2WPKH funder's key hash, or the funder's P2TR output key is the leaf key bare, BIP86-tweaked, or tweaked by the leaf's single merkle sibling. Otherwise the source is the commit output the reveal spends. An uncompressed-key P2PKH funder never binds, since leaf keys are x-only",
+    "golden_source": "the golden vector's commit is funded from the P2WPKH of 0x02||internal_pubkey_xonly, so it decodes to that address",
     "requires": "SIGHASH_ALL on all commit inputs (§3.5); commit-RBF replacements MUST preserve ins[0]"
   },
   "commit_fee_output_placement": {

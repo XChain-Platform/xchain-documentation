@@ -14,7 +14,7 @@ const ROOT = path.resolve(__dirname, '..');
 const ACTIVATION = fs.readFileSync(path.join(ROOT, 'protocol', 'protocol-activation.md'), 'utf8');
 const FLAG_DAYS = fs.readFileSync(path.join(ROOT, 'protocol', 'flag-days.md'), 'utf8');
 // Full sha of the xchain-vm commit these registry pages were checked against.
-const XCHAIN_TWIN_COMMIT = 'a415f304c02207763d4bd4565a4be9e749846331';
+const XCHAIN_TWIN_COMMIT = '84c150066cc8c653f7784b19b828c82f3e621fb2';
 const vm = sibling('xchain-vm', ['src/index.js', 'src/index']);
 const REQUIRED_VM_TWINS = Object.freeze([
     ['GAS_CEILING_SUCCESS_ACTIVATION', 'GAS_CEILING_SUCCESS'],
@@ -53,6 +53,19 @@ function unarmedRoster(markdown, network) {
     assert.equal(gates.length, match[1] === 'One gate is' ? 1 : Number(match[2]));
     assert.equal(new Set(gates).size, gates.length, `${network} unarmed roster contains a duplicate`);
     return new Set(gates);
+}
+
+// The mainnet unarmed roster, or an empty set when the page has none because no registry
+// gate parks mainnet on the sentinel. Membership is still checked gate by gate below.
+function mainnetUnarmedRoster(markdown) {
+    return markdown.includes('UNARMED on mainnet**') ? unarmedRoster(markdown, 'mainnet') : new Set();
+}
+
+// Puts `gate` back on a mainnet unarmed roster, as the page read before the mainnet arming.
+function withMainnetRosterEntry(markdown, gate) {
+    const anchor = '\n\n**Testnet is genesis-active by default**';
+    assert.ok(markdown.includes(anchor), 'flag-days.md is missing its testnet paragraph');
+    return markdown.replace(anchor, `\n\n**One gate is UNARMED on mainnet** (\`${gate}\`): fixture.${anchor}`);
 }
 
 function replaceUnarmedEntry(markdown, network, gate) {
@@ -126,7 +139,7 @@ const PENDING_INDEXER_TWINS = new Set();
 function assertTwinRegistryPages(activation, flagDays, tables) {
     const row = vmServiceRow(activation);
     const rosters = {
-        mainnet: unarmedRoster(flagDays, 'mainnet'),
+        mainnet: mainnetUnarmedRoster(flagDays),
         testnet: unarmedRoster(flagDays, 'testnet'),
     };
 
@@ -195,8 +208,16 @@ test('the registry-page guard fails when a VM gate, twin, or roster entry is rem
             ),
             new RegExp(`does not pair ${gate.vm}`),
         );
+        const mainnetThreshold = gate.thresholds.mainnet;
+        if (mainnetThreshold !== null && mainnetThreshold < SENTINEL_FLOOR) {
+            assert.throws(
+                () => assertTwinRegistryPages(ACTIVATION, withMainnetRosterEntry(FLAG_DAYS, gate.registry), tables),
+                new RegExp(`${gate.registry} has the wrong mainnet`),
+            );
+        }
         for (const network of ['mainnet', 'testnet']) {
-            if (!unarmedRoster(FLAG_DAYS, network).has(gate.registry)) continue;
+            const roster = network === 'mainnet' ? mainnetUnarmedRoster(FLAG_DAYS) : unarmedRoster(FLAG_DAYS, network);
+            if (!roster.has(gate.registry)) continue;
             const withoutGate = replaceUnarmedEntry(FLAG_DAYS, network, gate.registry);
             assert.throws(
                 () => assertTwinRegistryPages(ACTIVATION, withoutGate, tables),

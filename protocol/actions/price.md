@@ -103,7 +103,7 @@ User oracle publishes PEPECASH price in JPY with 2% usage fee
 - Dispensers on any chain may reference any oracle regardless of publishing chain
 
 #### VALUE and FEE Canonical Form
-- From `PRICE_V1_CANONICAL_ACTIVATION`, keyed on the action's own `block_time`, the canonical checks below run after the unchanged legacy checks. The gate is armed on BTC, LTC and DOGE testnet, inert on mainnet until the operator arms it, and genesis-active on regtest; [Protocol Activation](../protocol-activation.md#cohort-a-riders-that-mint-no-constant) names the registry row that holds its testnet instant, and [Flag-Day Values](../flag-days.md) lists its mainnet instant once one is set.
+- From `PRICE_V1_CANONICAL_ACTIVATION`, keyed on the action's own `block_time`, the canonical checks below run after the unchanged legacy checks. The gate is armed on BTC, LTC and DOGE testnet and genesis-active on mainnet and regtest; [Protocol Activation](../protocol-activation.md#cohort-a-riders-that-mint-no-constant) names the registry row that holds its testnet instant, and [Flag-Day Values](../flag-days.md) lists its mainnet setting.
 - `VALUE` must have no leading zero: its integer part is `0` or starts with a nonzero digit, followed by an optional point and 1 to 8 decimal digits, the same pattern as `PRICE_VALUE_RE_CANONICAL`. It must also be at most 19 characters (`PRICE_V1_VALUE_MAX_LENGTH`), or the action is `invalid: VALUE (format)`.
 - The 19-character `VALUE` limit is the grammar bound: 10 integer digits below the hub's exclusive price ceiling, a point, and 8 decimal digits.
 - `FEE`, when present, must have no leading zero: its integer part is `0` or starts with a nonzero digit, followed by an optional point and 1 to 18 decimal digits. It must also be at most 20 characters (`PRICE_V1_FEE_MAX_LENGTH`), or the action is `invalid: FEE (format)`.
@@ -207,7 +207,7 @@ PRICE v0 publishers are auto-qualified by the capability model. No special "Tier
 
 To become an `oracle_publish` publisher, stake against a pubkey using the standard STAKE action:
 ```
-STAKE|1|<AMOUNT>|<SIGNING_PUBKEY>      # new stake
+STAKE|1|<AMOUNT>|<SIGNING_PUBKEY>|<KEY_PROOF>      # new stake
 STAKE|2|<AMOUNT>|<SIGNING_PUBKEY>      # top-up of existing pubkey
 ```
 See [stake.md](stake.md) for the full action spec.

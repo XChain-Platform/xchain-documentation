@@ -274,9 +274,9 @@ test('the cross-chain royalty source facts still hold', { skip: skipNoIndexer },
             `${label} no longer denies a non-portable leg above the flag day, so the verdict `
             + 'the spec names for it is stale');
     }
-    assert.match(changes, /'CROSS_CHAIN_ROYALTY'[^\n]*1798761600/,
-        'CROSS_CHAIN_ROYALTY no longer activates on mainnet at 1798761600 (2027-01-01); the '
-        + 'date the guide prints must move with it');
+    assert.match(changes, /\['CROSS_CHAIN_ROYALTY',\s*'[0-9.]+',\s*0,\s*0,\s*ccRoyaltyRegtestTime,\s*961000,\s*0,\s*0\]/,
+        'CROSS_CHAIN_ROYALTY no longer opens at mainnet block 961000 with no mainnet time gate and '
+        + 'testnet from genesis; cross-chain.md and controller-bound-tokens.md quote that and must move with it');
 });
 
 test('the cross-chain guide carries the royalty availability caveat', () => {
@@ -393,17 +393,17 @@ test('the bridge availability source facts still hold', { skip: skipNoIndexer },
     assert.ok(xchainGate && tokenGate, 'protocol_changes no longer declares both bridge gates via addGate');
     assert.match(changes, /const UNARMED = 9999999999;/,
         'the indexer no longer defines UNARMED as the 9999999999 sentinel');
-    for(const key of ['BTC:mainnet', 'LTC:mainnet', 'DOGE:mainnet']){
-        assert.match(xchainGate[0], new RegExp(`'${key}':\\s*(?:UNARMED|9999999999)`),
-            `XCHAIN_BRIDGE_ACTIVATION ${key} is no longer the sentinel. cross-chain.md says the `
-            + 'bridge is not active on mainnet and must change in the same commit.');
+    for(const [key, height] of [['BTC:mainnet', 950000], ['LTC:mainnet', 3120000], ['DOGE:mainnet', 6240000]]){
+        assert.match(xchainGate[0], new RegExp(`'${key}':\\s*${height},`),
+            `XCHAIN_BRIDGE_ACTIVATION ${key} is no longer ${height}. cross-chain.md, scope-and-non-goals.md, `
+            + 'overview.md and xchain-bridge.md quote that mainnet height and must change in the same commit.');
     }
     // The four bridge pages say general-token bridging is armed on testnet per chain and
-    // not active on mainnet, so both halves are pinned on the per-chain keys the resolver
-    // reads first (the bare testnet key is only the fallback and stays the sentinel).
+    // armed on mainnet from genesis, so both halves are pinned on the keys the resolver
+    // reads (the bare testnet key is only the fallback and stays the sentinel).
     const pages = 'cross-chain.md, what-is-xchain.md, concepts/metalayer.md and getting-started/overview.md';
-    assert.match(tokenGate[0], /\bmainnet:\s*UNARMED/,
-        `TOKEN_BRIDGE_ACTIVATION mainnet is no longer the sentinel. ${pages} say it is not active on mainnet and must change in the same commit.`);
+    assert.match(tokenGate[0], /\bmainnet:\s*0,/,
+        `TOKEN_BRIDGE_ACTIVATION mainnet is no longer armed at genesis. ${pages} say it is armed on mainnet and must change in the same commit.`);
     for(const key of ['BTC:testnet', 'LTC:testnet', 'DOGE:testnet']){
         const height = tokenGate[0].match(new RegExp(`'${key}':\\s*(\\d+)`));
         assert.ok(height && height[1] !== '9999999999',
@@ -413,8 +413,12 @@ test('the bridge availability source facts still hold', { skip: skipNoIndexer },
 
 test('the cross-chain guide covers the bridge with its scope and trust stated', () => {
     const bridge = section(crossChain, '## Moving a Token to Another Chain (XBRIDGE)', 'cross-chain.md');
-    assert.match(bridge, /not active on mainnet/,
-        'cross-chain.md bridge section no longer says the bridge is off on mainnet');
+    assert.match(bridge, /XCHAIN can be bridged[^.]*armed on mainnet from BTC height 950000, LTC height 3120000 and DOGE height 6240000/,
+        'cross-chain.md bridge section no longer quotes the XCHAIN bridge mainnet heights');
+    assert.match(bridge, /Bridging other tokens[^.]*armed on mainnet from the block after each chain's XChain genesis block/,
+        'cross-chain.md bridge section no longer says general-token bridging is armed on mainnet from the block after genesis');
+    assert.doesNotMatch(bridge, /not active on mainnet|remains off on mainnet/,
+        'cross-chain.md bridge section again calls the bridge off on mainnet');
     assert.match(bridge, /signed ANCHOR checkpoint/,
         'cross-chain.md bridge section no longer states the checkpoint proof requirement');
     assert.match(bridge, /cannot be undone or redirected/,
@@ -432,8 +436,10 @@ test('the intro pages state the bridge trust model instead of denying it', () =>
         'what-is-xchain.md bridge paragraph no longer names the checkpoint proof');
     assert.match(noBridge, /xchain-bridge\.md#trust-model/,
         'what-is-xchain.md bridge paragraph no longer links the bridge trust model');
-    assert.match(noBridge, /not active on mainnet/,
-        'what-is-xchain.md bridge paragraph no longer says the bridge is off on mainnet');
+    assert.match(noBridge, /The bridge is armed on mainnet, for XCHAIN and for opted-in tokens\./,
+        'what-is-xchain.md bridge paragraph no longer says the bridge is armed on mainnet');
+    assert.doesNotMatch(noBridge, /not active on mainnet|testnet only/,
+        'what-is-xchain.md bridge paragraph again calls the bridge off on mainnet');
     assert.ok(!/never custodies or gates/.test(noConsensus),
         'what-is-xchain.md again says the federation never gates a balance; it authorizes every XBRIDGE credit');
     const overview = readDoc('getting-started/overview.md');
@@ -461,26 +467,33 @@ test('the XCHAIN-only bridge limit reads as today\'s state, not a property of XB
             `${rel} again says bridging other tokens is not yet switched on; TOKEN_BRIDGE_ACTIVATION arms it per testnet chain`);
         assert.match(para, /armed on testnet/,
             `${rel} no longer says bridging other tokens is armed on testnet`);
-        assert.match(para, /not active on mainnet/,
-            `${rel} no longer says the bridge is not active on mainnet`);
+        assert.match(para, /armed on mainnet/,
+            `${rel} no longer says the bridge is armed on mainnet`);
+        assert.ok(!/not active on mainnet|runs on testnet only/.test(para),
+            `${rel} again says the bridge is off on mainnet`);
     }
 });
 
-test('the overview keeps XBRIDGE off mainnet while its mainnet gate is the sentinel', () => {
+test('the overview states XBRIDGE is armed on mainnet while its mainnet gates are armed', () => {
     const overview = readDoc('getting-started/overview.md');
-    const pending = /not active on mainnet|awaits mainnet activation/;
+    const pending = /not active on mainnet|awaits mainnet activation|remains off on mainnet/;
     const intro = section(overview, '## In one paragraph', 'overview.md');
-    assert.match(intro, /token bridge that runs on testnet and regtest and awaits mainnet activation/,
-        'overview.md "In one paragraph" lists the token bridge among live-in-production features without its mainnet caveat');
+    assert.match(intro, /token bridge that runs on testnet and regtest and is armed on mainnet/,
+        'overview.md "In one paragraph" lists the token bridge without its mainnet status');
+    assert.doesNotMatch(intro, pending, 'overview.md "In one paragraph" again calls the bridge off on mainnet');
     const bullet = overview.split('\n').find((l) => l.startsWith('**Cross-chain, inside the protocol.**')) || '';
-    assert.match(bullet, pending,
-        'overview.md "Cross-chain, inside the protocol" bullet no longer says XBRIDGE is off on mainnet');
+    assert.match(bullet, /XBRIDGE action\), which on the public networks carries XCHAIN[^:]*is armed on mainnet/,
+        'overview.md "Cross-chain, inside the protocol" bullet no longer says XBRIDGE is armed on mainnet');
+    assert.doesNotMatch(bullet, pending,
+        'overview.md "Cross-chain, inside the protocol" bullet again says XBRIDGE is off on mainnet');
     assert.ok(!/not active on mainnet\.\s*Cross-chain settlement already works in production/.test(bullet),
         'overview.md again ends the XBRIDGE sentence with the production claim, which belongs to swap settlement');
     const going = section(overview, '## Where it\'s going', 'overview.md');
-    assert.match(going, /XBRIDGE[^.]*awaits mainnet activation/,
-        'overview.md "Where it\'s going" no longer names XBRIDGE among the features awaiting mainnet activation '
+    assert.match(going, /XBRIDGE\) runs on testnet and regtest and is armed on mainnet from BTC height 950000, LTC height 3120000 and DOGE height 6240000/,
+        'overview.md "Where it\'s going" no longer gives the XBRIDGE mainnet heights '
         + '(a bare "bridge" match is not enough: this section already says "bridge risk")');
+    assert.doesNotMatch(going, /XBRIDGE[^.]*(?:awaits mainnet activation|remains off on mainnet)/,
+        'overview.md "Where it\'s going" again lists XBRIDGE as awaiting mainnet activation');
 });
 
 test('the scope page states the XBRIDGE exception to the hub\'s role', () => {
@@ -491,11 +504,13 @@ test('the scope page states the XBRIDGE exception to the hub\'s role', () => {
         'scope-and-non-goals.md again limits cross-chain functionality to swaps and references, omitting XBRIDGE and XCALL');
     for (const [needle, what] of [
         [/signed checkpoint/, 'name the signed checkpoint proof'],
-        [/not active on mainnet/, 'say the bridge is off on mainnet'],
+        [/armed on mainnet from BTC height 950000, LTC height 3120000 and DOGE height 6240000/, 'say the bridge is armed on mainnet'],
         [/xchain-bridge\.md#trust-model/, 'link the bridge trust model'],
     ]) {
         assert.match(scope, needle, `scope-and-non-goals.md no longer does ${what}`);
     }
+    assert.doesNotMatch(scope, /not active on mainnet|runs on testnet only/,
+        'scope-and-non-goals.md again calls the bridge off on mainnet');
 });
 
 test('the bridge page describes credits as quorum-signed and proven against the home chain checkpoint', () => {

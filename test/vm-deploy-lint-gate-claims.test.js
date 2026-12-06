@@ -121,13 +121,17 @@ test('the activation page records the testnet arming of the with, destructure an
 });
 
 // The gated BigInt-surface strip: the names the VM removes and the Package 3 coupling the page states.
-const VM_STRIP_SOURCES = ['src/stripped-globals.js', 'src/sandbox.js'];
+const VM_STRIP_SOURCES = [
+    'src/stripped-globals.js',
+    'src/sandbox.js',
+    'src/sandbox/gated_surfaces.js',
+];
 const vmStrip = sibling('xchain-vm', VM_STRIP_SOURCES);
 
 function bigIntSurfaceNames(root) {
     const globals = fs.readFileSync(path.join(root, VM_STRIP_SOURCES[0]), 'utf8')
         .match(/const BIGINT_SURFACE_STRIPPED_GLOBAL_NAMES = Object\.freeze\(\[([\s\S]*?)\]\);/);
-    const methods = fs.readFileSync(path.join(root, VM_STRIP_SOURCES[1]), 'utf8')
+    const methods = fs.readFileSync(path.join(root, VM_STRIP_SOURCES[2]), 'utf8')
         .match(/const BIGINT_SURFACE_STRIPPED_PROTO_METHODS = Object\.freeze\(\[([\s\S]*?)\]\);/);
     assert.ok(globals && methods, 'xchain-vm no longer declares the BigInt-surface strip lists as frozen arrays');
     const names = [...globals[1].matchAll(/'(\w+)'/g), ...methods[1].matchAll(/method:\s*'(\w+)'/g)].map((m) => m[1]);
@@ -145,7 +149,8 @@ function assertBigIntSurface(architecture, names) {
 
 test('the sandbox page lists the gated BigInt-surface strip the VM ships', { skip: vmStrip.skip }, () => {
     const sandbox = fs.readFileSync(path.join(vmStrip.root, VM_STRIP_SOURCES[1]), 'utf8');
-    assert.match(sandbox, /buildStripScript\(\s*names,\s*stripWasm \|\| stripBigIntSurface\)/,
+    assert.match(sandbox,
+        /buildStripScript\(\s*names,\s*stripWasm \|\| stripBigIntSurface,\s*stripFloatSurface\s*\)/,
         'sandbox.js no longer runs the BigInt-surface strip under the Package 3 flag; '
         + 'architecture.md says it does, so reword the bullet and re-point this check');
     assertBigIntSurface(PAGES.architecture, bigIntSurfaceNames(vmStrip.root));
@@ -171,7 +176,13 @@ function syntaxDepthFacts(root) {
     const slots = [...map[1].matchAll(/'([A-Z]+:(?:mainnet|testnet))':\s*([^,\n]+)/g)].map((m) => [m[1], m[2].trim()]);
     assert.equal(slots.length, 6, `parsed ${slots.length} LINT_SYNTAX_DEPTH_ACTIVATION slots`);
     const armed = slots.filter(([, v]) => v !== 'null');
-    return { bound: bound[1], armed: armed.map(([k]) => k), heights: armed.map(([k, v]) => `\`${k}\` ${v}`) };
+    const testnet = armed.filter(([k]) => k.endsWith(':testnet'));
+    return {
+        bound: bound[1],
+        armed: armed.map(([k]) => k),
+        mainnet: slots.filter(([k]) => k.endsWith(':mainnet')).map(([, v]) => v),
+        heights: testnet.map(([k, v]) => `\`${k}\` ${v}`),
+    };
 }
 
 // The guide, VM and DEPLOY pages quote the bound and message; the VM pages name the option and
@@ -187,9 +198,13 @@ function assertSyntaxDepth(pages, facts) {
             assert.ok(pages[name].includes(marker), `${name} omits ${marker}`);
         }
     }
-    // The v0.24.0 cut armed the three testnet keys; mainnet stays unset, as the pages say.
-    assert.deepEqual(facts.armed, ['BTC:testnet', 'LTC:testnet', 'DOGE:testnet'], 'LINT_SYNTAX_DEPTH_ACTIVATION now sets a height for '
-        + facts.armed.join(', ') + '; the pages say only the three testnet keys are set, so update them');
+    // The v0.24.0 cut armed the three testnet keys and the mainnet arming runs every mainnet key
+    // from genesis, as the pages say.
+    assert.deepEqual(facts.armed, ['BTC:mainnet', 'LTC:mainnet', 'DOGE:mainnet', 'BTC:testnet', 'LTC:testnet', 'DOGE:testnet'],
+        'LINT_SYNTAX_DEPTH_ACTIVATION now sets a height for ' + facts.armed.join(', ')
+        + '; the pages say every mainnet and testnet key is set, so update them');
+    assert.deepEqual(facts.mainnet, ['0', '0', '0'],
+        `LINT_SYNTAX_DEPTH_ACTIVATION mainnet keys read ${facts.mainnet.join(', ')}; the pages say live from genesis on mainnet`);
 }
 
 test('the deploy-lint pages document the syntax-depth bound the VM ships', { skip: vmDepth.skip }, () => {
@@ -228,7 +243,7 @@ test('the deploy-lint guards fail on a stale claim, a dropped height or a miscou
         assert.throws(() => assertActivationRow(inert), /LINT_DESTRUCTURE_ACTIVATION/);
     });
 
-// The seven mainnet-null VM maps the activation page's xchain-vm row groups under one lead-in.
+// The seven mainnet-genesis VM maps the activation page's xchain-vm row groups under one lead-in.
 const ARMED_TESTNET_MAPS = {
     LINT_SYNTAX_DEPTH_ACTIVATION: 'src/index/lint_syntax_depth_heights.js',
     GAS_CEILING_EXHAUSTED_ACTIVATION: 'src/index/gas_ceiling_exhausted_heights.js',
@@ -240,7 +255,7 @@ const ARMED_TESTNET_MAPS = {
 };
 const vmArmed = sibling('xchain-vm', Object.values(ARMED_TESTNET_MAPS));
 
-// The row must name every map, say the clause is mainnet-null with testnet armed, and never call testnet null.
+// The row must name every map, say the clause is live from genesis on mainnet with testnet armed, and never call testnet null.
 function assertArmedTestnetRow(markdown) {
     const row = markdown.split('\n').find((line) => line.startsWith('| `xchain-vm` |'));
     assert.ok(row, 'protocol activation page is missing the xchain-vm service row');
@@ -248,7 +263,8 @@ function assertArmedTestnetRow(markdown) {
         assert.ok(row.includes(`\`${name}\``), `xchain-vm row omits ${name}`);
     assert.doesNotMatch(row, /(?:null|unarmed|inert) on every mainnet and testnet/, 'xchain-vm row calls a testnet-armed map null on testnet');
     const lead = row.slice(row.indexOf('and seven maps'), row.indexOf('`LINT_SYNTAX_DEPTH_ACTIVATION`'));
-    assert.match(lead, /null on every mainnet chain/, 'seven-map clause lost its mainnet-null statement');
+    assert.match(lead, /live from genesis on every mainnet chain/, 'seven-map clause lost its mainnet genesis statement');
+    assert.doesNotMatch(lead, /null on every mainnet chain/, 'seven-map clause calls the maps null on mainnet');
     assert.match(lead, /armed on testnet/, 'seven-map clause omits the testnet arming');
     const halt = row.match(/`HOST_FAULT_HALT_ACTIVATION`[^(]*\(([^)]*)\)/);
     assert.ok(halt, 'xchain-vm row has no note for HOST_FAULT_HALT_ACTIVATION');
@@ -263,31 +279,31 @@ function armedSlots(root, rel) {
     return slots;
 }
 
-test('the activation page states the testnet arming of the seven mainnet-null VM maps', () => {
+test('the activation page states the testnet arming of the seven mainnet-genesis VM maps', () => {
     assertArmedTestnetRow(read('protocol/protocol-activation.md'));
 });
 
-test('the seven VM maps the activation row groups are null on mainnet and armed on every testnet chain',
+test('the seven VM maps the activation row groups are armed at genesis on mainnet and armed on every testnet chain',
     { skip: vmArmed.skip }, () => {
         for (const [name, rel] of Object.entries(ARMED_TESTNET_MAPS)) {
             const slots = armedSlots(vmArmed.root, rel);
             assert.equal(slots.size, 6, `${name} no longer carries three mainnet and three testnet slots`);
             for (const [key, height] of slots) {
-                const armed = key.endsWith(':testnet');
-                assert.equal(height !== null, armed,
-                    `${name} ${key} changed arming; update the xchain-vm row of protocol/protocol-activation.md`);
+                const changed = `${name} ${key} changed arming; update the xchain-vm row of protocol/protocol-activation.md`;
+                if (key.endsWith(':mainnet')) assert.equal(height, 0, changed);
+                else assert.ok(Number.isSafeInteger(height) && height > 0, changed);
             }
         }
     });
 
 test('the testnet-arming row guard fails on the old null-on-testnet wording', () => {
     const activation = read('protocol/protocol-activation.md');
-    const stale = activation.replace("null on every mainnet chain until an operator arms them, armed on testnet at each chain's own height,",
+    const stale = activation.replace("live from genesis on every mainnet chain, armed on testnet at each chain's own height,",
         'null on every mainnet and testnet chain until an operator arms them,');
     assert.notEqual(stale, activation, 'falsification fixture did not rewrite the seven-map lead-in');
     assert.throws(() => assertArmedTestnetRow(stale), /calls a testnet-armed map null/);
-    const halt = activation.replace("null on every mainnet chain and armed on testnet at each chain's own height, later than the other six,",
-        'null on every mainnet chain,');
+    const halt = activation.replace("live from genesis on every mainnet chain and armed on testnet at each chain's own height, later than the other six,",
+        'live from genesis on every mainnet chain,');
     assert.notEqual(halt, activation, 'falsification fixture did not rewrite the HOST_FAULT_HALT note');
     assert.throws(() => assertArmedTestnetRow(halt), /HOST_FAULT_HALT_ACTIVATION note omits/);
 });

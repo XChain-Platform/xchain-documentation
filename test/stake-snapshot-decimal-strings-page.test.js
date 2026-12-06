@@ -24,43 +24,59 @@ function unarmedRoster(markdown, network) {
     return match[1];
 }
 
+// The mainnet unarmed roster, or '' when the page has none because no registry gate parks
+// mainnet on the sentinel.
+function mainnetUnarmedRoster(markdown) {
+    return markdown.includes('UNARMED on mainnet**') ? unarmedRoster(markdown, 'mainnet') : '';
+}
+
+// The mainnet-genesis claim the page can make: the gate sits in no mainnet roster and has no
+// mainnet instant row. A fixture that puts the gate back on a mainnet roster must fail.
+function withMainnetRoster(markdown, gate) {
+    const anchor = '\n\n**Testnet is genesis-active by default**';
+    assert.ok(markdown.includes(anchor), 'flag-days.md is missing its testnet paragraph');
+    return markdown.replace(anchor, `\n\n**One gate is UNARMED on mainnet** (\`${gate}\`): fixture.${anchor}`);
+}
+
 function testnetArmsNote(markdown) {
     const match = /(?:One gate is|\d+ gates are) the exception: ([^\n]*)/.exec(markdown);
     assert.ok(match, 'flag-days.md is missing its testnet exceptions note');
     return match[1];
 }
 
-// A release cut armed the gate on testnet: it stays in the mainnet unarmed roster, is
-// named among the testnet arms, and is gone from the testnet unarmed roster.
-function assertGateArmedOnTestnetOnly(markdown) {
-    assert.ok(unarmedRoster(markdown, 'mainnet').includes(`\`${GATE}\``),
-        `${GATE} is missing from the mainnet unarmed roster`);
+// Mainnet runs the gate from genesis and a release cut armed it on testnet: it is in no
+// mainnet roster and has no mainnet instant row, is named among the testnet arms, and is
+// gone from the testnet unarmed roster.
+function assertGateGenesisOnMainnetArmedOnTestnet(markdown) {
+    assert.ok(!mainnetUnarmedRoster(markdown).includes(`\`${GATE}\``),
+        `${GATE} is listed in the mainnet unarmed roster`);
+    assert.ok(!markdown.includes(`| \`${GATE}\` |`), `${GATE} has a mainnet instant row`);
     assert.ok(testnetArmsNote(markdown).includes(`\`${GATE}\` arms testnet at`),
         `${GATE} is missing from the testnet arms`);
     assert.ok(!unarmedRoster(markdown, 'testnet').includes(`\`${GATE}\``),
         `${GATE} is still in the testnet unarmed roster`);
 }
 
-test('the generated flag-day page lists the stake snapshot decimal-string gate as unarmed on mainnet and armed on testnet', () => {
-    assertGateArmedOnTestnetOnly(PAGE);
+test('the generated flag-day page lists the stake snapshot decimal-string gate as armed at genesis on mainnet and armed on testnet', () => {
+    assertGateGenesisOnMainnetArmedOnTestnet(PAGE);
 });
 
 test('the generated flag-day page is current with the indexer registry', { skip: noIndexer }, () => {
-    assert.ok(gen.collectMainnetUnarmed().some(({ gate }) => gate === GATE));
+    assert.ok(gen.collectMainnetGenesis().some(({ gate }) => gate === GATE));
+    assert.ok(!gen.collectMainnetUnarmed().some(({ gate }) => gate === GATE));
     assert.ok(!gen.collectTestnetUnarmed().some(({ gate }) => gate === GATE));
     assert.ok(gen.collectTestnetArms().some(({ gate, time }) => gate === GATE && time > 1));
     assert.equal(PAGE, gen.generate());
 });
 
-test('the page guard fails when the mainnet entry or the testnet arm is removed', () => {
-    const roster = unarmedRoster(PAGE, 'mainnet');
+test('the page guard fails when a mainnet unarmed entry returns or the testnet arm is removed', () => {
     assert.throws(
-        () => assertGateArmedOnTestnetOnly(PAGE.replace(roster, roster.replace(`\`${GATE}\``, '`removed`'))),
-        new RegExp(`${GATE} is missing from the mainnet`),
+        () => assertGateGenesisOnMainnetArmedOnTestnet(withMainnetRoster(PAGE, GATE)),
+        new RegExp(`${GATE} is listed in the mainnet unarmed roster`),
     );
     const note = testnetArmsNote(PAGE);
     assert.throws(
-        () => assertGateArmedOnTestnetOnly(PAGE.replace(note, note.replace(`\`${GATE}\` arms`, '`removed` arms'))),
+        () => assertGateGenesisOnMainnetArmedOnTestnet(PAGE.replace(note, note.replace(`\`${GATE}\` arms`, '`removed` arms'))),
         new RegExp(`${GATE} is missing from the testnet arms`),
     );
 });

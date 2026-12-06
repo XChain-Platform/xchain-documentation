@@ -248,7 +248,7 @@ the exact `subtract`: `a >= b` is `isAtLeastExact(xchain, a, b)` and `a <= b` is
 |---|---|---|
 | `xchain.oracle.getPrice(coinPair)` | 100 | Price data or null |
 | `xchain.oracle.getPriceAtRound(coinPair, round)` | 100 | Historical price or null |
-| `xchain.oracle.getSnapshotAge()` | 0 | Age of the latest finalized snapshot (number). Consensus seconds at and after the snapshot-age seconds flag day (not yet pinned); whole blocks before it. `Number.MAX_SAFE_INTEGER` when no snapshot exists |
+| `xchain.oracle.getSnapshotAge()` | 0 | Age of the latest finalized snapshot (number). The unit depends on the snapshot-age seconds flag day (`ORACLE_SNAPSHOT_AGE_SECONDS_ACTIVATION`): consensus seconds at and after it, whole blocks before it. The gate is armed on BTC testnet at height 156230, LTC testnet at height 4912984, DOGE testnet at height 67989993, and from genesis on regtest. Mainnet is armed from genesis, so mainnet values are consensus seconds. `Number.MAX_SAFE_INTEGER` when no snapshot exists |
 
 ### Cross-Chain (100 gas each)
 | Method | Returns |
@@ -280,7 +280,7 @@ block **after** the one where it was applied; the same one-block visibility rule
 | `xchain.contract.getStake(pubkey, token)` | 100 | Sum of active stake for `(pubkey, token)` targeting this contract. Returns `'0'` if none. |
 | `xchain.contract.getTotalStaked(token)` | 100 | Total active stake of `token` across all stakers of this contract. |
 | `xchain.contract.getStakers(token)` | 100 | Top stakers of `token` on this contract: `[{pubkey, amount}, ...]`, sorted descending, capped at 1000. |
-| `xchain.contract.slash(pubkey, token, amount)` | 500 | Slash `amount` of `token` from one staker on this contract. Routed to the deploy-time `SLASH_DESTINATION`. Authorization is implicit; malformed arguments throw. See [argument validation](../protocol/contract-staking.md#throws-and-argument-validation). |
+| `xchain.contract.slash(pubkey, token, amount)` | 500 | Slash `amount` of `token` from one staker on this contract. Routed to the deploy-time `SLASH_DESTINATION`. The accessor is contract-scoped but does not authorize the caller; malformed arguments throw. See [argument validation](../protocol/contract-staking.md#throws-and-argument-validation). |
 
 ## Deterministic Execution
 
@@ -288,7 +288,7 @@ The VM guarantees identical results on every indexer node replaying the same blo
 
 - **Sandboxed V8 isolates**: contracts run in `isolated-vm` with a separate heap. No access to the host process, filesystem, or network.
 - **Non-deterministic and unmeterable APIs stripped**: `Date`, `Math.random`, the timers, `process`, `require`, `eval`, `Function`, `fetch`, `WeakRef`, `FinalizationRegistry`, `Proxy`, `Reflect`, `SharedArrayBuffer`, `Atomics`, `queueMicrotask`, `BigInt`, `RegExp`, `Intl`, `Temporal`, `structuredClone`, `performance`, `console`, `WebAssembly` and `Promise` are all removed, as are the BigInt typed arrays (`BigInt64Array`, `BigUint64Array`) and the `DataView` BigInt accessors. `Promise`, `WebAssembly` and the BigInt typed-array and accessor surface are consensus-gated: they are stripped at and after their activations and present on earlier blocks for replay. The complete list is in the [sandbox security reference](../components/vm/architecture.md#sandbox-security). A deterministic `Math` subset (floor, ceil, round, abs, min, max, sign, trunc, plus constants PI and E) is preserved and frozen. The transcendentals (`sqrt`, `pow`, `log`, `log2`, `log10`) are **also stripped** from the native `Math`; IEEE 754 transcendentals can differ by ≤1 ULP across CPU architectures. Contracts access deterministic bignumber equivalents via `xchain.math.sqrt/pow/log/log2/log10` instead; the native `Math.*` forms are rejected at deploy time.
-- **AST-based gas metering**: contract source is parsed with acorn, `__gas()` calls are injected at control flow points, and the source is regenerated. Gas charges are based on code structure, not wall-clock time.
+- **AST-based gas metering**: contract source is parsed with acorn, size-dependent allocators are rewritten to metered helpers, gas charges are injected for control flow and calls, deterministic depth guards bound recursion, and the source is regenerated. Gas charges are based on code structure, not wall-clock time. See the [metering architecture](../components/vm/architecture.md#ast-based-gas-metering).
 - **Bignumber math**: all token amounts pass through `xchain.math.*`, which wraps `mathjs` bignumber and takes string amounts in and returns string arithmetic results (the comparisons return a number or a boolean instead). No floating-point at the gateway boundary.
 - **Synchronous execution**: all isolated-vm APIs are synchronous. No event loop interleaving during contract execution.
 
@@ -312,9 +312,9 @@ Every contract execution is bounded by hard limits:
 | Code size | 64 KB per contract |
 | Log entries | 100 per execution (1 KB each) |
 
-When `STATE_KEY_STORABLE_ACTIVATION` is active (testnet at the arm listed in [Flag-Day Values](../protocol/flag-days.md), regtest from genesis, and mainnet still unarmed), `state.set()` also refuses keys longer than 256 UTF-16 units or containing a code point above U+FFFF; `state.delete()` is unchanged.
+When `STATE_KEY_STORABLE_ACTIVATION` is active (testnet at the arm listed in [Flag-Day Values](../protocol/flag-days.md), regtest from genesis, and mainnet from genesis), `state.set()` also refuses keys longer than 256 UTF-16 units or containing a code point above U+FFFF; `state.delete()` is unchanged.
 
-When `STATE_VALUE_ASTRAL_ESCAPE` is active (testnet at the arm listed in [Flag-Day Values](../protocol/flag-days.md), regtest from genesis, and mainnet still unarmed), the indexer stores a state value's JSON text with each character above U+FFFF, such as an emoji, written as its `\uXXXX\uXXXX` escape pair. `JSON.parse` of the stored text returns the same value, and text with no such character is stored unchanged.
+When `STATE_VALUE_ASTRAL_ESCAPE` is active (testnet at the arm listed in [Flag-Day Values](../protocol/flag-days.md), regtest from genesis, and mainnet from genesis), the indexer stores a state value's JSON text with each character above U+FFFF, such as an emoji, written as its `\uXXXX\uXXXX` escape pair. `JSON.parse` of the stored text returns the same value, and text with no such character is stored unchanged.
 
 Gas is the primary execution bound. The wall-clock timeout exists only as a safety net for gas metering bugs; it should never trigger under normal operation.
 
@@ -356,7 +356,7 @@ sequenceDiagram
 
 The contract's first method (the one that called `request`) returns synchronously; its work in that block is done. The callback method runs in a separate EXECUTE later, when the answer is available. The callback runs as if the contract were calling itself: `xchain.getSourceAddress()` returns the contract's own derived address.
 
-Once the indexer admits a request, the platform invokes the callback exactly once: on success, on provider error, or on expiry. A contract never has to poll, never has to clean up stale requests, and never gets a "no answer" silently. A request that fails the indexer's validation (an unknown provider, a redundancy or deadline the provider does not allow, a payload over the provider's `max_request_bytes`) is never admitted: the emitting EXECUTE reverts with its state writes and sibling emissions, so no request exists and no callback fires.
+Once the indexer admits a request, the platform invokes the callback exactly once: on success, on provider error, or on expiry. That guarantee covers the platform's invocation only. The exported callback method remains callable by any user EXECUTE and must verify `xchain.getSourceAddress() === xchain.getContractAddress()` before trusting its params. A contract never has to poll, never has to clean up stale requests, and never gets a "no answer" silently. A request that fails the indexer's validation (an unknown provider, a redundancy or deadline the provider does not allow, a payload over the provider's `max_request_bytes`) is never admitted: the emitting EXECUTE reverts with its state writes and sibling emissions, so no request exists and no callback fires.
 
 ### Providers
 
@@ -403,6 +403,8 @@ module.exports = {
     },
 
     handleVerdict: function(xchain) {
+        xchain.require(xchain.getSourceAddress() === xchain.getContractAddress(),
+            'callback only');
         var requestId      = xchain.getInputParam(0);
         var providerId     = xchain.getInputParam(1);
         var status         = xchain.getInputParam(2);   // 'ok' | 'expired' | 'no_quorum' | 'provider_error' | 'timeout'
@@ -442,7 +444,7 @@ Provider-level limits the contract should know about:
 - **Asynchronous only.** A contract cannot block on a result; it must continue and react in the callback.
 - **One callback per admitted request, eventually.** Either the response, or expiry. Never both, never silent. A request the indexer rejects at creation reverts the calling EXECUTE instead, so it has no callback.
 - **Body encoding on response.** `RESPONSE_PAYLOAD` travels **base64-encoded** on the wire in ATTEST v1. The indexer decodes it to UTF-8 for storage and delivers it to the callback as a UTF-8 string. Binary content round-trips correctly as long as it is valid UTF-8 after decoding; arbitrary binary is not a supported use case.
-- **`getResponse(requestId)` is read-only.** It returns the previously-stored response after the callback has already fired, useful for contracts that want to revisit a past answer from a different method.
+- **`getResponse(requestId)` is read-only.** It is readable inside the callback and from later methods. It returns only an `ok` response, and returns `null` for non-ok outcomes or requests older than the 100 most recent fulfilled requests for this contract. Persist a result in contract state when it is needed long-term.
 
 For the wire-level lifecycle see [`protocol/actions/attest.md`](../protocol/actions/attest.md); for provider-specific payloads see [`protocol/providers/`](../protocol/providers/).
 
@@ -486,6 +488,7 @@ xchain.contract.slash(pubkey, 'XCHAIN', '50');
 ```
 
 - The slash can only target stakers of **this** contract. The accessor is scoped to the executing contract; cross-contract slashing isn't possible.
+- The accessor does not authorize the caller. Any exported method that calls it must check `xchain.getSourceAddress()` against a stored owner or admin address first.
 - Slashed tokens go to the destination locked at deploy time.
 - The slash reaches active stakes first; if there's a remainder, it pulls from any cooldown-queued balance the staker has already begun withdrawing. (Stakers can't escape an imminent slash by unstaking.)
 - Over-slash is silently capped at the staker's available balance. Asking for more than the available balance does not throw, but malformed arguments do; see [Throws and argument validation](../protocol/contract-staking.md#throws-and-argument-validation).
@@ -510,9 +513,12 @@ For the wire format, isolation rules, cooldown sweep behavior, and the on-chain 
 | `xchain.revert(reason)` | `revert: <reason>` | Rolled back |
 | Gas exhausted | `out_of_gas: used X of Y` | Rolled back |
 | Wall-clock timeout | `timeout: wall-clock safety net triggered` | Rolled back |
+| Memory exhaustion | `out_of_memory: isolate memory limit exceeded` | Rolled back |
+| Stack depth exceeded | `out_of_stack: maximum call depth exceeded` | Rolled back |
+| Execution host terminated | `out_of_resource: execution host terminated (<kind>)` | Rolled back |
 | Runtime error (e.g., undefined variable) | `error: <message>` | Rolled back |
 
-On any failure, all state changes and emitted actions are discarded. The caller is still charged gas up to the failure point. Debug logs are preserved for troubleshooting.
+On any failure, all state changes and emitted actions are discarded. A revert or runtime error charges gas up to the failure point; every resource failure (gas, timeout, memory, stack, host termination) charges the full gas ceiling. Debug logs are preserved for troubleshooting, except when the execution host was terminated (`out_of_resource`), where they are empty. The full table, and the status token the indexer records for each prefix, are in [VM Operations](../components/vm/operations.md#error-classification).
 
 ## API Versioning
 

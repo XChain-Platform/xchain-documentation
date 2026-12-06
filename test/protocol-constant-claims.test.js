@@ -64,7 +64,7 @@ test('multi-part FILE limits and activation times are pinned', () => {
   assert.strictEqual(CONSTANTS.MULTIPART_FILE_MAX_PARTS, 65535);
   assert.strictEqual(CONSTANTS.MULTIPART_FILE_MAX_BYTES, 262140000000);
   assert.deepStrictEqual(CONSTANTS.FILE_MULTIPART_ACTIVATION_TIME, {
-    mainnet: null,
+    mainnet: 0,
     testnet: 1794787200,
     regtest: 0,
   });

@@ -27,7 +27,7 @@ Attach a piece of digital art or media to a token using on-chain file storage an
 
 XChain actions involved: ISSUE, FILE (to store the content), LINK (to associate it with the token).
 
-**Large files.** A file too large for one transaction can still be published. XChain splits it into parts, each its own transaction, and the network reassembles them byte-for-byte. A multi-part file is one manifest plus its parts. The wallet's Publish file, Attach artwork and Gated publish forms offer it as an upload method. A file can have up to 65,535 parts and 262,140,000,000 bytes (about 262 GB), so the practical limit is the cost of its transactions. A gated file is limited to 64 MiB (67,108,864 bytes).
+**Large files.** A file too large for one transaction can still be published. XChain splits it into parts, each its own transaction, and the network reassembles them byte-for-byte. A multi-part file is one manifest plus its parts. The wallet's Publish file, Attach artwork and Gated publish forms offer it as an upload method. A file can have up to 65,535 parts, and each part holds up to 389,920 bytes as a Taproot envelope part or 8,114 bytes as a Standard part, so the wallet can publish a file of up to about 25.5 GB with envelope parts or about 531 MB with Standard parts. Within those limits, the practical limit is the cost of the transactions. A gated file is limited to 64 MiB (67,108,864 bytes).
 
 ### Token-Gated Encrypted Content and Packs
 
@@ -193,7 +193,7 @@ The protocol charges you to create the market, priced by how long it lives; the 
 
 You cannot bet on your own market from the market's own address, because you decide the result. There is no bonding or slashing of oracles either: your published history of markets resolved, cancelled and left to expire is the entire accountability mechanism, and it is per-address.
 
-XChain actions involved: BET v0 (create the market), BET v4 (replace or remove its allow and block lists while it is open; active on regtest and on each testnet chain from its own activation height, not yet on mainnet, see [Editing membership lists](./betting.md#editing-membership-lists)), BET v3 (publish the result), BET v1 (cancel it, refunding everyone in full). If you never resolve, the protocol emits BET_EXPIRE at the end of the resolve window and refunds every wager automatically.
+XChain actions involved: BET v0 (create the market), BET v4 (replace or remove its allow and block lists while it is open; live from genesis on mainnet and regtest and active on each testnet chain from its own activation height, see [Editing membership lists](./betting.md#editing-membership-lists)), BET v3 (publish the result), BET v1 (cancel it, refunding everyone in full). If you never resolve, the protocol emits BET_EXPIRE at the end of the resolve window and refunds every wager automatically.
 
 ### Betting into a Market
 

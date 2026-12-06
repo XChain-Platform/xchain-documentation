@@ -43,6 +43,7 @@ BULK_SYNC_RAM_BUDGET=768
 | `XCHAIN_UNDO_BLOCKS_LTC` | Override the LTC reorg recovery window (blocks). The default is per network: 120 on mainnet and regtest, 5000 on testnet (litecoin testnet outran the previous 48 on 2026-09-01, and its deep public-testnet forks need the 5000-block class). | `120` (testnet `5000`) |
 | `XCHAIN_UNDO_BLOCKS_DOGE` | Override the DOGE reorg recovery window (blocks). 120 on every network. | `120` |
 | `UTXO_TRACKER_RATE_LIMIT_RPM` | API requests per minute per IP | `500` |
+| `UTXO_TRACKER_RATE_LIMIT_TRUSTED_IPS` | Comma-separated IPv4 or IPv6 addresses or CIDR prefixes whose requests skip the per-IP rate limit. An invalid entry is ignored with a `WARNING`. | `127.0.0.0/8,::1,172.16.0.0/12` |
 | `UTXO_TRACKER_TRUST_PROXY_HOPS` | Number of reverse proxies in front of the tracker, handed to Express `trust proxy` so the per-IP limiter keys on the right `X-Forwarded-For` entry. Above 10 logs an error and falls back to `0`. | `0` (trust no `X-Forwarded-For`) |
 | `UTXO_TRACKER_NODE_RPC_STALE_MS` | Staleness window for the tracker`s last usable node-tip read, after which `health` reports the node RPC stale. Five times the loop`s `BLOCKCHAIN_INFO_REFRESH_MS` (30s), so a slow or skipped poll never trips it and only a sustained outage does. | `150000` |
 | `UTXO_MAX_RPC_BATCH` | Maximum calls accepted in one inbound JSON-RPC batch (array body). The router runs `Promise.all` over every element, so without this cap a single unauthenticated ~100kb POST fans out into thousands of concurrent read scans and node RPCs. Mirrors the decoder and encoder batch guards. | `20` |
@@ -61,6 +62,10 @@ BULK_SYNC_RAM_BUDGET=768
 | `TRACE_UTXO` | Set to `1`/`true` for per-output LevelDB tracing (one line per `insertOutput`, per staged deletion, and a summary per transaction). Debug only; kept behind a flag so production cost is zero. | _(unset)_ |
 | `UTXO_TRACKER_MAX_CONCURRENT_PROBES` | Concurrency cap for cheap probe requests, gated separately so a monitoring flood cannot consume the budget real queries need. Past the cap a probe is refused immediately with `429` and `Retry-After: 1` rather than queued. `0` disables the cap. | `16` |
 | `UTXO_TRACKER_MAX_CONCURRENT_REQUESTS` | Concurrency cap for everything that is not a probe, with the same immediate-`429` behaviour. `0` disables the cap. | `100` |
+| `UTXO_TRACKER_MAX_IN_FLIGHT_BODY_BYTES` | Caps the total worst-case JSON body bytes reserved before the request gates. A request whose reservation would exceed the cap is refused at once. | `10485760` (10 MiB) |
+| `UTXO_TRACKER_BODY_READ_TIMEOUT_MS` | Maximum milliseconds a non-empty request may hold its body-byte reservation while its body is still arriving. On expiry the tracker answers `408`, closes the connection and releases the reservation. | `10000` |
+| `UTXO_TRACKER_MAX_BODY_BYTES_PER_SOURCE` | Caps the worst-case JSON body bytes reserved at once by one untrusted source, preventing one source from consuming the public body pool. `0` disables the per-source cap. | one eighth of `UTXO_TRACKER_MAX_IN_FLIGHT_BODY_BYTES`, but never below `102400` bytes (`1310720`, or 1.25 MiB, under the default global budget) |
+| `UTXO_TRACKER_TRUSTED_BODY_BYTES_RESERVE` | Reserves part of the global body-byte budget for peers configured as trusted, bounding untrusted callers to the remainder. The effective reserve is `0` when no trusted peers are configured. | one eighth of `UTXO_TRACKER_MAX_IN_FLIGHT_BODY_BYTES` (`1310720`, or 1.25 MiB, under the default global budget) |
 
 ### Memory Budget
 

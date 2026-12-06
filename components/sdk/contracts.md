@@ -342,7 +342,8 @@ if (!exec) {
 } else if (exec.status === 'valid') {
     console.log('Gas used:', exec.gas_used);
 } else {
-    // Possible errors: 'revert: ...', 'out_of_gas: ...', 'timeout: ...', 'error: ...'
+    // Possible errors: 'revert: ...', 'out_of_gas: ...', 'timeout: ...', 'out_of_memory: ...',
+    // 'out_of_stack: ...', 'out_of_resource: ...', 'error: ...' (see components/vm/operations.md)
     console.log('Failed:', exec.error_message);
 }
 ```

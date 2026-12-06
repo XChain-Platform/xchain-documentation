@@ -55,7 +55,8 @@ covers both roles: the bettor who backs an outcome, and the oracle who runs the 
   lists (shown on an open market the connected address created; it replaces, keeps or detaches the
   allow and block list references with BET v4, for bets placed afterwards). In watcher mode each one
   builds an unsigned transaction instead of signing. Edit lists does not check whether the network
-  has activated BET v4, so on mainnet, where v4 is not yet enabled, the indexer rejects the edit.
+  has activated BET v4, so on a testnet chain below its v4 activation height the indexer rejects
+  the edit; mainnet runs v4 from genesis.
   Every other market term is fixed at creation, so correcting an outcome, token, fee or deadline
   still means Cancel plus "Copy to a new market".
 - **Oracle record**: `OracleRecord.jsx`. An oracle's history and fees earned, for judging a market
@@ -85,7 +86,7 @@ Pubkey lookup is automatic, the SDK queries the explorer for the recipient's mos
 
 ## Large files
 
-The Publish file, Attach artwork and Gated publish forms offer a multi-part upload method for a file too large for one transaction. The wallet splits the file into parts, each its own transaction, which the network reassembles byte-for-byte. A multi-part file is one manifest plus its parts. The review screen shows the number of parts and transactions and the total fee, and one approval covers the funding and all part transactions. Artwork is linked only after the last part confirms. The explorer serves the reassembled file, identical to the original, at `/api/file/<manifest action index>/raw`. See [Multi-part files](../../protocol/actions/file.md#multi-part-files-versions-1-and-2). A file can have up to 65,535 parts and 262,140,000,000 bytes (about 262 GB), so the practical limit is the cost of its transactions. A gated file is limited to 64 MiB (67,108,864 bytes).
+The Publish file, Attach artwork and Gated publish forms offer a multi-part upload method for a file too large for one transaction. The wallet splits the file into parts, each its own transaction, which the network reassembles byte-for-byte. A multi-part file is one manifest plus its parts. The review screen shows the number of parts and transactions and the total fee, and one approval covers the funding and all part transactions. Artwork is linked only after the last part confirms. The explorer serves the reassembled file, identical to the original, at `/api/file/<manifest action index>/raw`. See [Multi-part files](../../protocol/actions/file.md#multi-part-files-versions-1-and-2). A file can have up to 65,535 parts, and each part holds up to 389,920 bytes as a Taproot envelope part or 8,114 bytes as a Standard part, so the wallet can publish a file of up to about 25.5 GB with envelope parts or about 531 MB with Standard parts. Within those limits, the practical limit is the cost of the transactions. A gated file is limited to 64 MiB (67,108,864 bytes).
 
 ## Smart contracts
 

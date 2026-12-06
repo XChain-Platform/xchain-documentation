@@ -187,13 +187,10 @@ test('the source facts the zero-max-supply wording rests on still hold', { skip:
     assert.match(changes, /const UNARMED = 9999999999;/,
         'the indexer no longer defines UNARMED as the 9999999999 sentinel');
     assert.match(changes,
-        /UNCAPPED_MAX_SUPPLY_ZERO_MAINNET_TIME\s*=\s*(?:UNARMED|9999999999)/,
-        'protocol_changes.js no longer parks UNCAPPED_MAX_SUPPLY_ZERO_MAINNET_TIME on the '
-        + 'unarmed sentinel. If the operator has named the mainnet launch instant, '
-        + 'the "### Supply" wording in user-guide/creating-tokens.md and "The mainnet genesis '
-        + 'arm" in protocol/protocol-activation.md must be updated in the same commit and this '
-        + 'assertion retired: zero max supply then means uncapped on mainnet too, and the guide '
-        + 'must stop telling mainnet issuers to avoid it.');
+        /UNCAPPED_MAX_SUPPLY_ZERO_MAINNET_TIME\s*=\s*0;/,
+        'protocol_changes.js no longer arms UNCAPPED_MAX_SUPPLY_ZERO_MAINNET_TIME at genesis. '
+        + 'The "### Supply" wording in user-guide/creating-tokens.md says a zero max supply is '
+        + 'uncapped on mainnet from genesis and must be updated in the same commit.');
     assert.match(mint, /isEnabled\('UNCAPPED_MAX_SUPPLY_ZERO'/,
         'mint.js no longer resolves the uncapped exemption through '
         + 'isEnabled(\'UNCAPPED_MAX_SUPPLY_ZERO\'), so the guide\'s gate-conditional wording '
@@ -203,21 +200,20 @@ test('the source facts the zero-max-supply wording rests on still hold', { skip:
 test('the Supply section qualifies the zero-max-supply sentinel by network', () => {
     assert.match(supplySection, /mainnet/i,
         'creating-tokens.md "### Supply" describes a zero max supply without naming mainnet. '
-        + 'The uncapped reading is live on testnet/regtest only; on mainnet the gate is '
-        + 'unarmed and mint.js refuses every positive mint against a zero ceiling.');
+        + 'The uncapped reading is live on every network, mainnet from genesis.');
     assert.match(supplySection, /protocol-activation\.md/,
         'creating-tokens.md "### Supply" no longer links protocol/protocol-activation.md, so a '
         + 'reader cannot look up when the uncapped reading turns on for mainnet');
-    assert.match(supplySection, /flag-days\.md/,
-        'creating-tokens.md "### Supply" no longer links Flag-Day Values, so a reader cannot '
-        + 'verify that the mainnet UNCAPPED_MAX_SUPPLY_ZERO gate remains unarmed');
-    assert.match(supplySection, /not active[^.]*no published activation date/i,
-        'creating-tokens.md "### Supply" no longer says that the uncapped reading is inactive '
-        + 'and unscheduled on mainnet');
+    assert.match(supplySection,
+        /That reading is live from genesis on mainnet and is also in force on testnet and regtest\./,
+        'creating-tokens.md "### Supply" no longer says that the uncapped reading is live from '
+        + 'genesis on mainnet and in force on testnet and regtest');
+    assert.ok(!/not active[^.]*no published activation date|refuses every positive mint/i.test(supplySection),
+        'creating-tokens.md "### Supply" again tells mainnet issuers the uncapped reading is '
+        + 'inactive, while the UNCAPPED_MAX_SUPPLY_ZERO mainnet slot is armed at genesis');
     assert.ok(!/zero means the supply is unlimited/.test(supplySection),
         'creating-tokens.md "### Supply" states unconditionally that a max supply of zero means '
-        + 'unlimited supply. That is true on testnet and regtest only while the mainnet arm of '
-        + 'UNCAPPED_MAX_SUPPLY_ZERO sits on its sentinel.');
+        + 'unlimited supply without naming where the UNCAPPED_MAX_SUPPLY_ZERO gate is live.');
 });
 
 test('the source fact the LOCK_CALLBACK wording rests on still holds', { skip: skipNoIndexer }, () => {
@@ -312,7 +308,7 @@ test('XCHAIN supply pages describe closure as dependent on all three locks', () 
         ['gas.md', 'concepts/gas.md', '## The XCHAIN Token'],
         ['whitepaper.md', 'whitepaper.md', '### 13.2 The XCHAIN monetary model'],
         ['xchain-genesis.md monetary model', 'operations/xchain-genesis.md', '## Monetary model (why)'],
-        ['xchain-genesis.md launch step', 'operations/xchain-genesis.md', '## Step 1: Open the mint (launch)'],
+        ['xchain-genesis.md Gate 5 sequence', 'operations/xchain-genesis.md', '## Gate 5: Prelaunch sequence'],
     ];
     for(const [label, rel, heading] of pages){
         const prose = section(fs.readFileSync(path.join(DOC_ROOT, rel), 'utf8'), heading, label);
@@ -326,12 +322,30 @@ test('XCHAIN supply pages describe closure as dependent on all three locks', () 
 
 test('the source facts the implicit edit restrictions rest on still hold', { skip: skipNoIndexer }, () => {
     const issue = readSrc('actions/issue.js');
+    const tokenInfo = readSrc('db/issues/token_info.js');
     assert.match(issue, /tokenInfo\['SUPPLY'\][\s\S]*DECIMALS \(locked\)/,
         'ISSUE no longer refuses DECIMALS edits while current supply is positive');
+    assert.match(tokenInfo, /key=='DECIMALS' && data\[key\] > value[\s\S]*continue;/,
+        'token state no longer ignores DECIMALS decreases');
     for(const field of ['CALLBACK_BLOCK', 'CALLBACK_TICK', 'CALLBACK_AMOUNT']){
         assert.match(issue, new RegExp(`${field} \\(supply distributed\\)`),
             `ISSUE no longer refuses ${field} edits while supply is distributed`);
     }
+});
+
+test('NFT and ISSUE specs describe the current-supply DECIMALS lock', () => {
+    const nft = fs.readFileSync(path.join(DOC_ROOT, 'protocol', 'nft-standard.md'), 'utf8');
+    const issue = fs.readFileSync(path.join(DOC_ROOT, 'protocol', 'actions', 'issue.md'), 'utf8');
+    for(const prose of [nft, issue]){
+        assert.match(prose, /current supply/,
+            'DECIMALS guidance no longer names current supply');
+        assert.match(prose, /full burn/,
+            'DECIMALS guidance no longer covers the zero-supply state after a burn');
+        assert.match(prose, /lower value[^.]*no effect/,
+            'DECIMALS guidance no longer explains ignored decreases');
+    }
+    assert.doesNotMatch(nft, /DECIMALS` cannot be changed once supply exists/);
+    assert.doesNotMatch(issue, /DECIMALS` can not be changed after `TICK` supply/);
 });
 
 test('the issuer guide names state-dependent edit restrictions beyond locks', () => {
