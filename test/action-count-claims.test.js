@@ -44,7 +44,6 @@
  */
 const test = require('node:test');
 const assert = require('node:assert');
-const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { sibling } = require('./helpers/sibling_checkout.js');
@@ -245,10 +244,9 @@ test('the glossary names the canonical validator actions and separates mirror-in
 test('the published e2e helper-module counts match the committed tree', {
   skip: E2E.skip,
 }, () => {
-  const modules = execFileSync(
-    'git', ['-C', E2E.root, 'ls-tree', '--name-only', 'origin/develop', 'test/helpers/'],
-    { encoding: 'utf8' },
-  ).trim().split('\n').filter((file) => file.endsWith('.js')).length;
+  // Count the checked-out tree: a venue sibling is a detached develop checkout with no origin/develop ref.
+  const modules = fs.readdirSync(path.join(E2E.root, 'test', 'helpers'), { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.js')).length;
   const claims = [
     {
       file: 'components/e2e-test/README.md',
@@ -264,7 +262,7 @@ test('the published e2e helper-module counts match the committed tree', {
     const claim = fs.readFileSync(path.join(ROOT, file), 'utf8').match(pattern);
     assert.ok(claim, `${file} no longer publishes its e2e helper-module count`);
     assert.strictEqual(Number(claim[1]), modules,
-      `${file} publishes ${claim[1]} e2e helper modules, but origin/develop has ${modules}`);
+      `${file} publishes ${claim[1]} e2e helper modules, but the checked-out e2e tree has ${modules}`);
   }
 });
 
