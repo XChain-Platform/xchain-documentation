@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-06
+
+### Fixed
+
+- The protocol constants list the operator's exchange addresses as mainnet prelaunch seed sources.
+
 ## [1.0.0] - 2026-12-05
 
 ### Added
