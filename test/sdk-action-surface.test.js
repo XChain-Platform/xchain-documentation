@@ -81,6 +81,7 @@ function resolveSdkSource(pinned, premove) {
 }
 
 const SDK_MAIN = path.join(SDK, 'XChainSDK.js');
+const SDK_MAIN_DIRECTORY = path.join(SDK, 'XChainSDK/index.js');
 const SESSION = resolveSdkSource('utils/wallet_session.js', 'walletSession.js');
 const SESSION_PATH = SESSION ? `xchain-sdk/src/${SESSION.rel}` : 'xchain-sdk/src/utils/wallet_session.js';
 
@@ -111,7 +112,7 @@ function named(text) {
  * the helper instead, naming the entry and both session spellings tried: the surface
  * these pages describe lives in that checkout, and skipping leaves the drift this file
  * exists to catch unchecked but green. */
-const noSdk = sibling('xchain-sdk', [SDK_MAIN].concat(SESSION ? [] : [[
+const noSdk = sibling('xchain-sdk', [[SDK_MAIN, SDK_MAIN_DIRECTORY]].concat(SESSION ? [] : [[
   path.join(SDK, 'utils/wallet_session.js'), path.join(SDK, 'walletSession.js'),
 ]])).skip;
 
