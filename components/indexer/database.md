@@ -128,6 +128,17 @@ The indexer creates and manages all tables in this database. SQL schema files li
 | `events` | Event tracking for reorgs and system events |
 | `markets` | DEX market data (last price, volume, order depth) |
 
+### Statistics Read-Model Tables
+
+| Table | Purpose |
+|---|---|
+| `stats_address` | Per-address activity summary keyed by `source_id`, with the first and last action, block, and time plus the latest refresh block |
+| `stats_counts` | Exact counters keyed by `(scope, bucket)`, with the counter `value`, newest contributing `last_index`, and latest refresh block |
+| `stats_dispenser` | Per-dispenser summary keyed by `dispenser_action_index`, with status, attempt and valid-dispense counts, last dispense time, available stock, lot price, and latest refresh block |
+| `stats_market` | Per-market ranking summary keyed by `market_id`, with priced and active flags, exact price, volume, signed and absolute change, native-coin volume, and latest refresh block |
+| `stats_members` | Scoped statistics membership keyed by `(scope, entity_id)`, with the member state, newline-delimited counter buckets, and latest refresh block |
+| `stats_token` | Per-token summary keyed by `tick_id`, with holder and valid-dispense counts, exact current supply, and latest refresh block |
+
 ### Index Tables (Lookup Acceleration)
 
 | Table | Purpose |
