@@ -177,7 +177,7 @@ These configure a hub acting as the telemetry **collector**, and are forwarded i
 | `GITHUB_TOKEN` / `GH_TOKEN` | Personal access token for GitHub downloads. Raises the anonymous API rate limit and is required to reach private module repositories. `GITHUB_TOKEN` is checked first. Treat as a credential: supply it from the environment, never a checked-in file. |
 | `BTC_INDEXER_API_URL` | BTC indexer JSON-RPC URL. It anchors the validator-mode price oracle (`hub.getlatestblock`) and, on every hub, the capability-snapshot reads that decide whether an on-chain PRICE batch carries enough signer stake. Read from the host environment so a hub that is **not** co-located with a BTC indexer can point at a reachable one. Left unset, the install composes the co-located bitcoin indexer for the hub's own network when this deployment runs one; with none to compose the install warns and the hub falls back to its local resolution. |
 
-The four below are read by the **DOGE signer** the hub mounts read-only, not by
+The five below are read by the **DOGE signer** the hub mounts read-only, not by
 `xchain-node` itself. They live in that signer directory's own `.env`, which is
 why `DOGE_WIF` is the one credential here: it stays in the mounted directory and
 is never written into the service config. The signer fails at load time rather
@@ -189,6 +189,8 @@ signer as fatal.
 | `DOGE_NETWORK` | Network the signer signs for. Must match the hub's. |
 | `DOGE_WIF` | **Credential.** Private key for the publisher address. Lives only in the mounted signer directory, mode 0600. Never put it in a service config or a base config file. |
 | `DOGE_FEE_PER_KB` | Fee rate in DOGE per kB for published transactions. Unset means the encoder's estimate. |
+| `DOGE_MAX_PUBLISH_FEE_SATS` | The most a single Dogecoin publish transaction may pay in fees, in satoshis (default `100000000`). |
+| `DOGE_MAX_PHASE_FUNDING_SATS` | The most one publish phase may fund, in satoshis (default `100000000`). |
 
 ### Validating on-chain PRICE on a node that is not a validator
 
