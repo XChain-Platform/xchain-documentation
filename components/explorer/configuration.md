@@ -39,6 +39,7 @@ Hub-sourced configuration takes precedence for database connection details, allo
 | `EXPLORER_EXECUTION_STATS_CACHE_MS` | No | `60000` | How long, in milliseconds, the per-coin contract execution status statistics stay cached before the next request rebuilds them; a chain reorg also clears the cache. |
 | `EXPLORER_MARKET_STATS_CACHE_MS` | No | `60000` | How long, in milliseconds, the per-coin market and order statistics stay cached before the next request rebuilds them; a chain reorg also clears the cache. |
 | `EXPLORER_ORDER_STATS_CACHE_MS` | No | `60000` | How long, in milliseconds, the per-coin order statistics stay cached before the next request rebuilds them; a chain reorg also clears the cache. |
+| `EXPLORER_ADDRESS_STATS_CACHE_MS` | No | `60000` | How long, in milliseconds, the address summary statistics for each coin and reorg generation stay cached before the next request rebuilds them; advancing the coin's reorg generation also invalidates the cached entry. |
 | `EXPLORER_LIST_TOTALS_CACHE_MS` | No | `60000` | How long, in milliseconds, the row total of a paged list over chain-derived tables stays cached. |
 | `EXPLORER_MIRROR_TOTALS_CACHE_MS` | No | `15000` | How long, in milliseconds, the row total of a paged list over hub-mirrored tables stays cached. It is shorter because the hub restamps those rows on its own clock. |
 | `EXPLORER_LIST_TOTALS_CACHE_MAX` | No | `1000` | Maximum number of list totals kept in the cache; the oldest entry is dropped when it is full. |
