@@ -657,6 +657,8 @@ Backs the `ATTEST` path where a contract asks an approved model a question. See 
 | `LLM_PROVIDER_ENABLED` | No | `true` | Set to `false` to disable the LLM attestation provider on this hub. |
 | `LLM_MAX_BUDGET_USD` | No | _(built-in cap)_ | Spend ceiling in USD for LLM attestation calls. A kill-switch against runaway cost. |
 | `CLAUDE_BIN` | No | `claude` | Path to the Claude CLI binary the provider spawns. Override when it is not on `PATH`. |
+| `CODEX_BIN` | No | `codex` | Path to the Codex CLI binary the provider spawns. Override when it is not on `PATH`. |
+| `HUB_LLM_AUTH_PREFERENCE` | No | Unset | Preferred LLM authentication transport for both vendors: `api` selects a configured API key first and `cli` selects a local Claude or Codex login first. When unset, OpenAI tries an API key, `HUB_CODEX_HOME`, `CODEX_HOME`, then the default Codex home; Claude authentication tries the hub-scoped login, hub-scoped API key, ambient login, ambient API key, then the default login. Any other value is rejected. |
 | `LLM_SPEND_LOG_PATH` | No | `./data/llm-spend.jsonl` | File the provider appends each spend record to, written before the call so the audit trail cannot be lost to a crash mid-request. |
 | `LLM_SPEND_LOG_FALLBACK_PATH` | No | `llm-spend.jsonl` inside the OS temp directory | Where a per-dispatch LLM spend audit line is written when the primary sink (`LLM_SPEND_LOG_PATH`) cannot be written. The aggregate spend-state file cannot stand in for it: that file carries a rolling window of costs and no per-dispatch identity, so an operator reconciling a vendor invoice against it cannot tell which call was which. |
 | `LLM_MAX_SPEND_USD_CENTS_PER_WINDOW` | No | `1000` ($10) | Rolling-window USD budget, in cents, for LLM dispatch. A call that would exceed it is refused before the vendor is called. Clamped to at most `200000`; env wins over hub config. |
@@ -664,6 +666,17 @@ Backs the `ATTEST` path where a contract asks an approved model a question. See 
 | `LLM_SPEND_WINDOW_MS` | No | `3600000` (1 h) | Length of the rolling spend window in milliseconds. |
 | `LLM_SPEND_STATE_PATH` | No | `./data/spend-state/llm.json` | File the spend window persists to on a live validator hub, so a restart does not hand back a spent budget. |
 | `HUB_CLAUDE_CONFIG_DIR` | No | `~/.claude-xchain` | Hub-scoped Claude CLI config directory holding the credentials the `claude_spawn` transport uses. Preferred over a shared `CLAUDE_CONFIG_DIR`. |
+| `HUB_CODEX_HOME` | No | None | Hub-scoped Codex CLI home containing `auth.json`. Preferred over the ambient `CODEX_HOME`. |
+| `CODEX_HOME` | No | None | Standard Codex CLI home containing `auth.json`, used when `HUB_CODEX_HOME` does not provide a usable login. |
+| `HUB_CODEX_DEFAULT_HOME` | No | `~/.codex` | Overrides the default Codex CLI home checked after `HUB_CODEX_HOME` and `CODEX_HOME`. Point it at a nonexistent directory to disable the default-home fallback. |
+
+If a selected Claude or Codex CLI reports an authentication failure and the
+corresponding API key is configured, the hub retries through the direct API and
+logs one warning per vendor per process. For example:
+
+```text
+llm: openai CLI authentication failed; falling back to configured API key
+```
 
 `LLM_DEFAULT_MODEL` was removed and is ignored if set. The fetch model and judge model come from block-anchored provider configuration (`approved_models` and `judge_model`); the judge model falls back to `claude-haiku-4-5`. See [LLM provider: Approved Models](../../protocol/providers/llm.md#approved-models).
 
