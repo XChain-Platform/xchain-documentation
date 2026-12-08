@@ -105,6 +105,7 @@ Probes the encoder's hard dependencies (the UTXO tracker) and reports their stat
 | `tracker_reachable` | boolean | `true` when the UTXO tracker answered the sync-status probe |
 | `tracker_synced` | boolean | `true` when the tracker reports itself caught up to the node tip |
 | `tracker_lag` | number \| null | Number of blocks the tracker's committed height is behind the coin node tip (`nodeHeight - committedHeight`); `null` when the tracker is unreachable or has not yet indexed any blocks |
+| `tracker_unready_cause` | string | Closed reason also returned by `GET /status`; never contains tracker-authored text. `none`: ready; `unreachable`: the probe failed; `rate_limited`: the probe received HTTP 429; `halted`: the tracker stopped on an unrecoverable reorg; `behind_lag`: lag exceeds the configured maximum; `ahead_of_node`: the tracker tip is above the node tip and its view is orphaned; `not_synced`: the tracker did not positively assert sync; `mempool_not_ready`: its mempool has not reconverged; `sync_signal_missing`: the remote profile received no usable sync status or numeric lag |
 
 ### `estimate_fee`
 
