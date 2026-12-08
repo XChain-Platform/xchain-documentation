@@ -40,6 +40,7 @@ same chain or field.
 | `anchor_preactivation_status_activation` | `ANCHOR_PREACTIVATION_STATUS_ACTIVATION` | height |
 | `anchor_reward_activation` | `ANCHOR_REWARD_ACTIVATION` and related anchor/archive reward gates | height |
 | `anchor_reward_copy_selection_activation` | `ANCHOR_REWARD_COPY_SELECTION_ACTIVATION` | height |
+| `archive_body_digest_activation` | `ARCHIVE_BODY_DIGEST_ACTIVATION` admits `BODY_SHA256` on ANCHOR archive wrappers, read at the wrapper's BTC `SNAPSHOT_BLOCK`, and rejects an archive whose decompressed JSON does not match it. | height |
 | `archive_match_count_activation` | `ARCHIVE_MATCH_COUNT_ACTIVATION` | height |
 | `archive_orphan_geometry_activation` | `ARCHIVE_ORPHAN_GEOMETRY_ACTIVATION` | height |
 | `archive_rollback_author_scope_activation` | `ARCHIVE_ROLLBACK_AUTHOR_SCOPE_ACTIVATION` | height |
@@ -78,6 +79,7 @@ same chain or field.
 | `cross_chain_offer_list_export_activation` | `CROSS_CHAIN_OFFER_LIST_EXPORT` | height |
 | `cross_chain_remote_token_activation` | `CROSS_CHAIN_REMOTE_TOKEN_ACTIVATION` | height |
 | `cross_chain_royalty_activation` | `CROSS_CHAIN_ROYALTY_ACTIVATION` | height |
+| `deploy_chunk_group_activation` | `DEPLOY_CHUNK_GROUP_ACTIVATION` consumes an assembled DEPLOY chunk group once, charges GAS-paying chunked assemblers for decoded bytes and checks fee payment before VM admission. | height |
 | `deploy_rejected_chunk_storage_cap_activation` | `DEPLOY_REJECTED_CHUNK_STORAGE_CAP_ACTIVATION` stops a rejected chunked assembler from storing a second source-byte copy already held by its carriers. | height |
 | `dispense_cancelling_match_activation` | `DISPENSE_CANCELLING_MATCH_ACTIVATION` | time |
 | `dispense_payment_tally_scale_activation` | `DISPENSE_TALLY_EXACT_SCALE` and `DISPENSE_TALLY_LEGACY_SCALE` | constant |
@@ -136,6 +138,7 @@ same chain or field.
 | `oracle_snapshot_age_causality_activation` | `ORACLE_SNAPSHOT_AGE_CAUSALITY_ACTIVATION` | height |
 | `oracle_snapshot_age_seconds_activation` | `ORACLE_SNAPSHOT_AGE_SECONDS_ACTIVATION` | height |
 | `oracle_stale_round_visibility_activation` | `ORACLE_STALE_ROUND_VISIBILITY_ACTIVATION` | height |
+| `order_expiry_cap_activation` | `ORDER_EXPIRY_CAP_ACTIVATION` caps ORDER, SWAP and DISPENSER expiries per block at `ORDER_EXPIRY_MAX_PER_BLOCK` in ascending action order and keeps expired items still awaiting expiry from being matched or edited. | height |
 | `order_match_price_cross_activation` | `ORDER_MATCH_PRICE_CROSS_ACTIVATION` | height |
 | `order_swap_payout_policy_activation` | `ORDER_SWAP_PAYOUT_POLICY_PER_TOKEN` | height |
 | `pass_progress_retirement_activation` | `PASS_PROGRESS_RETIREMENT_ACTIVATION` | height |
