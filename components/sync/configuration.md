@@ -140,6 +140,15 @@ Read-only operator tools; neither broadcasts nor writes anything and neither is 
 | `XCHAIN_INDEXER_DIR` | No | `../xchain-indexer` | Sibling-checkout override for the `xchain-indexer` tree the same `siblingDir()` resolves when the pin tool compares against the indexer's canonical copy; read by literal name so the coverage gate can see it. Never read by the running sync process. |
 | `XCHAIN_HUB_DIR` | No | `../xchain-hub` | Sibling-checkout override for the `xchain-hub` tree the same `siblingDir()` resolves when the pin tool compares against the hub's copy; read by literal name so the coverage gate can see it. Never read by the running sync process. |
 
+### Stats read model
+
+The stats engine under `src/stats/` is the indexer copy kept byte-identical, so it reads the same two backfill settings. The sync replica calls only its rollback collect and apply paths, never the per-block backfill pass, so neither setting changes what a sync instance does today.
+
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `XCHAIN_STATS_BACKFILL_MS` | No | `250` | Wall-clock budget, in milliseconds, for a stats backfill pass. Read by the shared engine; the sync replica runs no backfill pass |
+| `XCHAIN_STATS_BACKFILL_BATCH` | No | `2000` | Rows a stats family reads per backfill batch. Read by the shared engine; the sync replica runs no backfill pass |
+
 ## Hub Discovery
 
 The service calls the local xchain-hub's `getallconfigs` JSON-RPC method at startup and every 5 minutes thereafter. The hub returns an envelope `{ configs, seq, watermark }`, where `configs` holds the nested configuration tree:
