@@ -101,6 +101,7 @@ These variables are required regardless of operating mode.
 |---|---|---|---|
 | `HUB_HOST` | No | `0.0.0.0` | Host to bind the API server |
 | `HUB_PORT` | Yes | None | Port for the JSON-RPC API |
+| `HUB_DATA_DIR` | No | `<hub root>/data` | Directory for the hub's durable queue, spend-state, and peer catch-up files. |
 | `HUB_DB_HOST` | Yes | None | MariaDB host |
 | `HUB_DB_PORT` | Yes | None | MariaDB port |
 | `HUB_DB_NAME` | Yes | None | MariaDB database name (e.g., `XChain_Hub`) |
