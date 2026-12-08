@@ -191,8 +191,12 @@ carries the credit. Arming the leg is an edit to that bundle plus a
 
 ### A7 replay-equivalence harness
 
-Read only by `bin/verify-batch-limits-replay-equivalence.js` (the below-the-flag
-replay-equivalence drill); never by the indexer service itself.
+Read only by `bin/verify-batch-limits-replay-equivalence.js` (the batch-limits
+replay-equivalence drill); never by the indexer service itself. The tool derives
+its OLD ref from repository history as the parent of the commit that first
+registers the batch-limits gate. When OLD already registers that gate, near-ref
+mode pairs OLD with ON and uses OFF as the divergence control. Otherwise, the
+pre-gate mode pairs OLD with OFF and uses ON as the control.
 
 | Variable | Description | Example |
 |---|---|---|
