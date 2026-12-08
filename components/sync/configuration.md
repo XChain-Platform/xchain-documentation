@@ -148,6 +148,7 @@ The stats engine under `src/stats/` is the indexer copy kept byte-identical, so 
 |---|---|---|---|
 | `XCHAIN_STATS_BACKFILL_MS` | No | `250` | Wall-clock budget, in milliseconds, for a stats backfill pass. Read by the shared engine; the sync replica runs no backfill pass |
 | `XCHAIN_STATS_BACKFILL_BATCH` | No | `2000` | Rows a stats family reads per backfill batch. Read by the shared engine; the sync replica runs no backfill pass |
+| `SYNC_STATS_READ_MODEL` | No | None | Set to `off` to skip the replica stats tables during a reorg rollback: the rollback then neither collects the affected stats rows nor rolls them back. Any other value, or unset, keeps them in step with the ledger rollback |
 
 ## Hub Discovery
 
