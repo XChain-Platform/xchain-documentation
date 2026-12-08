@@ -44,6 +44,7 @@ Detailed health check. Unlike `ping` (which only confirms the HTTP server is up 
   "dbCircuit":"closed",
   "oracle_last_finalized_age_s":120,
   "oracle_stale":false,
+  "oracle_state":null,
   "oracle_staleness_threshold_s":1200
 }
 ```
@@ -55,9 +56,10 @@ Detailed health check. Unlike `ping` (which only confirms the HTTP server is up 
 | `dbCircuit` | `string\|null` | DB circuit-breaker state (`"closed"`, `"open"`, `"half-open"`), or `null` if no DB handle is configured. A value of `"open"` forces `status` to `"degraded"`. |
 | `oracle_last_finalized_age_s` | `number\|null` | Seconds since the most recently finalized oracle round (`price_snapshots` with `status = 'finalized'`). `null` on config-only hubs (no oracle), when the DB probe failed, or when no round has ever finalized (fresh node). |
 | `oracle_stale` | `boolean` | `true` when `oracle_last_finalized_age_s` exceeds `oracle_staleness_threshold_s`. Forces `status` to `"degraded"`. Always `false` on config-only hubs and fresh nodes. |
+| `oracle_state` | `string\|null` | `null` when the oracle is not stale. When stale, `"no_staked_validators"` means the recent price validator set is empty after recorded consensus reads are bounded by age, buried height, and the current minimum stake; `"stale"` means the bounded set is not empty. Classification never fetches. Both string values leave `oracle_stale` as `true`, force `status` to `"degraded"`, and set HTTP 503. |
 | `oracle_staleness_threshold_s` | `number\|null` | Staleness threshold in seconds. Defaults to twice the `ORACLE_ROUND_INTERVAL`; override with the `ORACLE_STALENESS_THRESHOLD_S` environment variable. `null` on config-only hubs or when the DB probe failed. |
 
-> **Note:** the three `oracle_*` fields are only populated on hubs running the oracle (P2P-enabled). A config-only hub mints no rounds and reports them as `null`/`false`.
+> **Note:** the four `oracle_*` fields are only populated on hubs running the oracle (P2P-enabled). A config-only hub mints no rounds and reports them as `null`/`false`.
 
 ### `getallconfigs`
 
