@@ -45,6 +45,7 @@ Errors are JSON objects:
 | `INVALID_HEIGHT` | 400 | The `height` parameter is not a non-negative integer (proof routes) | No |
 | `INVALID_LIMIT` | 400 | The `limit` parameter is malformed. API list routes: `limit` is not a whole number of at least 1 (a larger value is clamped to the route's maximum, not refused). Checkpoint list: `limit` is not a whole number of at least 1 (a value above 100 reads as 100). `POST /{COIN}/api/history`: `limit` is not an integer from 1 through 100; values above 100 are refused rather than clamped | No |
 | `INVALID_RANGE` | 400 | `from` and `to` are not both integers, or `to` is below `from` (block-range proof). `POST /{COIN}/api/history`: `since` or `until` is not a non-negative integer timestamp, or `since` is later than `until` | No |
+| `INVALID_INCLUDE` | 400 | `POST /{COIN}/api/history`: `include` is not an array, or an entry is not one of the supported summary fields, `details` and `status`. An absent or null field selects neither summary, and duplicate supported entries are accepted and collapsed | No: fix the request |
 | `INVALID_CONTRACT_INDEX` | 400 | The contract index is not a non-negative integer | No |
 | `INVALID_TX_INDEX` | 400 | API and explorer data routes: the `tx_index` path segment is not a non-negative integer | No: fix the request |
 | `INVALID_POLL_INDEX` | 400 | API and explorer data routes: the `poll_index` path segment is not a non-negative integer | No: fix the request |
