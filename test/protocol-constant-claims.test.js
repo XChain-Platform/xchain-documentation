@@ -205,7 +205,8 @@ test('prose command counts for the BATCH cap match the canonical value', () => {
 // Cross-repo drift: the limit that runs lives in xchain-indexer src/actions/batch.js and
 // xchain-sdk src/protocol/batch_limits.js. Both are read as source text and skip (not fail)
 // when a sibling checkout is absent, like every other cross-repo test here.
-const INDEXER_BATCH = moduleEntry(path.resolve(ROOT, '../xchain-indexer/src/actions/batch.js'));
+const INDEXER_SRC = path.resolve(ROOT, '../xchain-indexer/src');
+const INDEXER_BATCH = moduleEntry(path.join(INDEXER_SRC, 'actions/batch.js'), INDEXER_SRC);
 
 /* Limits are matched as SOURCE TEXT, so resolve to the file that declares them: follow a
  * bare re-export stub (the SDK file moved from batchLimits.js), try the pre-move spelling,
@@ -239,7 +240,7 @@ const noSdkBatchLimits = sibling('xchain-sdk', SDK_BATCH ? [] : [[
 
 test('xchain-indexer commandLimit matches the canonical BATCH_COMMAND_LIMIT',
   { skip: noIndexerBatch }, () => {
-    const src = readModuleSource(INDEXER_BATCH);
+    const src = readModuleSource(INDEXER_BATCH, INDEXER_SRC);
     const m = /this\.commandLimit\s*=\s*(\d+)\s*;/.exec(src);
     assert.ok(m, 'this.commandLimit assignment not found in xchain-indexer/src/actions/batch.js; '
       + 'the declaration shape changed, re-point this regex');
@@ -264,7 +265,7 @@ test('xchain-sdk BATCH_COMMAND_LIMIT matches the canonical value',
 // from the arbiter, so each copy is pinned; same sibling-skip convention as above.
 test('xchain-indexer weightBudget matches the canonical BATCH_WEIGHT_BUDGET',
   { skip: noIndexerBatch }, () => {
-    const src = readModuleSource(INDEXER_BATCH);
+    const src = readModuleSource(INDEXER_BATCH, INDEXER_SRC);
     const m = /this\.weightBudget\s*=\s*(\d+)\s*;/.exec(src);
     assert.ok(m, 'this.weightBudget assignment not found in xchain-indexer/src/actions/batch.js; '
       + 'the declaration shape changed, re-point this regex');
@@ -286,7 +287,7 @@ test('xchain-sdk BATCH_WEIGHT_BUDGET matches the canonical value',
 
 test('xchain-indexer commandWeights matches the canonical BATCH_COMMAND_WEIGHTS',
   { skip: noIndexerBatch }, () => {
-    const src = readModuleSource(INDEXER_BATCH);
+    const src = readModuleSource(INDEXER_BATCH, INDEXER_SRC);
     const table = {};
     const entry = /this\.commandWeights\[['"]([A-Z]+)['"]\]\s*=\s*(\d+)\s*;/g;
     let m;
@@ -387,8 +388,8 @@ function staleWeightStatusLines(pages) {
 
 test('the batch pages do not call the weighted budget off on mainnet while the indexer arms it at genesis',
   { skip: noIndexerBatch }, () => {
-    const src = readModuleSource(moduleEntry(path.resolve(ROOT,
-      '../xchain-indexer/src/protocol_changes/flag_times_batch_fees.js')));
+    const src = readModuleSource(moduleEntry(path.join(INDEXER_SRC,
+      'protocol_changes/flag_times_batch_fees.js'), INDEXER_SRC), INDEXER_SRC);
     const m = /const\s+BATCH_COST_WEIGHTING_MAINNET_TIME\s*=\s*(\d+)\s*;/.exec(src);
     assert.ok(m, 'BATCH_COST_WEIGHTING_MAINNET_TIME declaration not found in xchain-indexer/src/'
       + 'protocol_changes/flag_times_batch_fees.js; the declaration shape changed, re-point this regex');

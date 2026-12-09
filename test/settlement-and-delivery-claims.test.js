@@ -77,7 +77,7 @@ const INDEXER  = path.resolve(path.join(__dirname, '..'), '../xchain-indexer/src
 const skipNoIndexer = sibling('xchain-indexer',
     [[path.join(INDEXER, 'actions', 'order.js'), path.join(INDEXER, 'actions', 'order', 'index.js')]]).skip;
 
-const readSrc = (rel) => readModuleSource(path.join(INDEXER, rel));
+const readSrc = (rel) => readModuleSource(path.join(INDEXER, rel), INDEXER);
 const readDoc = (rel) => fs.readFileSync(path.join(DOC_ROOT, rel), 'utf8');
 
 const creating  = readDoc('user-guide/creating-tokens.md');
@@ -203,7 +203,7 @@ test('the ownership-sale and key-handoff source facts still hold', { skip: skipN
 
     const others = ['actions/order_match.js', 'actions/dispense.js', 'actions/cross_settle/index.js'];
     for(const rel of others){
-        assert.ok(moduleExists(path.join(INDEXER, rel)),
+        assert.ok(moduleExists(path.join(INDEXER, rel), INDEXER),
             `${rel} is missing from the sibling indexer checkout. A moved or renamed settlement `
             + 'handler must be repointed here, not silently dropped from the set this test checks.');
         assert.ok(!/requires key handoff message/.test(readSrc(rel)),

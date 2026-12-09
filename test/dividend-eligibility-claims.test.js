@@ -58,7 +58,7 @@ const INDEXER  = path.resolve(path.join(__dirname, '..'), '../xchain-indexer/src
  * are tried, since the indexer's split convention moves `dividend.js` to `dividend/index.js`. */
 const skipNoIndexer = sibling('xchain-indexer',
     [[path.join(INDEXER, 'actions', 'dividend.js'), path.join(INDEXER, 'actions', 'dividend', 'index.js')]]).skip;
-const readSrc = (rel) => readModuleSource(path.join(INDEXER, rel));
+const readSrc = (rel) => readModuleSource(path.join(INDEXER, rel), INDEXER);
 const readDoc = (rel) => fs.readFileSync(path.join(DOC_ROOT, rel), 'utf8');
 
 const useCases = readDoc('user-guide/use-cases.md');
