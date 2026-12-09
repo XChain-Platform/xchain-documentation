@@ -58,6 +58,7 @@ same chain or field.
 | `attest_relay_response_deadline_activation` | `ATTEST_RELAY_RESPONSE_DEADLINE_ACTIVATION` | time |
 | `attest_request_cap_activation` | `ATTEST_REQUEST_CAPS` | constant |
 | `attest_response_mirror_activation` | `ATTEST_RESPONSE_MIRROR_ACTIVATION` | height |
+| `attest_responsible_pay_activation` | `ATTEST_RESPONSIBLE_PAY_ACTIVATION`, the request-block gate paying a fulfilled ATTEST fee to the recomputed responsible set instead of the signer subset the settling response carries | height |
 | `attest_responsible_widening_activation` | `ATTEST_RESPONSIBLE_WIDENING_ACTIVATION` | height |
 | `attest_zero_conf_activation` | `ATTEST_ZERO_CONF_ACTIVATION` | height |
 | `batch_airdrop_leg_weight_activation` | `BATCH_AIRDROP_LEG_WEIGHT_ACTIVATION` | height |
