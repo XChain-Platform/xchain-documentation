@@ -35,7 +35,7 @@ const skipNoIndexer = sibling('xchain-indexer', [GUARD]).skip;
 const spec = fs.readFileSync(path.join(DOC_ROOT, 'protocol', 'controller-bound-tokens.md'), 'utf8');
 
 test('the controller guard still reads bps with parseInt', { skip: skipNoIndexer }, () => {
-    const guard = readModuleSource(GUARD);
+    const guard = readModuleSource(GUARD, INDEXER);
     assert.match(guard, /isNumeric\(leg\.bps\)\) \? parseInt\(leg\.bps\)/,
         'controller_guard.js no longer reads bps with parseInt. If a gate now truncates the '
         + 'number instead, controller-bound-tokens.md must describe both rules');

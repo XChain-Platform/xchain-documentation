@@ -78,7 +78,7 @@ const GUIDE    = path.join(DOC_ROOT, 'user-guide', 'creating-tokens.md');
 const USECASES = path.join(DOC_ROOT, 'user-guide', 'use-cases.md');
 const FAQ      = path.join(DOC_ROOT, 'user-guide', 'faq.md');
 
-const readSrc = (rel) => readModuleSource(path.join(INDEXER, rel));
+const readSrc = (rel) => readModuleSource(path.join(INDEXER, rel), INDEXER);
 const guide = fs.readFileSync(GUIDE, 'utf8');
 const useCases = fs.readFileSync(USECASES, 'utf8');
 

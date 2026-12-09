@@ -163,7 +163,7 @@ test('the current TIS example keeps locked entries same-chain and unshared', () 
 });
 
 test('the gated pack source facts behind the prose still hold', { skip: skipNoIndexer }, () => {
-    const db = readModuleSource(FILES_DB);
+    const db = readModuleSource(FILES_DB, INDEXER);
     const fn = db.match(/async getGatedPackThresholds\(tick\)\{[\s\S]*?\n    \},/);
     assert.ok(fn, 'db/files/index.js no longer defines getGatedPackThresholds as expected');
     const where = fn[0].match(/WHERE([\s\S]*?)ORDER BY/);
@@ -173,7 +173,7 @@ test('the gated pack source facts behind the prose still hold', { skip: skipNoIn
         + 'the "stays active" wording in send.md and token-gated-content.md must be revisited');
     assert.match(fn[0], /let key\s*= publisher \+ '\|' \+ keyHash;/,
         'getGatedPackThresholds no longer keys a pack by publisher and KEY_HASH within a ticker');
-    const file = readModuleSource(FILE_ACT);
+    const file = readModuleSource(FILE_ACT, INDEXER);
     assert.match(file, /getTokenInfo\(data\['GATE_TICKER'\]/,
         'file.js no longer resolves GATE_TICKER against its own chain\'s token registry');
     assert.match(file, /tokenInfo\['OWNER'\] !== data\['SOURCE'\]/,
