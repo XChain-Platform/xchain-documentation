@@ -105,7 +105,7 @@ COPY ./package.json /XChainHub/package.json
 COPY ./package-lock.json /XChainHub/package-lock.json
 WORKDIR /XChainHub
 RUN npm ci --omit=dev
-RUN npm install -g @anthropic-ai/claude-code@2.1.266
+RUN npm install -g @anthropic-ai/claude-code@2.1.266 @openai/codex@0.130.0
 
 COPY ./src /XChainHub/src
 COPY ./docs /XChainHub/docs
@@ -114,7 +114,7 @@ COPY ./bin /XChainHub/bin
 CMD ["node", "./src/api.js"]
 ```
 
-No `.env` is baked into the image. Configuration arrives as environment variables, injected by `xchain-node` or passed with `docker run --env-file .env` for a standalone run. The direct `node` command lets `SIGTERM` reach graceful shutdown.
+The image installs pinned Claude Code and Codex CLIs so the LLM attestation provider can use CLI-backed credentials. No `.env` is baked into the image. Configuration arrives as environment variables, injected by `xchain-node` or passed with `docker run --env-file .env` for a standalone run. The direct `node` command lets `SIGTERM` reach graceful shutdown.
 
 In production, the hub is typically managed by `xchain-node`, which handles container lifecycle, environment variable injection, and network configuration.
 
