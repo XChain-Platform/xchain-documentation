@@ -1530,7 +1530,7 @@ const BATCH_SUBCOMMAND_OUTPUT_CAPTURE_ACTIVATION = {
 const ENVELOPE_RECOGNITION_ACTIVATION = {
     BTC:  { mainnet: 960850, testnet: 0, regtest: 0 },
     LTC:  { mainnet: 3153500, testnet: 0, regtest: 0 },
-    DOGE: { mainnet: 0, testnet: null, regtest: null },
+    DOGE: { mainnet: null, testnet: null, regtest: null },
 };
 
 // ENVELOPE_CARRIER_RECOGNITION_ACTIVATION (spec §3.8): the LOCAL block height
@@ -1543,8 +1543,8 @@ const ENVELOPE_RECOGNITION_ACTIVATION = {
 // and LTC mainnet: changing what §3.8 refuses is a second recognition change
 // that every decoder must flip at the same height, and below it the decoder
 // behaves exactly as shipped, so replay of indexed history is byte-identical.
-// Mainnet, testnet and regtest are genesis-active. DOGE has no envelope, so its
-// carrier-recognition entry is operationally irrelevant. Every decoder on a
+// Keep BTC and LTC genesis-active on every network. Keep DOGE null because it
+// has no envelope. Every decoder on a
 // chain+network MUST run the value before its height or the fleet forks on
 // the first envelope beside a marker-only XCHN OP_RETURN; verify by reading
 // the armed map out of each RUNNING container. Vendored byte-equal into
@@ -1552,7 +1552,7 @@ const ENVELOPE_RECOGNITION_ACTIVATION = {
 const ENVELOPE_CARRIER_RECOGNITION_ACTIVATION = {
     BTC:  { mainnet: 0, testnet: 0, regtest: 0 },
     LTC:  { mainnet: 0, testnet: 0, regtest: 0 },
-    DOGE: { mainnet: 0, testnet: null, regtest: null },
+    DOGE: { mainnet: null, testnet: null, regtest: null },
 };
 
 // ── FILE payload compression (spec Part B) ───────────────────────────────────
