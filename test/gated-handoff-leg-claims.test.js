@@ -84,12 +84,12 @@ test('the validation rules describe a presence check, not MESSAGE validation', (
 });
 
 test('the per-leg and presence-only source facts still hold', { skip: skipNoIndexer }, () => {
-    const index = readModuleSource(path.join(SEND_DIR, 'index.js'));
+    const index = readModuleSource(path.join(SEND_DIR, 'index.js'), INDEXER);
     assert.match(index, /for\(let idx in sends\)[\s\S]*?processSendLeg\(/,
         'send/index.js no longer settles each consolidated leg through processSendLeg');
     assert.match(index, /error = await this\.checkGatedHandoff\(send, tokenInfo, data, ctx, error\)/,
         'processSendLeg no longer runs the handoff check per leg');
-    const handoff = readModuleSource(path.join(SEND_DIR, 'gated_handoff.js'));
+    const handoff = readModuleSource(path.join(SEND_DIR, 'gated_handoff.js'), INDEXER);
     const fn = handoff.match(/async findGatedHandoff\([\s\S]*?\n    \}/);
     assert.ok(fn, 'gated_handoff.js no longer defines findGatedHandoff as expected');
     assert.match(fn[0], /if\(ver !== '2'\) continue;/, 'findGatedHandoff no longer filters on VERSION 2');

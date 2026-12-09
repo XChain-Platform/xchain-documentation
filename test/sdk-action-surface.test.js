@@ -72,10 +72,10 @@ function resolveSdkSource(pinned, premove) {
     const body = fs.readFileSync(abs, 'utf8');
     const reexport = body.match(/^module\.exports\s*=\s*require\('([^']+)'\);\s*$/m);
     const code = body.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '').trim();
-    if (!reexport || code !== reexport[0].trim()) return { rel, body: readModuleSource(abs) };
+    if (!reexport || code !== reexport[0].trim()) return { rel, body: readModuleSource(abs, SDK) };
     const target = path.join(path.dirname(rel), reexport[1]);
     const abs2 = path.join(SDK, target);
-    return fs.existsSync(abs2) ? { rel: target, body: readModuleSource(abs2) } : null;
+    return fs.existsSync(abs2) ? { rel: target, body: readModuleSource(abs2, SDK) } : null;
   };
   return read(pinned) || read(premove);
 }
@@ -130,7 +130,7 @@ test('the SDK reference covers exactly the invocable set',
     // the entry alone no longer declares them. readModuleSource follows the platform's
     // split convention (entry first, then every part under a same-named directory) and
     // reads the entry alone, unchanged, on a tree that was never split.
-    const invocable = methodsFor(readModuleSource(SDK_MAIN));
+    const invocable = methodsFor(readModuleSource(SDK_MAIN, SDK));
     assert.deepStrictEqual(invocable, NAMED.filter((n) => !NOT_INVOCABLE.includes(n)),
       'the SDK builder methods no longer match "every action except ' + NOT_INVOCABLE.join(', ')
       + '". Re-derive the split before touching the docs.');
@@ -186,7 +186,7 @@ function defines(source, name) {
 
 test('docs code examples call only session and sdk methods the SDK defines',
   { skip: noSdk }, () => {
-    const rootSource = readModuleSource(SDK_MAIN);
+    const rootSource = readModuleSource(SDK_MAIN, SDK);
     const missing = [];
     let calls = 0;
     for (const file of markdownFiles()) {

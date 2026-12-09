@@ -37,7 +37,7 @@ const readDoc = (rel) => fs.readFileSync(path.join(DOC_ROOT, rel), 'utf8');
 const nft = readDoc('protocol/nft-standard.md');
 
 test('the cumulative MINT_SUPPLY cap is still gated in the ISSUE handler', { skip: skipNoIndexer }, () => {
-    const issue = readModuleSource(path.join(INDEXER, 'actions/issue.js'));
+    const issue = readModuleSource(path.join(INDEXER, 'actions/issue.js'), INDEXER);
     assert.match(issue, new RegExp(`isEnabled\\('${GATE}'`),
         `the ISSUE handler no longer gates the cumulative cap on ${GATE}; if it is now `
         + 'unconditional, the gate-conditional NFT wording is no longer the accurate one');
