@@ -38,6 +38,7 @@ same chain or field.
 | `anchor_fold_activation` | `ANCHOR_FOLD_ACTIVATION` | height |
 | `anchor_fold_reissue_source_author_activation` | `ANCHOR_FOLD_REISSUE_SOURCE_AUTHOR_ACTIVATION` | height |
 | `anchor_preactivation_status_activation` | `ANCHOR_PREACTIVATION_STATUS_ACTIVATION` | height |
+| `anchor_replay_status_node_class_activation` | `ANCHOR_REPLAY_STATUS_NODE_CLASS_ACTIVATION` reads the stale-replay anchor statuses as node-class verdicts rather than evidence when the anchor reward proof binds a DOGE anchor row, at the BTC block that derives the reward. | height |
 | `anchor_reward_activation` | `ANCHOR_REWARD_ACTIVATION` and related anchor/archive reward gates | height |
 | `anchor_reward_copy_selection_activation` | `ANCHOR_REWARD_COPY_SELECTION_ACTIVATION` | height |
 | `archive_body_digest_activation` | `ARCHIVE_BODY_DIGEST_ACTIVATION` admits `BODY_SHA256` on ANCHOR archive wrappers, read at the wrapper's BTC `SNAPSHOT_BLOCK`, and rejects an archive whose decompressed JSON does not match it. | height |
@@ -190,6 +191,7 @@ same chain or field.
 | `token_bridge_activation` | `TOKEN_BRIDGE_ACTIVATION` | height |
 | `token_policy_activation` | `TOKEN_POLICY_INHERITANCE_ACTIVATION` | height |
 | `token_supply_representation_activation` | `TOKEN_SUPPLY_REPRESENTATION_ACTIVATION` | height |
+| `touched_key_cap_activation` | `TOUCHED_KEY_CAP_ACTIVATION` caps the ledger keys one SEND, AIRDROP, DIVIDEND or SWEEP touches, and one BATCH's SEND legs, at `MAX_TOUCHED_KEYS_PER_TX` and keeps a SEND with malformed destinations batched, read at the processing chain's own block index. | height |
 | `train_activation` | `TRAIN_ACTIVATION` | ruleset |
 | `transaction_payment_activation` | `TRANSACTION_PAYMENT_ACTIVATION` exposes bounded transaction payments between contract calls to the VM. | height |
 | `unstake_delegated_row_journal_activation` | `UNSTAKE_DELEGATED_ROW_JOURNAL_ACTIVATION` | height |
