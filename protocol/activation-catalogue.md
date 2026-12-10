@@ -38,8 +38,10 @@ same chain or field.
 | `anchor_fold_activation` | `ANCHOR_FOLD_ACTIVATION` | height |
 | `anchor_fold_reissue_source_author_activation` | `ANCHOR_FOLD_REISSUE_SOURCE_AUTHOR_ACTIVATION` | height |
 | `anchor_preactivation_status_activation` | `ANCHOR_PREACTIVATION_STATUS_ACTIVATION` | height |
+| `anchor_replay_status_node_class_activation` | `ANCHOR_REPLAY_STATUS_NODE_CLASS_ACTIVATION` reads the stale-replay anchor statuses as node-class verdicts rather than evidence when the anchor reward proof binds a DOGE anchor row, at the BTC block that derives the reward. | height |
 | `anchor_reward_activation` | `ANCHOR_REWARD_ACTIVATION` and related anchor/archive reward gates | height |
 | `anchor_reward_copy_selection_activation` | `ANCHOR_REWARD_COPY_SELECTION_ACTIVATION` | height |
+| `archive_body_digest_activation` | `ARCHIVE_BODY_DIGEST_ACTIVATION` admits `BODY_SHA256` on ANCHOR archive wrappers, read at the wrapper's BTC `SNAPSHOT_BLOCK`, and rejects an archive whose decompressed JSON does not match it. | height |
 | `archive_match_count_activation` | `ARCHIVE_MATCH_COUNT_ACTIVATION` | height |
 | `archive_orphan_geometry_activation` | `ARCHIVE_ORPHAN_GEOMETRY_ACTIVATION` | height |
 | `archive_rollback_author_scope_activation` | `ARCHIVE_ROLLBACK_AUTHOR_SCOPE_ACTIVATION` | height |
@@ -50,12 +52,14 @@ same chain or field.
 | `attest_batch_sig_bound_activation` | `ATTEST_BATCH_SIG_BOUND_ACTIVATION` bounds ATTEST batch signature work by signature count and unique public key at the processing chain's landing height. | height |
 | `attest_broadcast_fee_activation` | `ATTEST_BROADCAST_FEE_CAP` | constant |
 | `attest_callback_batch_position_activation` | `ATTEST_CALLBACK_BATCH_POSITION_ACTIVATION` | height |
+| `attest_chain_response_activation` | `ATTEST_CHAIN_RESPONSE_ACTIVATION`, the request-block gate selecting signed on-chain ATTEST v7 responses instead of mirrored responses | height |
 | `attest_mirror_lap_scan_activation` | `ATTEST_MIRROR_LAP_SCAN_ACTIVATION` scans ATTEST mirror requests in pinned laps over local rows and charges the per-block cap only to binds. | height |
 | `attest_relay_activation` | `ATTEST_RELAY_ACTIVATION` | height |
 | `attest_relay_fee_activation` | `ATTEST_RELAY_FEE_ACTIVATION` | height |
 | `attest_relay_response_deadline_activation` | `ATTEST_RELAY_RESPONSE_DEADLINE_ACTIVATION` | time |
 | `attest_request_cap_activation` | `ATTEST_REQUEST_CAPS` | constant |
 | `attest_response_mirror_activation` | `ATTEST_RESPONSE_MIRROR_ACTIVATION` | height |
+| `attest_responsible_pay_activation` | `ATTEST_RESPONSIBLE_PAY_ACTIVATION`, the request-block gate paying a fulfilled ATTEST fee to the recomputed responsible set instead of the signer subset the settling response carries | height |
 | `attest_responsible_widening_activation` | `ATTEST_RESPONSIBLE_WIDENING_ACTIVATION` | height |
 | `attest_zero_conf_activation` | `ATTEST_ZERO_CONF_ACTIVATION` | height |
 | `batch_airdrop_leg_weight_activation` | `BATCH_AIRDROP_LEG_WEIGHT_ACTIVATION` | height |
@@ -78,6 +82,7 @@ same chain or field.
 | `cross_chain_offer_list_export_activation` | `CROSS_CHAIN_OFFER_LIST_EXPORT` | height |
 | `cross_chain_remote_token_activation` | `CROSS_CHAIN_REMOTE_TOKEN_ACTIVATION` | height |
 | `cross_chain_royalty_activation` | `CROSS_CHAIN_ROYALTY_ACTIVATION` | height |
+| `deploy_chunk_group_activation` | `DEPLOY_CHUNK_GROUP_ACTIVATION` consumes an assembled DEPLOY chunk group once, charges GAS-paying chunked assemblers for decoded bytes and checks fee payment before VM admission. | height |
 | `deploy_rejected_chunk_storage_cap_activation` | `DEPLOY_REJECTED_CHUNK_STORAGE_CAP_ACTIVATION` stops a rejected chunked assembler from storing a second source-byte copy already held by its carriers. | height |
 | `dispense_cancelling_match_activation` | `DISPENSE_CANCELLING_MATCH_ACTIVATION` | time |
 | `dispense_payment_tally_scale_activation` | `DISPENSE_TALLY_EXACT_SCALE` and `DISPENSE_TALLY_LEGACY_SCALE` | constant |
@@ -136,6 +141,7 @@ same chain or field.
 | `oracle_snapshot_age_causality_activation` | `ORACLE_SNAPSHOT_AGE_CAUSALITY_ACTIVATION` | height |
 | `oracle_snapshot_age_seconds_activation` | `ORACLE_SNAPSHOT_AGE_SECONDS_ACTIVATION` | height |
 | `oracle_stale_round_visibility_activation` | `ORACLE_STALE_ROUND_VISIBILITY_ACTIVATION` | height |
+| `order_expiry_cap_activation` | `ORDER_EXPIRY_CAP_ACTIVATION` caps ORDER, SWAP and DISPENSER expiries per block at `ORDER_EXPIRY_MAX_PER_BLOCK` in ascending action order and keeps expired items still awaiting expiry from being matched or edited. | height |
 | `order_match_price_cross_activation` | `ORDER_MATCH_PRICE_CROSS_ACTIVATION` | height |
 | `order_swap_payout_policy_activation` | `ORDER_SWAP_PAYOUT_POLICY_PER_TOKEN` | height |
 | `pass_progress_retirement_activation` | `PASS_PROGRESS_RETIREMENT_ACTIVATION` | height |
@@ -185,7 +191,9 @@ same chain or field.
 | `token_bridge_activation` | `TOKEN_BRIDGE_ACTIVATION` | height |
 | `token_policy_activation` | `TOKEN_POLICY_INHERITANCE_ACTIVATION` | height |
 | `token_supply_representation_activation` | `TOKEN_SUPPLY_REPRESENTATION_ACTIVATION` | height |
+| `touched_key_cap_activation` | `TOUCHED_KEY_CAP_ACTIVATION` caps the ledger keys one SEND, AIRDROP, DIVIDEND or SWEEP touches, and one BATCH's SEND legs, at `MAX_TOUCHED_KEYS_PER_TX` and keeps a SEND with malformed destinations batched, read at the processing chain's own block index. | height |
 | `train_activation` | `TRAIN_ACTIVATION` | ruleset |
+| `transaction_payment_activation` | `TRANSACTION_PAYMENT_ACTIVATION` exposes bounded transaction payments between contract calls to the VM. | height |
 | `unstake_delegated_row_journal_activation` | `UNSTAKE_DELEGATED_ROW_JOURNAL_ACTIVATION` | height |
 | `vm_deploy_lint_pkg3_activation` | `VM_DEPLOY_LINT_PKG3_ACTIVATION` | height |
 | `vm_emission_amount_format_activation` | `VM_EMISSION_AMOUNT_FORMAT_ACTIVATION` | height |

@@ -31,7 +31,7 @@ const PAGE = path.join(DOC_ROOT, 'components', 'vm', 'architecture.md');
 const SYNTAX_REL = 'src/syntax.js';
 const vm = sibling('xchain-vm', [SYNTAX_REL]);
 const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight',
-    'nine', 'ten', 'eleven', 'twelve'];
+    'nine', 'ten', 'eleven', 'twelve', 'thirteen'];
 
 // Collect every opts.enforce* flag validateSyntax reads.
 function codeFlags(src){

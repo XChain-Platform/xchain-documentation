@@ -75,7 +75,7 @@ const CANONICAL_CONSTANTS = path.join(DOC_ROOT, 'protocol', 'constants.js');
 // this rather than the entry alone, because the rows moved into the parts and
 // a pass that read the entry would find no row and publish an empty page.
 function registrySources(indexerSrc) {
-    const source = locatedModuleSource(path.join(indexerSrc, 'protocol_changes.js'));
+    const source = locatedModuleSource(path.join(indexerSrc, 'protocol_changes.js'), indexerSrc);
     const rel = (file) => path.relative(indexerSrc, file);
     return {
         indexerSrc,

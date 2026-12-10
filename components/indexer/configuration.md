@@ -155,6 +155,13 @@ The capability snapshot proof is unarmed until the train cut; when armed, these 
 | `INDEXER_TOUCH_GUARD` | Behaviour when the balances touched-set guard fails, meaning the ledger moved keys the commitment did not apply and `balances_root` would be committed incomplete. The default throws and stops the block. Set to `warn` to log and commit anyway; the node then **diverges from any node that full-rebuilds**, so this is a deliberate, temporary escape hatch rather than an operational setting. | _(unset, fails closed)_ |
 | `XCHAIN_INDEXER_STATEMENT_TALLY` | Set to 1 to count every SQL statement the indexer runs, by statement shape, and log the total and the 15 most frequent shapes every 60 seconds; a diagnostic for per-block query cost. Unset or any other value leaves connections unwrapped. | `unset (off)` |
 
+### Stats read model
+
+| Variable | Description | Default |
+|---|---|---|
+| `XCHAIN_STATS_BACKFILL_MS` | Wall-clock budget, in milliseconds, for the stats backfill pass that runs after each block: once it is spent, no further family or batch starts until the next block. Set `0` for no time budget; the pass is then bounded only by the engine cap of 10000 batches per family per block. A negative or non-numeric value falls back to the default | `250` |
+| `XCHAIN_STATS_BACKFILL_BATCH` | Rows a stats family reads per backfill batch. `0`, a negative or a non-numeric value falls back to the default | `2000` |
+
 ### Genesis
 
 Genesis is pinned per network in the coin registry and the bundled dumps ship inside the Docker image, so a stock install needs none of these. They exist for regenerating or relocating the genesis inputs, and for drilling the genesis path on regtest. See [XCHAIN Genesis](../../operations/xchain-genesis.md).
@@ -184,8 +191,12 @@ carries the credit. Arming the leg is an edit to that bundle plus a
 
 ### A7 replay-equivalence harness
 
-Read only by `bin/verify-batch-limits-replay-equivalence.js` (the below-the-flag
-replay-equivalence drill); never by the indexer service itself.
+Read only by `bin/verify-batch-limits-replay-equivalence.js` (the batch-limits
+replay-equivalence drill); never by the indexer service itself. The tool derives
+its OLD ref from repository history as the parent of the commit that first
+registers the batch-limits gate. When OLD already registers that gate, near-ref
+mode pairs OLD with ON and uses OFF as the divergence control. Otherwise, the
+pre-gate mode pairs OLD with OFF and uses ON as the control.
 
 | Variable | Description | Example |
 |---|---|---|

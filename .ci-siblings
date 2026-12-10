@@ -39,3 +39,7 @@ xchain-node
 xchain-regtest-miner
 xchain-sync
 xchain-utxo-tracker
+# The claim guards that read e2e-test actions and the contracts staking sources
+# (action-count-claims, teardown-sleep-mint-envelope-claims, staking-user-guide-claims).
+xchain-e2e-test
+xchain-contracts

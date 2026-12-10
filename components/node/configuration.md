@@ -122,6 +122,7 @@ These variables are read by xchain-node itself at startup. They control runtime 
 | `XCHAIN_NODE_NO_TELEMETRY` | Set to `1` to disable anonymous usage telemetry. Opt-out is also available via the `--no-telemetry` CLI flag or a persisted preference in `~/.xchain-node/telemetry.json`. |
 | `XCHAIN_NODE_TELEMETRY_URL` | Override the telemetry collector endpoint (default: `https://hub.xchain.io/telemetry`). Useful for self-hosted collectors or test environments. |
 | `HUB_API_KEY` | Write-tier API key xchain-node sends as `x-api-key` when calling the hub, and forwards into generated service `.env` files. Managed-hub peer catch-up never sends this key to another hub. Required whenever the hub runs keyed. Treat as a credential. |
+| `HUB_API_KEY_PREVIOUS` | The previous `HUB_API_KEY`, forwarded to the hub through its passthrough when set on the host, so the hub accepts it beside the new key while a rotation rolls out (see `components/hub/configuration.md`). `recreate` never carries a retired value forward from the old container, and logged commands mask it. Default: unset, which forwards nothing. Treat as a credential. |
 | `FEE_DESTINATION` | Native-coin fee destination forwarded into the generated service `.env` files. **Honoured on testnet and regtest only**, and only when the more specific `XCHAIN_FEE_DESTINATION_<COIN>_<NETWORK>` is unset; on mainnet the bundled coin registry always wins, because fee acceptance is consensus and must not depend on an operator's environment. |
 | `HUB_SYNC_PRICE_GRACE_S` | Seconds of grace the indexer allows on the hub mirror's `price_snapshots` watermark before its barrier holds a block. Forwarded into the indexer's generated `.env`. On regtest xchain-node defaults it to `0`, because a single-operator venue has no second writer to wait for; a value set in the host environment always wins. |
 | `HUB_SYNC_ORACLE_GRACE_S` | The same grace for the `oracle_prices` stream. Same regtest default of `0` and the same precedence. |
@@ -165,6 +166,9 @@ These configure a hub acting as the telemetry **collector**, and are forwarded i
 | `DOGE_ADDRESS` | The Dogecoin address the validator publishes price rounds and anchors from. Written by `validator init` from the wallet it generates; host env wins, so an operator running their own publisher is not overridden. Public value. |
 | `DOGE_PUBKEY_HEX` | Public key for that same publisher address, wired into the hub alongside it. Written by `validator init`; host env wins. Public value. |
 | `DOGE_ENCODER_URL` | Encoder the publisher submits its DOGE transactions through. Defaults to the public encoder for the network you initialised. Public value. |
+| `BTC_ENCODER_API_KEY` | API key for the BTC encoder when it runs keyed. Forwarded to the hub through its passthrough, and the validator signer writes it as a `BTC_ENCODER_API_KEY=` line into its 0600 env. Default: unset, which writes no line and forwards nothing. The value is never printed. Treat as a credential. |
+| `LTC_ENCODER_API_KEY` | API key for the LTC encoder, on the same terms as `BTC_ENCODER_API_KEY`. Default: unset. Treat as a credential. |
+| `DOGE_ENCODER_API_KEY` | API key for the DOGE encoder, on the same terms as `BTC_ENCODER_API_KEY`; the validator signer also presents it to the SDK. Default: unset. Treat as a credential. |
 | `XCHAIN_SPEND_HALT` | Any non-empty value halts validator spending: stake and unstake refuse before reading the key and again before each broadcast, quoting the value (first 500 characters) as the reason. Unset it to resume. Default: unset. |
 | `XCHAIN_SPEND_HALT_FILE` | Path of an extra halt marker file checked beside the node config directory's `SPEND-HALT` marker. While either file exists, stake and unstake refuse to spend; delete the marker to resume. Default: unset, so only `SPEND-HALT` in the config directory is checked. |
 | `XCHAIN_NODE_STAKE_WIF` | **Credential.** Private key for the stake/fee wallet, read by `validator init --import-stake-key` so an existing funded key can be adopted instead of generating a new one. Without it that flag falls back to a hidden prompt. Supplying it non-interactively is the point: a scripted install should not need a TTY. |
@@ -177,7 +181,7 @@ These configure a hub acting as the telemetry **collector**, and are forwarded i
 | `GITHUB_TOKEN` / `GH_TOKEN` | Personal access token for GitHub downloads. Raises the anonymous API rate limit and is required to reach private module repositories. `GITHUB_TOKEN` is checked first. Treat as a credential: supply it from the environment, never a checked-in file. |
 | `BTC_INDEXER_API_URL` | BTC indexer JSON-RPC URL. It anchors the validator-mode price oracle (`hub.getlatestblock`) and, on every hub, the capability-snapshot reads that decide whether an on-chain PRICE batch carries enough signer stake. Read from the host environment so a hub that is **not** co-located with a BTC indexer can point at a reachable one. Left unset, the install composes the co-located bitcoin indexer for the hub's own network when this deployment runs one; with none to compose the install warns and the hub falls back to its local resolution. |
 
-The four below are read by the **DOGE signer** the hub mounts read-only, not by
+The five below are read by the **DOGE signer** the hub mounts read-only, not by
 `xchain-node` itself. They live in that signer directory's own `.env`, which is
 why `DOGE_WIF` is the one credential here: it stays in the mounted directory and
 is never written into the service config. The signer fails at load time rather
@@ -189,6 +193,8 @@ signer as fatal.
 | `DOGE_NETWORK` | Network the signer signs for. Must match the hub's. |
 | `DOGE_WIF` | **Credential.** Private key for the publisher address. Lives only in the mounted signer directory, mode 0600. Never put it in a service config or a base config file. |
 | `DOGE_FEE_PER_KB` | Fee rate in DOGE per kB for published transactions. Unset means the encoder's estimate. |
+| `DOGE_MAX_PUBLISH_FEE_SATS` | The most a single Dogecoin publish transaction may pay in fees, in satoshis (default `100000000`). |
+| `DOGE_MAX_PHASE_FUNDING_SATS` | The most one publish phase may fund, in satoshis (default `100000000`). |
 
 ### Validating on-chain PRICE on a node that is not a validator
 
