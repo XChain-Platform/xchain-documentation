@@ -7,10 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-10
+
 ### Security
+
 - Indexer source helpers require an explicit allowed base and reject lexical and realpath escapes.
 
 ### Fixed
+
 - DOGE mainnet envelope and carrier recognition remain disabled, matching the protocol ruling and canonical chain capability.
 
 ## [1.0.1] - 2026-12-06
