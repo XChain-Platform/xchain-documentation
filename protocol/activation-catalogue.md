@@ -148,6 +148,7 @@ same chain or field.
 | `pass_progress_retirement_activation` | `PASS_PROGRESS_RETIREMENT_ACTIVATION` | height |
 | `price_batch_admission_activation` | `PRICE_BATCH_ADMISSION_ACTIVATION` | height |
 | `price_fee_batch_landed_activation` | `PRICE_FEE_BATCH_LANDED_ACTIVATION` | height |
+| `price_landed_median_bound_activation` | `PRICE_LANDED_MEDIAN_BOUND_ACTIVATION` | height |
 | `price_landed_strict_activation` | `PRICE_LANDED_STRICT_ACTIVATION` | height |
 | `price_pair_activation` | `PRICE_PAIR_WIDEN_ACTIVATION` | time |
 | `price_scale_activation` | `PRICE_V1_CANONICAL_ACTIVATION` and the price format constants | mixed |
