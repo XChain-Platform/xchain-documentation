@@ -88,10 +88,15 @@ test('the per-network status the pages state matches TICK_NAMESPACE_ACTIVATION i
     const { TICK_NAMESPACE_ACTIVATION: gate } = require(path.join(ROOT, 'protocol', 'constants.js'));
     assert.ok(gate && typeof gate === 'object', 'protocol/constants.js no longer exports TICK_NAMESPACE_ACTIVATION');
     const perCoinTestnet = Object.keys(gate).some((k) => /^[A-Z]+:testnet$/.test(k) && gate[k] < SENTINEL);
+    const mainnet = ['BTC', 'LTC', 'DOGE'].map((coin) => gate[coin + ':mainnet']);
+    assert.deepStrictEqual(mainnet, [980201, 3120001, 6498501],
+        'TICK_NAMESPACE_ACTIVATION mainnet heights must stay one block above each chain genesis');
     const expected = [];
     if (gate.regtest === 0) expected.push('active on regtest');
     if (perCoinTestnet) expected.push('armed on testnet');
-    if (gate.mainnet === 0) expected.push('live from genesis on mainnet');
+    if (mainnet.every((height) => height < SENTINEL)) {
+        expected.push("on mainnet it arms from the block after each chain's XChain genesis block");
+    }
     assert.equal(expected.length, 3,
         'TICK_NAMESPACE_ACTIVATION moved: update the status sentence on ' + STATUS_PAGES.join(' and ') + ', then this test');
     // Scoped to the paragraphs naming the gate: other gates on the same page use the same words.

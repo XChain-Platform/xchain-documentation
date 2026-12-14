@@ -7,7 +7,7 @@ This runbook describes how the XCHAIN gas token comes into existence at the **ge
 bootstrap**, how the operator later opens public minting, and how to seed and maintain the
 validator **reward pool**. XCHAIN exists on the **BTC chain only**.
 
-> **This is live.** BTC mainnet genesis activated at block 950,000 with the XCHAIN token
+> **This is live.** BTC mainnet genesis activated at block 980,200 with the XCHAIN token
 > injected as genesis token #1. The sections below describe the shipped mechanics; the
 > operator-facing steps that remain are the launch open-mint and reward-pool management.
 
@@ -48,7 +48,7 @@ genesis action:
 The same genesis pass replays the Counterparty (BTC) and Dogeparty (DOGE) **asset-name
 ownership** snapshots onto the XChain ledger: name reservations only, no balances. Genesis is
 pinned per network in the coin registry (`src/coins/BTC.js` / `DOGE.js`): BTC mainnet block
-950,000, DOGE mainnet block 6,240,000, each with a `ledgerHash` (bundled CSV manifest) and
+980,200, DOGE mainnet block 6,498,500, each with a `ledgerHash` (bundled CSV manifest) and
 `dumpHash` (bundled state dump) that every indexer verifies. The dumps ship inside the Docker
 image. LTC and **all testnets/regtest launch clean** (genesis disabled); regtest can opt in via
 the `XCHAIN_GENESIS_BLOCK` / `XCHAIN_GENESIS_LEDGER_HASH` / `XCHAIN_GENESIS_DUMP_HASH` env
