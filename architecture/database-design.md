@@ -66,7 +66,7 @@ The indexer queries this database for cross-chain data during block processing. 
 
 Two connectivity modes:
 - **WebSocket sync (installer default)**: the indexer runs `HubDbSync`, which bootstraps via REST snapshot and subscribes to `/hub-db/subscribe` for live row updates (`HUB_DB_SYNC_ENABLED=true`). xchain-node turns it on for every indexer on every network and points the mirror at the indexer's own database
-- **Separate hub database (operator override)**: the operator points the indexer's hub DB connection (`HUB_DB_HOST` / `HUB_DB_NAME` and credentials) at another database, such as a dedicated mirror database or the hub's own MariaDB instance on a trusted network. See [Hub DB Price Source](../components/indexer/configuration.md#hub-db-price-source) for the mainnet fail-closed check on the price source
+- **Separate hub database (operator override)**: the operator points the indexer's hub DB connection (`HUB_DB_HOST` / `HUB_DB_NAME` and credentials) at another database, such as a dedicated mirror database. On mainnet and testnet that database must be a local mirror fed by `HUB_DB_SYNC_ENABLED=true`: an indexer that reads the hub's own MariaDB instance, or any hub database without the mirror, refuses to start there unless `INDEXER_ALLOW_DIRECT_HUB_DB=true` marks a replay against a frozen hub database copy. Regtest may still read the hub's own instance directly. See [Hub DB Price Source](../components/indexer/configuration.md#hub-db-price-source) for the mainnet fail-closed check on the price source
 
 The separation serves several purposes:
 

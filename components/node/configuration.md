@@ -67,6 +67,20 @@ Regtest-only variables (added only when `network === 'regtest'`):
 | `REGTEST_MINER_URL` | `xchain-node-{coin}-regtest-xchain-regtest-miner` | Regtest miner Docker hostname |
 | `REGTEST_MINER_API_PORT` | `3005` | Regtest miner API port |
 
+#### Origin indexer endpoints on a host that runs more than one network
+
+An indexer reads other chains' indexers for bridge escrow proofs and, on a BTC indexer, for the DOGE reads ROLLCALL runs on. The node hands these to the container from the host environment, one network at a time, so a value written for testnet never reaches a mainnet indexer:
+
+| Host variable | Reaches |
+|---|---|
+| `<NAME>_TESTNET` | testnet indexers, under the name `<NAME>` |
+| `<NAME>_MAINNET` | mainnet indexers, under the name `<NAME>` |
+| `<NAME>` (no suffix) | testnet and regtest indexers only |
+
+`<NAME>` is one of `BTC_INDEXER_URL`, `LTC_INDEXER_URL`, `DOGE_INDEXER_URL`, `BTC_INDEXER_API_KEY` and `LTC_INDEXER_API_KEY`. The suffixed name for the indexer's own network is read first. A `KEY=value` line in the coin config file (`config/<coin>-<network>`, or its `.local` sidecar) still outranks every host value, and `<COIN>_INDEXER_API_URL` there outranks `<COIN>_INDEXER_URL`.
+
+A mainnet indexer no longer takes the unsuffixed host value, which is a change for a host that set it once for all its stacks. The node logs one warning per name naming the suffixed variable to set, never the value. Where the missing value is the DOGE read, `install`, `update` and `recreate` of a mainnet BTC indexer are refused with the ROLLCALL wiring message until `DOGE_INDEXER_URL_MAINNET`, `DOGE_INDEXER_API_URL` or a config-file line supplies it. A `recreate` does not carry the old container's value for these names forward on a mainnet indexer either. `DOGE_INDEXER_API_URL` and `DOGE_INDEXER_API_KEY` ride the ROLLCALL rail and are passed to every network as before.
+
 ### Shared Services
 
 For shared services (hub, explorer, sync), a separate set of variables is generated without coin/network-specific values:
@@ -166,6 +180,7 @@ These configure a hub acting as the telemetry **collector**, and are forwarded i
 | `DOGE_ADDRESS` | The Dogecoin address the validator publishes price rounds and anchors from. Written by `validator init` from the wallet it generates; host env wins, so an operator running their own publisher is not overridden. Public value. |
 | `DOGE_PUBKEY_HEX` | Public key for that same publisher address, wired into the hub alongside it. Written by `validator init`; host env wins. Public value. |
 | `DOGE_ENCODER_URL` | Encoder the publisher submits its DOGE transactions through. Defaults to the public encoder for the network you initialised. Public value. |
+| `BTC_ENCODER_URL` | Encoder the dedicated BTC publisher signer builds and relays its transactions through. `validator init` writes it into the signer's 0600 `btc.env`, defaulting to the public encoder for the network you initialised; a host value wins and is also forwarded to the hub. Public value. |
 | `BTC_ENCODER_API_KEY` | API key for the BTC encoder when it runs keyed. Forwarded to the hub through its passthrough, and the validator signer writes it as a `BTC_ENCODER_API_KEY=` line into its 0600 env. Default: unset, which writes no line and forwards nothing. The value is never printed. Treat as a credential. |
 | `LTC_ENCODER_API_KEY` | API key for the LTC encoder, on the same terms as `BTC_ENCODER_API_KEY`. Default: unset. Treat as a credential. |
 | `DOGE_ENCODER_API_KEY` | API key for the DOGE encoder, on the same terms as `BTC_ENCODER_API_KEY`; the validator signer also presents it to the SDK. Default: unset. Treat as a credential. |

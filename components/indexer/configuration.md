@@ -40,6 +40,7 @@ Configuration is loaded from a `.env` file and environment variables. Copy the `
 | `HUB_REORG_API_KEY` | Separate key for the hub's retraction rails (`pushpricereorg`, `pushxcallreorg`, `pushdexreorg`) when the hub gates them independently. Unset falls back to `HUB_API_KEY`, which is the legacy single-key behaviour. Treat as a credential. | _(falls back to `HUB_API_KEY`)_ |
 | `HUB_CALL_DEADLINE_MS` | Wall-clock ceiling in milliseconds for a single hub call from the indexer's hub client. The request's own `timeout` option is an idle-socket timer that resets on every byte received, so it bounds a silent socket and nothing else; a hub drip-feeding a body holds the call open forever inside it. A non-finite or non-positive value falls back to the built-in default. | `60000` |
 | `INDEXER_ALLOW_UNAUTHENTICATED` | Set to `true` to restore keyless pass-through on the gated methods (validator-reward writes, federation reads, gated exec). With no API key configured those methods otherwise fail closed. This is the explicit escape hatch for single-host and regtest nodes; do not set it on a node reachable beyond its own host. | _(unset, fails closed)_ |
+| `INDEXER_DECODER_SCHEMA_VERIFY_ONLY` | Set to `1` or `true` on a node that does not own its decoder database server, such as a clone pointed at another node's decoder. Boot then checks that `DECODER_DB_NAME` exists with a read of `information_schema.schemata` and never issues `CREATE DATABASE` on that server; if the database is missing, boot stops with an error naming it. Unset, or any other value, keeps the default create-if-missing step. | _(unset, creates the decoder database if missing)_ |
 | `UTXO_TRACKER_URL` | UTXO-tracker hostname. Optional overall, but required for the DISPENSER fresh-address check. | _(unset)_ |
 | `UTXO_TRACKER_API_PORT` | UTXO-tracker port, paired with `UTXO_TRACKER_URL`. | _(unset)_ |
 | `BTC_INDEXER_DB_NAME` | Name of the BTC indexer database, read by `recovery.js` when rebuilding state from an anchored checkpoint on a non-BTC chain that needs to resolve BTC-anchored data. | _(unset)_ |
@@ -329,7 +330,9 @@ Native-coin fee validation and FIAT settlement read the oracle tables (`price_sn
 
 - **Distributed (production default):** the indexer runs on a different host from the hub. Set
   `HUB_DB_HOST` / `HUB_DB_NAME` (plus `HUB_DB_PORT` / `HUB_DB_USER` / `HUB_DB_PASS`) so price reads
-  hit the hub's data, optionally mirrored locally via `HUB_DB_SYNC_ENABLED=true`.
+  come from the hub's data, mirrored into that database via `HUB_DB_SYNC_ENABLED=true`. On mainnet and testnet the
+  mirror is required: a node with `HUB_DB_HOST` / `HUB_DB_NAME` set and `HUB_DB_SYNC_ENABLED` not
+  `true` refuses to start unless `INDEXER_ALLOW_DIRECT_HUB_DB=true` is set (see the table below).
 - **Single-host:** the indexer's own database already holds the synced hub copy, so no separate hub DB
   connection is needed and the oracle tables are read locally.
 
@@ -355,6 +358,7 @@ refuses BTC testnet startup, while BTC regtest logs its response-mirror warning 
 | Variable | Description | Default |
 |---|---|---|
 | `INDEXER_ALLOW_LOCAL_PRICE_SOURCE` | Acknowledge an intentional single-host setup (read oracle tables from the local indexer DB). Required to boot a **mainnet** node that has no `HUB_DB_HOST` / `HUB_DB_NAME`; ignored on testnet/regtest. This does not bypass the armed BTC response-mirror hub database requirement above. | unset (mainnet fails closed) |
+| `INDEXER_ALLOW_DIRECT_HUB_DB` | Set to `true` to let a **mainnet** or **testnet** node read the database named by `HUB_DB_HOST` / `HUB_DB_NAME` directly, without the hub mirror (`HUB_DB_SYNC_ENABLED=true`). Use it only for a replay against a frozen hub database copy; a serving node runs the mirror. Ignored on regtest. | unset (mainnet and testnet refuse direct hub database reads) |
 
 ## Coin-Specific Configuration
 

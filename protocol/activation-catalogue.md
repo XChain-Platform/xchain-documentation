@@ -113,6 +113,7 @@ same chain or field.
 | `host_fault_halt_heights` | `HOST_FAULT_HALT_ACTIVATION` | height |
 | `json_stringify_reentry_heights` | `JSON_STRINGIFY_REENTRY_ACTIVATION` | height |
 | `ledger_amount_precision_activation` | `LEDGER_AMOUNT_PRECISION_ACTIVATION` | height |
+| `ledger_key_merge_activation` | `LEDGER_KEY_MERGE_ACTIVATION` | height |
 | `list_address_ref_activation` | `LIST_ADDRESS_REF_ACTIVATION` | height |
 | `list_change_rematch_activation` | `LIST_CHANGE_REMATCH_ACTIVATION` | height |
 | `list_edit_remove_activation` | `LIST_EDIT_REMOVE_ACTIVATION` | time |
@@ -145,7 +146,9 @@ same chain or field.
 | `order_match_price_cross_activation` | `ORDER_MATCH_PRICE_CROSS_ACTIVATION` | height |
 | `order_swap_payout_policy_activation` | `ORDER_SWAP_PAYOUT_POLICY_PER_TOKEN` | height |
 | `pass_progress_retirement_activation` | `PASS_PROGRESS_RETIREMENT_ACTIVATION` | height |
+| `price_batch_admission_activation` | `PRICE_BATCH_ADMISSION_ACTIVATION` | height |
 | `price_fee_batch_landed_activation` | `PRICE_FEE_BATCH_LANDED_ACTIVATION` | height |
+| `price_landed_median_bound_activation` | `PRICE_LANDED_MEDIAN_BOUND_ACTIVATION` | height |
 | `price_landed_strict_activation` | `PRICE_LANDED_STRICT_ACTIVATION` | height |
 | `price_pair_activation` | `PRICE_PAIR_WIDEN_ACTIVATION` | time |
 | `price_scale_activation` | `PRICE_V1_CANONICAL_ACTIVATION` and the price format constants | mixed |
@@ -168,6 +171,7 @@ same chain or field.
 | `same_token_offer_refusal_activation` | `SAME_TOKEN_OFFER_REFUSAL_ACTIVATION` | height |
 | `send_caret_pack_key_activation` | `SEND_CARET_PACK_KEY_ACTIVATION` | time |
 | `send_gated_total_tick_id_activation` | `SEND_GATED_TOTAL_TICK_ID_ACTIVATION` | time |
+| `send_required_fields_activation` | `SEND_REQUIRED_FIELDS_ACTIVATION` | height |
 | `settlement_bounds_activation` | `SETTLEMENT_BOUNDS_ACTIVATION` | height |
 | `slash_grid_activation` | `SLASH_GRID_ACTIVATION` | height |
 | `slash_historical_set_activation` | `SLASH_HISTORICAL_SET_ACTIVATION` | height |
@@ -208,6 +212,16 @@ same chain or field.
 | `vote_settlement_exact_activation` | `VOTE_SETTLEMENT_EXACT_ACTIVATION` | height |
 | `vote_v3_tick_existence_activation` | `VOTE_V3_TICK_EXISTENCE_ACTIVATION` | height |
 | `xchain_bridge_activation` | `XCHAIN_BRIDGE_ACTIVATION` | height |
+
+## Hub registry rows
+
+The hub keeps its own registry rows beside the shared block. A hub key is the module path under
+the hub's `src/` joined to the export name. These rows are not in the indexer registry; the table
+below names each hub module that pairs with an indexer row in the tables above.
+
+| Hub module path | Paired indexer row | Unit |
+|---|---|---|
+| `oracle/price_batch_stamp_admission` | `price_batch_admission_activation` | height |
 
 ## Maintenance rule
 
