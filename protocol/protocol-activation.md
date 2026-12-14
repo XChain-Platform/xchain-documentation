@@ -239,7 +239,8 @@ the same regtest variable arms both gates at the same height.
 `ATTEST_BATCH_HEAD_STATE_HASH_ACTIVATION` gates the state-hash class for the batch-completion stamp
 on a surviving version 5 attestation head. At or above it, a version 6 continuation that completes
 with a reassembly or quorum failure changes the state hash through the stamped head, so a follower
-that drops the stamp halts on the mismatch. The gate is live from genesis on mainnet.
+that drops the stamp halts on the mismatch. On mainnet the gate arms one block after each chain's
+genesis block (`BTC:mainnet` 980201, `LTC:mainnet` 3154250, `DOGE:mainnet` 6498501).
 Testnet is armed at each chain's own height (`BTC:testnet` 156230, `LTC:testnet` 4912984,
 `DOGE:testnet` 67989993), and regtest is genesis-active.
 
