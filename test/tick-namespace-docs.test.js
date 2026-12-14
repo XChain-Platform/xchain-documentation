@@ -90,12 +90,12 @@ test('the per-network status the pages state matches TICK_NAMESPACE_ACTIVATION i
     const perCoinTestnet = Object.keys(gate).some((k) => /^[A-Z]+:testnet$/.test(k) && gate[k] < SENTINEL);
     const mainnet = ['BTC', 'LTC', 'DOGE'].map((coin) => gate[coin + ':mainnet']);
     assert.deepStrictEqual(mainnet, [980201, 3120001, 6498501],
-        'TICK_NAMESPACE_ACTIVATION mainnet heights must stay one block above each chain genesis');
+        'TICK_NAMESPACE_ACTIVATION mainnet heights must stay one block above each chain firstBlock');
     const expected = [];
     if (gate.regtest === 0) expected.push('active on regtest');
     if (perCoinTestnet) expected.push('armed on testnet');
     if (mainnet.every((height) => height < SENTINEL)) {
-        expected.push("on mainnet it arms from the block after each chain's XChain genesis block");
+        expected.push("on mainnet it arms from the block after each chain's first indexed block");
     }
     assert.equal(expected.length, 3,
         'TICK_NAMESPACE_ACTIVATION moved: update the status sentence on ' + STATUS_PAGES.join(' and ') + ', then this test');
