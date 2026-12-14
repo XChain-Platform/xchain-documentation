@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-14
+
+### Added
+
+- The protocol catalogue lists the PRICE landed median bound, ledger key merge, SEND required fields and PRICE batch admission rows.
+- The configuration pages document network-scoped indexer origin endpoints and the node BTC_ENCODER_URL setting.
+- The indexer page documents INDEXER_ALLOW_DIRECT_HUB_DB and the hub mirror that mainnet and testnet require.
+
+### Changed
+
+- The reference indexer verifies the decoder schema without creating it.
+
 ## [1.0.2] - 2026-12-10
 
 ### Security
