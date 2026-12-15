@@ -17,7 +17,7 @@ Once created, your token can be sent between addresses, traded on the built-in e
 
 ## Choosing a Token Name (Ticker)
 
-Every token has a **ticker**; a short name that identifies it, similar to a stock symbol. Tickers on XChain can be 1 to 250 characters long. Once the tick-namespace rule (`TICK_NAMESPACE_ACTIVATION`) is active on your network, a brand-new top-level name must be at least four characters; sub-tokens such as `MYTOKEN.X` and names that already exist are not affected. The rule is active on regtest and armed on testnet, switching on for each testnet chain at that chain's own height; it is live from genesis on mainnet. The heights are `TICK_NAMESPACE_ACTIVATION` in [protocol constants](../protocol/constants.js).
+Every token has a **ticker**; a short name that identifies it, similar to a stock symbol. Tickers on XChain can be 1 to 250 characters long. Once the tick-namespace rule (`TICK_NAMESPACE_ACTIVATION`) is active on your network, a brand-new top-level name must be at least four characters; sub-tokens such as `MYTOKEN.X` and names that already exist are not affected. The rule is active on regtest and armed on testnet, switching on for each testnet chain at that chain's own height; on mainnet it arms from the block after each chain's first indexed block. The heights are `TICK_NAMESPACE_ACTIVATION` in [protocol constants](../protocol/constants.js).
 
 A few things to know when choosing a name:
 
@@ -139,7 +139,7 @@ Parameters you can lock include:
 - **LOCK_DESCRIPTION**: proves the token's description cannot be swapped out
 - **LOCK_SLEEP**: the token can never be paused by the SLEEP command; useful for tokens that must always be tradeable
 - **LOCK_CALLBACK**: the `CALLBACK` command can never be run against this token again. It does not preserve the recall terms for later use; it makes recall impossible. Do not set it if you may ever need to recall, revoke or settle the token
-- **LOCK_BRIDGE**: the token's bridge settings can never be changed again, by you or by any later owner: no destination chain can be added to or removed from `BRIDGE_CHAINS`, and `MIN_DEPTH` can never be raised or lowered. It is set through the bridge opt-in ([ISSUE format 7](../protocol/actions/issue.md#version-7---bridge-opt-in)), not the ordinary lock edit. The opt-in is active on regtest, armed on testnet chain by chain behind `TOKEN_BRIDGE_ACTIVATION`, and live from genesis on mainnet (see [Flag-Day Values](../protocol/flag-days.md))
+- **LOCK_BRIDGE**: the token's bridge settings can never be changed again, by you or by any later owner: no destination chain can be added to or removed from `BRIDGE_CHAINS`, and `MIN_DEPTH` can never be raised or lowered. It is set through the bridge opt-in ([ISSUE format 7](../protocol/actions/issue.md#version-7---bridge-opt-in)), not the ordinary lock edit. The opt-in is active on regtest, armed on testnet chain by chain behind `TOKEN_BRIDGE_ACTIVATION`, and armed on mainnet from the block after each chain's first indexed block (see [Flag-Day Values](../protocol/flag-days.md))
 
 No single flag forecloses all supply creation. Set **LOCK_MINT** and **LOCK_MINT_SUPPLY** together to close both issuance paths, and add **LOCK_MAX_SUPPLY** if you also want the ceiling itself frozen.
 

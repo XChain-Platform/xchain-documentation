@@ -7,7 +7,7 @@ This runbook describes how the XCHAIN gas token comes into existence at the **ge
 bootstrap**, how the operator later opens public minting, and how to seed and maintain the
 validator **reward pool**. XCHAIN exists on the **BTC chain only**.
 
-> **This is live.** BTC mainnet genesis activated at block 950,000 with the XCHAIN token
+> **This is live.** BTC mainnet genesis activated at block 980,200 with the XCHAIN token
 > injected as genesis token #1. The sections below describe the shipped mechanics; the
 > operator-facing steps that remain are the launch open-mint and reward-pool management.
 
@@ -48,7 +48,7 @@ genesis action:
 The same genesis pass replays the Counterparty (BTC) and Dogeparty (DOGE) **asset-name
 ownership** snapshots onto the XChain ledger: name reservations only, no balances. Genesis is
 pinned per network in the coin registry (`src/coins/BTC.js` / `DOGE.js`): BTC mainnet block
-950,000, DOGE mainnet block 6,240,000, each with a `ledgerHash` (bundled CSV manifest) and
+980,200, DOGE mainnet block 6,498,500, each with a `ledgerHash` (bundled CSV manifest) and
 `dumpHash` (bundled state dump) that every indexer verifies. The dumps ship inside the Docker
 image. LTC and **all testnets/regtest launch clean** (genesis disabled); regtest can opt in via
 the `XCHAIN_GENESIS_BLOCK` / `XCHAIN_GENESIS_LEDGER_HASH` / `XCHAIN_GENESIS_DUMP_HASH` env
@@ -93,8 +93,8 @@ how you read the value to pin in the first place.
 
 ## Genesis row provenance
 
-The reported mainnet histories contain 124,160 BTC actions and 43,990 DOGE actions. Of those,
-124,159 BTC rows and 43,934 DOGE rows carry a `GENESIS-` transaction hash. Those
+Mainnet history starts at the genesis blocks BTC 980200 and DOGE 6498500. At those blocks
+150,594 BTC rows and 53,071 DOGE rows carry a `GENESIS-` transaction hash. Those
 GENESIS-prefixed rows are synthetic genesis-allocation records, never broadcast on any chain;
 they identify indexer-created allocation history rather than on-chain transactions.
 
@@ -120,19 +120,17 @@ provenance of the existing synthetic rows:
 
 | Chain | Pass 1: manifest names | Pass 2: ancestor transfers | Gas-token row | `GENESIS-` total |
 |---|---:|---:|---:|---:|
-| BTC | 121,716 | 2,442 | 1 | 124,159 |
-| DOGE | 42,704 | 1,230 | 0 | 43,934 |
+| BTC | 147,507 | 3,086 | 1 | 150,594 |
+| DOGE | 51,339 | 1,732 | 0 | 53,071 |
 
-These totals also correct a tempting misreading of the live action counts. The reported BTC
-total of **124,160** comprises the 124,159 genesis rows above plus one non-genesis `ISSUE`.
-The reported DOGE total of **43,990** comprises 43,934 genesis `ISSUE`s plus 56 non-genesis
-`ANCHOR`s. Therefore 124,160 and 43,990 are total indexed mainnet counts, not counts of rows
-carrying a `GENESIS-` hash.
+Actions of the earlier lineage, which began at BTC 950000 and DOGE 6240000, are not part of
+the mainnet history that starts at these genesis blocks. Every later mainnet action is a
+non-genesis row on top of these totals.
 
 The authoritative inputs are `data/genesis/BTC-ledger.csv` and
 `data/genesis/DOGE-ledger.csv`, pinned by each chain's `ledgerHash`. The independently pinned
 `data/genesis/BTC-mainnet-genesis-dump.ndjson.gz` and
-`data/genesis/DOGE-mainnet-genesis-dump.ndjson.gz` metadata record 124,159 and 43,934 rows
+`data/genesis/DOGE-mainnet-genesis-dump.ndjson.gz` metadata record 150,594 and 53,071 rows
 respectively in each of `actions`, `issues`, `transactions` and `index_transactions`. To audit
 a row, select its `GENESIS-` transaction hash, identify its family from the prefix, find the
 manifest tick or airdrop holder named by that family, and recompute the digest from the table
@@ -225,15 +223,15 @@ stateDiagram-v2
    ' operations/xchain-genesis.md)"
    for required in \
      '## Genesis row provenance' \
-     '124,160 BTC actions and 43,990 DOGE actions' \
-     '124,159 BTC rows and 43,934 DOGE rows carry a `GENESIS-` transaction hash' \
+     'genesis blocks BTC 980200 and DOGE 6498500' \
+     '150,594 BTC rows and 53,071 DOGE rows carry a `GENESIS-` transaction hash' \
      'synthetic genesis-allocation records, never '"broadcast on any chain" \
      'GENESIS-BTC-GAS-' \
      'GENESIS-<COIN>-P1-' \
      'GENESIS-<COIN>-P2-' \
      'GENESIS-<COIN>-A-' \
-     '| BTC | 121,716 | 2,442 | 1 | 124,159 |' \
-     '| DOGE | 42,704 | 1,230 | 0 | 43,934 |' \
+     '| BTC | 147,507 | 3,086 | 1 | 150,594 |' \
+     '| DOGE | 51,339 | 1,732 | 0 | 53,071 |' \
      'data/genesis/BTC-ledger.csv' \
      'data/genesis/DOGE-ledger.csv' \
      'data/genesis/BTC-mainnet-genesis-dump.ndjson.gz' \
