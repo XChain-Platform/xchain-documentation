@@ -906,9 +906,9 @@ const ATTEST_ADMISSION_ACTIVATION = {
 // Gate the state-hash class for the batch-completion stamp on a surviving v5 attest head.
 // Keep the per-chain testnet values aligned with the consensus gate registry.
 const ATTEST_BATCH_HEAD_STATE_HASH_ACTIVATION = {
-    'BTC:mainnet':  961000,    // above each genesis block: the bundled genesis dumps carry no attest_batch_head section
+    'BTC:mainnet':  980201,    // one block above each coin's genesis block: the bundled genesis dumps carry no attest_batch_head section
     'LTC:mainnet':  3154250,
-    'DOGE:mainnet': 6319000,
+    'DOGE:mainnet': 6498501,
     'BTC:testnet': 156230,
     'LTC:testnet': 4912984,
     'DOGE:testnet': 67989993,
@@ -2011,9 +2011,9 @@ const XCHAIN_BRIDGE_ACTIVATION = {
 // because snapshot_block is a BTC height, so an arming cut must size BTC to arm last in wall
 // clock. Regtest is genesis-active.
 const TOKEN_BRIDGE_ACTIVATION = {
-    'BTC:mainnet':  950001,
+    'BTC:mainnet':  980201,
     'LTC:mainnet':  3120001,
-    'DOGE:mainnet': 6240001,
+    'DOGE:mainnet': 6498501,
     mainnet:        0,   // fallback for a coin with no entry above
     'BTC:testnet': 154567, // set by the v0.21.0 freeze height plan
     'LTC:testnet': 4903068, // set by the v0.21.0 freeze height plan
@@ -2225,9 +2225,9 @@ const CHILD_TOKEN_INDEPENDENT_EDITS_ACTIVATION = {
 // per coin at the COIN:testnet heights
 // below. Regtest is genesis-active.
 const TICK_NAMESPACE_ACTIVATION = {
-    'BTC:mainnet':  950001,
+    'BTC:mainnet':  980201,
     'LTC:mainnet':  3120001,
-    'DOGE:mainnet': 6240001,
+    'DOGE:mainnet': 6498501,
     mainnet:        0,   // fallback for a coin with no entry above
     'BTC:testnet': 154567, // set by the v0.21.0 freeze height plan
     'LTC:testnet': 4903068, // set by the v0.21.0 freeze height plan

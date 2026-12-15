@@ -131,13 +131,13 @@ The decoder begins parsing from a preconfigured block height per network to skip
 
 | Network | Start Block |
 |---|---|
-| `bitcoin-mainnet` | 950,000 |
+| `bitcoin-mainnet` | 980,200 |
 | `bitcoin-testnet` | 138,000 |
 | `bitcoin-regtest` | 0 |
 | `litecoin-mainnet` | 3,120,000 |
 | `litecoin-testnet` | 4,765,000 |
 | `litecoin-regtest` | 0 |
-| `dogecoin-mainnet` | 6,240,000 |
+| `dogecoin-mainnet` | 6,498,500 |
 | `dogecoin-testnet` | 64,800,000 |
 | `dogecoin-regtest` | 0 |
 

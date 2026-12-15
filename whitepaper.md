@@ -668,7 +668,7 @@ XCHAIN's cap starts at **100,000,000** units (8 decimals), on the BTC chain only
 | Validator reward pool | 5,000,000 | 5% | Pre-funds the `REWARD` address; rewards are paid from it, never minted (§13.2) |
 | Team, founders, advisors | 0 | 0% | There is no team, founder or advisor allocation |
 
-**The snapshot.** Asset-*name* ownership from Counterparty (BTC) and Dogeparty (DOGE) is replayed onto the XChain ledger at genesis, so the communities that pioneered Bitcoin-native tokens keep their names here: name reservations only, no balances. The pin is a block height rather than a date, because a height is the only form every node can agree on: **BTC block 950,000** and **DOGE block 6,240,000**. Each carries a ledger hash and a state-dump hash that every indexer verifies before deriving a single genesis action. A node whose files do not match those pins halts rather than publish a divergent ledger. The separate genesis airdrop-credit path remains disarmed; GAS issues the launch allocation and the wallet sends it to the holder lists.
+**The snapshot.** Asset-*name* ownership from Counterparty (BTC) and Dogeparty (DOGE) is replayed onto the XChain ledger at genesis, so the communities that pioneered Bitcoin-native tokens keep their names here: name reservations only, no balances. The pin is a block height rather than a date, because a height is the only form every node can agree on: **BTC block 980,200** and **DOGE block 6,498,500**. Each carries a ledger hash and a state-dump hash that every indexer verifies before deriving a single genesis action. A node whose files do not match those pins halts rather than publish a divergent ledger. The separate genesis airdrop-credit path remains disarmed; GAS issues the launch allocation and the wallet sends it to the holder lists.
 
 **The open mint.** In the last prelaunch day, the operator sets `MINT_START_BLOCK` to the projected first BTC block at or after launch and `MINT_STOP_BLOCK` to that height plus 8,640, a 60-day window at 144 blocks per day. Anyone can `MINT` on a first-come basis for the cost of a Bitcoin transaction (`MINT` itself carries no protocol fee). Each address can mint 1,000 XCHAIN in total (`MINT_ADDRESS_MAX`), one full mint, so full participation adds 30,000,000. After the window, the operator sets `LOCK_MINT`, `LOCK_MINT_SUPPLY`, and `LOCK_MAX_SUPPLY`; final supply therefore lands between 70,000,000 and 100,000,000. Only after all three locks are set can total supply only fall through the burn bucket.
 
@@ -752,7 +752,7 @@ XChain demonstrates that a complete digital-asset platform, including tokens, an
 | Capability stake activation / cooldown | ~6 BTC blocks / 1,000 blocks (governance-set) |
 | XCHAIN supply | 100,000,000 (8 decimals), capped at genesis, zero-supply genesis bootstrap, BTC-chain only |
 | XCHAIN genesis distribution (§13.3; **pre-launch, not final**) | 50% holder airdrop / up to 30% open mint / 15% treasury / 5% reward pool / 0% team |
-| Genesis snapshot pins | BTC block 950,000, DOGE block 6,240,000 |
+| Genesis snapshot pins | BTC block 980,200, DOGE block 6,498,500 |
 | Open-mint terms (**pre-launch, not final**) | 1,000 XCHAIN per `MINT` and per address; 60 days (`MINT_STOP_BLOCK = MINT_START_BLOCK + 8,640`) |
 | Gas schedule and `GAS_PRICE` (**pre-launch, not final**) | Appendix A |
 
