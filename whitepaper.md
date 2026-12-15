@@ -157,7 +157,7 @@ ACTION|VERSION|PARAM1|PARAM2|...
 
 `VERSION` determines how the remaining fields are parsed, so a single ACTION name can serve multiple shapes over time. New versions add capability without invalidating old encodings. Multiple commands can be combined in one transaction with the `BATCH` action, which separates sub-commands by semicolons.
 
-Tickers (`TICK`) are 1-250 characters and case-sensitive; `BTC`, `LTC`, `DOGE`, and `XCHAIN` are reserved. At or above the [`TICK_NAMESPACE_ACTIVATION`](./protocol/constants.js) flag day, a brand-new top-level ticker must be at least four characters and the codes of chains XChain may integrate later (`RESERVED_FUTURE_ROOTS`: `ETH`, `SOL`, ...) are reserved too; see [ISSUE](./protocol/actions/issue.md). Memos are limited to 250 characters and may not contain `|` or `;`. The decoder canonicalizes a handful of legacy action aliases (`TRANSFER` to `SEND`, `ADDR` to `ADDRESS`, `DROP` to `AIRDROP`, `CAST` to `BROADCAST`, `MSG` to `MESSAGE`).
+Tickers (`TICK`) are 1 to 250 characters. New top-level names have an activation-dependent four-character floor, dotted children require an owned parent, `^id` references are exempt, and core and future chain roots are reserved; see the [ISSUE token name rules](./protocol/actions/issue.md#token-name-rules). Memos are limited to 250 characters and may not contain `|` or `;`. The decoder canonicalizes a handful of legacy action aliases (`TRANSFER` to `SEND`, `ADDR` to `ADDRESS`, `DROP` to `AIRDROP`, `CAST` to `BROADCAST`, `MSG` to `MESSAGE`).
 
 > Pre-launch, not final: an ACTION's field layout for a given VERSION may be edited in place for additive changes without incrementing the version. After protocol freeze, any wire-format change requires a new VERSION.
 
@@ -230,7 +230,7 @@ Tokens are created and updated by `ISSUE`. The principal fields:
 
 | Field | Meaning |
 |---|---|
-| `TICK` | Ticker, 1-250 chars (a new top-level ticker at least 4 behind `TICK_NAMESPACE_ACTIVATION`), one per chain; first valid ISSUE establishes ownership |
+| `TICK` | Name, 1 to 250 characters; see the [ISSUE token name rules](./protocol/actions/issue.md#token-name-rules) |
 | `MAX_SUPPLY` | Hard cap on circulating supply (up to 10^21 base units) |
 | `DECIMALS` | Precision 0-18; immutable once any supply exists |
 | `MINT_SUPPLY` / `MAX_MINT` | Supply minted immediately to the issuer at `ISSUE`; cap on the amount any single `MINT` may issue |
@@ -289,7 +289,7 @@ The protocol defines 38 named ACTIONs across ten categories. Of these, 32 are us
 
 ### 6.1 Token lifecycle
 
-- **ISSUE** creates a token or updates one you own. v0 is full creation (supply, decimals, mint window, lists, callback terms, locks); v1-v5 are targeted edits (description; mint params; lock flags; callback params; access lists); v6 binds or unbinds a controller contract that guards a class of the token's actions (§7.8). `DECIMALS` is immutable once supply exists. Non-fungible and edition tokens use these same fields (§5.3).
+- **ISSUE** creates a token or updates one you own. Names are 1 to 250 characters; once activated, new top-level names require at least four characters, dotted children require a parent owned by the creator, `^id` references are exempt, and core and future chain roots are reserved ([canonical rules](./protocol/actions/issue.md#token-name-rules)). v0 is full creation (supply, decimals, mint window, lists, callback terms, locks); v1-v5 are targeted edits (description; mint params; lock flags; callback params; access lists); v6 binds or unbinds a controller contract that guards a class of the token's actions (§7.8). `DECIMALS` is immutable once supply exists. Non-fungible and edition tokens use these same fields (§5.3).
 - **MINT** mints supply within the token's rules. Permissionless within an open mint window; the owner may mint beyond `MAX_MINT`; nothing may exceed `MAX_SUPPLY`.
 - **DESTROY** permanently burns the holder's balance. v0 single; v1/v2 multi-token batches.
 - **CALLBACK** lets the owner force-recall all outstanding supply at or after `CALLBACK_BLOCK`, paying holders the defined compensation token. Fee scales with holder count.
