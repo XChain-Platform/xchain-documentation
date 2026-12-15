@@ -399,11 +399,13 @@ test('the bridge availability source facts still hold', { skip: skipNoIndexer },
             + 'overview.md and xchain-bridge.md quote that mainnet height and must change in the same commit.');
     }
     // The four bridge pages say general-token bridging is armed on testnet per chain and
-    // armed on mainnet from genesis, so both halves are pinned on the keys the resolver
-    // reads (the bare testnet key is only the fallback and stays the sentinel).
+    // armed on mainnet one block after each chain's genesis, so both halves are pinned on
+    // the keys the resolver reads (the bare slots are fallbacks).
     const pages = 'cross-chain.md, what-is-xchain.md, concepts/metalayer.md and getting-started/overview.md';
-    assert.match(tokenGate[0], /\bmainnet:\s*0,/,
-        `TOKEN_BRIDGE_ACTIVATION mainnet is no longer armed at genesis. ${pages} say it is armed on mainnet and must change in the same commit.`);
+    for(const [key, height] of [['BTC:mainnet', 980201], ['LTC:mainnet', 3120001], ['DOGE:mainnet', 6498501]]){
+        assert.match(tokenGate[0], new RegExp(`'${key}':\\s*${height},`),
+            `TOKEN_BRIDGE_ACTIVATION ${key} is no longer ${height}. ${pages} say mainnet arms after genesis and must change in the same commit.`);
+    }
     for(const key of ['BTC:testnet', 'LTC:testnet', 'DOGE:testnet']){
         const height = tokenGate[0].match(new RegExp(`'${key}':\\s*(\\d+)`));
         assert.ok(height && height[1] !== '9999999999',
