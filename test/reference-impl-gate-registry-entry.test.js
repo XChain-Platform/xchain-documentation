@@ -146,6 +146,32 @@ describe('reference registry ENTRY assembly', () => {
 });
 
 describe('reference registry ENTRY reads', () => {
+    test('documents mirror-only mainnet ATTEST response delivery', () => {
+        const attest = fs.readFileSync(path.join(__dirname, '..', 'protocol', 'actions', 'attest.md'), 'utf8');
+        const catalogue = fs.readFileSync(path.join(__dirname, '..', 'protocol', 'activation-catalogue.md'), 'utf8');
+        assert.match(attest, /Mainnet responses stay on that mirror path/);
+        assert.match(attest, /record lands on Dogecoin in an hourly v5\/v6 batch/);
+        assert.match(attest, /v7 gate[^.]+is UNARMED on mainnet/);
+        assert.match(catalogue, /Mainnet responses are mirror-delivered by hubs to every indexer/);
+        assert.match(catalogue, /land on Dogecoin in hourly v5\/v6 batches/);
+        assert.match(catalogue, /v7 chain-era gate is UNARMED on mainnet/);
+    });
+
+    test('keeps chain-era ATTEST responses unarmed on mainnet without changing testnet or regtest', () => {
+        const key = 'attest_chain_response_activation.ATTEST_CHAIN_RESPONSE_ACTIVATION';
+        assert.deepEqual(entry.get(key), {
+            'BTC:mainnet': entry.UNARMED,
+            mainnet: entry.UNARMED,
+            'BTC:testnet': 166300,
+            testnet: entry.UNARMED,
+            regtest: 0,
+        });
+        assert.equal(entry.activeAt(key, 'mainnet', 'BTC', entry.UNARMED - 1, undefined), false);
+        assert.equal(entry.activeAt(key, 'testnet', 'BTC', 166299, undefined), false);
+        assert.equal(entry.activeAt(key, 'testnet', 'BTC', 166300, undefined), true);
+        assert.equal(entry.activeAt(key, 'regtest', 'BTC', 0, undefined), true);
+    });
+
     test('publishes the relay-response deadline as a time gate armed on regtest and testnet', () => {
         const key = 'attest_relay_response_deadline_activation.ATTEST_RELAY_RESPONSE_DEADLINE_ACTIVATION';
         assert.equal(entry.has(key), true);
