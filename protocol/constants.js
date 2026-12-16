@@ -2611,6 +2611,18 @@ const PRELAUNCH_SEED_SOURCES = Object.freeze({
     ]),
 });
 
+// Restrict BTC mainnet validator eligibility from genesis through the lift boundary.
+// Keep testnet and regtest open.
+const LAUNCH_VALIDATOR_SET_ACTIVATION = Object.freeze({ mainnet: 980200, testnet: null, regtest: null });
+const LAUNCH_VALIDATOR_SET_LIFT_HEIGHT = Object.freeze({ mainnet: 9999999999, testnet: 0, regtest: 0 });
+const MAINNET_LAUNCH_VALIDATOR_PUBKEYS = Object.freeze([
+    '61bbd679551e9c61e5a60efb21cb4014b26d4d58f331687c1f436b1604278bb3',
+    '561d8500315b6b6d08d43008bd53b63362f7bf8e29d8a84a7cca4d13df1cda82',
+    '3e57aea273a4dd4b8a437b5adc063a30430c5690f43f549d38051e04f20e2a3c',
+    '7c5bc075de5a401873efc349696d8d448e37430d3d4b0a0b5e0cee4a50d53005',
+    '7c0ed53b32fde969a44e03e6538f95994de32c27ecdb69409a287e5e3026ca36',
+]);
+
 module.exports = {
     MAX_ACTION_DATA_LENGTH,
     ENVELOPE_MAX_PAYLOAD,
@@ -2760,4 +2772,7 @@ module.exports = {
     RESERVED_FUTURE_ROOTS,
     MAINNET_LAUNCH_ACTIVATION,
     PRELAUNCH_SEED_SOURCES,
+    LAUNCH_VALIDATOR_SET_ACTIVATION,
+    LAUNCH_VALIDATOR_SET_LIFT_HEIGHT,
+    MAINNET_LAUNCH_VALIDATOR_PUBKEYS,
 };
