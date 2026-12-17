@@ -630,6 +630,10 @@ so the indexed mainnet history starts clean at the launch instant. The instant i
 `MAINNET_LAUNCH_ACTIVATION` map in `protocol/constants.js`, keyed by network and published on
 [Flag-Day Values](./flag-days.md); it is not restated here.
 
+On BTC mainnet, from the genesis height (`LAUNCH_VALIDATOR_SET_ACTIVATION`) until the lift height
+(`LAUNCH_VALIDATOR_SET_LIFT_HEIGHT`), only the five `MAINNET_LAUNCH_VALIDATOR_PUBKEYS` signing keys
+qualify as validators or carry validator weight. Testnet and regtest remain open.
+
 **The two exemptions.** A pre-launch transaction is still indexed when either of these holds:
 
 - **It is a validator action.** The validator action set is: ANCHOR in every version, PRICE format 0,

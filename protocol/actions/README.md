@@ -156,7 +156,7 @@ Every ACTION includes a `VERSION` parameter as its first field. This determines 
 
 ### TICK
 
-A `TICK` is a token ticker name (1-250 characters). Tickers are case-sensitive and can contain letters, numbers, and symbols. The names `BTC`, `LTC`, `DOGE`, and `XCHAIN` are reserved by the protocol, case-folded (`btc`, `Btc`, ... are reserved too) so no case variant can be squatted; see [`ISSUE`](./issue.md) and [Token Bridge](../token-bridge.md) for why: a bridged token is always named under its origin chain's coin root (`BTC.PEPECASH`). Behind `TICK_NAMESPACE_ACTIVATION`, a new top-level tick under four characters is also refused (`invalid: TICK (length)`, creation only, existing tickers unaffected), and a fixed list of chain codes XChain expects to integrate later (`RESERVED_FUTURE_ROOTS`) is reserved the same way, so their roots are free the day each chain actually arrives.
+A `TICK` name is 1 to 250 characters. Once `TICK_NAMESPACE_ACTIVATION` is active, new top-level names require at least four characters; dotted children use their full length and require a parent owned by the creator, while `^id` references are exempt. Core roots and `RESERVED_FUTURE_ROOTS` are reserved. See the canonical [`ISSUE` token name rules](./issue.md#token-name-rules).
 
 ### ACTION_INDEX
 

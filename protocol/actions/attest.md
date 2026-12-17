@@ -243,6 +243,8 @@ stateDiagram-v2
 
 Each network has its own response-mirror activation height, `ATTEST_RESPONSE_MIRROR_ACTIVATION` in `protocol/constants.js`, checked against the request's own block: mainnet is `0` (active from genesis, so every mainnet request uses the mirror), testnet is `151324` (armed on 2026-09-07 at the chain tip in the v0.15.0 train, so a testnet request at or above that block uses the mirror), and regtest is `0` (active from genesis, so every regtest request already uses the mirror).
 
+Mainnet responses stay on that mirror path: validators agree, hubs deliver the record to every indexer, and the record lands on Dogecoin in an hourly v5/v6 batch. `ATTEST_CHAIN_RESPONSE_ACTIVATION`, the v7 gate that would select a per-response chain-era record on Bitcoin, is UNARMED on mainnet, so no per-attestation response is written to Bitcoin or any other chain.
+
 Steps 1 through 3 above are unchanged either way: the request is emitted the same way, and the same top-`REDUNDANCY` validators still agree on the answer together. What changes is what happens with that agreed answer.
 
 Below the activation height, the leader broadcasts it on-chain as an ATTEST v1 transaction, paying the broadcast cost, and the callback fires once that transaction mines.

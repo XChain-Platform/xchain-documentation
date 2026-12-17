@@ -23,26 +23,40 @@ function read(relativePath) {
     return fs.readFileSync(path.join(ROOT, relativePath), 'utf8').replace(/\s+/g, ' ');
 }
 
-// Pages that restate the ISSUE ticker rules for a reader creating a token. Each one
-// must carry the gated creation floor and the reserved future chain roots, or a reader
-// following it hits an unexplained `invalid: TICK (length|reserved)`.
-const RESTATING_PAGES = [
-    'user-guide/creating-tokens.md',
-    'concepts/tokens.md',
-    'getting-started/key-terms.md',
-    'whitepaper.md',
-    'components/sdk/actions.md',
-];
+// Summary pages stay short and send readers to the canonical ISSUE section instead of
+// duplicating activation heights and slowly drifting away from the protocol rule.
+const SUMMARY_LINKS = {
+    'user-guide/creating-tokens.md': '../protocol/actions/issue.md#token-name-rules',
+    'concepts/tokens.md': '../protocol/actions/issue.md#token-name-rules',
+    'getting-started/key-terms.md': '../protocol/actions/issue.md#token-name-rules',
+    'protocol/actions/README.md': './issue.md#token-name-rules',
+    'components/sdk/actions.md': '../../protocol/actions/issue.md#token-name-rules',
+    'components/indexer/configuration.md': '../../protocol/actions/issue.md#token-name-rules',
+    'whitepaper.md': './protocol/actions/issue.md#token-name-rules',
+};
 
-test('every page restating the ticker rules names the tick-namespace gate, floor and reserved roots', () => {
+test('every ticker summary links the canonical ISSUE token-name rules', () => {
     const bad = [];
-    for (const rel of RESTATING_PAGES) {
+    for (const [rel, link] of Object.entries(SUMMARY_LINKS)) {
         const md = read(rel);
-        if (!md.includes('`TICK_NAMESPACE_ACTIVATION`')) bad.push(`${rel} does not name TICK_NAMESPACE_ACTIVATION`);
-        if (!/\bfour characters\b/i.test(md)) bad.push(`${rel} does not state the four-character creation floor`);
-        if (!md.includes('`ETH`')) bad.push(`${rel} gives no example of a reserved future chain root`);
+        if (!md.includes(`](${link})`)) bad.push(`${rel} does not link ${link}`);
     }
     assert.deepStrictEqual(bad, [], bad.join('\n'));
+});
+
+test('the canonical ISSUE section states every token-name rule', () => {
+    const issue = read('protocol/actions/issue.md');
+    for (const phrase of [
+        '1 to 250 characters',
+        'invalid: TICK (length)',
+        'creation-only rule',
+        'full name is measured',
+        'immediate parent must already exist and be owned by the creator',
+        'compact `^id` reference',
+        '`BTC`, `LTC`, `DOGE`, and `XCHAIN`',
+        'invalid: TICK (reserved)',
+        'reserved root cannot be created as a parent',
+    ]) assert.ok(issue.includes(phrase), `protocol/actions/issue.md is missing "${phrase}"`);
 });
 
 test('the ISSUE spec points at constants.js, not flag-days.md, for the reserved-root list', () => {
@@ -56,9 +70,7 @@ test('the ISSUE spec points at constants.js, not flag-days.md, for the reserved-
 // flag-days.md is generated and lists a gate with no mainnet date only as a bare name in
 // its index, so a link there cannot tell a reader where this gate is active. Pages state
 // the status themselves, and the status words are tied to protocol/constants.js below.
-const SENTINEL = 9999999999;
-const STATUS_PAGES = ['user-guide/creating-tokens.md', 'protocol/actions/issue.md'];
-const GATE_LINK_PAGES = [...RESTATING_PAGES, 'protocol/actions/issue.md'];
+const GATE_LINK_PAGES = ['protocol/actions/issue.md'];
 
 /** Paragraphs and bullets with hard wraps flattened; tables and headings are dropped. */
 function paragraphs(markdown) {
@@ -84,28 +96,34 @@ test('no page sends a reader to flag-days.md for a gate that page holds no statu
     assert.deepStrictEqual(bad, [], bad.join('\n'));
 });
 
-test('the per-network status the pages state matches TICK_NAMESPACE_ACTIVATION in constants.js', () => {
+test('the canonical ISSUE section states every per-chain TICK_NAMESPACE_ACTIVATION height', () => {
     const { TICK_NAMESPACE_ACTIVATION: gate } = require(path.join(ROOT, 'protocol', 'constants.js'));
     assert.ok(gate && typeof gate === 'object', 'protocol/constants.js no longer exports TICK_NAMESPACE_ACTIVATION');
-    const perCoinTestnet = Object.keys(gate).some((k) => /^[A-Z]+:testnet$/.test(k) && gate[k] < SENTINEL);
-    const mainnet = ['BTC', 'LTC', 'DOGE'].map((coin) => gate[coin + ':mainnet']);
-    assert.deepStrictEqual(mainnet, [980201, 3120001, 6498501],
-        'TICK_NAMESPACE_ACTIVATION mainnet heights must stay one block above each chain firstBlock');
-    const expected = [];
-    if (gate.regtest === 0) expected.push('active on regtest');
-    if (perCoinTestnet) expected.push('armed on testnet');
-    if (mainnet.every((height) => height < SENTINEL)) {
-        expected.push("on mainnet it arms from the block after each chain's first indexed block");
+    const expected = {
+        'BTC:mainnet': 980201,
+        'LTC:mainnet': 3120001,
+        'DOGE:mainnet': 6498501,
+        'BTC:testnet': 154567,
+        'LTC:testnet': 4903068,
+        'DOGE:testnet': 67951140,
+        regtest: 0,
+    };
+    for (const [key, value] of Object.entries(expected)) {
+        assert.equal(gate[key], value, `${key} TICK_NAMESPACE_ACTIVATION moved`);
     }
-    assert.equal(expected.length, 3,
-        'TICK_NAMESPACE_ACTIVATION moved: update the status sentence on ' + STATUS_PAGES.join(' and ') + ', then this test');
-    // Scoped to the paragraphs naming the gate: other gates on the same page use the same words.
+    const issue = read('protocol/actions/issue.md');
+    const documented = {
+        'BTC:mainnet': 'BTC mainnet block `980201`',
+        'LTC:mainnet': 'LTC mainnet block `3120001`',
+        'DOGE:mainnet': 'DOGE mainnet block `6498501`',
+        'BTC:testnet': 'BTC testnet block `154567`',
+        'LTC:testnet': 'LTC testnet block `4903068`',
+        'DOGE:testnet': 'DOGE testnet block `67951140`',
+        regtest: 'regtest activates at block `0`',
+    };
     const bad = [];
-    for (const rel of STATUS_PAGES) {
-        const md = fs.readFileSync(path.join(ROOT, rel), 'utf8');
-        const gateText = paragraphs(md).filter((p) => p.includes('`TICK_NAMESPACE_ACTIVATION`')).join(' ');
-        for (const phrase of expected) if (!gateText.includes(phrase)) bad.push(`${rel} does not say "${phrase}" beside the gate`);
-        if (!gateText.includes('`TICK_NAMESPACE_ACTIVATION` in [')) bad.push(`${rel} does not point the heights at constants.js`);
+    for (const [key, phrase] of Object.entries(documented)) {
+        if (!issue.includes(phrase)) bad.push(`protocol/actions/issue.md does not state ${key} as ${expected[key]}`);
     }
     assert.deepStrictEqual(bad, [], bad.join('\n'));
 });

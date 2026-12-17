@@ -413,6 +413,8 @@ These values are defined in `src/config.js` and apply to all chains:
 | `MIN_TOKEN_SUPPLY` | `0.000000000000000001` | Minimum token supply (10^-18) |
 | `MAX_TOKEN_SUPPLY` | `1000000000000000000000` | Maximum token supply (10^21) |
 
+The constants give the absolute 1-to-250-character bounds. The activation-dependent four-character creation floor, dotted-child ownership rule, `^id` exemption, reserved roots, and per-chain heights are canonical in the [ISSUE token name rules](../../protocol/actions/issue.md#token-name-rules).
+
 ### COINPay
 
 | Parameter | Value | Description |
