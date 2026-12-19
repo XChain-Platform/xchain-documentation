@@ -128,6 +128,7 @@ same chain or field.
 | `list_transfer_activation` | `LIST_TRANSFER_ACTIVATION` | height |
 | `list_union_activation` | `LIST_UNION_ACTIVATION` | height |
 | `mainnet_launch_activation` | `MAINNET_LAUNCH_ACTIVATION` | time |
+| `malformed_send_bulk_activation` | `MALFORMED_SEND_BULK_ACTIVATION` keeps malformed SEND destinations on the bounded bulk path at the released activation heights. | height |
 | `market_list_source_activation` | `MARKET_LIST_SOURCE_ACTIVATION` | height |
 | `match_equal_price_oldest_first_activation` | `MATCH_EQUAL_PRICE_OLDEST_FIRST` | height |
 | `match_origin_open_activation` | `MATCH_ORIGIN_OPEN_ACTIVATION` | height |
