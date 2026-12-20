@@ -30,7 +30,10 @@ archive, with two legs and four version-discriminated phases:
   `ANCHOR_FOLD_ACTIVATION`. Carries the same per-chain checkpoint sections as v0 plus, at most,
   one archive section bound to one of those sections by an explicit `WRAPPER_SECTION_INDEX`, so
   a network emits **one logical** ANCHOR cycle instead of a separate v0 bundle and v1/v2 archive
-  pair. The cycle can still span multiple transactions when the byte budget requires a split. See
+  pair. Before `ANCHOR_ROW_ROOT_ACTIVATION`, the archive is the legacy inline or chunked form.
+  After that gate, one small transaction commits a row Merkle root and row count while the rows
+  remain available off chain. The checkpoint sections can still split when their signature lists
+  exceed the byte budget, but the root form itself never creates continuation transactions. See
   [Version 3](#version-3-folded-checkpoint-archive-bundle-validator-broadcast)
   below. v0, v1 and v2 keep their shapes byte-for-byte and stay parseable forever; the fold only
   adds a new version, it narrows nothing below it.
@@ -89,6 +92,22 @@ and regtest is `null` by default. The same
 `XC_ANCHOR_FOLD_REGTEST_ACTIVATION` setting arms both regtest gates at the same height, because
 the section-scoped verdict is armed only with the fold.
 
+### Row-root activation (`ANCHOR_ROW_ROOT_ACTIVATION`)
+
+`anchor_row_root_activation.ANCHOR_ROW_ROOT_ACTIVATION` activates v3 archive form 2. The indexer
+accepts form 2 only when the gate is active both at the ANCHOR's mined DOGE `BLOCK_INDEX` and at
+the wire's BTC `SNAPSHOT_BLOCK`, and only while `ANCHOR_FOLD_ACTIVATION` is also active. Canonical
+and light clients evaluate the gate at the BTC `SNAPSHOT_BLOCK`. The hub additionally waits until
+the DOGE tip is at least 30 blocks beyond the DOGE activation height before proposing form 2.
+
+Before activation, form 2 is `invalid: ARCHIVE_COUNT` and hubs continue to build legacy form 1.
+At or above activation, form 2 is valid and new hubs build only form 2. Historical form 1 and
+versions 1 and 2 remain valid forever. A new follower refuses a legacy chunk round after the gate
+with `legacy_form_after_root_gate`; there is no chunked fallback. If too little `archive_publish`
+stake has upgraded, archiving pauses while checkpoints continue and pending rows remain queued.
+Regtest is unpinned unless `XC_ANCHOR_ROW_ROOT_REGTEST_ACTIVATION` arms it. Public heights are read
+only from the shared gate registry row and are listed on [Flag-Day Values](../flag-days.md).
+
 ### Archive reward termination (`ANCHOR_ARCHIVE_FOLD_TERM_ACTIVATION`)
 
 The fold changes the publishing shape immediately, but an already attested v1
@@ -145,11 +164,12 @@ from the hub on 2026-06-11 after ANCHOR verified end-to-end on mainnet; rows it 
    checkpoint signed by a quorum of `oracle_publish` validators (stake-weighted and
    source-deduped at/above `STAKE_WEIGHTED_QUORUM_ACTIVATION`, otherwise the legacy
    `max(2f+1, ceil((N+1)/2))` signer count), without trusting a single operator.
-2. **Full-parse recoverability.** Cross-chain match records are the only consensus-relevant
-   dataset not natively on-chain (they are mirror-delivered; see
-   [Cross-Chain DEX](../cross-chain-dex.md)). The v1/v2 archive places the records themselves
-   on-chain, so the entire platform state is reconstructible from a full parse of the three
-   blockchains with no surviving hub database.
+2. **Provable off-chain rows.** Legacy v1/v2 and v3 form 1 place compressed archive bytes on chain.
+   V3 form 2 instead commits the signed Merkle root and row count of the exact archive rows in one
+   DOGE transaction. Hubs and explorer mirrors serve the rows and inclusion proofs. Any surviving
+   copy from any hub, indexer mirror, explorer or user proves itself against the chain commitment,
+   so recovery trusts no row source. Recovery of form 2 requires at least one surviving copy of the
+   batch; the chain proves supplied bytes but cannot recreate bytes that every off-chain holder lost.
 
 ## PARAMS
 | Name                  | Type    | Versions | Description                                                            |
@@ -170,12 +190,14 @@ from the hub on 2026-06-11 after ANCHOR verified end-to-end on mainnet; rows it 
 | `STATE_ROOT_VERSION`  | Integer | 0, 3     | Merkle scheme version the `STATE_ROOT` was computed under              |
 | `BLOCK_MERKLE_ROOT`   | String  | 0, 3     | 64-hex SPV per-block content Merkle root at `BLOCK_INDEX`              |
 | `BLOCK_MERKLE_VERSION`| Integer | 0, 3     | Merkle scheme version the `BLOCK_MERKLE_ROOT` was computed under       |
-| `ARCHIVE_COUNT`       | Integer | 3        | 0 or 1: whether the archive section that follows the checkpoint sections is present. A second archive in one v3 is `invalid: ARCHIVE_COUNT` |
-| `WRAPPER_SECTION_INDEX` | Integer | 3      | 0-based index into the v3's own `SECTION_COUNT` sections, naming which chain section's signatures extend to cover the archive fields below. Present only when `ARCHIVE_COUNT` is 1 |
+| `ARCHIVE_COUNT`       | Integer | 3        | Archive form: 0 = none, 1 = legacy inline/chunked body, 2 = row-root commitment. Other values are `invalid: ARCHIVE_COUNT` |
+| `WRAPPER_SECTION_INDEX` | Integer | 3      | 0-based index into the v3's own `SECTION_COUNT` sections, naming which chain section's signatures extend to cover the archive fields below. Present when `ARCHIVE_COUNT` is 1 or 2 |
 | `MATCH_BATCH_SEQ`     | Integer | 1, 2, 3  | Monotonic archive-batch counter (ties v2 chunks to their v1, and identifies a v3's folded archive section) |
-| `MATCH_COUNT`         | Integer | 1, 3     | Number of match records in this archive batch                         |
-| `BATCH_CRC32`         | String  | 1, 3     | 8-hex CRC32 of the **uncompressed** archive JSON bytes                 |
-| `ARCHIVE_B64`         | String  | 1, 3     | base64url of `gzip(archive JSON)`: chunk 0 when the batch is chunked  |
+| `ROW_COUNT`           | Integer | 3        | Form 2 only: total Merkle leaves across every archive row; 1 through `ANCHOR_ROOT_MAX_ROWS` |
+| `MATCH_COUNT`         | Integer | 1, 3     | Number of match records in this archive batch; in form 2 it must be no greater than `ROW_COUNT` |
+| `ROW_ROOT`            | String  | 3        | Form 2 only: 64 lower-case hex fixed Merkle root over the exact archive rows |
+| `BATCH_CRC32`         | String  | 1, 3     | Legacy form 1 only: 8-hex CRC32 of the **uncompressed** archive JSON bytes |
+| `ARCHIVE_B64`         | String  | 1, 3     | Legacy form 1 only: base64url of `gzip(archive JSON)`, chunk 0 when chunked |
 | `CHUNK_INDEX`         | Integer | 2        | 1-based continuation index (the v1 head, and a v3's folded archive section, carry chunk 0) |
 | `TOTAL_CHUNKS`        | Integer | 1, 2, 3  | Total chunks in the batch (1 = unchunked, archive-head-only)           |
 | `ARCHIVE_B64_CHUNK`   | String  | 2        | This continuation's slice of the base64url payload                    |
@@ -243,7 +265,7 @@ ANCHOR|0|NETWORK|SNAPSHOT_BLOCK|SECTION_COUNT
 - `ANCHOR|2|MATCH_BATCH_SEQ|CHUNK_INDEX|TOTAL_CHUNKS|ARCHIVE_B64_CHUNK`
 
 ### Version `3`: Folded checkpoint + archive bundle (validator-broadcast)
-- `ANCHOR|3|NETWORK|SNAPSHOT_BLOCK|SECTION_COUNT|CHAIN|BLOCK_INDEX|BLOCK_HASH|LEDGER_HASH|ACTIONS_HASH|CONTRACT_HASH|CHECKPOINT_SEQ|SECTION_SNAPSHOT_BLOCK|STATE_ROOT|STATE_ROOT_VERSION|BLOCK_MERKLE_ROOT|BLOCK_MERKLE_VERSION|SIG_COUNT|PUBKEY1|SIG1|...|ARCHIVE_COUNT|[WRAPPER_SECTION_INDEX|MATCH_BATCH_SEQ|MATCH_COUNT|BATCH_CRC32|TOTAL_CHUNKS|ARCHIVE_B64]|PUBLISHER|ATTEST_SIG_COUNT|APUBKEY1|ASIG1|...`
+- `ANCHOR|3|NETWORK|SNAPSHOT_BLOCK|SECTION_COUNT|CHAIN|BLOCK_INDEX|BLOCK_HASH|LEDGER_HASH|ACTIONS_HASH|CONTRACT_HASH|CHECKPOINT_SEQ|SECTION_SNAPSHOT_BLOCK|STATE_ROOT|STATE_ROOT_VERSION|BLOCK_MERKLE_ROOT|BLOCK_MERKLE_VERSION|SIG_COUNT|PUBKEY1|SIG1|...|ARCHIVE_COUNT|[WRAPPER_SECTION_INDEX|MATCH_BATCH_SEQ|MATCH_COUNT|BATCH_CRC32|TOTAL_CHUNKS|ARCHIVE_B64]|[WRAPPER_SECTION_INDEX|MATCH_BATCH_SEQ|ROW_COUNT|MATCH_COUNT|ROW_ROOT]|PUBLISHER|ATTEST_SIG_COUNT|APUBKEY1|ASIG1|...`
 
 Read as a header, `SECTION_COUNT` repeats of one section (byte-identical in shape to a v0
 section), one optional archive section, and one publisher tail:
@@ -255,6 +277,7 @@ ANCHOR|3|NETWORK|SNAPSHOT_BLOCK|SECTION_COUNT
        |SIG_COUNT|PUBKEY|SIG|...                        (repeated SECTION_COUNT times)
       |ARCHIVE_COUNT
       |WRAPPER_SECTION_INDEX|MATCH_BATCH_SEQ|MATCH_COUNT|BATCH_CRC32|TOTAL_CHUNKS|ARCHIVE_B64    (iff ARCHIVE_COUNT is 1)
+      |WRAPPER_SECTION_INDEX|MATCH_BATCH_SEQ|ROW_COUNT|MATCH_COUNT|ROW_ROOT                       (iff ARCHIVE_COUNT is 2)
       |PUBLISHER|ATTEST_SIG_COUNT|APUBKEY|ASIG|...
 ```
 
@@ -266,13 +289,13 @@ ANCHOR|3|NETWORK|SNAPSHOT_BLOCK|SECTION_COUNT
   and one election covering the whole `(NETWORK, SNAPSHOT_BLOCK)` cycle (checkpoint sections plus
   the archive, when present). Split actions repeat the same tail and do not create another
   election or attestation.
-- **`ARCHIVE_COUNT` is 0 or 1, never more.** It is the field the fold adds right after the
-  section list: 0 means this cycle's archive leg missed its sub-deadline (or the network has
-  nothing pending to archive) and the bundle ships with checkpoints only; 1 means exactly one
-  archive section follows. A v3 whose `ARCHIVE_COUNT` claims 2 or more, or that does not match
-  the archive section actually present, is `invalid: ARCHIVE_COUNT`.
+- **`ARCHIVE_COUNT` selects an archive form.** It is the field the fold adds right after the
+  section list: 0 means no archive, 1 means the legacy inline or chunked body, and 2 means a row
+  root. Form 2 carries `ROW_COUNT`, `MATCH_COUNT` and `ROW_ROOT`, but no `BATCH_CRC32`,
+  `TOTAL_CHUNKS`, `BODY_SHA256` or `ARCHIVE_B64`; no v2 continuation ties to it. Form 2 is
+  `invalid: ARCHIVE_COUNT` below `ANCHOR_ROW_ROOT_ACTIVATION`.
 - **`WRAPPER_SECTION_INDEX` is an explicit binding, never an assumed position.** When
-  `ARCHIVE_COUNT` is 1, `WRAPPER_SECTION_INDEX` is the 0-based index into this v3's own section
+  `ARCHIVE_COUNT` is 1 or 2, `WRAPPER_SECTION_INDEX` is the 0-based index into this v3's own section
   list naming which chain section the archive rides: that section's `(PUBKEY, SIG)` list signs
   the EXTENDED canonical (the section's checkpoint bytes and roots, then the archive fields; see
   [Canonical signing message](#canonical-signing-message-v1-v0-sections) below) instead of the
@@ -315,7 +338,12 @@ Continuation chunk 1 of 3 for archive batch 42
 
 ```
 ANCHOR|3|mainnet|900120|3|BTC|900123|00000000...|3f9a...|b81c...|44d0...|900123|900120|9ab1...|1|3|a1b2...|c3d4...|e5f6...|0718...|292a...|3b4c...|DOGE|5401230|9f2c...|...|LTC|3102277|1c88...|...|f0e1...|3|a1b2...|55aa...|e5f6...|66bb...|292a...|77cc...|1|0|42|17|9c4e1b22|1|H4sIAAAA...|f0e1...|3|a1b2...|55aa...|e5f6...|66bb...|292a...|77cc...
-One folded bundle for mainnet at snapshot block 900120: three checkpoint sections (BTC, DOGE, LTC in chain order) exactly as a v0 would carry them, then ARCHIVE_COUNT=1 with the archive bound to WRAPPER_SECTION_INDEX 0 (the BTC section, whose signatures therefore cover the extended canonical), then one publisher attestation tail
+One legacy folded bundle for mainnet at snapshot block 900120: three checkpoint sections (BTC, DOGE, LTC in chain order) exactly as a v0 would carry them, then ARCHIVE_COUNT=1 with the inline archive bound to WRAPPER_SECTION_INDEX 0 (the BTC section, whose signatures therefore cover the extended canonical), then one publisher attestation tail
+```
+
+```
+ANCHOR|3|mainnet|900120|3|BTC|900123|00000000...|3f9a...|b81c...|44d0...|900123|900120|9ab1...|1|3|a1b2...|c3d4...|e5f6...|0718...|292a...|3b4c...|DOGE|5401230|9f2c...|...|LTC|3102277|1c88...|...|f0e1...|3|a1b2...|55aa...|e5f6...|66bb...|292a...|77cc...|2|0|42|31|17|9f6a5d4c3b2a19080706050403020100ffeeddccbbaa99887766554433221100|f0e1...|3|a1b2...|55aa...|e5f6...|66bb...|292a...|77cc...
+One row-root bundle for the same cycle: ARCHIVE_COUNT=2 commits 31 total rows, 17 of them matches, and their 64-hex ROW_ROOT. The exact rows are served off chain and no v2 continuation follows
 ```
 
 ```
@@ -358,13 +386,23 @@ that section's own checkpoint canonical; the publisher attestation below is a SE
 signature list in both cases.
 
 A v3's chain sections are v0 sections, signed the same way, with one exception: the section
-named by `WRAPPER_SECTION_INDEX` (only when `ARCHIVE_COUNT` is 1) signs the v0 section canonical
-above with the archive fields appended, exactly as a v1 appends them to its own checkpoint
-canonical:
+named by `WRAPPER_SECTION_INDEX` (when `ARCHIVE_COUNT` is 1 or 2) signs the v0 section canonical
+above with the selected archive form appended. Legacy form 1 appends the same fields as v1:
 
 ```
 XCHECKPOINT|CHAIN|NETWORK|BLOCK_INDEX|BLOCK_HASH|LEDGER_HASH|ACTIONS_HASH|CONTRACT_HASH|CHECKPOINT_SEQ|SECTION_SNAPSHOT_BLOCK|STATE_ROOT|STATE_ROOT_VERSION|BLOCK_MERKLE_ROOT|BLOCK_MERKLE_VERSION|MATCH_BATCH_SEQ|MATCH_COUNT|BATCH_CRC32|TOTAL_CHUNKS
 ```
+
+Form 2 appends a domain-separated root suffix instead:
+
+```
+XCHECKPOINT|CHAIN|NETWORK|BLOCK_INDEX|BLOCK_HASH|LEDGER_HASH|ACTIONS_HASH|CONTRACT_HASH|CHECKPOINT_SEQ|SECTION_SNAPSHOT_BLOCK|STATE_ROOT|STATE_ROOT_VERSION|BLOCK_MERKLE_ROOT|BLOCK_MERKLE_VERSION|XCAROOT1|MATCH_BATCH_SEQ|ROW_COUNT|MATCH_COUNT|ROW_ROOT
+```
+
+The literal `XCAROOT1` makes the root suffix disjoint from the legacy suffix, whose first appended
+field is numeric. Under the equivocation header, the archive round id likewise carries a root-form
+marker, so signing a legacy form and a root form for the same batch cannot make an honest signer
+slashable. Signers are the `archive_publish` set at the wrapper's `SECTION_SNAPSHOT_BLOCK`.
 
 Every other section in that same v3 (every index other than `WRAPPER_SECTION_INDEX`, and every
 section when `ARCHIVE_COUNT` is 0) signs the plain v0 section canonical with no archive tail.
@@ -428,8 +466,9 @@ whole folded cycle, so there is exactly one attestation family to sign, not two.
 
 ## Archive JSON (v1/v2 payload, after gunzip)
 
-A single JSON object with **fixed key order** (required: `BATCH_CRC32` is computed over these
-exact bytes):
+A v3 form 1 uses the same payload. A v3 form 2 stores the same body off chain and commits its
+row leaves. The body is one JSON object with **fixed key order** (required: `BATCH_CRC32` is
+computed over these exact bytes in legacy forms, and form 2 hashes each exact row string):
 
 ```json
 {
@@ -444,9 +483,27 @@ exact bytes):
   "state_checkpoints": [ { ...full state_checkpoints row... } ],
   "price_snapshots": [ { ...full price_snapshots row... } ],
   "price_tombstones": [ { "round_number": 900120, "coin_pair": "BTC/USD" } ],
+  "list_snapshots": [ { ...full list_snapshots row... } ],
   "capability_snapshots": [ { "snapshot_block": 900120, "capability": "cross_chain", "signing_pubkey": "...", "amount": "..." } ]
 }
 ```
+
+For form 2, leaves are every row in this object's key order and each array's existing order:
+`matches`, `calls`, `rewards`, `bridge_transfers`, `policy_snapshots`, `state_checkpoints`,
+`price_snapshots`, `price_tombstones`, `list_snapshots`, `capability_snapshots`. Absent keys add
+no leaves. Both `rewards` and `capability_snapshots` are leaves, so their recovery checks run on
+proved bytes. For a row under key `KIND`, `ROW_JSON` is the exact `JSON.stringify` output of the
+row object with its fixed key order. The leaf is:
+
+```
+SHA256(0x00 || "XCAROW" 0x00 "1" 0x00 KIND 0x00 ROW_JSON)
+```
+
+The tree uses `fixedMerkleRoot`, padding to the next power of two with `EMPTY[0]`. The signed
+`ROW_COUNT` removes padding ambiguity: a proof requires `leaf_index < ROW_COUNT` and exactly
+`log2(nextPow2(ROW_COUNT))` siblings. `ROW_COUNT` is 1 through `ANCHOR_ROOT_MAX_ROWS`; zero rows
+use `ARCHIVE_COUNT` 0. The lower-case 64-hex `ROW_ROOT` is the fixed tree root. Consensus never
+fetches the off-chain body, so a form-2 verdict depends only on the chain bytes.
 
 - `matches[]` rows carry every wire-relevant `cross_chain_matches` column: `match_id`,
   `snapshot_block`, `network`, both legs (`a_*`/`b_*` including `kind`/`filled_before`),
@@ -476,6 +533,9 @@ exact bytes):
 - `price_tombstones[]` is sorted by `(round_number, coin_pair)` ascending.
   Fixed row key order: `round_number, coin_pair`. A tombstone deletes that key during recovery;
   a later archive may restore it with a republished round.
+- `list_snapshots[]` is sorted by `snapshot_id` ascending.
+  Fixed row key order: `id, snapshot_id, snapshot_block, network, home_chain, home_list_index, list_type, seq, kind, origin_block, members_hash, added, removed, admit_block_btc, admit_block_ltc, admit_block_doge, finalizing_view, validator_signatures, status`.
+  Rows with signed metadata append `name, description, meta_hash` in that order.
 - The five keys above are additive, appear after `rewards` and before `capability_snapshots` in
   exactly the order shown, and are emitted only when non-empty. Recovery treats any missing key
   as an empty list, preserving the exact bytes and meaning of archives published before the keys
@@ -674,7 +734,9 @@ permission:
 - For a v3 archive section, the same check runs when `ANCHOR_FOLD_ACTIVATION` is active. Its
   lookup author is `PUBLISHER` below `ANCHOR_FOLD_REISSUE_SOURCE_AUTHOR_ACTIVATION` and the
   transaction `SOURCE` from that gate onward; stored candidates are matched by transaction
-  source address.
+  source address. Identity is form-aware: form 1 uses `crc|match_count`, while form 2 uses
+  `R|row_root|row_count|match_count`. Changing forms under the same author and seq is a
+  non-duplicate retry even when the match count is unchanged.
 - A same-author non-duplicate is refused as
   `invalid: MATCH_BATCH_SEQ (retry; this publisher already holds an archive under this seq)`.
   A refused, stale or otherwise invalid head does not itself consume the seq for this check.
@@ -697,12 +759,12 @@ the same result under either key.
   required, `SNAPSHOT_BLOCK` equal to the MAX of the sections' `SECTION_SNAPSHOT_BLOCK`). A bad
   checkpoint section still invalidates the whole action (`invalid: SECTION n <reason>`), exactly
   as for a v0.
-- **`ARCHIVE_COUNT` must be 0 or 1.** Any other value, or a value that disagrees with whether an
-  archive section is actually present on the wire, is `invalid: ARCHIVE_COUNT`. A v3 with
-  `ARCHIVE_COUNT` 0 carries no archive fields at all and is a plain folded checkpoint bundle;
-  this is the normal outcome when the archive co-signers miss their sub-deadline, and it never
-  delays or invalidates the checkpoint sections.
-- **`WRAPPER_SECTION_INDEX` is required and checked when `ARCHIVE_COUNT` is 1.** It must be a
+- **`ARCHIVE_COUNT` must be 0, 1 or gated form 2.** Any other value, or a value that disagrees
+  with its archive fields, is `invalid: ARCHIVE_COUNT`. Form 2 is also `invalid: ARCHIVE_COUNT`
+  unless `ANCHOR_ROW_ROOT_ACTIVATION` is active on both the mined DOGE block and the wire's BTC
+  `SNAPSHOT_BLOCK`, with `ANCHOR_FOLD_ACTIVATION` active. A value of 0 carries no archive fields
+  and never delays or invalidates the checkpoint sections.
+- **`WRAPPER_SECTION_INDEX` is required and checked when `ARCHIVE_COUNT` is 1 or 2.** It must be a
   valid 0-based index into this same v3's own `SECTION_COUNT` sections (`0 <= WRAPPER_SECTION_INDEX
   < SECTION_COUNT`); out of range is `invalid: WRAPPER_SECTION_INDEX`. The named section's
   `(PUBKEY, SIG)` pairs are verified against the EXTENDED canonical (its own v0-shaped checkpoint
@@ -720,6 +782,11 @@ the same result under either key.
   head. When `ANCHOR_FOLD_ACTIVATION` is active, the same archive re-issue check applies, using
   `PUBLISHER` below `ANCHOR_FOLD_REISSUE_SOURCE_AUTHOR_ACTIVATION` and the transaction `SOURCE`
   from that gate onward; see the [archive batch identity](#archive-batch-identity) rule above.
+- When `ARCHIVE_COUNT` is 2, `ROW_COUNT` must be a whole number from 1 through
+  `ANCHOR_ROOT_MAX_ROWS`, `MATCH_COUNT` must be no greater than it, and `ROW_ROOT` must be exactly
+  64 lower-case hex characters. The wrapper index must remain in range. Form 2 never carries
+  body, digest or chunk fields and never has a v2 continuation. `MATCH_COUNT` cannot be checked
+  from chain bytes; recovery checks it against the proved body.
 - **Verdict scope is gated by `ARCHIVE_SECTION_VERDICT_STATE_HASH_ACTIVATION`**, evaluated at the
   same `SNAPSHOT_BLOCK` as `ANCHOR_FOLD_ACTIVATION`. Below it, a bad archive section (a
   reassembled archive that fails its CRC or `MATCH_COUNT` check, or a `WRAPPER_SECTION_INDEX`
@@ -753,14 +820,19 @@ the same result under either key.
   reorg like any data table. A v1/v2 is one row at `section_index` 0; a v0 writes one row
   per section, all sharing the bundle's `action_index`, each carrying its own chain, block
   index, checkpoint seq, roots and signatures, so every per-chain reader is unchanged. A v3
-  needs no schema change: it writes `SECTION_COUNT` chain rows exactly like a v0's, plus, when
-  `ARCHIVE_COUNT` is 1, one further archive row at `section_index = SECTION_COUNT`. The row
+  writes `SECTION_COUNT` chain rows exactly like a v0's, plus, when `ARCHIVE_COUNT` is 1 or 2,
+  one further archive row at `section_index = SECTION_COUNT`. A form-2 row stores `row_root` and
+  `row_count`, with chunk and inline-body fields null. The row
   attributes distinguish the family (`chain IS NOT NULL` for a chain row, `match_batch_seq IS
   NOT NULL AND version <> 2` for an archive row), never the version byte alone, since a folded
   action is both at once.
 - A `valid` v0/v1/v3 records the checkpoint; the indexer's mirrored `state_checkpoints` copy is
   the live source for verification APIs, while `anchor_actions` is the permanent on-chain
   record.
+- A form-2 root identifies its off-chain batch by `(network, ROW_ROOT)`. Anchored batches and
+  their exact row strings are retained by hubs and mirrored to explorers. A proof binds kind,
+  row string, leaf index and sibling path to the signed root and count; serving rows creates no
+  consensus effect and cannot change the on-chain verdict.
 - **No ledger effect.** ANCHOR never credits, debits, escrows, or alters token state. A bad or
   missing anchor can never corrupt balances; the worst failure mode is a missing audit/recovery
   record.
@@ -781,8 +853,12 @@ the same result under either key.
   `XANC_BUNDLE_DONE` back-fill carries the txid and the section list, so peers stamp every
   section and nobody re-anchors a cycle someone already paid for). The v1/v2 archive round
   elects a single leader the same way (its own internal round-id tag stays `XANCV1`), keyed
-  per election block. A single-validator federation degenerates to today's serialized
-  single-wallet behavior.
+  per election block. At `ANCHOR_ROW_ROOT_ACTIVATION`, the elected leader proposes the exact
+  archive body over `XANCROOT_SIGN_REQ`; followers verify every row, recompute `ROW_COUNT` and
+  `ROW_ROOT`, and return `XANCROOT_SIGN`. The root suffix rides the wrapper section's existing
+  signatures. A root round short of quorum drops to `ARCHIVE_COUNT` 0 so the checkpoint leg ships
+  on time. It never falls back to chunks after the gate. A single-validator federation
+  degenerates to today's serialized single-wallet behavior.
 
 ```mermaid
 flowchart TD
@@ -802,12 +878,14 @@ flowchart TD
   (default 10) on the `validator_rewards` rail, collectable on BTC via `COLLECT` like
   oracle-round rewards. A split cycle earns one anchor_bundle reward and one XANCPUB attestation per (network, SNAPSHOT_BLOCK), not one of each per physical bundle.
 - P2SH encoding via the standard encoder pipeline.
-- Default cadence: one v0 cycle per network plus pending v1/v2 archive batches per anchor
-  interval (`ANCHOR_INTERVAL_MS`, default daily), or early when `ANCHOR_MATCH_BATCH_SIZE`
-  matches are pending. Checkpoint *signing* happens more often (hourly, mirror-only, no chain
-  writes); the anchor commits the latest signed checkpoint of every chain at publish time.
-  Operators can also trigger an immediate flush via the hub's authenticated `anchorflush`
-  JSON-RPC method.
+- Default cadence: one checkpoint cycle per network per anchor interval (`ANCHOR_INTERVAL_MS`,
+  default daily), or early when `ANCHOR_MATCH_BATCH_SIZE` matches are pending. Before row-root
+  activation, pending archives use form 1 and v2 chunks. After activation, all rows selected for
+  the cycle produce one form-2 root in the bundle that holds the wrapper section, so today's
+  multi-chunk archive becomes one DOGE transaction. Checkpoint *signing* happens more often
+  (hourly, mirror-only, no chain writes); the anchor commits the latest signed checkpoint of every
+  chain at publish time. Operators can also trigger an immediate flush via the hub's authenticated
+  `anchorflush` JSON-RPC method.
 - A chain missing from a bundle is normal, not an error. It means either that its newest
   eligible checkpoint is already anchored, or that its checkpoint round did not run this cycle
   (a lagging indexer). Either way it rides the next bundle, and its absence never delays one.
@@ -835,7 +913,7 @@ the splitter trivial. **This is the knob to lower as the federation grows:** a v
 quorum needs `ANCHOR_CHUNK_MAX_BYTES` at or below about 5860, a 7+7 quorum about 5080. Raising
 it saves v2 transactions but overflows the head first, and the encoder rejects the oversize v1.
 
-**The v0 bundle budget (8189 bytes).** Not a knob: it is the same 8192-byte ceiling minus the
+**The v0/v3 bundle budget (8189 bytes).** Not a knob: it is the same 8192-byte ceiling minus the
 3-byte OP_RETURN push prefix the encoder adds, so the wire text IS the compiled size. A section
 costs about 375 bytes of header and roots plus 194 bytes per `(PUBKEY, SIG)` pair, and the
 publisher tail about 67 bytes plus 194 per attesting pair. At equal signer counts in sections
@@ -843,6 +921,12 @@ and tail that budget holds 6 chains at 4 signers, 5 chains at 5 signers, and 3 c
 signers. A cycle that would overflow splits chain-ascending into as many bundles as fit rather
 than dropping a chain, because the decoder silently drops an oversize action instead of
 rejecting it loudly. This is the arithmetic to re-check when the federation grows.
+
+Form 2 adds a fixed 90-byte allowance rather than inline archive bytes. With worst-case field
+widths and three sections, measured v3 payloads are 5343 bytes at five signers and 7671 bytes at
+eight signers. Nine signers exceed the budget, so the existing chain-ascending checkpoint split
+places the root in the bundle containing the wrapper section. Form 2 itself needs no archive
+splitter and creates no continuation transaction.
 
 **`ANCHOR_MATCH_BATCH_SIZE` (200) and `ANCHOR_MAX_BATCH` (1000).** The first is a latency
 trigger, not a size cap: 200 pending rows flush an archive early instead of waiting out
@@ -880,10 +964,14 @@ which is anti-spam only.
 ## Recovery procedure (full-parse)
 1. Sync DOGE through the decoder/indexer from genesis: `anchor_actions` populates from the
    chain alone.
-2. Run `xchain-indexer/bin/recovery.js --skip-stake-verification --i-understand-unverified`:
-   reassembles
-   chunked batches by `MATCH_BATCH_SEQ`, gunzips, verifies `BATCH_CRC32`, verifies each
-   archived row's signatures against the archived `capability_snapshots`, and rebuilds these seven
+2. Run `xchain-indexer/bin/recovery.js --row-source <url> --skip-stake-verification
+   --i-understand-unverified`. `--row-source` is repeatable; list independent hubs or explorers in
+   the order recovery should try them. Legacy batches are reassembled by `MATCH_BATCH_SEQ`,
+   gunzipped and checked against `BATCH_CRC32`. For a form-2 head, recovery fetches the exact row
+   strings from a row source, rebuilds the leaves, and requires the body count and root to equal
+   the chain's `ROW_COUNT` and `ROW_ROOT`. It also requires `matches.length == MATCH_COUNT`. It then
+   performs every existing capability-set, stake, per-row signature and reward check on the proved
+   body and rebuilds these seven
    quorum-class hub-mirror tables: `cross_chain_matches`, `cross_chain_calls`,
    `capability_snapshots`, `bridge_transfers`, `policy_snapshots`, `state_checkpoints`, and
    `price_snapshots`. Latest-status-wins applies where rows can change, and `price_tombstones[]`
@@ -893,6 +981,8 @@ which is anti-spam only.
    Recovery rebuilds `state_checkpoints` from the archive's `state_checkpoints[]`, which carries
    every archived row rather than only the stride-eligible rows selected for v0 sections. The v0
    sections themselves remain on chain in `anchor_actions`.
+   A form-2 batch unavailable from every configured source is reported `FAILED: rows unavailable`;
+   it is never skipped silently. A tampered or partial body similarly fails root or count checking.
 3. Reindex BTC/LTC/DOGE from genesis against the recovered tables. The reindex derives
    `bridge_settlements` and `xbridges` from the rebuilt hub-mirror rows rather than recovery
    writing those derived tables directly. Cross-chain settlements, XCALL injections,
@@ -903,7 +993,7 @@ which is anti-spam only.
 ```mermaid
 flowchart TD
     S1["Step 1: Sync DOGE via decoder/indexer from genesis<br>anchor_actions populates from the chain alone"]
-    S2["Step 2: Run recovery.js with --skip-stake-verification --i-understand-unverified<br>reassemble chunked batches, verify CRC32 and signatures,<br>restore rewards into the BTC indexer DB's validator_rewards"]
+    S2["Step 2: Run recovery.js with repeatable --row-source URLs<br>verify legacy CRCs or form-2 row roots and every row signature,<br>restore rewards into the BTC indexer DB's validator_rewards"]
     S3["Step 3: Reindex BTC/LTC/DOGE from genesis<br>against the recovered tables"]
     S1 --> S2
     S2 -->|"must complete first, COLLECT validation reads validator_rewards at parse time"| S3

@@ -507,8 +507,28 @@ The ANCHOR publisher logs `StateAnchorPublisher: DOGE balance low` and skips pub
 - Check the DOGE wallet balance at the address configured in `capabilities.json` under `oracle_publish.doge_address`.
 - Refill the wallet to resume publishing. Once funded, either wait for the next `ANCHOR_INTERVAL_MS` cycle or force an immediate flush with `anchorflush` (see above).
 - **Cost / runway.** Each anchor *round* broadcasts **one checkpoint bundle per network**, not one transaction per chain: a single ANCHOR v0 carries BTC, LTC and DOGE as sections of the same payload (see [ANCHOR](../../protocol/actions/anchor.md)), and it rides the P2SH lane, so the bundle is a funding transaction plus a reveal transaction. Pending cross-chain matches add the v1 archive head and its v2 continuation chunks on top, and on a busy cycle the archive leg dominates. Fees are **byte-driven**: they scale with the encoded payload at the venue's current fee rate, not with the number of chains, so bundling the three per-chain anchors that this layout replaced saved per-transaction overhead only, not a multiple. Get your own number rather than trusting a constant: read the fee actually paid by one cycle's anchor transactions on your venue, multiply by cycles per day (`ANCHOR_INTERVAL_MS`), then size a refill at roughly `daily_cost × desired_days` with enough margin to stay clear of the low-balance threshold, since the publisher skips publishing entirely while the wallet sits below it. The checkpoint leg's cadence is not a per-hub spend lever on mainnet or testnet: `CHECKPOINT_INTERVAL_BLOCKS` and `ANCHOR_CHECKPOINT_EVERY_N` are pinned fleet-wide to 6 and 1 there, and a set value is ignored with a warning (see CONFIGURATION.md → ANCHOR Publishing). Only regtest honours an override; changing the live cadence is a coordinated code change.
-- **Folded publishing (`ANCHOR_FOLD_ACTIVATION`).** On a network where the fold is armed, the archive stops costing its own v1 and v2 transactions and rides the checkpoint bundle as a v3 archive section. The normal cycle emits one v3 transaction carrying every checkpointed section plus the archive. When the byte budget (`ANCHOR_BUNDLE_MAX_BYTES`) splits the bundle, every group still ships in the same cycle and the archive rides the first group with room for it. If no group has room, or the archive co-sign misses its sub-deadline, the cycle ships with `ARCHIVE_COUNT` 0 and the archive waits for a later cycle, while the checkpoint leg is never delayed. One `anchor_bundle` reward covers the whole action and `anchor_archive` is no longer minted. The gate is live from genesis on mainnet. The hub reads it at the DOGE height through the `DOGE:testnet` key, which is armed, so a testnet hub publishes folded bundles once DOGE passes that height. See [ANCHOR](../../protocol/actions/anchor.md#version-3-only).
+- **Folded publishing (`ANCHOR_FOLD_ACTIVATION`).** On a network where the fold is armed, the archive rides the checkpoint bundle as a v3 archive section in the same cycle. Below `ANCHOR_ROW_ROOT_ACTIVATION`, legacy form 1 can still require v2 continuation transactions. At or above the row-root gate, the archive is form 2: one small DOGE transaction carries `ROW_ROOT` and `ROW_COUNT`, while hubs and explorers retain and serve the exact rows. When the byte budget (`ANCHOR_BUNDLE_MAX_BYTES`) splits checkpoint sections, the root rides the group containing its wrapper section and needs no archive splitter. If the root co-sign misses its sub-deadline, the cycle ships with `ARCHIVE_COUNT` 0 and the rows wait for a later cycle; it never falls back to chunks, and the checkpoint leg is never delayed. One `anchor_bundle` reward covers the whole action and `anchor_archive` is not minted. The hub reads public activation heights only from the shared gate registry and requires a 30-block DOGE reorg margin. See [ANCHOR](../../protocol/actions/anchor.md#version-3-only).
 - **Restarts are free** as of the cadence-latch fix; a hub restart restores the checkpoint cadence latch from the last persisted checkpoint and no longer fires an extra (DOGE-spending) off-schedule anchor. Look for `StateCheckpointEngine: cadence latch restored at snapshot block N` in startup logs to confirm.
+
+### Archive row quarantined or backlog not draining
+
+The archive builder verifies every selected row before proposing a legacy body or row root. A
+deterministic per-row failure is quarantined so one malformed row cannot hold the page limit and
+block otherwise valid rows. Deterministic reasons include signature quorum, policy hash and row
+shape failures. Timing conditions such as an unheld row, a superseded checkpoint or a temporary
+cap do not quarantine a row.
+
+- Read the quarantine without changing it with `GET /anchor/quarantine`. The response identifies
+  `network`, `kind`, `row_key`, `reason`, first and last observation, and attempt count.
+- Correlate the row with the single quarantine log line and metric. A follower refusal counts only
+  when its identity signature covers the refused row keys; unsigned lists have no weight.
+- The leader quarantines after signed refusal weight makes quorum unreachable with that row. Good
+  rows selected in the same cycle continue to publish.
+- Quarantined rows are reverified every 6 hours and are released automatically when they pass.
+  Do not edit the quarantine table or mark a row released by hand.
+- If form-2 archiving pauses after the gate, confirm that enough `archive_publish` stake has rolled
+  to understand `XANCROOT_SIGN_REQ`. Old hubs drop the new message, and the safe result is
+  `ARCHIVE_COUNT` 0 with checkpoints continuing until a root quorum is available.
 
 ### Consumers not discovering hub
 
