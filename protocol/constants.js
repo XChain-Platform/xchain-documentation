@@ -673,6 +673,22 @@ const ANCHOR_FOLD_ACTIVATION = {
     regtest: null,
 };
 
+// ANCHOR_ROW_ROOT_ACTIVATION: the per-chain height at or above which ANCHOR v3
+// archive form 2 commits off-chain archive rows by signed Merkle root and count.
+// The DOGE action height and BTC snapshot height must both be active. Regtest is
+// armed by XC_ANCHOR_ROW_ROOT_REGTEST_ACTIVATION in the shared gate registry.
+const ANCHOR_ROW_ROOT_ACTIVATION = {
+    'BTC:mainnet': 981600,
+    'LTC:mainnet': 3235800,
+    'DOGE:mainnet': 6512600,
+    mainnet: 9999999999,
+    'BTC:testnet': 167900,
+    'LTC:testnet': 5160800,
+    'DOGE:testnet': 68208600,
+    testnet: 9999999999,
+    regtest: null,
+};
+
 // Terminates legacy v1 anchor_archive rewards only where ANCHOR_FOLD_ACTIVATION is also active.
 // Mainnet is active from genesis; testnet is armed per chain, and regtest exercises the term
 // from genesis once the fold is armed.
@@ -2675,6 +2691,7 @@ module.exports = {
     ANCHOR_REWARD_DERIVE_ACTIVATION,
     ANCHOR_REWARD_MIRROR_MATURITY,
     ANCHOR_FOLD_ACTIVATION,
+    ANCHOR_ROW_ROOT_ACTIVATION,
     ANCHOR_ARCHIVE_FOLD_TERM_ACTIVATION,
     ARCHIVE_SECTION_VERDICT_STATE_HASH_ACTIVATION,
     ARCHIVE_ROLLCALL_PRESENCE_ACTIVATION,
