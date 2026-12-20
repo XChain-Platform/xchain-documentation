@@ -41,6 +41,7 @@ same chain or field.
 | `anchor_replay_status_node_class_activation` | `ANCHOR_REPLAY_STATUS_NODE_CLASS_ACTIVATION` reads the stale-replay anchor statuses as node-class verdicts rather than evidence when the anchor reward proof binds a DOGE anchor row, at the BTC block that derives the reward. | height |
 | `anchor_reward_activation` | `ANCHOR_REWARD_ACTIVATION` and related anchor/archive reward gates | height |
 | `anchor_reward_copy_selection_activation` | `ANCHOR_REWARD_COPY_SELECTION_ACTIVATION` | height |
+| `anchor_row_root_activation` | `ANCHOR_ROW_ROOT_ACTIVATION` | height |
 | `archive_body_digest_activation` | `ARCHIVE_BODY_DIGEST_ACTIVATION` admits `BODY_SHA256` on ANCHOR archive wrappers, read at the wrapper's BTC `SNAPSHOT_BLOCK`, and rejects an archive whose decompressed JSON does not match it. | height |
 | `archive_match_count_activation` | `ARCHIVE_MATCH_COUNT_ACTIVATION` | height |
 | `archive_orphan_geometry_activation` | `ARCHIVE_ORPHAN_GEOMETRY_ACTIVATION` | height |
