@@ -14,10 +14,10 @@
  * ships separately, so this
  * suite proves the DOCUMENTATION HALF is self-consistent and falsifiable on its own -
  * the two new activation constants, the frozen v3 vector set, and the v3 grammar written
- * into protocol/actions/anchor.md, including the ARCHIVE_COUNT 0-or-1 rule and the
+ * into protocol/actions/anchor.md, including the gated ARCHIVE_COUNT form-2 rule and the
  * explicit WRAPPER_SECTION_INDEX binding. It reference-parses the wire strings itself
  * (mirroring the style of test/vectors.test.js and test/action-example-fields.test.js)
- * rather than only pattern-matching prose, so a broken field order or a wrong 0-or-1
+ * rather than only pattern-matching prose, so a broken field order or a wrong form gate
  * bound fails here before the production parser is written.
  *
  ********************************************************************/
@@ -191,8 +191,8 @@ describe('protocol/actions/anchor.md Formats section', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Frozen v3 vectors: a small, self-contained reference parser proves the field
-// order, the ARCHIVE_COUNT 0-or-1 rule and the WRAPPER_SECTION_INDEX binding
+// Frozen legacy v3 vectors: a small, self-contained reference parser proves the field
+// order, the gated form-2 rule and the WRAPPER_SECTION_INDEX binding
 // actually round-trip, not just that the prose says so.
 // ---------------------------------------------------------------------------
 
@@ -261,17 +261,17 @@ function parseV0(wire) {
 }
 
 /** The v3 reference parser the documented Formats grammar describes: SECTION_COUNT chain
- *  sections (v0-shaped), then ARCHIVE_COUNT (0 or 1 only), then the archive fields
- *  bound by WRAPPER_SECTION_INDEX iff ARCHIVE_COUNT is 1, then one publisher tail. */
-function parseV3(wire) {
+ *  sections, then ARCHIVE_COUNT and its form-specific fields, then one publisher tail. */
+function parseV3(wire, { rowRootActive = false } = {}) {
     const tokens = wire.split('|');
     const head = parseHeaderAndSections(tokens);
     if (head.version !== '3') throw new Error('not a v3 wire');
     let i = head.i;
 
     const archiveCountToken = tokens[i++];
-    if (!/^(0|1)$/.test(archiveCountToken || '')) throw new Error('invalid: ARCHIVE_COUNT');
+    if (!/^(0|1|2)$/.test(archiveCountToken || '')) throw new Error('invalid: ARCHIVE_COUNT');
     const archive_count = Number(archiveCountToken);
+    if (archive_count === 2 && !rowRootActive) throw new Error('invalid: ARCHIVE_COUNT');
 
     let archive = null;
     if (archive_count === 1) {
@@ -287,6 +287,19 @@ function parseV3(wire) {
             total_chunks: Number(tokens[i++]),
             archive_b64: tokens[i++],
         };
+    } else if (archive_count === 2) {
+        const wrapper_section_index = requireInt(tokens[i++], 'WRAPPER_SECTION_INDEX');
+        if (!(wrapper_section_index >= 0 && wrapper_section_index < head.sectionCount)) {
+            throw new Error('invalid: WRAPPER_SECTION_INDEX');
+        }
+        const match_batch_seq = requireInt(tokens[i++], 'MATCH_BATCH_SEQ');
+        const row_count = requireInt(tokens[i++], 'ROW_COUNT');
+        const match_count = requireInt(tokens[i++], 'MATCH_COUNT');
+        const row_root = tokens[i++];
+        if (row_count < 1 || match_count > row_count || !/^[0-9a-f]{64}$/.test(row_root || '')) {
+            throw new Error('invalid: ARCHIVE_COUNT');
+        }
+        archive = { wrapper_section_index, match_batch_seq, row_count, match_count, row_root };
     }
 
     const tail = parseAttestTail(tokens, i);
@@ -388,7 +401,7 @@ describe('protocol/test-vectors/anchor_canonical.json: v3 vectors', () => {
     });
 });
 
-describe('ARCHIVE_COUNT is 0-or-1 only, and WRAPPER_SECTION_INDEX is range-checked (falsification)', () => {
+describe('ARCHIVE_COUNT form 2 is gated, and WRAPPER_SECTION_INDEX is range-checked (falsification)', () => {
     // Rebuild a mutated v3 wire by token position rather than string search, since the
     // hex placeholders repeat and a naive replace could hit the wrong occurrence.
     function withArchiveCountToken(wire, newToken) {
@@ -406,9 +419,24 @@ describe('ARCHIVE_COUNT is 0-or-1 only, and WRAPPER_SECTION_INDEX is range-check
         return tokens.join('|');
     }
 
-    test('ARCHIVE_COUNT=2 is rejected', () => {
-        const mutated = withArchiveCountToken(vectors.vectors.v3, '2');
-        assert.throws(() => parseV3(mutated), /invalid: ARCHIVE_COUNT/);
+    function asRowRootForm(wire, overrides = {}) {
+        const tokens = wire.split('|');
+        const head = parseHeaderAndSections(tokens);
+        assert.equal(tokens[head.i], '1', 'fixture precondition: vectors.v3 must carry form 1');
+        const tailIndex = head.i + 7;
+        const rootFields = [
+            '2',
+            String(overrides.wrapper_section_index ?? tokens[head.i + 1]),
+            String(overrides.match_batch_seq ?? tokens[head.i + 2]),
+            String(overrides.row_count ?? 31),
+            String(overrides.match_count ?? tokens[head.i + 3]),
+            String(overrides.row_root ?? 'ab'.repeat(32)),
+        ];
+        return [...tokens.slice(0, head.i), ...rootFields, ...tokens.slice(tailIndex)].join('|');
+    }
+
+    test('refuses ARCHIVE_COUNT 2 below the gate', () => {
+        assert.throws(() => parseV3(asRowRootForm(vectors.vectors.v3)), /invalid: ARCHIVE_COUNT/);
     });
 
     test('a negative or non-numeric ARCHIVE_COUNT is rejected', () => {
@@ -418,9 +446,43 @@ describe('ARCHIVE_COUNT is 0-or-1 only, and WRAPPER_SECTION_INDEX is range-check
         }
     });
 
-    test('ARCHIVE_COUNT=0 and ARCHIVE_COUNT=1 are both accepted (the legal range is exactly {0, 1})', () => {
+    test('ARCHIVE_COUNT=0 and legacy form 1 remain accepted', () => {
         assert.doesNotThrow(() => parseV3(vectors.vectors.v3));
         assert.doesNotThrow(() => parseV3(vectors.vectors.v3_no_archive));
+    });
+
+    test('accepts ARCHIVE_COUNT 2 above the gate', () => {
+        const parsed = parseV3(asRowRootForm(vectors.vectors.v3), { rowRootActive: true });
+        assert.equal(parsed.archive_count, 2);
+        assert.deepEqual(parsed.archive, {
+            wrapper_section_index: 0,
+            match_batch_seq: 42,
+            row_count: 31,
+            match_count: 17,
+            row_root: 'ab'.repeat(32),
+        });
+        assert.equal(parsed.consumed, parsed.total);
+    });
+
+    test('form 2 rejects an empty body, match overflow, malformed root and extra chunks', () => {
+        for (const overrides of [
+            { row_count: 0 },
+            { row_count: 3, match_count: 4 },
+            { row_root: 'AB'.repeat(32) },
+            { row_root: 'ab'.repeat(31) },
+        ]) {
+            assert.throws(
+                () => parseV3(asRowRootForm(vectors.vectors.v3, overrides), { rowRootActive: true }),
+                /invalid: ARCHIVE_COUNT/,
+            );
+        }
+        const withChunkField = asRowRootForm(vectors.vectors.v3).replace(
+            `|${'ab'.repeat(32)}|`, `|${'ab'.repeat(32)}|unexpected_chunk|`,
+        );
+        assert.throws(
+            () => parseV3(withChunkField, { rowRootActive: true }),
+            /invalid: ATTEST_SIG_COUNT/,
+        );
     });
 
     test('an out-of-range WRAPPER_SECTION_INDEX is rejected', () => {

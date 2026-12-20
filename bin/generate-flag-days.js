@@ -1025,6 +1025,35 @@ function coordinatedFlagDay(gates) {
     return { time: ranked[0][0], count: ranked[0][1] };
 }
 
+/** Render the ruled per-chain height map for ANCHOR v3 archive form 2. */
+function renderAnchorRowRootGate(map) {
+    const publicKeys = [
+        'BTC:mainnet', 'LTC:mainnet', 'DOGE:mainnet',
+        'BTC:testnet', 'LTC:testnet', 'DOGE:testnet',
+    ];
+    const rows = publicKeys.map((key) => `| \`${key}\` | \`${map[key]}\` |`).join('\n');
+    return `## ANCHOR row-root height gate
+
+\`anchor_row_root_activation.ANCHOR_ROW_ROOT_ACTIVATION\` enables ANCHOR v3 archive form 2. The
+indexer requires it on both the mined DOGE height and the wire's BTC \`SNAPSHOT_BLOCK\`; canonical
+and light clients use the BTC height. Hubs also require the DOGE tip to clear the DOGE height by
+30 blocks before publishing a root. The LTC entries keep the shared registry complete but are
+not read by an LTC-plane consumer. All values are height units and are read from the shared gate
+registry row.
+
+| Key | Height |
+|---|---:|
+${rows}
+| \`mainnet\` fallback | UNARMED |
+| \`testnet\` fallback | UNARMED |
+| \`regtest\` | UNPINNED; arm with \`XC_ANCHOR_ROW_ROOT_REGTEST_ACTIVATION\` |
+
+Below the gate, form 2 is \`invalid: ARCHIVE_COUNT\` and hubs publish legacy chunked form 1. At or
+above it, new hubs publish form 2 only; legacy forms remain consensus-valid for history and stale
+leaders. Public heights are release settings and are resized from chain tips at cut time if needed,
+without moving a reached height.`;
+}
+
 function render(gates, testnetArms = [], testnetUnarmed = [], mainnetUnarmed = [], canonicalActivationMaps = [],
                 mainnetUnpinned = []) {
     const anchor = coordinatedFlagDay(gates);
@@ -1035,6 +1064,7 @@ function render(gates, testnetArms = [], testnetUnarmed = [], mainnetUnarmed = [
         return `| \`${g.gate}\` | \`${g.time}\` | ${utcInstant(g.time)} | ${note} | \`${g.source}\` |`;
     });
     const canonicalRows = canonicalActivationMaps.map((name) => `- \`${name}\``);
+    const rowRootGate = renderAnchorRowRootGate(require(CANONICAL_CONSTANTS).ANCHOR_ROW_ROOT_ACTIVATION);
 
     const outliers = others.length === 0
         ? 'Every mainnet time-keyed gate rides the coordinated instant; none carries a date of its own.'
@@ -1133,6 +1163,8 @@ every testnet chain until the v0.28.0 release writes post-roll heights. Its regt
 and becomes active only when \`XC_EXECUTE_NATIVE_METERED_GAS_REGTEST_ACTIVATION\` arms it. This gate is height-keyed, so it has
 no timestamp row in the time-keyed table below. Its before and after rule is documented under
 [EXECUTE](./actions/execute.md#top-level-gas-budget-and-fees).
+
+${rowRootGate}
 
 ## Canonical activation maps
 

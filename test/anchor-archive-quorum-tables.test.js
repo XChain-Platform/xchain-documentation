@@ -40,12 +40,18 @@ const ROW_KEYS = {
         'admit_block_ltc', 'admit_block_doge',
     ],
     price_tombstones: ['round_number', 'coin_pair'],
+    list_snapshots: [
+        'id', 'snapshot_id', 'snapshot_block', 'network', 'home_chain', 'home_list_index',
+        'list_type', 'seq', 'kind', 'origin_block', 'members_hash', 'added', 'removed',
+        'admit_block_btc', 'admit_block_ltc', 'admit_block_doge', 'finalizing_view',
+        'validator_signatures', 'status',
+    ],
 };
 
 const TOP_LEVEL_KEYS = [
     'v', 'network', 'batch_seq', 'matches', 'calls', 'rewards', 'bridge_transfers',
     'policy_snapshots', 'state_checkpoints', 'price_snapshots', 'price_tombstones',
-    'capability_snapshots',
+    'list_snapshots', 'capability_snapshots',
 ];
 
 const RECOVERY_TABLES = [

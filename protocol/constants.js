@@ -673,10 +673,11 @@ const ANCHOR_FOLD_ACTIVATION = {
     regtest: null,
 };
 
-// ANCHOR_ROW_ROOT_ACTIVATION: the per-chain height at or above which ANCHOR v3
-// archive form 2 commits off-chain archive rows by signed Merkle root and count.
-// The DOGE action height and BTC snapshot height must both be active. Regtest is
-// armed by XC_ANCHOR_ROW_ROOT_REGTEST_ACTIVATION in the shared gate registry.
+// ANCHOR_ROW_ROOT_ACTIVATION: the shared height gate for ANCHOR v3 archive form 2. The DOGE
+// indexer requires the row at both the mined DOGE block_index and the wire's BTC snapshot_block;
+// canonical and light clients read the BTC height. LTC entries preserve the shared registry
+// shape but have no LTC-plane consumer. Bare public-network keys remain the UNARMED fallback.
+// Regtest is unpinned until XC_ANCHOR_ROW_ROOT_REGTEST_ACTIVATION arms it.
 const ANCHOR_ROW_ROOT_ACTIVATION = {
     'BTC:mainnet': 981600,
     'LTC:mainnet': 3235800,
