@@ -132,6 +132,11 @@ Errors are JSON objects:
 | `REQUEST_ID_REUSED` | 409 | `POST /connect-demo/expect/{id}`: the id is already registered and has not expired | No: mint a new id |
 | `RECEIVER_FULL` | 503 | `POST /connect-demo/expect/{id}`: the in-memory receiver holds 2,000 live ids, or this client IP holds 20; no `Retry-After` header is sent | Yes: after older ids expire, 10 minutes after registration |
 | `REQUEST_ID_NOT_FOUND` | 404 | `POST /connect-demo/callback/{id}`, `GET /connect-demo/result/{id}`: the id was never registered, expired, or was lost when the in-memory receiver restarted | No: register a fresh id and start over |
+| `INVALID_NETWORK` | 400 | Anchored row routes (`GET /{COIN}/api/anchor_rows/{NETWORK}/{ROW_ROOT}`, `GET /{COIN}/api/proof/anchor-row/{NETWORK}/{ROW_ROOT}/{LEAF_INDEX}`): `{NETWORK}` is not `mainnet`, `testnet` or `regtest` | No: fix the request |
+| `INVALID_ROW_ROOT` | 400 | Anchored row routes: `{ROW_ROOT}` is not 64 lowercase hex characters | No: fix the request |
+| `ANCHOR_ROWS_NOT_FOUND` | 404 | Anchored row routes: this explorer's hub mirror holds no anchored row batch for that network and row root | Maybe: the mirror may not have caught up with the anchor yet |
+| `INVALID_LEAF_INDEX` | 400 | `GET /{COIN}/api/proof/anchor-row/{NETWORK}/{ROW_ROOT}/{LEAF_INDEX}`: `{LEAF_INDEX}` is not a non-negative safe integer | No: fix the request |
+| `ANCHOR_ROW_NOT_FOUND` | 404 | `GET /{COIN}/api/proof/anchor-row/{NETWORK}/{ROW_ROOT}/{LEAF_INDEX}`: the batch exists but `{LEAF_INDEX}` is at or past its `row_count` | No: use an index below the batch's `row_count` |
 
 `UPSTREAM_ERROR` comes in two shapes, and the body tells them apart. A transient indexer failure adds `"retryable": true`, and the response carries `Retry-After` in seconds when the indexer supplied it. Retry after that delay, or with backoff when there is none. A bare body carries no automatic retry signal: the indexer may have refused or judged the request, the failure may be a configuration fault, or the indexer may have reported `INDEXER_INTERNAL`. Do not loop on a bare body; an internal failure may be retried later under the caller's normal backoff policy. The native fee quote, oracle fee quote, fee schedule and action pre-flight routes all follow this rule.
 
