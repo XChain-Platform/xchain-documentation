@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.9] - 2026-12-21
+
+### Added
+
+- Documented row-root anchor archives, the anchor row-root gate and its seam vectors.
+- Documented the explorer hub-source health fields and the anchored row surfaces.
+- Documented the anchor root and row quarantine tables in the database pages.
+
+### Changed
+
+- Set the anchor row-root activation heights for the 1.0.9 roll in the constants and the flag-day page.
+- Refreshed the activation and explorer pages and documented the decoder mempool polling intervals.
+
 ## [1.0.5] - 2026-12-17
 
 ### Added
