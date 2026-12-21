@@ -37,12 +37,12 @@ registry row.
 
 | Key | Height |
 |---|---:|
-| `BTC:mainnet` | `981600` |
-| `LTC:mainnet` | `3235800` |
-| `DOGE:mainnet` | `6512600` |
-| `BTC:testnet` | `167900` |
-| `LTC:testnet` | `5160800` |
-| `DOGE:testnet` | `68208600` |
+| `BTC:mainnet` | `981406` |
+| `LTC:mainnet` | `3235009` |
+| `DOGE:mainnet` | `6510118` |
+| `BTC:testnet` | `167982` |
+| `LTC:testnet` | `5205393` |
+| `DOGE:testnet` | `68206700` |
 | `mainnet` fallback | UNARMED |
 | `testnet` fallback | UNARMED |
 | `regtest` | UNPINNED; arm with `XC_ANCHOR_ROW_ROOT_REGTEST_ACTIVATION` |
