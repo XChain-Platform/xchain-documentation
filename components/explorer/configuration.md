@@ -24,6 +24,8 @@ Hub-sourced configuration takes precedence for database connection details, allo
 | `EXPLORER_API_PORT_HTTPS` | No | `8081` | HTTPS server port |
 | `EXPLORER_CONTENT_VIEWER_ORIGIN` | No | None | HTTPS origin (scheme, host and optional port only) that serves the custom token content viewer page; token pages frame custom content from it. Anything else, or unset, leaves the viewer off. |
 | `EXPLORER_DEFAULT_THEME` | No | `classic` | Theme served to a visitor who has not picked one: a directory name under `src/content/themes` (`classic`, `skin-demo`). An unknown name falls back to `classic`. |
+| `EXPLORER_HUB_PRICE_MAX_AGE_S` | No | `1200` | Seconds after the newest hub price snapshot before `/api/status` reads hub prices as stale. A per-coin override `EXPLORER_HUB_PRICE_MAX_AGE_S_<COIN>` (for example `_TDOGE`) wins over the global value. |
+| `EXPLORER_HUB_SOURCE_MAX_AGE_S` | No | `10800` | Seconds after the newest hub checkpoint before `/api/status` reads that chain's `hub_source` as stale. A per-coin override `EXPLORER_HUB_SOURCE_MAX_AGE_S_<COIN>` (for example `_BTC`) wins over the global value. |
 | `API_HOST` | No | `127.0.0.1` | Bind address for the API server |
 | `DEBUG` | No | None | Enable debug output when set to any truthy value |
 | `EXPLORER_SERVER_TIMING` | No | None | Set to `1` to add a per-request `Server-Timing` response header with database time and query count, app time, and a cache hit or miss entry. `DEBUG` also turns it on; with `DEBUG` unset, anything else leaves it off. |
