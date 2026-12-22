@@ -215,6 +215,7 @@ same chain or field.
 | `train_activation` | `TRAIN_ACTIVATION` | ruleset |
 | `transaction_payment_activation` | `TRANSACTION_PAYMENT_ACTIVATION` exposes bounded transaction payments between contract calls to the VM. | height |
 | `unstake_delegated_row_journal_activation` | `UNSTAKE_DELEGATED_ROW_JOURNAL_ACTIVATION` | height |
+| `vm_allocation_meter_activation` | `VM_ALLOCATION_METER_ACTIVATION` charges contracts for the memory their values take before it is used, and refuses at deploy and at run any syntax or built-in the meter does not price. | height |
 | `vm_deploy_lint_pkg3_activation` | `VM_DEPLOY_LINT_PKG3_ACTIVATION` | height |
 | `vm_emission_amount_format_activation` | `VM_EMISSION_AMOUNT_FORMAT_ACTIVATION` | height |
 | `vm_exec_lint_activation` | `VM_EXEC_LINT_ACTIVATION` | height |

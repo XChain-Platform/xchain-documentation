@@ -79,6 +79,47 @@ legacy address-shape validation while the method is absent.
 Mainnet and testnet remain unarmed until an operator names coordinated per-chain heights;
 regtest exercises the full validator from genesis.
 
+## VM allocation-meter height gate
+
+While `vm_allocation_meter_activation.VM_ALLOCATION_METER_ACTIVATION` is active, a contract pays for the
+memory a value can take before the value is made. Each syntax form that allocates, such as object
+and array literals, spreads, classes and text concatenation, has a price, and so does every
+built-in function a contract can reach. The prices are set so that a run spends its gas before it
+can exhaust the isolate's memory, and most contracts cost more gas than they do without the gate.
+The isolate heap limit is fixed at 112 MB under the gate, whatever `maxMemory` a node configures,
+and stays at the configured value where the gate is not active.
+
+The meter works by default deny. It prices only the syntax in its closed table, and a form the
+table does not name is refused rather than run unpriced. A contract may not use, while the gate is
+active:
+
+- a write through `super` (`super.x = v`, `super.x += v`, `super.x++`, or `super.x` inside a
+  destructuring pattern), `delete super.x`, or `super[expr]` in any position, reads included;
+- a member expression as a destructuring target, such as `({ x: o.a } = s)`, `[o.a] = s`,
+  `[o.a = 1] = s` or `[...o.a] = s`; destructure into plain names instead;
+- a member expression as the head of a `for-in` or `for-of` loop, such as `for (o.k in s)`;
+- getter or setter properties inside an object pattern;
+- `new.target`, BigInt literals, `debugger`, `with`, `async` functions, `await`, generators,
+  `yield`, `for await` and `import()`, most of which the deploy lint already refuses;
+- any syntax a later parser adds, until the table names it.
+
+A deploy that uses one of these forms is refused with
+`invalid: CODE_ENCODING (unsupported syntax under the allocation meter)`. Code stored before the
+gate armed is checked again on every run: such a run ends as `failed` with
+`error: banned syntax: unsupported syntax under the allocation meter` and a fixed charge of 1,000 gas
+on top of the source lint, clamped to the ceiling. Built-in functions follow the same rule: one
+the price table does not allow, such as `Object.isFrozen` or `Object.isSealed`, throws
+`this built-in function is not available` when called. Where the gate is not active none of
+this applies, and every contract deploys and runs as before.
+
+| Gate | Mainnet | Testnet | Regtest | Active behavior |
+|---|---:|---:|---:|---|
+| `vm_allocation_meter_activation.VM_ALLOCATION_METER_ACTIVATION` | UNARMED | UNARMED | `0` | allocations are charged before they are made |
+
+Mainnet and testnet remain unarmed until an operator names coordinated per-chain heights. A chain
+may only be armed at a height where every function its contracts can reach has a price and where
+the native-stack rule is also active; regtest runs the meter from genesis.
+
 ## Canonical activation maps
 
 These names are exported by [`protocol/constants.js`](./constants.js). The index includes

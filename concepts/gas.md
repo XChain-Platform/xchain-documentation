@@ -92,7 +92,7 @@ String concatenation, template literals, spread and gated destructuring-rest ope
 - Max 10,000 state keys per contract
 - Max 64KB state value per key
 - 30-second wall-clock safety-net timeout per execution (see [Execution Termination](#execution-termination); the gas ceiling is the primary limit and halts normal contracts in well under 1 second)
-- 8MB memory limit per isolate
+- 8MB memory limit per isolate (112MB where [allocations are charged](../protocol/flag-days.md#vm-allocation-meter-height-gate), with prices set so that gas runs out first)
 - Max 64KB contract code size
 
 When `STATE_KEY_STORABLE_ACTIVATION` is active (testnet at the arm listed in [Flag-Day Values](../protocol/flag-days.md), regtest from genesis, and mainnet from genesis), `state.set()` also refuses keys longer than 256 UTF-16 units or containing a code point above U+FFFF; `state.delete()` is unchanged.
