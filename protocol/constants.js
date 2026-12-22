@@ -679,9 +679,9 @@ const ANCHOR_FOLD_ACTIVATION = {
 // shape but have no LTC-plane consumer. Bare public-network keys remain the UNARMED fallback.
 // Regtest is unpinned until XC_ANCHOR_ROW_ROOT_REGTEST_ACTIVATION arms it.
 const ANCHOR_ROW_ROOT_ACTIVATION = {
-    'BTC:mainnet': 981406,
-    'LTC:mainnet': 3235009,
-    'DOGE:mainnet': 6510118,
+    'BTC:mainnet': 981280,
+    'LTC:mainnet': 3234805,
+    'DOGE:mainnet': 6509936,
     mainnet: 9999999999,
     'BTC:testnet': 167982,
     'LTC:testnet': 5205393,

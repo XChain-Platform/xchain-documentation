@@ -37,9 +37,9 @@ registry row.
 
 | Key | Height |
 |---|---:|
-| `BTC:mainnet` | `981406` |
-| `LTC:mainnet` | `3235009` |
-| `DOGE:mainnet` | `6510118` |
+| `BTC:mainnet` | `981280` |
+| `LTC:mainnet` | `3234805` |
+| `DOGE:mainnet` | `6509936` |
 | `BTC:testnet` | `167982` |
 | `LTC:testnet` | `5205393` |
 | `DOGE:testnet` | `68206700` |
