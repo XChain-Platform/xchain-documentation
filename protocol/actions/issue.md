@@ -42,6 +42,8 @@ This action creates or updates a `TICK`.
 | `LOCK_BRIDGE`      | String | `1` permanently locks `BRIDGE_CHAINS` and `MIN_DEPTH`                                       |
 | `MEMO`             | String | An optional memo to include                                                                |
 
+At and above `SWEEP_LIST_SLEEP_ACTIVATION`, the token's `ALLOW_LIST` and `BLOCK_LIST` also govern balance and balance-escrow routing during [`SWEEP`](./sweep.md); a disallowed balance remains with its source.
+
 ## Formats
 
 ### Version `0`
@@ -161,6 +163,7 @@ This example issues a TEST token with a max supply of 100, and a maximum mint of
 - **Note on BRC20/SRC20 familiarity:** In BRC20 and SRC20, a `DEPLOY` command defines a new token. In XChain, `ISSUE` fills that role. XChain also has a separate [`DEPLOY`](./deploy.md) action, but that action deploys a smart contract to the XChain VM; it is not an alias for `ISSUE` and does not create a token. Clients migrating from BRC20/SRC20 should use `ISSUE` where they previously used `DEPLOY`.
 - By default any `ADDRESS` can interact with a `TICK`, use `ALLOW_LIST` and `BLOCK_LIST` to change this behavior
 - `CONTROLLER` binds the `TICK` to a deployed contract (its `ACTION_INDEX`) on the same chain for one `ACTION_CLASS` (`transfer`/`trade`/`burn`/...). Once bound, the indexer runs that contract's `guard` method before guarded native actions of that class settle: enabling enforced royalties, transfer policies, and other programmable rules. The contract must exist and be active when bound; a missing/throwing `guard` is fail-closed (denies the action). Bindings are append-only (use version `6` to bind or, with `UNBIND=1`, to drop one); the `COOLDOWN_BLOCKS` committed at bind time is the friction on a later unbind, so holders can gauge how durable the rules are. Full semantics: [Controller-Bound Tokens](../controller-bound-tokens.md)
+- From the `ADDRESS_CONTROLLER_FULL_CONTROL` gate, a controller bound to `SOURCE`'s own address must approve `MINT_SUPPLY` (class `mint`) and `TRANSFER` (class `ownership`) on a `TICK` that already exists; see [account spending control](../controller-bound-tokens.md#account-spending-control). The token's own controller is not run on an `ISSUE`.
 - `MINT_ADDRESS_MAX` can be used to limit the maximum `TICK` `AMOUNT` that a single address can `MINT`
 - `MINT_START_BLOCK` and `MINT_STOP_BLOCK` can be used to determine period(s) when `MINT` transactions are allowed
 - `MINT_START_BLOCK` and `MINT_STOP_BLOCK` must be at or after the block the `ISSUE` confirms in; at/above the `ISSUE_INHERITED_MINT_WINDOW` activation (see [Flag-Day Values](../flag-days.md)) that check applies only when the `ISSUE` explicitly sets the field, so an owner can re-issue to update other parameters (for example `MAX_MINT`) after the mint window has opened without restating or moving the window

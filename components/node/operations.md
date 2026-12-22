@@ -36,10 +36,12 @@ Arguments are order-independent: `xchain-node start bitcoin mainnet xchain-encod
 | `start` | `start <service> [chain] [network]` | Start stopped container(s) by looking up container IDs from the module state table |
 | `stop` | `stop <service> [chain] [network]` | Stop running container(s) |
 | `restart` | `restart <service> [chain] [network]` | Restart container(s) |
-| `autoheal` | `autoheal [--dry-run]` | Restart containers stuck in the Docker "unhealthy" state (opt-in per service); one-shot, safe to run from cron or a systemd timer |
+| `autoheal` | `autoheal [--dry-run] [--resume-stopped]` | Restart containers stuck in the Docker "unhealthy" state (opt-in per service); one-shot, safe to run from cron or a systemd timer |
 | `reset` | `reset <service> <chain> <network> [--yes] [--with-indexer]` | Stop containers, clear data (volumes or databases), restart; `--yes` skips the confirmation prompt for scripted resets, `--with-indexer` resets `xchain-indexer` alongside `xchain-decoder` (see below) |
 | `ps` | `ps` | Display status table of all installed services with versions and ports |
 | `sync` | `sync` | Scan Docker for xchain-node containers and register any missing in the module state table |
+
+The default timer form, `*/5 * * * * xchain_node autoheal`, escalates a container that an interrupted autoheal restart left stopped and does not start it. Sites that choose unattended recovery can use `*/5 * * * * XCHAIN_NODE_AUTOHEAL_STOPPED_POLICY=resume xchain_node autoheal`; failed start attempts use exponential backoff and stop after three tries. `--resume-stopped` requests one immediate attempt regardless of that policy or backoff.
 
 #### Resetting the decoder and indexer
 

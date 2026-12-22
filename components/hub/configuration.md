@@ -249,7 +249,7 @@ mounts it into the hub container automatically. See OPERATIONS.md → Validator 
 
 | Variable | Required | Default | Description |
 |---|---|---|---|
-| `PBFT_TIMEOUT` | No | `30000` | Consensus round timeout in milliseconds. Triggers view change on expiry. |
+| `PBFT_TIMEOUT` | No | `30000` | Config consensus round timeout in milliseconds. After abandon-and-retry activation, expiry abandons the sequence and retries the unchanged config once at a later leader slot, unless a later config has committed on that hub since the round opened, so one submission spans at most two timeouts; below activation it triggers the legacy view-change path. |
 | `MIN_VALIDATORS` | No | `1` | Minimum validators required before a consensus round may run. |
 | `PBFT_SNAPSHOT_TOLERANCE_BLOCKS` | No | `144` | How far a config-PBFT `PRE_PREPARE`'s leader-stamped `btcBlockHeight` may deviate from this hub's own BTC tip before a federated follower declines to PREPARE. The stamped height selects the validator set, the leader and the stake-weighted-quorum outcome, so an unbounded one lets the proposer choose all three; a follower that cannot resolve a tip of its own declines. Single-node hubs are unaffected. |
 | `ORACLE_SNAPSHOT_TOLERANCE_BLOCKS` | No | `144` | The same bound on the price-round `PROPOSE` path: how far a leader-supplied `btcBlockHeight` may deviate from this hub's own BTC tip before a federated follower drops the round. |
@@ -789,9 +789,11 @@ The hub keeps all of its state in one MariaDB database. Tables are auto-created 
 | `module` | VARCHAR(64) | Service name (xchain-decoder, xchain-indexer, etc.) |
 | `param_name` | VARCHAR(32) | Parameter name (host, port, db_host, db_port, name, user, pass, service_port) |
 | `param_value` | TEXT | Parameter value |
+| `write_seq` | BIGINT UNSIGNED | Greatest PBFT sequence accepted for the key; internal metadata not returned by `getallconfigs` |
 | `updated_at` | DATETIME | Last update timestamp |
 
 Config is served as a nested object: `{ coin: { network: { module: { param: value } } } }`.
+The internal `write_seq` column is not part of that object.
 
 ## Connection Pool
 

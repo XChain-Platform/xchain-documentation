@@ -176,7 +176,7 @@ Evaluated strictly top to bottom, first failure wins, and **after** the `permiss
 
 | # | Condition | Verdict |
 |---|-----------|---------|
-| 1 | the manifest read failed: the module top level threw, or it hit the CPU or memory limit during the read, or the report was unparseable | `invalid: CONTRACT_MANIFEST (manifest read failed)` |
+| 1 | the manifest read failed: the module top level threw, it hit the CPU or memory limit during the read, or the report was unparseable or exceeded the activated 65,536-unit VM return limit | `invalid: CONTRACT_MANIFEST (manifest read failed)` |
 | 2 | no `meta` export | `invalid: CONTRACT_MANIFEST (meta required)` |
 | 3 | `meta` is not a plain object (`null`, an array, a function, a primitive), or it could not be serialised (circular, `BigInt`, a throwing getter or `toJSON`), or it serialises to a value that is not an object | `invalid: CONTRACT_MANIFEST (meta must be a plain object)` |
 | 4 | the serialised `meta` exceeds 4096 characters | `invalid: CONTRACT_MANIFEST (meta exceeds 4096 characters)` |

@@ -68,22 +68,26 @@ same chain or field.
 | `bigint_surface_strip_heights` | `BIGINT_SURFACE_STRIP_ACTIVATION` | height |
 | `bridge_checkpoint_v3_section_activation` | `BRIDGE_CHECKPOINT_V3_SECTION_ACTIVATION` | height |
 | `bridge_escrow_anchor_match_activation` | `BRIDGE_ESCROW_ANCHOR_MATCH_ACTIVATION` | height |
+| `bridge_escrow_release_scope_activation` | `BRIDGE_ESCROW_RELEASE_SCOPE_ACTIVATION` scopes bridge escrow reads through action blocks, so releases without a carrying transaction are counted. | height |
 | `bridge_policy_apply_order_activation` | `BRIDGE_POLICY_APPLY_ORDER_ACTIVATION` | height |
 | `bridge_policy_detach_activation` | `BRIDGE_POLICY_DETACH` | height |
 | `bridge_policy_refusal_record_activation` | `BRIDGE_POLICY_REFUSAL_RECORD_ACTIVATION` | height |
 | `bridge_row_fields_terminal_activation` | `BRIDGE_ROW_FIELDS_TERMINAL_ACTIVATION` | height |
 | `bridge_tick_hardening_activation` | `BRIDGE_TICK_HARDENING_ACTIVATION` refuses bridge locks and policy rows whose destination copy cannot fit the token namespace. | height |
 | `callback_compensation_activation` | `CALLBACK_COMPENSATES_EVERY_DEBITED_HOLDER` | height |
+| `capability_coverage_fail_closed_activation` | `CAPABILITY_COVERAGE_FAIL_CLOSED_ACTIVATION` keeps ATTEST and PRICE stake reads held until the advertised hub coverage reaches their snapshot anchor. | height |
 | `capability_snapshot_proof_activation` | `CAPABILITY_SNAPSHOT_PROOF_ACTIVATION` | height |
 | `caret_ref_strict_activation` | `CARET_REF_STRICT_ACTIVATION` | height |
 | `checkpoint_commitment_activation` | `CHECKPOINT_COMMITMENT_ACTIVATION` | height |
 | `checkpoint_supersede_activation` | `CHECKPOINT_SUPERSEDE_ACTIVATION`, the superseding checkpoint marker: `supersedes_from` and `rules_digest` signed into the checkpoint canonical | height |
+| `contract_delegation_slot_bound_activation` | `CONTRACT_DELEGATION_SLOT_BOUND_ACTIVATION` keeps one live DELEGATE v1 delegation per contract stake slot and retires it with the slot's final stake, so revoking it restores the original stake key. | height |
 | `contract_slash_active_first_activation` | `CONTRACT_SLASH_ACTIVE_FIRST_ACTIVATION` | height |
 | `cooldown_maturity_escrow_reversal_activation` | `COOLDOWN_MATURITY_ESCROW_REVERSAL_ACTIVATION` | height |
 | `cross_chain_offer_list_export_activation` | `CROSS_CHAIN_OFFER_LIST_EXPORT` | height |
 | `cross_chain_remote_token_activation` | `CROSS_CHAIN_REMOTE_TOKEN_ACTIVATION` | height |
 | `cross_chain_royalty_activation` | `CROSS_CHAIN_ROYALTY_ACTIVATION` | height |
 | `deploy_chunk_group_activation` | `DEPLOY_CHUNK_GROUP_ACTIVATION` consumes an assembled DEPLOY chunk group once, charges GAS-paying chunked assemblers for decoded bytes and checks fee payment before VM admission. | height |
+| `deploy_failed_run_fee_activation` | `DEPLOY_FAILED_RUN_FEE_ACTIVATION` charges a GAS-paying DEPLOY whose constructor reached the VM and failed, capped at the source's held GAS. | height |
 | `deploy_fee_cap_activation` | `DEPLOY_FEE_CAP_ACTIVATION` | height |
 | `deploy_rejected_chunk_storage_cap_activation` | `DEPLOY_REJECTED_CHUNK_STORAGE_CAP_ACTIVATION` stops a rejected chunked assembler from storing a second source-byte copy already held by its carriers. | height |
 | `dispense_cancelling_match_activation` | `DISPENSE_CANCELLING_MATCH_ACTIVATION` | time |
@@ -114,6 +118,7 @@ same chain or field.
 | `guard_gas_single_view_activation` | `GUARD_GAS_SINGLE_VIEW_ACTIVATION` | height |
 | `host_error_stack_strip_heights` | `HOST_ERROR_STACK_STRIP_ACTIVATION` | height |
 | `host_fault_halt_heights` | `HOST_FAULT_HALT_ACTIVATION` | height |
+| `issue_no_tx_replay_activation` | `ISSUE_NO_TX_REPLAY_ACTIVATION` replays valid ISSUE rows from their action block and source when no transaction carried the action. | height |
 | `json_stringify_reentry_heights` | `JSON_STRINGIFY_REENTRY_ACTIVATION` | height |
 | `ledger_amount_precision_activation` | `LEDGER_AMOUNT_PRECISION_ACTIVATION` | height |
 | `ledger_key_merge_activation` | `LEDGER_KEY_MERGE_ACTIVATION` | height |
@@ -146,9 +151,11 @@ same chain or field.
 | `oracle_snapshot_age_causality_activation` | `ORACLE_SNAPSHOT_AGE_CAUSALITY_ACTIVATION` | height |
 | `oracle_snapshot_age_seconds_activation` | `ORACLE_SNAPSHOT_AGE_SECONDS_ACTIVATION` | height |
 | `oracle_stale_round_visibility_activation` | `ORACLE_STALE_ROUND_VISIBILITY_ACTIVATION` | height |
+| `order_complete_residual_refund_activation` | `ORDER_COMPLETE_RESIDUAL_REFUND_ACTIVATION` returns a completed order's unused GIVE escrow to its source. | height |
 | `order_expiry_cap_activation` | `ORDER_EXPIRY_CAP_ACTIVATION` caps ORDER, SWAP and DISPENSER expiries per block at `ORDER_EXPIRY_MAX_PER_BLOCK` in ascending action order and keeps expired items still awaiting expiry from being matched or edited. | height |
 | `order_match_price_cross_activation` | `ORDER_MATCH_PRICE_CROSS_ACTIVATION` | height |
 | `order_swap_payout_policy_activation` | `ORDER_SWAP_PAYOUT_POLICY_PER_TOKEN` | height |
+| `ownership_escrow_holder_activation` | `OWNERSHIP_ESCROW_HOLDER_ACTIVATION` binds an ownership escrow release to the offer that currently holds it. | height |
 | `pass_progress_retirement_activation` | `PASS_PROGRESS_RETIREMENT_ACTIVATION` | height |
 | `price_batch_admission_activation` | `PRICE_BATCH_ADMISSION_ACTIVATION` | height |
 | `price_fee_batch_landed_activation` | `PRICE_FEE_BATCH_LANDED_ACTIVATION` | height |
@@ -169,6 +176,7 @@ same chain or field.
 | `remote_token_admission_activation` | `REMOTE_TOKEN_ADMISSION_ACTIVATION` | height |
 | `resource_fault_signal_heights` | `RESOURCE_FAULT_SIGNAL_ACTIVATION` | height |
 | `retraction_signing_activation` | `RETRACTION_SIGNING_ACTIVATION` | height |
+| `return_oversize_heights` | `RETURN_OVERSIZE_ACTIVATION` suppresses and flags a serialized VM return over 65,536 UTF-16 units while keeping the successful run's state. | height |
 | `revive_discriminator_activation` | `REVIVE_DISCRIMINATOR_ACTIVATION` | height |
 | `rollcall_activation` | `ROLLCALL_ACTIVATION` | epoch |
 | `rollcall_gates_activation` | `ROLLCALL_GATES_ACTIVATION` | epoch |
@@ -183,6 +191,7 @@ same chain or field.
 | `slash_ledger_consolidation_activation` | `SLASH_LEDGER_CONSOLIDATION_ACTIVATION` | height |
 | `slash_oracle_admission_tail_activation` | `SLASH_ORACLE_ADMISSION_TAIL_ACTIVATION` | height |
 | `slash_revive_historical_exemption_activation` | `SLASH_REVIVE_HISTORICAL_EXEMPTION_ACTIVATION` | height |
+| `source_payout_list_policy_activation` | `SOURCE_PAYOUT_LIST_POLICY_ACTIVATION` applies the payout token's address lists to DIVIDEND and CALLBACK sources. | height |
 | `stake_key_proof_activation` | `STAKE_KEY_PROOF_ACTIVATION` | height |
 | `stake_key_reuse_activation` | `STAKE_KEY_REUSE_ACTIVATION` | height |
 | `stake_ownership_consistency_activation` | `STAKE_OWNERSHIP_CONSISTENCY_ACTIVATION` uses one stake owner and signer set for membership, weight, burns, unstakes and reverts. | height |
@@ -192,7 +201,9 @@ same chain or field.
 | `state_key_collation_activation` | `STATE_KEY_COLLATION_ACTIVATION` | height |
 | `state_subtree_activation` | `STATE_SUBTREE_ACTIVATION` and `ESCROW_LOCKED_LEAF_ACTIVATION` | mixed |
 | `swap_edit_rematch_activation` | `SWAP_EDIT_REMATCH_ACTIVATION` | height |
+| `swap_positive_balance_amounts_activation` | `SWAP_POSITIVE_BALANCE_AMOUNTS_ACTIVATION` refuses a same-chain SWAP with an empty or zero balance `GET_AMOUNT` and stops older offers with an empty or zero balance amount from matching. | height |
 | `sweep_zero_leg_activation` | `SWEEP_ZERO_LEG_ACTIVATION` | height |
+| `sweep_list_sleep_activation` | `SWEEP_LIST_SLEEP_ACTIVATION` keeps sleeping or list-restricted balance ticks at their source across SWEEP routes. | height |
 | `swq_source_cap_activation` | `SWQ_SOURCE_CAP_ACTIVATION` | height |
 | `tick_cache_null_prototype_activation` | `TICK_CACHE_NULL_PROTOTYPE_ACTIVATION` | height |
 | `tick_namespace_activation` | `TICK_NAMESPACE_ACTIVATION` | height |
@@ -213,6 +224,8 @@ same chain or field.
 | `vm_lint_nesting_depth_activation` | `VM_LINT_NESTING_DEPTH_ACTIVATION` | height |
 | `vm_lint_optional_chain_heights` | `VM_LINT_OPTIONAL_CHAIN_ACTIVATION` | height |
 | `vm_lint_syntax_depth_heights` | `VM_LINT_SYNTAX_DEPTH_ACTIVATION` | height |
+| `vm_math_exact_arith_activation` | `VM_MATH_EXACT_ARITH_ACTIVATION` makes contract math return exact results or refuse them instead of rounding. | height |
+| `vm_payable_address_heights` | `VM_PAYABLE_ADDRESS_ACTIVATION` exposes the chain-aware `isPayableAddress` validator to contracts. | height |
 | `vote_callback_binding_activation` | `VOTE_CALLBACK_BINDING_REQUIRES_USABLE_METHOD` | height |
 | `vote_settlement_exact_activation` | `VOTE_SETTLEMENT_EXACT_ACTIVATION` | height |
 | `vote_v3_tick_existence_activation` | `VOTE_V3_TICK_EXISTENCE_ACTIVATION` | height |

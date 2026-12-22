@@ -18,7 +18,7 @@ The hub operates in two modes. In **standalone mode** (no `P2P_VALIDATOR_ADDR` s
 - **PBFT consensus**: config writes go through a PRE_PREPARE → PREPARE → COMMIT consensus round requiring a federation quorum: stake-weighted and source-deduped at/above `STAKE_WEIGHTED_QUORUM_ACTIVATION`, otherwise the legacy `max(2f+1, ceil((N+1)/2))` signer count (whose majority floor keeps a small federation from collapsing to a single signer). See [decentralization: Quorum](decentralization.md#quorum)
 - **P2P gossip**: WebSocket-based peer mesh with heartbeat, exponential backoff reconnection, and message deduplication
 - **Ed25519 validator identity**: cryptographic message signing and verification using Node.js built-in crypto
-- **Leader rotation**: deterministic per-sequence leader from sorted validator set with view change on timeout
+- **Leader rotation**: deterministic per-sequence leader from the sorted validator set; after activation, a timed-out config sequence is abandoned and the unchanged config retries once at a later leader slot, unless a later config has committed on that hub since the round opened
 - **Decentralized price oracle**: validators fetch prices from CoinGecko, Kraken and Coinbase (all keyless and always active; CoinMarketCap is an optional fourth source, enabled only when `COINMARKETCAP_API_KEY` is set), aggregate via trimmed median (discard top/bottom 15%), finalize via PBFT consensus
 - **Oracle rounds**: configurable round interval (default 10 minutes) with submission window (default 3 minutes)
 - **Fee quotes**: calculates native coin fee amounts by converting gas units → XCHAIN → native coin via oracle prices

@@ -1449,6 +1449,19 @@ const CARRIER_WALKBACK_KEY_BINDING_ACTIVATION = {
     DOGE: { mainnet: 0, testnet: 68153400, regtest: 0 },
 };
 
+// CARRIER_CHUNK_TEMPLATE_ACTIVATION: the processing chain's own height at/above
+// which a P2SH/P2WSH reveal contributes chunks only from inputs that spend the
+// encoder's chunk-carrier script, and a carrier whose data element is a bare opcode
+// fails the whole transaction instead of losing that chunk silently. Below it every
+// input's first data element is read. Unarmed on the public networks until their
+// stored reveals are scanned. Vendor this map value-identically into the decoder and
+// pin it in conformance.
+const CARRIER_CHUNK_TEMPLATE_ACTIVATION = {
+    BTC:  { mainnet: null, testnet: null, regtest: 0 },
+    LTC:  { mainnet: null, testnet: null, regtest: 0 },
+    DOGE: { mainnet: null, testnet: null, regtest: 0 },
+};
+
 // DISPENSER_FRESHNESS_SHAPE_ACTIVATION: the processing chain's own height
 // at/above which a non-null get_first_seen result with the wrong shape is fatal
 // instead of degrading to the legacy fail-open null.
@@ -2746,6 +2759,7 @@ module.exports = {
     DISPENSER_WIDE_EXPIRATION_ACTIVATION: DISPENSER_WIDE_EXPIRATION_GATES,
     P2WSH_WALKBACK_SEGWIT_GATE_ACTIVATION,
     CARRIER_WALKBACK_KEY_BINDING_ACTIVATION,
+    CARRIER_CHUNK_TEMPLATE_ACTIVATION,
     DISPENSER_FRESHNESS_SHAPE_ACTIVATION,
     BATCH_SUBCOMMAND_OUTPUT_CAPTURE_ACTIVATION,
     ENVELOPE_RECOGNITION_ACTIVATION,

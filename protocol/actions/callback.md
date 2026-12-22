@@ -32,6 +32,8 @@ This example calls back the JDOG token to the token owner address
 - The fee is priced on the unified gas schedule as `CALLBACK_BASE` plus `CALLBACK_PER_RECIPIENT` for each holder paid, from the `UNIFIED_FEES_SWEEP_CALLBACK` gate; before it, the fee was a flat charge per database hit. The base exists so the smallest callback still buys a native-coin fee output above the chain's dust threshold. See [Flag-Day Values](../flag-days.md) for where the gate stands on each network, and the hub's [gas schedule](../../components/hub/api.md) for the values.
 - `UNIT` - A specific unit of measure (1 or 1.0)
 - `CALLBACKS` respect `CALLBACK_TICK` `ALLOW_LIST` and `BLOCK_LIST` and will only distribute `CALLBACK_TICK` to authorized holders
+- At and above `SOURCE_PAYOUT_LIST_POLICY_ACTIVATION`, the callback owner must also be allowed by `CALLBACK_TICK`'s `ALLOW_LIST` and `BLOCK_LIST` before that token can be debited.
+- From the `ADDRESS_CONTROLLER_FULL_CONTROL` gate, a `transfer` controller bound to the callback owner's own address must approve the `CALLBACK_TICK` total it pays out; see [account spending control](../controller-bound-tokens.md#account-spending-control). Holders' own address controllers are not asked about the recall.
 - Use `^` (caret) as prefix when passing `TICK_ID` for `TICK` field (^1234 = `TICK_ID` 1234)
 
 ---

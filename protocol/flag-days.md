@@ -52,6 +52,33 @@ above it, new hubs publish form 2 only; legacy forms remain consensus-valid for 
 leaders. Public heights are release settings and are resized from chain tips at cut time if needed,
 without moving a reached height.
 
+## Wallet signed-policy height gates
+
+These gates change transaction bytes authored by the wallet, without changing how an indexer
+grades an action. Mainnet and testnet keep the legacy bytes until an operator arms a height;
+regtest exercises each new policy from genesis.
+
+| Gate | Mainnet | Testnet | Regtest | Active behavior |
+|---|---:|---:|---:|---|
+| `wallet_cpfp_descriptor_parity.CPFP_DESCRIPTOR_PARITY_ACTIVATION` | UNARMED | UNARMED | `0` | CPFP uses descriptor-capped RBF signals and stored flags |
+| `wallet_chunk_reveal_policy.CHUNK_REVEAL_POLICY_ACTIVATION` | UNARMED | UNARMED | `0` | chunk reveals use the approved fee policy and verify the signed rate |
+| `wallet_atomic_fee_rate_policy.ATOMIC_FEE_RATE_POLICY_ACTIVATION` | UNARMED | UNARMED | `0` | atomic builds retry at the selected sigop-adjusted fee rate |
+
+
+## VM payable-address height gate
+
+The contract gateway exposes `isPayableAddress(address)` only when
+`vm_payable_address_heights.VM_PAYABLE_ADDRESS_ACTIVATION` is active. It applies the processing coin and network's native SEND
+address rules, including checksum, version bytes, and witness HRP. Escrow templates retain their
+legacy address-shape validation while the method is absent.
+
+| Gate | Mainnet | Testnet | Regtest | Active behavior |
+|---|---:|---:|---:|---|
+| `vm_payable_address_heights.VM_PAYABLE_ADDRESS_ACTIVATION` | UNARMED | UNARMED | `0` | contracts can require the same chain-aware address verdict as SEND |
+
+Mainnet and testnet remain unarmed until an operator names coordinated per-chain heights;
+regtest exercises the full validator from genesis.
+
 ## Canonical activation maps
 
 These names are exported by [`protocol/constants.js`](./constants.js). The index includes
@@ -80,6 +107,7 @@ discoverable here even when it has no mainnet date for the table below.
 - `ATTEST_RESPONSIBLE_WIDENING_ACTIVATION`
 - `ATTEST_ZERO_CONF_ACTIVATION`
 - `BATCH_SUBCOMMAND_OUTPUT_CAPTURE_ACTIVATION`
+- `CARRIER_CHUNK_TEMPLATE_ACTIVATION`
 - `CARRIER_WALKBACK_KEY_BINDING_ACTIVATION`
 - `CHECKPOINT_COMMITMENT_ACTIVATION`
 - `CHECKPOINT_SUPERSEDE_ACTIVATION`
@@ -146,10 +174,12 @@ simultaneously on Bitcoin, Litecoin, and Dogecoin.
 
 4 gates do not ride it and carry a date of its own: `BATCH_ISSUANCE_LIMITS` at 2026-08-16 00:00:00 UTC, `CONTRACT_DELEGATION_MATERIALIZE` at 2026-09-15 00:00:00 UTC, `DISPENSER_ORACLE_PER_TOKEN_PRICE` at 2026-09-15 00:00:00 UTC, `MAINNET_LAUNCH_ACTIVATION` at 2027-01-01 00:00:00 UTC. Each carries the reason it is armed separately in its registration comment, in the file the **Declared in** column names below. For how a gate is evaluated and what happens to a node that misses one, see [Protocol Activation](./protocol-activation.md).
 
+**3 gates are UNARMED on mainnet** (`ADDRESS_CONTROLLER_FULL_CONTROL`, `ATTEST_REQUEST_BYTES`, `GATEWAY_OWN_KEY`): each parks the sentinel rather than an instant, so mainnet has **never** run the post-activation behavior and will not until an operator names a date. They carry no row in the table below, because publishing the sentinel as a flag day would put a commitment on this page that nobody made. Each names its reason in its registration comment under `xchain-indexer/src/protocol_changes/`. This note covers the registry only; a sibling `*_activation.js` module can park a mainnet sentinel too, and those are not enumerated here.
+
 **Testnet is genesis-active by default** for the time-keyed gates, subject to
 the derived exceptions below. 45 gates are the exception: `ISSUE_INHERITED_MINT_WINDOW` arms testnet at `1787961600` (2026-08-29 00:00:00 UTC), `DEPLOY_DEFERRED_ASSEMBLY` arms testnet at `1788868800` (2026-09-08 12:00:00 UTC), `CONTRACT_META_REQUIRED` arms testnet at `1789257600` (2026-09-13 00:00:00 UTC), `OWNER_WITHDRAW_OPT_IN` arms testnet at `1790492400` (2026-09-27 07:00:00 UTC), `PRICE_ZERO_VALIDITY_ACTIVATION` arms testnet at `1790812800` (2026-10-01 00:00:00 UTC), `UNIFIED_FEES_SWEEP_CALLBACK` arms testnet at `1790812800` (2026-10-01 00:00:00 UTC), `AMOUNT_REPRESENTABILITY_ACTIVATION` arms testnet at `1791061097` (2026-10-03 20:58:17 UTC), `BROADCAST_FEE_LENGTH` arms testnet at `1791061097` (2026-10-03 20:58:17 UTC), `CONTROLLER_CUSTODY_GUARD` arms testnet at `1791061097` (2026-10-03 20:58:17 UTC), `CONTROLLER_GUARD_LEG_SAVEPOINTS` arms testnet at `1791061097` (2026-10-03 20:58:17 UTC), `DISPENSER_FRESHNESS_PROVEN_USE_ACTIVATION` arms testnet at `1791061097` (2026-10-03 20:58:17 UTC), `DISPENSER_SETTLEMENT_PRICE_ACTIVATION` arms testnet at `1791061097` (2026-10-03 20:58:17 UTC), `JSON_STRINGIFY_HOOK` arms testnet at `1791061097` (2026-10-03 20:58:17 UTC), `LIST_EDIT_REMOVE_ACTIVATION` arms testnet at `1791061097` (2026-10-03 20:58:17 UTC), `PRICE_V1_CANONICAL_ACTIVATION` arms testnet at `1791061097` (2026-10-03 20:58:17 UTC), `APPLY_LENGTH_METER` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `ATTEST_RELAY_RESPONSE_DEADLINE_ACTIVATION` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `DELEGATION_ROTATE_IN_WINDOW` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `DISPENSER_REFILL` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `EXACT_INTEGER_WIRE_FIELDS` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `GAS_CEILING_SUCCESS` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `ITER_SET_METER` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `SEND_GATED_TOTAL_TICK_ID_ACTIVATION` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `SLASH_ATTEST_MULTIROUND_EXEMPT` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `SLASH_XANCPUB_PUBLISHER_PAIR` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `STAKE_DELEGATED_SIGNING_KEY` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `STAKE_SNAPSHOT_DECIMAL_STRINGS` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `STAKE_SNAPSHOT_SLASH_WINDOW` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `ARCHIVE_REPLAY_WRAPPER_WATERMARK` arms testnet at `1792303200` (2026-10-18 06:00:00 UTC), `CALLBACK_ARGS_EXACT` arms testnet at `1792303200` (2026-10-18 06:00:00 UTC), `EMISSION_DEPTH_EXECUTE_ONLY` arms testnet at `1792303200` (2026-10-18 06:00:00 UTC), `GUARD_STAKE_SNAPSHOT_DECIMAL_STRINGS` arms testnet at `1792303200` (2026-10-18 06:00:00 UTC), `HOST_CALL_BOUNDS` arms testnet at `1792303200` (2026-10-18 06:00:00 UTC), `PER_ELEMENT_METER` arms testnet at `1792303200` (2026-10-18 06:00:00 UTC), `LEGACY_ANCHOR_REWARD_PIN` arms testnet at `1792454400` (2026-10-20 00:00:00 UTC), `STRING_RECEIVER_METER` arms testnet at `1792454400` (2026-10-20 00:00:00 UTC), `STRING_RESULT_METER` arms testnet at `1792454400` (2026-10-20 00:00:00 UTC), `TOSTRING_SIZE_METER` arms testnet at `1792454400` (2026-10-20 00:00:00 UTC), `ISSUE_CARET_TICK_NO_CREATE` arms testnet at `1792674000` (2026-10-22 13:00:00 UTC), `FILE_MULTIPART` arms testnet at `1794787200` (2026-11-16 00:00:00 UTC), `LINT_REGEX_GROUP_DEPTH` arms testnet at `1794873600` (2026-11-17 00:00:00 UTC), `ORDER_GET_ADDRESS_COIN` arms testnet at `1794873600` (2026-11-17 00:00:00 UTC), `STATE_KEY_STORABLE` arms testnet at `1794873600` (2026-11-17 00:00:00 UTC), `STATE_VALUE_ASTRAL_ESCAPE` arms testnet at `1794873600` (2026-11-17 00:00:00 UTC), `LINT_TOKENIZER_COMPLETE` arms testnet at `1796961600` (2026-12-11 04:00:00 UTC). The reason it cannot be genesis-active there is written in its registration comment under `xchain-indexer/src/protocol_changes/`. The values on this page are otherwise mainnet values only.
 
-**One gate is UNARMED on testnet** (`MAINNET_LAUNCH_ACTIVATION`): testnet carries the sentinel rather than `0`, so a testnet stack has **never** run the post-activation behavior and will not until an operator arms it. A consensus change registered after the public testnet launch cannot be genesis-active there without re-deciding history that outside nodes have already committed. Each names its reason in its registration comment under `xchain-indexer/src/protocol_changes/`.
+**4 gates are UNARMED on testnet** (`ADDRESS_CONTROLLER_FULL_CONTROL`, `ATTEST_REQUEST_BYTES`, `GATEWAY_OWN_KEY`, `MAINNET_LAUNCH_ACTIVATION`): testnet carries the sentinel rather than `0`, so a testnet stack has **never** run the post-activation behavior and will not until an operator arms it. A consensus change registered after the public testnet launch cannot be genesis-active there without re-deciding history that outside nodes have already committed. Each names its reason in its registration comment under `xchain-indexer/src/protocol_changes/`.
 
 **Regtest activation is defined per gate.** A regtest slot can be genesis-active,
 UNARMED, or armed by an environment override. Read the gate's registration under

@@ -28,9 +28,17 @@ Stores connection parameters (hosts, ports, credentials) for all XChain services
 | `module` | `VARCHAR(64) NOT NULL` | Service name (decoder, indexer, explorer, etc.) |
 | `param_name` | `VARCHAR(32) NOT NULL` | Parameter name (host, port, db_name, etc.) |
 | `param_value` | `TEXT` | Parameter value |
+| `write_seq` | `BIGINT UNSIGNED NOT NULL DEFAULT 0` | Greatest PBFT sequence accepted for this key; storage metadata omitted from `getallconfigs` |
 | `updated_at` | `DATETIME` | Last modification time |
 
 **Unique key:** `(coin, network, module, param_name)`
+
+At and above `ORDERED_CONFIG_APPLY_ACTIVATION`, a config row accepts an equal or
+greater `write_seq`, so overlapping and disjoint committed rounds converge even
+when hubs apply them in different orders. Below activation, updates keep the
+legacy last-writer behavior. A consensus-state reset that restarts PBFT sequence
+numbers must also clear the config rows or their `write_seq` values, otherwise
+the retained rows can refuse new lower sequences.
 
 ### `consensus_state`
 

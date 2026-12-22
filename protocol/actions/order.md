@@ -138,7 +138,7 @@ At or above `ORDER_GET_ADDRESS_COIN`, a Version 0 ORDER's `GET_ADDRESS` must be 
 - Child `TICK`s (e.g. `JDOG.SUB1`) have independent ownership records and are **not** transferred when a parent's ownership is sold, sell each child separately if needed. Below the independent child-edit gate, a full-name child edit also requires the parent owner, while a compact `^id` edit does not run parent checks. The gate is live from genesis on mainnet, so mainnet full-name edits require only the child owner; see [NFT Standard collections](../nft-standard.md#collections)
 - On match: ownership transfers atomically to the counterparty's SOURCE
 - On cancel (Version 1) or `EXPIRATION`: ownership returns to the original SOURCE
-- When matched against a native-coin counterparty: ownership remains in escrow as a `pending_coinpay` obligation and is delivered to the buyer once `COINPAY` settles; if the obligation expires or is cancelled, ownership returns to the original SOURCE
+- When matched against a native-coin counterparty: ownership remains in escrow as a `pending_coinpay` obligation and is delivered to the buyer once `COINPAY` settles. From `OWNERSHIP_ESCROW_HOLDER_ACTIVATION`, expiry of one obligation leaves an otherwise open ownership order and its gate in place so it can match again; a cancelling or expiring order releases ownership only when it holds the gate and its last obligation ends. At the activation block, a losing legacy order and its unpaid obligations expire as described under [`DISPENSER`](./dispenser.md#token-ownership-dispensers).
 
 ```mermaid
 flowchart TD
@@ -149,7 +149,9 @@ flowchart TD
     D -->|"matched against native-coin counterparty"| F["Ownership remains in escrow<br>as a pending_coinpay obligation"]
     F --> G{"COINPAY settles?"}
     G -->|"yes"| H["Ownership delivered to the buyer"]
-    G -->|"no, obligation expires or is cancelled"| I["Ownership returns to original SOURCE"]
+    G -->|"no, obligation expires or is cancelled"| J{"Order remains open after holder activation?"}
+    J -->|"yes"| K["Order keeps the ownership gate<br>and can match again"]
+    J -->|"no"| I["Ownership returns to original SOURCE"]
     D -->|"cancel (v1) or EXPIRATION"| I
 ```
 

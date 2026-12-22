@@ -61,8 +61,15 @@ function mainnetUnarmedRoster(markdown) {
     return markdown.includes('UNARMED on mainnet**') ? unarmedRoster(markdown, 'mainnet') : new Set();
 }
 
-// Puts `gate` back on a mainnet unarmed roster, as the page read before the mainnet arming.
+// Puts `gate` on the mainnet unarmed roster, adding one when the page has none.
 function withMainnetRosterEntry(markdown, gate) {
+    if (markdown.includes('UNARMED on mainnet**')) {
+        const match = unarmedRosterMatch(markdown, 'mainnet');
+        const roster = match[0]
+            .replace(match[1], `${unarmedRoster(markdown, 'mainnet').size + 1} gates are`)
+            .replace(match[3], `${match[3]}, \`${gate}\``);
+        return markdown.slice(0, match.index) + roster + markdown.slice(match.index + match[0].length);
+    }
     const anchor = '\n\n**Testnet is genesis-active by default**';
     assert.ok(markdown.includes(anchor), 'flag-days.md is missing its testnet paragraph');
     return markdown.replace(anchor, `\n\n**One gate is UNARMED on mainnet** (\`${gate}\`): fixture.${anchor}`);

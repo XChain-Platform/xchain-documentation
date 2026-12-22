@@ -27,11 +27,10 @@
  *      in the ISSUE handler, so an owner can still create supply with
  *      LOCK_MINT set and LOCK_MINT_SUPPLY unset.
  *   3. MAX_SUPPLY = 0 was described as plain "unlimited supply". That reading
- *      is the UNCAPPED_MAX_SUPPLY_ZERO protocol change, whose MAINNET arm sits
- *      on the unarmed sentinel 9999999999 while testnet and regtest arm at
- *      genesis. Below the gate mint.js compares SUPPLY + AMOUNT against a zero
- *      ceiling, so every positive mint on a zero-cap mainnet token is refused
- *      and such a token can never issue anything.
+ *      is the UNCAPPED_MAX_SUPPLY_ZERO protocol change, which is active from
+ *      genesis on mainnet, testnet and regtest. Below the gate mint.js compares
+ *      SUPPLY + AMOUNT against a zero ceiling, but no network now reaches that
+ *      legacy branch through its registered activation value.
  *   4. LOCK_CALLBACK was described as proving the recall terms cannot be
  *      altered. callback.js refuses the action outright when the flag is set,
  *      so the flag does not preserve a usable recall, it removes recall

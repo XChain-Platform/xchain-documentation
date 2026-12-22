@@ -74,6 +74,12 @@ At or above `SAME_TOKEN_OFFER_REFUSAL_ACTIVATION`, a same-chain Version 0 SWAP i
 
 The match handler applies the same gate at the matching block and stops selecting older offers whose resolved token ids are equal. Below the gate, creation and matching retain their earlier behavior. The rule is active from genesis on mainnet and regtest, and armed at a separate height for each testnet chain. See [Flag-Day Values](../flag-days.md) for current thresholds and [Protocol Activation](../protocol-activation.md) for how gates are evaluated.
 
+### Positive Balance Amounts
+
+At or above `SWAP_POSITIVE_BALANCE_AMOUNTS_ACTIVATION`, a same-chain Version 0 SWAP whose GET side transfers a balance must have a `GET_AMOUNT` above zero. The action is refused with `invalid: GET_AMOUNT (must be positive)` when the amount is empty or zero. Ownership GET sides keep their required empty amount, and cross-chain offers remain under the federation's amount checks.
+
+The local match handler applies the same gate to every balance side of both offers before settlement. This prevents an offer opened below the gate from later matching for no proceeds after an edit or list change, while ownership sides retain their required empty amounts. Mainnet and testnet are unarmed until an operator chooses activation heights; regtest is active from genesis. See [Flag-Day Values](../flag-days.md) for the current thresholds.
+
 ### Token Ownership Sales
 - `GIVE_OWNERSHIP=1` requires SOURCE to be the current owner of `GIVE_TICK`; `GIVE_AMOUNT` must be empty; the ownership record moves into a protocol-held escrow state
 - `GET_OWNERSHIP=1` requires the matcher's SOURCE to be the current owner of `GET_TICK`; `GET_AMOUNT` must be empty
