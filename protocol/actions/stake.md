@@ -60,7 +60,7 @@ Stake 250 MYTOKEN against contract at action_index 500, signing as abc123...def 
 - `TICK` must be a known token; broadcasting address must hold at least `AMOUNT` of `TICK`.
 - New-vs-topup is auto-detected by `(TARGET_CONTRACT_INDEX, SIGNING_PUBKEY, TICK, SOURCE)`. If a valid row exists for `(TARGET_CONTRACT_INDEX, SIGNING_PUBKEY, TICK)` owned by `SOURCE`, even one since unstaked, this STAKE adds to it; a valid row owned by another source refuses the STAKE, and otherwise it creates a new row. There is no separate VERSION for top-up.
 - A pubkey can have separate v3 stakes per `(contract, tick)` pair; they do not collide with v1/v2 capability stakes or with each other.
-- If the staked `TICK` binds a `stake`-class controller (or the catch-all `all`), the contract's `guard` runs before a v3 stake settles and may `revert` it; `SOURCE` pays the bounded guard gas. v1/v2 (XCHAIN-only capability) stakes are never controller-gated. See [Controller-Bound Tokens](../controller-bound-tokens.md).
+- If the staked `TICK` binds a `stake`-class controller (or the catch-all `all`), the contract's `guard` runs before a v3 stake settles and may `revert` it; `SOURCE` pays the bounded guard gas. v1/v2 (XCHAIN-only capability) stakes never run a token controller. From the `ADDRESS_CONTROLLER_FULL_CONTROL` gate, a `stake` controller bound to `SOURCE`'s own address is asked on v1, v2 and v3 alike. See [Controller-Bound Tokens](../controller-bound-tokens.md).
 
 ## Capabilities and Minimum Stakes
 The protocol uses a capability model: a v1/v2 stake auto-qualifies for every capability whose `min_stake` the total stake amount meets. There are no tiers. Default thresholds:

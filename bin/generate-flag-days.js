@@ -1054,8 +1054,83 @@ leaders. Public heights are release settings and are resized from chain tips at 
 without moving a reached height.`;
 }
 
+/** Render the wallet-only gates that change authored transaction bytes. */
+function renderWalletSignedPolicyGates() {
+    const registry = require('../protocol/reference-impl/consensus/gate_registry.js');
+    const gates = [
+        ['wallet_cpfp_descriptor_parity.CPFP_DESCRIPTOR_PARITY_ACTIVATION',
+            'CPFP uses descriptor-capped RBF signals and stored flags'],
+        ['wallet_chunk_reveal_policy.CHUNK_REVEAL_POLICY_ACTIVATION',
+            'chunk reveals use the approved fee policy and verify the signed rate'],
+        ['wallet_atomic_fee_rate_policy.ATOMIC_FEE_RATE_POLICY_ACTIVATION',
+            'atomic builds retry at the selected sigop-adjusted fee rate'],
+    ];
+    const rows = gates.map(([key, behavior]) => {
+        const value = registry.get(key);
+        const shown = (network) => value[network] === registry.UNARMED
+            ? 'UNARMED'
+            : `\`${value[network]}\``;
+        return `| \`${key}\` | ${shown('mainnet')} | ${shown('testnet')} | ${shown('regtest')} | ${behavior} |`;
+    }).join('\n');
+    return `## Wallet signed-policy height gates
+
+These gates change transaction bytes authored by the wallet, without changing how an indexer
+grades an action. Mainnet and testnet keep the legacy bytes until an operator arms a height;
+regtest exercises each new policy from genesis.
+
+| Gate | Mainnet | Testnet | Regtest | Active behavior |
+|---|---:|---:|---:|---|
+${rows}`;
+}
+
+/** Read the VM payment-address height row from the indexer registry. */
+function collectVmPayableAddressGate(indexerSrc = INDEXER_SRC) {
+    const key = 'vm_payable_address_heights.VM_PAYABLE_ADDRESS_ACTIVATION';
+    const sources = registrySources(indexerSrc);
+    const matches = [...sources.scannable.matchAll(GATE_ROW)]
+        .filter((row) => `${row[1]}.${row[2]}` === key && row[3] === 'height');
+    if (matches.length !== 1) {
+        throw new Error(`${key} must have exactly one readable height row; found ${matches.length}`);
+    }
+    const row = matches[0];
+    const body = objectBody(sources.scannable, row.index + row[0].length - 1);
+    if (body === null) throw new Error(`${sources.where(row.index)}: ${key} table is not closed`);
+    const constants = registryConstants(sources);
+    const consumed = new Set();
+    const parked = unarmedValue(sources, sources.where(row.index), key);
+    for (const network of ['mainnet', 'testnet']) {
+        const slots = resolveRowCoins(
+            sources, body, network, sources.where(row.index), row[2], constants, consumed);
+        if (slots.some(([, value]) => value !== parked)) {
+            throw new Error(`${sources.where(row.index)}: ${key} must be UNARMED on every ${network} chain`);
+        }
+    }
+    const regtest = propertyText(body, new RegExp(`(?:^|[,\\s{])${networkKeySource('regtest')}\\s*:\\s*`));
+    if (regtest !== '0') {
+        throw new Error(`${sources.where(row.index)}: ${key} regtest must be the literal 0`);
+    }
+    return { key, mainnet: 'UNARMED', testnet: 'UNARMED', regtest: 0 };
+}
+
+/** Render the contract-visible chain-aware address validator activation. */
+function renderVmPayableAddressGate(gate) {
+    return `## VM payable-address height gate
+
+The contract gateway exposes \`isPayableAddress(address)\` only when
+\`${gate.key}\` is active. It applies the processing coin and network's native SEND
+address rules, including checksum, version bytes, and witness HRP. Escrow templates retain their
+legacy address-shape validation while the method is absent.
+
+| Gate | Mainnet | Testnet | Regtest | Active behavior |
+|---|---:|---:|---:|---|
+| \`${gate.key}\` | ${gate.mainnet} | ${gate.testnet} | \`${gate.regtest}\` | contracts can require the same chain-aware address verdict as SEND |
+
+Mainnet and testnet remain unarmed until an operator names coordinated per-chain heights;
+regtest exercises the full validator from genesis.`;
+}
+
 function render(gates, testnetArms = [], testnetUnarmed = [], mainnetUnarmed = [], canonicalActivationMaps = [],
-                mainnetUnpinned = []) {
+                mainnetUnpinned = [], vmPayableAddressGate = null) {
     const anchor = coordinatedFlagDay(gates);
     const others = gates.filter((g) => g.time !== anchor.time);
 
@@ -1065,6 +1140,9 @@ function render(gates, testnetArms = [], testnetUnarmed = [], mainnetUnarmed = [
     });
     const canonicalRows = canonicalActivationMaps.map((name) => `- \`${name}\``);
     const rowRootGate = renderAnchorRowRootGate(require(CANONICAL_CONSTANTS).ANCHOR_ROW_ROOT_ACTIVATION);
+    const walletSignedPolicyGates = renderWalletSignedPolicyGates();
+    const vmPayableAddressSection = vmPayableAddressGate === null
+        ? '' : `\n\n${renderVmPayableAddressGate(vmPayableAddressGate)}`;
 
     const outliers = others.length === 0
         ? 'Every mainnet time-keyed gate rides the coordinated instant; none carries a date of its own.'
@@ -1166,6 +1244,9 @@ no timestamp row in the time-keyed table below. Its before and after rule is doc
 
 ${rowRootGate}
 
+${walletSignedPolicyGates}
+${vmPayableAddressSection}
+
 ## Canonical activation maps
 
 These names are exported by [\`protocol/constants.js\`](./constants.js). The index includes
@@ -1211,7 +1292,8 @@ here; they are inventoried on
 function generate(indexerSrc = INDEXER_SRC) {
     return render(collectGates(indexerSrc), collectTestnetArms(indexerSrc),
                   collectTestnetUnarmed(indexerSrc), collectMainnetUnarmed(indexerSrc),
-                  collectCanonicalActivationMaps(), collectMainnetUnpinned(indexerSrc));
+                  collectCanonicalActivationMaps(), collectMainnetUnpinned(indexerSrc),
+                  collectVmPayableAddressGate(indexerSrc));
 }
 
 if (require.main === module) {
@@ -1232,6 +1314,7 @@ if (require.main === module) {
 
 module.exports = {
     collectGates, collectTestnetArms, collectTestnetUnarmed, collectMainnetUnarmed,
-    collectMainnetGenesis, collectMainnetUnpinned, collectCanonicalActivationMaps, coordinatedFlagDay, render, generate, utcInstant, utcDate,
+    collectMainnetGenesis, collectMainnetUnpinned, collectCanonicalActivationMaps,
+    collectVmPayableAddressGate, coordinatedFlagDay, render, generate, utcInstant, utcDate,
     DOC_ROOT, INDEXER_SRC, REGISTRY, OUTPUT, CANONICAL_CONSTANTS, TIMESTAMP_FLOOR, SENTINEL_FLOOR, COINS,
 };

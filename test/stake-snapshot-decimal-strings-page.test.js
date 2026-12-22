@@ -33,6 +33,8 @@ function mainnetUnarmedRoster(markdown) {
 // The mainnet-genesis claim the page can make: the gate sits in no mainnet roster and has no
 // mainnet instant row. A fixture that puts the gate back on a mainnet roster must fail.
 function withMainnetRoster(markdown, gate) {
+    if (markdown.includes('UNARMED on mainnet**'))
+        return markdown.replace(/UNARMED on mainnet\*\* \(/, (head) => `${head}\`${gate}\`, `);
     const anchor = '\n\n**Testnet is genesis-active by default**';
     assert.ok(markdown.includes(anchor), 'flag-days.md is missing its testnet paragraph');
     return markdown.replace(anchor, `\n\n**One gate is UNARMED on mainnet** (\`${gate}\`): fixture.${anchor}`);

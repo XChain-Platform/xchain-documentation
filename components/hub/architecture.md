@@ -151,6 +151,7 @@ flowchart TD
 | `stake_weighted_quorum.js` | None | Consensus-critical stake-weighted quorum predicate (WI-1). The canonical source is `xchain-indexer/src/consensus/stake_weighted_quorum.js`; it is vendored byte-identically into the hub and every other service that tallies PBFT votes or verifies settlement gates (sync, explorer, SDK), and into `xchain-documentation/protocol/reference-impl/consensus/` as the published reference copy. Edit the indexer copy only; every other copy is re-vendored from it. A CI gate (ConsensusPrimitiveConformance) asserts byte-identity across all repos. |
 | `equivocation_header.js` | None | Consensus-critical equivocation header builder (WI-2). Exports the key, prefix, and canonical builders only; consumers match the literal `EQUIV|<key>||` prefix with `startsWith` rather than parsing, because keys may themselves contain `|`. Prefixes every PBFT canonical with `EQUIV|<ENGINE_TAG>|<ROUND_ID>|<VIEW>||<CONTENT>` at and above the activation flag-day, making equivocation provable without false-positiving honest view changes. The canonical source is `xchain-indexer/src/consensus/equivocation_header.js`; it is vendored byte-identically into the hub, sync, explorer and SDK, and into `xchain-documentation/protocol/reference-impl/consensus/` as the published reference copy. Edit the indexer copy only. |
 | `consensus/gate_registry.js` | `checkpoint_commitment_activation.CHECKPOINT_COMMITMENT_ACTIVATION` | Flag-day gate for the SPV light-client checkpoint-commitment (Phase 2). At and above the activation `snapshot_block`, the checkpoint signing string gains `STATE_ROOT` and `BLOCK_MERKLE_ROOT` fields and every ANCHOR v0 section carries them on DOGE. Gates on the BTC-anchored `snapshot_block` so the hub and all indexers flip the signed shape on the same anchor. |
+| `peers/gossip/network_binding.js` | `ENVELOPE_NETWORK_BINDING_ACTIVATION` | Time gate for deployment-network binding on every signed gossip envelope. Below it, wire and signature bytes are unchanged. For the first 24 hours after activation, upgraded hubs emit both the legacy signature and a network-bound signature, accept both forms, and alarm on legacy peers. After the window, legacy consensus messages are refused while a verified legacy heartbeat triggers only the old-software alarm, without peer, advertisement, rules, event, dedup, or relay side effects. Mainnet and testnet ship unarmed; regtest is active from zero. |
 | `sql/*.sql` | None | MariaDB table schemas (configs, validators, price_snapshots, oracle_prices, state_checkpoints, capability_snapshots, cross_chain_matches, cross_chain_calls, validator_rewards, governance, telemetry_pings, etc.) |
 
 ## P2P Gossip Layer
@@ -208,7 +209,10 @@ Every message on the gossip layer (regardless of which subsystem produced it) is
   "sender":    "<originating-validator-addr>",
   "timestamp": 1743690000000,
   "data":      { },
-  "sig":       "<128-hex-char Ed25519 signature>"
+  "sig_pubkey":"<64-hex-char Ed25519 public key>",
+  "sig":       "<128-hex-char legacy Ed25519 signature>",
+  "net":       "mainnet",
+  "net_sig":   "<128-hex-char network-bound Ed25519 signature>"
 }
 ```
 
@@ -219,15 +223,20 @@ Every message on the gossip layer (regardless of which subsystem produced it) is
 | `sender` | `string` | Address of the **original** publisher (does not change as the message is relayed). Required. |
 | `timestamp` | `number` | Unix epoch milliseconds when the envelope was built. Required (must be a number). |
 | `data` | `object` | Subsystem-specific payload. Defaults to `{}` when omitted by the sender. |
-| `sig` | `string` | Optional Ed25519 signature, hex-encoded. Present when the sender has a configured validator identity. |
+| `sig_pubkey` | `string` | Sender's Ed25519 public key, checked against the effective signer set and validator registry before signature verification. |
+| `sig` | `string` | Ed25519 signature over the legacy canonical. Below network-binding activation this is the only signature. Above it, it remains so older hubs can receive upgraded heartbeats during rollout. |
+| `net` | `string` | Deployment network name. Present at and above `ENVELOPE_NETWORK_BINDING_ACTIVATION`. |
+| `net_sig` | `string` | Ed25519 signature over the network-bound canonical. Present with `net`; upgraded receivers use this signature. |
 
-**Signature canonicalization.** The signature covers a deterministic JSON serialization of exactly five fields, in this fixed key order (**`id`, `type`, `sender`, `timestamp`, `data`**) with `sig` itself excluded:
+**Signature canonicalization.** Below activation, `sig` covers the legacy fixed-order canonical. Undefined fields are omitted by `JSON.stringify`, preserving the pre-activation bytes:
 
 ```js
-JSON.stringify({ id, type, sender, timestamp, data })
+JSON.stringify({ id, type, sender, timestamp, data, sig_pubkey })
 ```
 
-A verifier must reconstruct this exact string to check the signature. The signing key is the sender's Ed25519 validator key; the verifier looks up `sender` in the validator registry to obtain the 64-hex-char public key. When `REQUIRE_SIGNATURES=true`, unsigned messages and messages from unknown senders are rejected; otherwise they are accepted (bootstrap mode).
+At and above activation, `net_sig` covers the same canonical with `net` appended last. For 24 hours upgraded receivers accept a verified legacy canonical but raise an old-software alarm. After that window they refuse legacy consensus messages. A verified legacy `HEARTBEAT` raises only the old-software alarm and cannot register or refresh a peer, publish addresses, affect the rules tally, emit events, enter dedup, or relay. A mismatched `net` is refused before Ed25519 verification and logged separately from an invalid signature. Missing-network messages are checked for signer membership and a valid legacy signature before they can be classified as old software.
+
+The signing key is the sender's Ed25519 validator key. The carried key is checked against the signer set and registry, with the static sender-to-key registry path retained for pre-key-carrying envelopes. When `REQUIRE_SIGNATURES=true`, unsigned messages and messages from unknown senders are rejected; otherwise they are accepted.
 
 **Inbound processing order** (in `PeerManager.handleInbound`): JSON parse → reject non-object/array values → validate `type`/`id`/`sender`/`timestamp` → self-connection guard (drop messages whose `sender` is this node) → dedup against `seenIds` → per-peer rate limit → signature verification → emit `message` (and type-specific events) → relay to all peers except the source connection and the original `sender`.
 
@@ -254,7 +263,7 @@ All types below ride the envelope above; only the `data` payload differs. Every 
 | Type | Producer | Purpose |
 |---|---|---|
 | `PBFT_PRE_PREPARE` / `PBFT_PREPARE` / `PBFT_COMMIT` | `Consensus` | Three-phase PBFT for config writes. |
-| `PBFT_VIEW_CHANGE` / `PBFT_NEW_VIEW` | `Consensus` | Leader view-change protocol. |
+| `PBFT_VIEW_CHANGE` / `PBFT_NEW_VIEW` | `Consensus` | Legacy config leader view-change protocol. After abandon-and-retry activation these messages are dropped without changing local view. |
 | `ORACLE_PRICE_SUBMIT` | `OracleRound` | Per-round price submission for oracle aggregation. |
 | `ORACLE_PROPOSE` / `ORACLE_PREPARE` / `ORACLE_COMMIT` | `OracleConsensus` | PBFT finalization of the trimmed-median price. |
 | `ATTEST_PROPOSE` / `ATTEST_PREPARE` / `ATTEST_COMMIT` | `AttestationConsensus` | PBFT-style consensus over external attestation responses. |
@@ -286,23 +295,52 @@ sequenceDiagram
     Note over L,V: Apply config to MariaDB
 ```
 
+### Ordered Config Apply
+
+At or above `ORDERED_CONFIG_APPLY_ACTIVATION`, every committed config delta is
+applied and each key retains the value from the greatest PBFT sequence that
+wrote it. Older rounds may still add disjoint keys, but cannot replace a newer
+value on an overlapping key. The durable `last_seq` also moves forward only.
+The sequence stamp is database metadata: `getallconfigs` omits it, and it is not
+part of a signed or hashed consensus payload.
+
+The gate uses the leader-stamped BTC block height. It is active from height zero
+on regtest and ships unarmed on mainnet and testnet. Below it, config rows and
+`last_seq` retain legacy last-writer behavior. Deploy the `configs.write_seq`
+migration to every hub before arming the gate, and arm it only while no config
+round is in flight, since a round opened below the gate can still apply through
+the legacy path after activation.
+
 ### Leader Selection
 
 Leader for sequence `N` = `validatorSet[(N + view) % validatorCount]`, where validators are sorted by pubkey.
 
-### View Change
+### Timed-out Config Rounds
 
-If the leader fails to drive consensus within `PBFT_TIMEOUT` (default 30s):
+At or above `CONFIG_ROUND_ABANDON_RETRY_ACTIVATION`, a config round that does not
+reach quorum within `PBFT_TIMEOUT` is abandoned. Its sequence is not reused, the
+view remains zero, and the unchanged config retries at later sequence slots until
+the submitting hub reaches its next leader slot. A retry therefore cannot conflict
+with a different config at the timed-out sequence. Proof-less `PBFT_VIEW_CHANGE`
+and `PBFT_NEW_VIEW` messages are dropped after activation.
 
-1. Validators broadcast `PBFT_VIEW_CHANGE` for `view + 1`.
-2. Once the view-change votes reach quorum (below), the new view is adopted.
-3. The next leader (per the new view number) takes over.
+A retry never lands an older config over a newer one this hub has seen: if any
+config commits on the submitting hub after the abandoned round opened, at any
+sequence, the retry stops and the call fails with a re-submit message. One call
+re-proposes after at most one timed-out round, so it spans at most two timeouts.
+A config that commits elsewhere while the retry round itself is open, or that the
+submitting hub has not yet received, is ordered like any two concurrent
+submissions: the higher sequence wins.
+
+Below activation, the legacy behavior remains: the timed-out leader broadcasts
+`PBFT_VIEW_CHANGE`, and a quorum may announce `PBFT_NEW_VIEW`. This legacy path
+does not re-propose the timed-out config.
 
 ### Quorum
 
 The quorum rule is activation-gated, keyed on the round's BTC-anchored snapshot block and
-network. `PREPARE`, `COMMIT` and `PBFT_VIEW_CHANGE` all use the same predicate
-(`Consensus.quorumMet`), as do the checkpoint and cross-chain engines.
+network. `PREPARE`, `COMMIT` and the legacy config `PBFT_VIEW_CHANGE` path use the
+same predicate (`Consensus.quorumMet`), as do the checkpoint and cross-chain engines.
 
 **At or above `STAKE_WEIGHTED_QUORUM_ACTIVATION`:** stake-weighted and source-deduplicated.
 Each voting validator's signing pubkey resolves to its stake source in the federation

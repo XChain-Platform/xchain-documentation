@@ -63,11 +63,20 @@ test('the key-bound walk-back gate is the canonical per-chain height map', () =>
     });
 });
 
+test('carrier chunk template stays unarmed on public networks and genesis-active on regtest', () => {
+    assert.deepEqual(CONSTANTS.CARRIER_CHUNK_TEMPLATE_ACTIVATION, {
+        BTC:  { mainnet: null, testnet: null, regtest: 0 },
+        LTC:  { mainnet: null, testnet: null, regtest: 0 },
+        DOGE: { mainnet: null, testnet: null, regtest: 0 },
+    });
+});
+
 test('the canonical activation-map index publishes every decoder registry addition', () => {
     for (const name of [
         'EXACT_INTEGER_EXPIRATION_ACTIVATION',
         'DISPENSER_WIDE_EXPIRATION_ACTIVATION',
         'P2WSH_WALKBACK_SEGWIT_GATE_ACTIVATION',
         'CARRIER_WALKBACK_KEY_BINDING_ACTIVATION',
+        'CARRIER_CHUNK_TEMPLATE_ACTIVATION',
     ]) assert.match(FLAG_DAYS, new RegExp('^- `' + name + '`$', 'm'));
 });

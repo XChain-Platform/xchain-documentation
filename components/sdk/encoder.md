@@ -56,8 +56,9 @@ The encoder supports five encoding strategies: four script-output lanes and the 
 
 On the chunked lanes (`P2SH`, `P2WSH`, `TAPROOT`) no chunk or push may be a single
 byte in `0x01`-`0x10` or `0x81`, because a script encoder canonicalizes such a byte
-into a bare opcode and the decoder then refuses the output (on `TAPROOT`, the whole
-reveal). The encoder handles this for you by rebalancing the final two chunks to
+into a bare opcode and the decoder then refuses the whole reveal (on `P2SH` and
+`P2WSH` from `CARRIER_CHUNK_TEMPLATE_ACTIVATION`; below that height it drops the
+chunk and reads the rest). The encoder handles this for you by rebalancing the final two chunks to
 `(n-1, 2)` bytes; an integrator building the scripts directly must do the same. See
 [Taproot envelope: no payload push may canonicalize to a bare opcode](../../protocol/taproot-envelope.md#no-payload-push-may-canonicalize-to-a-bare-opcode).
 

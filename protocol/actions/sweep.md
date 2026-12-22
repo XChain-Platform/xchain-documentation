@@ -48,6 +48,7 @@ All-in cleanup with a memo.
    - pipe `|` (used as field separator)
    - semicolon `;` (used as command separator)
 - `BALANCES=1` and `OWNERSHIPS=1` only touch ticks where `SOURCE` currently holds the balance / is the current owner. Escrowed balances and escrowed ownerships are reachable only via the corresponding `ORDERS` / `SWAPS` / `DISPENSERS` flag, closing the offer is the only way to release the escrow.
+- At and above `SWEEP_LIST_SLEEP_ACTIVATION`, a balance tick that is sleeping, whose lists reject `SOURCE`, or whose lists reject `DESTINATION` stays at `SOURCE`; other balances still move and the `SWEEP` remains valid. A balance escrow that fails the same checks is returned to the offer's `SOURCE`, including delayed dispenser and COINPAY releases. Ownership routing is unchanged, and the fee item count still includes skipped balance ticks.
 - `ORDERS=1`: every open `ORDER` from `SOURCE` on the current chain is cancelled. The escrowed `GIVE_TICK` balance is credited to `DESTINATION`. If the order escrowed ownership (`GIVE_OWNERSHIP=1`), the ownership record is delivered to `DESTINATION`. Orders with pending `COINPAY` obligations follow the existing deferred-finalization rules in [`ORDER`](./order.md).
 - `SWAPS=1`: same as `ORDERS=1`, applied to open `SWAP`s. Escrowed balance or ownership routes to `DESTINATION`.
 - `DISPENSERS=1`: every open `DISPENSER` from `SOURCE` is closed via the standard dispenser-close window (1 hour). Remaining escrowed balance or escrowed ownership is credited to `DESTINATION` (see [`DISPENSER`](./dispenser.md)).

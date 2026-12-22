@@ -79,6 +79,8 @@ Hub-sourced configuration takes precedence for database connection details, allo
 | `WS_PING_INTERVAL` | No | `30000` | Server-to-client ping interval in milliseconds |
 | `WS_IDLE_TIMEOUT` | No | `300000` | Idle timeout for zero-subscription clients (ms) |
 | `WS_MAX_CONNECTIONS_PER_IP` | No | `5` | Max concurrent WebSocket connections per IP |
+| `WS_MAX_CONNECTIONS` | No | `1000` | Max concurrent WebSocket connections across all IPs and coins. At the limit a new upgrade is refused with HTTP 503. `0` or a negative value removes the cap; a blank or non-numeric value keeps the default. |
+| `WS_MAX_CONCURRENT_READS` | No | `4` | Max database reads running at once for WebSocket snapshots and catch-up replays, across all connections. A read over the limit waits up to 5 seconds for a free slot. A catch-up that times out waiting gets a `CATCH_UP_NOT_READY` error and can be retried; a snapshot that times out waiting is not sent in full and no `error` frame reports it. `0` or a negative value removes the limit; a blank or non-numeric value keeps the default. |
 | `WS_MAX_SUBSCRIPTIONS` | No | `25` | Max subscriptions per WebSocket connection |
 | `WS_MAX_BACKPRESSURE` | No | `65536` | Max buffered bytes per client. Backpressure admission is decided once per action row at its first wanted frame: at or below the limit the whole wanted row is sent, while above it no frame from that row is sent and the connection closes with code `4008` after the row ends. The client catches up from its last processed action index on reconnect. |
 

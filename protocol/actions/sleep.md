@@ -55,6 +55,7 @@ This example uses BATCH action to resume actions, perform some actions on JDOG t
 - `SLEEP` does prevent usage of the `SLEEP` action and all other actions when used on an address until `RESUME_BLOCK` has passed
 - `SLEEP` on a `TICK` with `RESUME_BLOCK` set to `0` value, will unpause `TICK` actions immediately.
 - `SLEEP` on a `TICK` with `RESUME_BLOCK` set to `-1` value, will pause `TICK` actions indefinitely.
+- At and above `SWEEP_LIST_SLEEP_ACTIVATION`, a sleeping balance tick stays at its source during a [`SWEEP`](./sweep.md), while the action can continue with other ticks.
 - `ISSUE` `TICK` with `LOCK_SLEEP` set to `1` to permanently prevent use of the `SLEEP` command
 - Can use `BATCH` commands to stop `SLEEP`, execute `ACTION` commands, and then resume `SLEEP`, when used on a `TICK`
 - Use `^` (caret) as prefix when passing `TICK_ID` for `TICK` field (^1234 = `TICK_ID` 1234)

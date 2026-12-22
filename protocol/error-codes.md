@@ -90,6 +90,7 @@ Errors are JSON objects:
 | `MIRROR_NOT_BOOTSTRAPPED` | 503 | The hub mirror has not completed its initial bootstrap, so consensus data is unavailable rather than served empty | Yes: with backoff |
 | `MIRROR_STALE` | 503 | The hub mirror is stale beyond its configured lag and fail-closed is set | Yes: with backoff |
 | `HUB_LOCAL_TABLE_NOT_MIRRORED` | 503 | A hub-local operational page (peers, consensus state, configs, telemetry pings) was requested for a coin whose hub mirror is self-synced; the mirror never replicates those tables, so the page is refused whatever the mirror's health | No: use an install that reads a co-located hub database |
+| `HUB_READ_ERROR` | 503 | The hub answered a hub-served route's read with an error and no cached rows within the stale ceiling were available; the explorer's own database is fine | Yes: with backoff |
 | `HUB_UNAVAILABLE` | 503 | A hub-served route could not read its table from the hub over JSON-RPC and no cached rows within the stale ceiling were available; the explorer's own database is fine | Yes: with backoff |
 | `VM_QUERY_DISABLED` | 503 | Contract simulation is disabled on this explorer | No: use another instance |
 | `VM_QUERY_VM_DRIFT` | 503 | Contract simulation is disabled because the deployed VM is not the canonical one | No: operator action |
@@ -207,7 +208,7 @@ A `-32010` error always carries `error.data.reason`, a stable string that is app
 | `DUPLICATE_TRANSACTION` | A transaction with the same inputs and outputs (same txid) was built inside the reservation window | `txid` | No: broadcast the one already built, or change the inputs or outputs |
 | `INPUT_RESERVED` | `options.exactInputs` names outpoints reserved by a transaction built inside the reservation window | `reserved` (outpoints) | No: broadcast that transaction and rebuild, or wait for the reservation to lapse |
 | `INPUT_SELECTION_RACE` | Input selection raced a concurrent reservation, so the obfuscation key is bound to an outpoint that is not the first input | `expectedFirstInput`, `actualFirstInput` | Caller may retry the request |
-| `RESERVATION_LIMIT` | This client already holds the maximum number of live input reservations | `maximum` | Yes: retry after another build releases its reservations |
+| `RESERVATION_LIMIT` | A live input-reservation limit was reached: this client's share, its smaller share for caller-supplied inputs, or the encoder's global table; no live reservation is evicted to make room | `limit` (`client_share`, `unverified_client_share` or `global`), `maximum` | Yes: retry after another build releases its reservations |
 | `UTXO_SET_TOO_LARGE` | `create_tx` and `get_utxos`: the address holds more UTXOs than the encoder will use or return in one set, so it refuses rather than use a partial set | `limit` | No: consolidate the address or pass `utxos` explicitly to `create_tx` |
 | `UTXO_TRACKER_ERROR` | The UTXO tracker is unreachable or returned a malformed response | none | Caller may retry with backoff |
 | `UTXO_TRACKER_STALE` | The tracker's view lags the node past the configured threshold, or is ahead of the node (an orphaned view), or the tracker reports `synced: false` (the remote tracker profile also refuses an absent `synced`) | `lag`, `tracker_height`, `node_height` | Caller may retry with backoff |
