@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.10] - 2026-12-22
+
+### Changed
+
+- Document the 1.0.10 mainnet anchor row-root activation heights, which switch single-transaction anchors on earlier.
+
 ## [1.0.9] - 2026-12-21
 
 ### Added

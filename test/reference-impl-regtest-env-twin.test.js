@@ -31,7 +31,7 @@ const ADJACENT_INDEXER = path.resolve(__dirname, '..', '..', 'xchain-indexer');
 const INDEXER_ROOT = fs.existsSync(path.join(ADJACENT_INDEXER, 'package.json'))
     ? ADJACENT_INDEXER : path.resolve(GIT_COMMON_DIR, '..', '..', 'xchain-indexer');
 // Full sha of the indexer commit the vendored copies are compared against.
-const XCHAIN_TWIN_COMMIT = '2866bc22314743cfc9cea209c3dd7bea5cd8d93b';
+const XCHAIN_TWIN_COMMIT = 'e0e8ec87f921782dfe07e2b0d54371399fc7f2f6';
 const indexer = sibling('xchain-indexer', [], { platformRoot: path.dirname(INDEXER_ROOT) });
 const CANONICAL = 'src/protocol_changes/regtest_env.js';
 const VENDORED_SHARED_ROWS = path.join(
