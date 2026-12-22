@@ -84,6 +84,7 @@ same chain or field.
 | `cross_chain_remote_token_activation` | `CROSS_CHAIN_REMOTE_TOKEN_ACTIVATION` | height |
 | `cross_chain_royalty_activation` | `CROSS_CHAIN_ROYALTY_ACTIVATION` | height |
 | `deploy_chunk_group_activation` | `DEPLOY_CHUNK_GROUP_ACTIVATION` consumes an assembled DEPLOY chunk group once, charges GAS-paying chunked assemblers for decoded bytes and checks fee payment before VM admission. | height |
+| `deploy_fee_cap_activation` | `DEPLOY_FEE_CAP_ACTIVATION` | height |
 | `deploy_rejected_chunk_storage_cap_activation` | `DEPLOY_REJECTED_CHUNK_STORAGE_CAP_ACTIVATION` stops a rejected chunked assembler from storing a second source-byte copy already held by its carriers. | height |
 | `dispense_cancelling_match_activation` | `DISPENSE_CANCELLING_MATCH_ACTIVATION` | time |
 | `dispense_payment_tally_scale_activation` | `DISPENSE_TALLY_EXACT_SCALE` and `DISPENSE_TALLY_LEGACY_SCALE` | constant |
@@ -110,6 +111,7 @@ same chain or field.
 | `gas_ceiling_exhausted_heights` | `GAS_CEILING_EXHAUSTED_ACTIVATION` | height |
 | `guard_emission_depth_increment_activation` | `GUARD_EMISSION_DEPTH_INCREMENT_ACTIVATION` makes each controller-guard level consume the existing two depth steps while ordinary non-EXECUTE emissions keep the execute-only rule. | height |
 | `guard_emitted_host_discriminator_activation` | `GUARD_EMITTED_HOST_DISCRIMINATOR_ACTIVATION` | height |
+| `guard_gas_single_view_activation` | `GUARD_GAS_SINGLE_VIEW_ACTIVATION` | height |
 | `host_error_stack_strip_heights` | `HOST_ERROR_STACK_STRIP_ACTIVATION` | height |
 | `host_fault_halt_heights` | `HOST_FAULT_HALT_ACTIVATION` | height |
 | `json_stringify_reentry_heights` | `JSON_STRINGIFY_REENTRY_ACTIVATION` | height |
@@ -171,6 +173,7 @@ same chain or field.
 | `rollcall_activation` | `ROLLCALL_ACTIVATION` | epoch |
 | `rollcall_gates_activation` | `ROLLCALL_GATES_ACTIVATION` | epoch |
 | `same_token_offer_refusal_activation` | `SAME_TOKEN_OFFER_REFUSAL_ACTIVATION` | height |
+| `savepoint_cache_invalidation_activation` | `SAVEPOINT_CACHE_INVALIDATION_ACTIVATION` clears id-name and pending status/action memos and disables balance deltas after savepoint rollback, at the processing chain's height. Earlier blocks retain the historical cache behavior. | height |
 | `send_caret_pack_key_activation` | `SEND_CARET_PACK_KEY_ACTIVATION` | time |
 | `send_gated_total_tick_id_activation` | `SEND_GATED_TOTAL_TICK_ID_ACTIVATION` | time |
 | `send_required_fields_activation` | `SEND_REQUIRED_FIELDS_ACTIVATION` | height |

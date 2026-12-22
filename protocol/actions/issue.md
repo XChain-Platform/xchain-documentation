@@ -130,6 +130,7 @@ This example issues a TEST token with a max supply of 100, and a maximum mint of
 
 ### Other rules
 
+- After every other ISSUE rule, `DECIMALS` text that cannot produce an integer token-storage value is refused with `invalid: DECIMALS (format)` on every network. Earlier rejection statuses and spellings that already convert to integers, including `1.` and `0.`, retain their existing behavior. This storage check needs no activation height.
 - First `ISSUE` with `valid` status will be the owner of the `TICK`
 - Additional `ISSUE` transactions after first valid `ISSUE`, will be considered invalid and ignored, unless broadcast from `TICK` owners address
 - A `DECIMALS` change is refused with `invalid: DECIMALS (locked)` while current supply (credits minus debits plus escrows) is positive. At zero current supply, either before issuance or after a full burn, an owner `ISSUE` may raise `DECIMALS`. A lower value is accepted as valid but has no effect, so precision never decreases. See the [NFT Standard](../nft-standard.md#definition) for the effect on NFT-pattern tokens.
