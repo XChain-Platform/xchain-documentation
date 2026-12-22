@@ -606,6 +606,79 @@ Records which validators qualified for each capability at a given BTC-anchored b
 
 **Unique key:** `(snapshot_block, capability, signing_pubkey)`. **Keys:** `(capability, snapshot_block)`
 
+## Archive Root Tables
+
+| Table | Purpose |
+|---|---|
+| `anchor_root_batches` | The exact signed body of each form-2 ANCHOR archive batch, one row per `(network, row_root)`; the anchored rows are offered to indexers as an optional hub-DB mirror table |
+| `anchor_root_rows` | The leaves of each stored batch, one row per `(network, row_root, leaf_index)`; the leaves of anchored batches are offered to indexers as an optional hub-DB mirror table |
+| `anchor_row_quarantine` | Archive rows the publisher refused to include, kept until they verify again (hub-local, not mirrored) |
+
+### `anchor_root_batches`
+
+At or above `ANCHOR_ROW_ROOT_ACTIVATION` the archive rides the chain as a root and a count, so the rows themselves are kept by hubs and served to anyone who asks. This table holds the batch: its exact signed body and the commitment fields the DOGE ANCHOR action carries. A batch is stored when it is proposed, signed, or fetched from a peer, and a duplicate content address can advance its status but never replaces the stored body.
+
+| Column | Type | Description |
+|---|---|---|
+| `id` | `BIGINT UNSIGNED AUTO_INCREMENT` | Mirror cursor (`since_id`); unique, with `(network, row_root)` as the primary key |
+| `network` | `VARCHAR(20) NOT NULL` | `mainnet`, `testnet`, or `regtest` |
+| `row_root` | `CHAR(64) NOT NULL` | Merkle root of the batch leaves, lowercase hex (`ascii_bin`) |
+| `author` | `CHAR(64) NOT NULL` | Pubkey of the leader that authored the batch |
+| `batch_seq` | `BIGINT UNSIGNED NOT NULL` | Batch sequence number the leader assigned |
+| `row_count` | `INT UNSIGNED NOT NULL` | Number of leaves the root commits to |
+| `match_count` | `INT UNSIGNED NOT NULL` | Number of those leaves that are cross-chain matches |
+| `body_json` | `LONGTEXT NOT NULL` | The exact signed body, stored byte for byte (`utf8mb4_bin`) |
+| `status` | `ENUM NOT NULL` | `proposed`, `signed`, `anchored` or `abandoned` |
+| `anchor_txid` | `CHAR(64) NULL` | DOGE ANCHOR txid once known |
+| `doge_block` | `BIGINT UNSIGNED NULL` | DOGE block that mined the anchor, once known |
+| `created_at` | `DATETIME NOT NULL` | Insert time |
+| `updated_at` | `DATETIME NOT NULL` | Last status change |
+
+**Primary key:** `(network, row_root)`. **Keys:** unique `uq_anchor_root_batch_id (id)`, `idx_anchor_root_status (network, status, updated_at)`, `idx_anchor_root_author_batch (network, author, batch_seq)`
+
+Status only moves forward: an anchored batch is terminal, and only an unanchored `proposed` batch can be abandoned. The transition to `anchored` re-issues the batch row and its leaves under fresh ids in one transaction, so a mirror paging by `id` is never served an id lower than one it already holds. Only anchored batches are offered to mirrors.
+
+**Optional mirror table.** `anchor_root_batches` and `anchor_root_rows` are served only to a hub-DB mirror consumer that names them on its subscribe URL (`/hub-db/subscribe?optional=anchor_root_batches,anchor_root_rows`). A hub that offers them lists them under `optional_tables` in its ready frame and answers `/hub-db/snapshot/anchor_root_batches` and `/hub-db/snapshot/anchor_root_rows`. A hub that does not offer them leaves them out of its ready frame and does not serve their snapshot pages, so a consumer reads that absence and drains the other tables as usual, and the tables are absent from that hub's mirror feed. A consumer that asks for nothing gets the stream it always did, so offering these tables does not change the hub schema version.
+
+### `anchor_root_rows`
+
+One row per leaf of a stored batch: the row the archive commits to, with the hash that joins it to the Merkle root. Written in the same transaction as its batch, with `INSERT IGNORE` so a repeated leaf is a no-op. The public rows and proof routes read this table.
+
+| Column | Type | Description |
+|---|---|---|
+| `id` | `BIGINT UNSIGNED AUTO_INCREMENT` | Mirror cursor (`since_id`); unique |
+| `network` | `VARCHAR(20) NOT NULL` | `mainnet`, `testnet`, or `regtest` |
+| `row_root` | `CHAR(64) NOT NULL` | Root of the batch this leaf belongs to |
+| `leaf_index` | `INT UNSIGNED NOT NULL` | Position of the leaf in the batch |
+| `kind` | `VARCHAR(32) NOT NULL` | Archive row kind (for example `matches`, `calls`, `rewards`, `state_checkpoints`) |
+| `row_key` | `VARCHAR(512) NOT NULL` | The row's natural key within its kind (`utf8mb4_bin`) |
+| `row_json` | `LONGTEXT NOT NULL` | The row as committed, byte for byte (`utf8mb4_bin`) |
+| `leaf_hash` | `CHAR(64) NOT NULL` | Leaf hash the Merkle root is built from, lowercase hex |
+
+**Primary key:** `(network, row_root, leaf_index)`. **Keys:** unique `uq_anchor_root_row_id (id)`, `idx_anchor_root_row_key (network, kind, row_key)`
+
+Mirrors receive only the leaves of anchored batches, after the batch row they belong to.
+
+### `anchor_row_quarantine`
+
+Hub-local record of archive rows the publisher refused to include. Before it proposes a legacy body or a row root, the archive builder verifies every selected row against local state. A row that fails deterministically (signature quorum, policy hash or row shape) is written here and dropped from the archive, so one malformed row cannot hold the page limit and block valid rows; the rest still publish. A timing condition such as an unheld row, a superseded checkpoint or a temporary cap does not quarantine a row. Not mirrored to indexers.
+
+| Column | Type | Description |
+|---|---|---|
+| `network` | `VARCHAR(32) NOT NULL` | `mainnet`, `testnet`, or `regtest` |
+| `kind` | `VARCHAR(32) NOT NULL` | Archive row kind |
+| `row_key` | `VARCHAR(512) NOT NULL` | The refused row's natural key |
+| `row_hash` | `CHAR(64) NOT NULL` | SHA-256 of the refused row as it was seen |
+| `reason` | `VARCHAR(1024) NOT NULL` | Why the row was refused |
+| `first_seen` | `DATETIME NOT NULL` | First refusal (default: now) |
+| `last_seen` | `DATETIME NOT NULL` | Latest refusal or reverification (default: now) |
+| `attempts` | `INT UNSIGNED NOT NULL` | Times the row has been refused (default: 1) |
+| `released_at` | `DATETIME NULL` | When the row verified again; NULL while quarantined |
+
+**Primary key:** `(network, kind, row_key)`. **Key:** `idx_anchor_row_quarantine_due (network, released_at, last_seen)`
+
+A repeat refusal updates the row in place, bumps `attempts` and clears `released_at`. A row still quarantined after six hours is reverified and released automatically when it passes. Selection queries for the archive skip rows with an open entry. Read the open entries with `GET /anchor/quarantine` (see [Archive row quarantined or backlog not draining](operations.md#archive-row-quarantined-or-backlog-not-draining)); do not edit the table or release a row by hand.
+
 ## Validator State Tables
 
 | Table | Purpose |

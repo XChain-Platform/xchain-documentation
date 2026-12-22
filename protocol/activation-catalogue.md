@@ -41,6 +41,7 @@ same chain or field.
 | `anchor_replay_status_node_class_activation` | `ANCHOR_REPLAY_STATUS_NODE_CLASS_ACTIVATION` reads the stale-replay anchor statuses as node-class verdicts rather than evidence when the anchor reward proof binds a DOGE anchor row, at the BTC block that derives the reward. | height |
 | `anchor_reward_activation` | `ANCHOR_REWARD_ACTIVATION` and related anchor/archive reward gates | height |
 | `anchor_reward_copy_selection_activation` | `ANCHOR_REWARD_COPY_SELECTION_ACTIVATION` | height |
+| `anchor_row_root_activation` | `ANCHOR_ROW_ROOT_ACTIVATION` | height |
 | `archive_body_digest_activation` | `ARCHIVE_BODY_DIGEST_ACTIVATION` admits `BODY_SHA256` on ANCHOR archive wrappers, read at the wrapper's BTC `SNAPSHOT_BLOCK`, and rejects an archive whose decompressed JSON does not match it. | height |
 | `archive_match_count_activation` | `ARCHIVE_MATCH_COUNT_ACTIVATION` | height |
 | `archive_orphan_geometry_activation` | `ARCHIVE_ORPHAN_GEOMETRY_ACTIVATION` | height |
@@ -128,6 +129,7 @@ same chain or field.
 | `list_transfer_activation` | `LIST_TRANSFER_ACTIVATION` | height |
 | `list_union_activation` | `LIST_UNION_ACTIVATION` | height |
 | `mainnet_launch_activation` | `MAINNET_LAUNCH_ACTIVATION` | time |
+| `malformed_send_bulk_activation` | `MALFORMED_SEND_BULK_ACTIVATION` keeps malformed SEND destinations on the bounded bulk path at the released activation heights. | height |
 | `market_list_source_activation` | `MARKET_LIST_SOURCE_ACTIVATION` | height |
 | `match_equal_price_oldest_first_activation` | `MATCH_EQUAL_PRICE_OLDEST_FIRST` | height |
 | `match_origin_open_activation` | `MATCH_ORIGIN_OPEN_ACTIVATION` | height |

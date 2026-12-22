@@ -59,6 +59,7 @@ The Hub DB is a local, read-only copy of cross-chain infrastructure tables synce
 - `oracle_prices`: cross-chain user TOKEN/FIAT oracle prices (PRICE v1) with 24-hour lock window
 - Cross-chain settlement: `cross_chain_matches`, `cross_chain_calls`, `capability_snapshots`, `bridge_transfers`, `policy_snapshots`, `list_snapshots`, `remote_token_snapshots`
 - Federation state: `state_checkpoints`, `anchor_reward_attestations`, `attestation_responses`
+- Archive root tables, optional: `anchor_root_batches`, `anchor_root_rows`. A hub offers these only to a mirror that asks for them, so against a hub that does not offer them they stay empty
 
 The staking tables (`stakes`, `delegations`, `validator_rewards`) are not mirrored: they are Indexer DB tables written during block processing.
 

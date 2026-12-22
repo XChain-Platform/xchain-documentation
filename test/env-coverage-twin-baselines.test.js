@@ -17,8 +17,10 @@ const { COMPUTED_READ_BASELINE } = require('../lib/env-var-doc-coverage.js');
 
 test('computed-read baselines include every vendored regtest time-override twin', () => {
     // These totals include computed reads, the vendored time-override twin and
-    // the whole-object escapes that joined the same ratchet.
+    // the whole-object escapes that joined the same ratchet. The explorer
+    // figure also carries the hub-source health reader's two per-coin
+    // threshold reads, measured with the twin still counted.
     assert.equal(COMPUTED_READ_BASELINE.sync, 23);
     assert.equal(COMPUTED_READ_BASELINE.sdk, 11);
-    assert.equal(COMPUTED_READ_BASELINE.explorer, 28);
+    assert.equal(COMPUTED_READ_BASELINE.explorer, 30);
 });

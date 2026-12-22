@@ -26,6 +26,32 @@ and becomes active only when `XC_EXECUTE_NATIVE_METERED_GAS_REGTEST_ACTIVATION` 
 no timestamp row in the time-keyed table below. Its before and after rule is documented under
 [EXECUTE](./actions/execute.md#top-level-gas-budget-and-fees).
 
+## ANCHOR row-root height gate
+
+`anchor_row_root_activation.ANCHOR_ROW_ROOT_ACTIVATION` enables ANCHOR v3 archive form 2. The
+indexer requires it on both the mined DOGE height and the wire's BTC `SNAPSHOT_BLOCK`; canonical
+and light clients use the BTC height. Hubs also require the DOGE tip to clear the DOGE height by
+30 blocks before publishing a root. The LTC entries keep the shared registry complete but are
+not read by an LTC-plane consumer. All values are height units and are read from the shared gate
+registry row.
+
+| Key | Height |
+|---|---:|
+| `BTC:mainnet` | `981406` |
+| `LTC:mainnet` | `3235009` |
+| `DOGE:mainnet` | `6510118` |
+| `BTC:testnet` | `167982` |
+| `LTC:testnet` | `5205393` |
+| `DOGE:testnet` | `68206700` |
+| `mainnet` fallback | UNARMED |
+| `testnet` fallback | UNARMED |
+| `regtest` | UNPINNED; arm with `XC_ANCHOR_ROW_ROOT_REGTEST_ACTIVATION` |
+
+Below the gate, form 2 is `invalid: ARCHIVE_COUNT` and hubs publish legacy chunked form 1. At or
+above it, new hubs publish form 2 only; legacy forms remain consensus-valid for history and stale
+leaders. Public heights are release settings and are resized from chain tips at cut time if needed,
+without moving a reached height.
+
 ## Canonical activation maps
 
 These names are exported by [`protocol/constants.js`](./constants.js). The index includes
@@ -41,6 +67,7 @@ discoverable here even when it has no mainnet date for the table below.
 - `ANCHOR_FOLD_ACTIVATION`
 - `ANCHOR_REWARD_ACTIVATION`
 - `ANCHOR_REWARD_DERIVE_ACTIVATION`
+- `ANCHOR_ROW_ROOT_ACTIVATION`
 - `ARCHIVE_MATCH_COUNT_ACTIVATION`
 - `ARCHIVE_REWARD_ACTIVATION`
 - `ARCHIVE_ROLLCALL_PRESENCE_ACTIVATION`

@@ -673,6 +673,23 @@ const ANCHOR_FOLD_ACTIVATION = {
     regtest: null,
 };
 
+// ANCHOR_ROW_ROOT_ACTIVATION: the shared height gate for ANCHOR v3 archive form 2. The DOGE
+// indexer requires the row at both the mined DOGE block_index and the wire's BTC snapshot_block;
+// canonical and light clients read the BTC height. LTC entries preserve the shared registry
+// shape but have no LTC-plane consumer. Bare public-network keys remain the UNARMED fallback.
+// Regtest is unpinned until XC_ANCHOR_ROW_ROOT_REGTEST_ACTIVATION arms it.
+const ANCHOR_ROW_ROOT_ACTIVATION = {
+    'BTC:mainnet': 981406,
+    'LTC:mainnet': 3235009,
+    'DOGE:mainnet': 6510118,
+    mainnet: 9999999999,
+    'BTC:testnet': 167982,
+    'LTC:testnet': 5205393,
+    'DOGE:testnet': 68206700,
+    testnet: 9999999999,
+    regtest: null,
+};
+
 // Terminates legacy v1 anchor_archive rewards only where ANCHOR_FOLD_ACTIVATION is also active.
 // Mainnet is active from genesis; testnet is armed per chain, and regtest exercises the term
 // from genesis once the fold is armed.
@@ -2675,6 +2692,7 @@ module.exports = {
     ANCHOR_REWARD_DERIVE_ACTIVATION,
     ANCHOR_REWARD_MIRROR_MATURITY,
     ANCHOR_FOLD_ACTIVATION,
+    ANCHOR_ROW_ROOT_ACTIVATION,
     ANCHOR_ARCHIVE_FOLD_TERM_ACTIVATION,
     ARCHIVE_SECTION_VERDICT_STATE_HASH_ACTIVATION,
     ARCHIVE_ROLLCALL_PRESENCE_ACTIVATION,
