@@ -1083,9 +1083,11 @@ regtest exercises each new policy from genesis.
 ${rows}`;
 }
 
-/** Read the VM payment-address height row from the indexer registry. */
-function collectVmPayableAddressGate(indexerSrc = INDEXER_SRC) {
-    const key = 'vm_payable_address_heights.VM_PAYABLE_ADDRESS_ACTIVATION';
+/**
+ * Read a VM height row that is parked on every live chain and on from regtest genesis,
+ * refusing a row that is missing, repeated or armed anywhere else.
+ */
+function collectParkedVmGate(key, indexerSrc) {
     const sources = registrySources(indexerSrc);
     const matches = [...sources.scannable.matchAll(GATE_ROW)]
         .filter((row) => `${row[1]}.${row[2]}` === key && row[3] === 'height');
@@ -1112,6 +1114,16 @@ function collectVmPayableAddressGate(indexerSrc = INDEXER_SRC) {
     return { key, mainnet: 'UNARMED', testnet: 'UNARMED', regtest: 0 };
 }
 
+/** Read the VM payment-address height row from the indexer registry. */
+function collectVmPayableAddressGate(indexerSrc = INDEXER_SRC) {
+    return collectParkedVmGate('vm_payable_address_heights.VM_PAYABLE_ADDRESS_ACTIVATION', indexerSrc);
+}
+
+/** Read the VM allocation-meter height row from the indexer registry. */
+function collectVmAllocationMeterGate(indexerSrc = INDEXER_SRC) {
+    return collectParkedVmGate('vm_allocation_meter_activation.VM_ALLOCATION_METER_ACTIVATION', indexerSrc);
+}
+
 /** Render the contract-visible chain-aware address validator activation. */
 function renderVmPayableAddressGate(gate) {
     return `## VM payable-address height gate
@@ -1129,8 +1141,52 @@ Mainnet and testnet remain unarmed until an operator names coordinated per-chain
 regtest exercises the full validator from genesis.`;
 }
 
+/** Render the contract-visible allocation price activation. */
+function renderVmAllocationMeterGate(gate) {
+    return `## VM allocation-meter height gate
+
+While \`${gate.key}\` is active, a contract pays for the
+memory a value can take before the value is made. Each syntax form that allocates, such as object
+and array literals, spreads, classes and text concatenation, has a price, and so does every
+built-in function a contract can reach. The prices are set so that a run spends its gas before it
+can exhaust the isolate's memory, and most contracts cost more gas than they do without the gate.
+The isolate heap limit is fixed at 112 MB under the gate, whatever \`maxMemory\` a node configures,
+and stays at the configured value where the gate is not active.
+
+The meter works by default deny. It prices only the syntax in its closed table, and a form the
+table does not name is refused rather than run unpriced. A contract may not use, while the gate is
+active:
+
+- a write through \`super\` (\`super.x = v\`, \`super.x += v\`, \`super.x++\`, or \`super.x\` inside a
+  destructuring pattern), \`delete super.x\`, or \`super[expr]\` in any position, reads included;
+- a member expression as a destructuring target, such as \`({ x: o.a } = s)\`, \`[o.a] = s\`,
+  \`[o.a = 1] = s\` or \`[...o.a] = s\`; destructure into plain names instead;
+- a member expression as the head of a \`for-in\` or \`for-of\` loop, such as \`for (o.k in s)\`;
+- getter or setter properties inside an object pattern;
+- \`new.target\`, BigInt literals, \`debugger\`, \`with\`, \`async\` functions, \`await\`, generators,
+  \`yield\`, \`for await\` and \`import()\`, most of which the deploy lint already refuses;
+- any syntax a later parser adds, until the table names it.
+
+A deploy that uses one of these forms is refused with
+\`invalid: CODE_ENCODING (unsupported syntax under the allocation meter)\`. Code stored before the
+gate armed is checked again on every run: such a run ends as \`failed\` with
+\`error: banned syntax: unsupported syntax under the allocation meter\` and a fixed charge of 1,000 gas
+on top of the source lint, clamped to the ceiling. Built-in functions follow the same rule: one
+the price table does not allow, such as \`Object.isFrozen\` or \`Object.isSealed\`, throws
+\`this built-in function is not available\` when called. Where the gate is not active none of
+this applies, and every contract deploys and runs as before.
+
+| Gate | Mainnet | Testnet | Regtest | Active behavior |
+|---|---:|---:|---:|---|
+| \`${gate.key}\` | ${gate.mainnet} | ${gate.testnet} | \`${gate.regtest}\` | allocations are charged before they are made |
+
+Mainnet and testnet remain unarmed until an operator names coordinated per-chain heights. A chain
+may only be armed at a height where every function its contracts can reach has a price and where
+the native-stack rule is also active; regtest runs the meter from genesis.`;
+}
+
 function render(gates, testnetArms = [], testnetUnarmed = [], mainnetUnarmed = [], canonicalActivationMaps = [],
-                mainnetUnpinned = [], vmPayableAddressGate = null) {
+                mainnetUnpinned = [], vmPayableAddressGate = null, vmAllocationMeterGate = null) {
     const anchor = coordinatedFlagDay(gates);
     const others = gates.filter((g) => g.time !== anchor.time);
 
@@ -1143,6 +1199,8 @@ function render(gates, testnetArms = [], testnetUnarmed = [], mainnetUnarmed = [
     const walletSignedPolicyGates = renderWalletSignedPolicyGates();
     const vmPayableAddressSection = vmPayableAddressGate === null
         ? '' : `\n\n${renderVmPayableAddressGate(vmPayableAddressGate)}`;
+    const vmAllocationMeterSection = vmAllocationMeterGate === null
+        ? '' : `\n\n${renderVmAllocationMeterGate(vmAllocationMeterGate)}`;
 
     const outliers = others.length === 0
         ? 'Every mainnet time-keyed gate rides the coordinated instant; none carries a date of its own.'
@@ -1245,7 +1303,7 @@ no timestamp row in the time-keyed table below. Its before and after rule is doc
 ${rowRootGate}
 
 ${walletSignedPolicyGates}
-${vmPayableAddressSection}
+${vmPayableAddressSection}${vmAllocationMeterSection}
 
 ## Canonical activation maps
 
@@ -1293,7 +1351,7 @@ function generate(indexerSrc = INDEXER_SRC) {
     return render(collectGates(indexerSrc), collectTestnetArms(indexerSrc),
                   collectTestnetUnarmed(indexerSrc), collectMainnetUnarmed(indexerSrc),
                   collectCanonicalActivationMaps(), collectMainnetUnpinned(indexerSrc),
-                  collectVmPayableAddressGate(indexerSrc));
+                  collectVmPayableAddressGate(indexerSrc), collectVmAllocationMeterGate(indexerSrc));
 }
 
 if (require.main === module) {
@@ -1315,6 +1373,6 @@ if (require.main === module) {
 module.exports = {
     collectGates, collectTestnetArms, collectTestnetUnarmed, collectMainnetUnarmed,
     collectMainnetGenesis, collectMainnetUnpinned, collectCanonicalActivationMaps,
-    collectVmPayableAddressGate, coordinatedFlagDay, render, generate, utcInstant, utcDate,
+    collectVmPayableAddressGate, collectVmAllocationMeterGate, coordinatedFlagDay, render, generate, utcInstant, utcDate,
     DOC_ROOT, INDEXER_SRC, REGISTRY, OUTPUT, CANONICAL_CONSTANTS, TIMESTAMP_FLOOR, SENTINEL_FLOOR, COINS,
 };

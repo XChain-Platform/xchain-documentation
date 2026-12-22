@@ -303,7 +303,7 @@ Every contract execution is bounded by hard limits:
 | Resource | Default Limit |
 |---|---|
 | Gas ceiling | 1,000,000 per execution |
-| Memory | 8 MB per isolate |
+| Memory | 8 MB per isolate (112 MB while the [allocation-meter gate](../protocol/flag-days.md#vm-allocation-meter-height-gate) is active) |
 | Wall-clock timeout | 30 seconds (safety net only) |
 | Emitted actions | 50 per execution |
 | State keys | 10,000 per contract |
@@ -317,6 +317,8 @@ When `STATE_KEY_STORABLE_ACTIVATION` is active (testnet at the arm listed in [Fl
 When `STATE_VALUE_ASTRAL_ESCAPE` is active (testnet at the arm listed in [Flag-Day Values](../protocol/flag-days.md), regtest from genesis, and mainnet from genesis), the indexer stores a state value's JSON text with each character above U+FFFF, such as an emoji, written as its `\uXXXX\uXXXX` escape pair. `JSON.parse` of the stored text returns the same value, and text with no such character is stored unchanged.
 
 Gas is the primary execution bound. The wall-clock timeout exists only as a safety net for gas metering bugs; it should never trigger under normal operation.
+
+Where the [allocation-meter gate](../protocol/flag-days.md#vm-allocation-meter-height-gate) is active, a contract may use only the syntax the meter prices. Writes through `super`, member expressions as destructuring targets or loop heads, and a few other forms are refused at deploy with `invalid: CODE_ENCODING (unsupported syntax under the allocation meter)`; the linked section lists them. The gate is unarmed on mainnet and testnet.
 
 ## Asking the Outside World: The Attestation Framework
 

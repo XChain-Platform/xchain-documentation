@@ -63,7 +63,7 @@ Context accessors (`getBlockHeight`, `getSourceAddress`, etc.), control flow (`r
 | Max stack depth | `maxStackDepth` | 512 | Intra-contract recursion bound, injected into the isolate as `__DEPTH_LIMIT`. **Consensus-affecting, so it is fixed:** a supplied value is replaced by the 512 protocol constant (`MAX_STACK_DEPTH`), and changing `vm.limits.maxStackDepth` after construction has no effect. Once the gate is active (unconditional on testnet/regtest; per-coin heights on mainnet) the value is ignored and the bound is pinned to 256 (`MAX_STACK_DEPTH_MUSL`). The native-input depth guard is capped at 256 whatever this value is |
 | CPU timeout | `maxCpuTimeMs` | 30,000 ms | Wall-clock timeout for **ungated (non-consensus) executions only**: benches, fuzzing, the toolkit simulator, and pre-activation replay. A consensus execution ignores this knob (see the next row) |
 | Consensus wall-clock budget | `CONSENSUS_MAX_WALL_MS` | 30,000 ms | The wall-clock budget every consensus execution runs against. A protocol constant, not a node setting: it is unconditional on testnet and regtest, and on mainnet from the contract-era flag day (see [Flag Days](../../protocol/flag-days.md)). Lowering `maxCpuTimeMs` on a live indexer does not tighten it |
-| Memory | `maxMemory` | 8 MB | V8 isolate heap size limit. Exceeding triggers `out_of_memory` error. |
+| Memory | `maxMemory` | 8 MB | V8 isolate heap size limit. Exceeding triggers `out_of_memory` error. **Fixed where allocations are charged:** while the [allocation-meter gate](../../protocol/flag-days.md#vm-allocation-meter-height-gate) is active the limit is the protocol constant `ALLOCATION_HEAP_LIMIT_MB` (112 MB) and a supplied value is ignored. The gate is active on regtest and unarmed on mainnet and testnet |
 | Emissions | `maxEmissions` | 50 | Maximum platform actions a contract can emit per execution |
 | State keys | `maxStateKeys` | 10,000 | Maximum key-value pairs a contract can store |
 | State value size | `maxStateValueSize` | 65,536 bytes | Maximum size of a single state value (JSON-serialized) |
@@ -114,7 +114,7 @@ The return-value cap is measured in UTF-16 code units, with `String.length` over
 | Resource | Limit | Enforcement |
 |---|---|---|
 | Gas | 1,000,000 per execution | `GasTracker` throws `GasExhaustedError` |
-| Memory | 8 MB per isolate | `isolated-vm` kills isolate |
+| Memory | 8 MB per isolate; 112 MB while the allocation-meter gate is active | `isolated-vm` kills isolate |
 | Wall-clock time | 30 seconds | `script.runSync()` timeout parameter, set to the resolved budget: `CONSENSUS_MAX_WALL_MS` for a consensus execution, the node's `maxCpuTimeMs` only when ungated |
 | Emitted actions | 50 per execution | `EmissionCollector` throws on overflow |
 | State keys | 10,000 per contract | `StateManager.set()` throws on overflow |
