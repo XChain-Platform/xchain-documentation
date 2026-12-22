@@ -32,8 +32,16 @@ uncontrolled token changes. A binding is added, and dropped, by its owner.
 
 ## At a glance
 
-- **Token controllers** gate actions on a bound `TICK`: transfers, trades, burns, mints,
-  contract-targeted staking, and ownership deed-overs. Bound via [`ISSUE`](./actions/issue.md) v6.
+- **Token controllers** gate the actions routed to them in the
+  [class table](#action-classes): transfers, trades, burns, the `MINT` action,
+  contract-targeted staking, and the ownership a `SWEEP` hands over. Bound via
+  [`ISSUE`](./actions/issue.md) v6.
+- **The owner's own `ISSUE` does not ask the token's controller.** The `mint` controller covers
+  `MINT` and the `ownership` controller covers `SWEEP`. An owner who re-issues the token to add
+  supply (`MINT_SUPPLY`) or to hand it to a new owner (`TRANSFER`) runs neither, and an `all`
+  binding does not change that, so a holder should not rely on the token's controller to limit
+  either one. The native lock `LOCK_MINT_SUPPLY` does stop the owner adding supply through
+  `ISSUE`; `LOCK_MINT` closes public `MINT`. No lock stops an ownership transfer.
 - **Address controllers** gate direct sends and contract-custody moves involving a bound
   account. From `ADDRESS_CONTROLLER_FULL_CONTROL`, which is not active on mainnet or testnet,
   they also gate the outflows listed under
