@@ -106,6 +106,7 @@ Clear a standing GOVTOKEN delegation
 - `MIN_VOTERS`, when present, must be a non-negative integer.
 - `MIN_VOTE_BALANCE`, when present, must be a non-negative amount.
 - `DECIDE_THRESHOLD`, when present, must be a fraction `0 < d <= 1`.
+- At or above the `VOTE_DECIDE_HORIZON_ACTIVATION` height, a poll that sets `DECIDE_THRESHOLD` may end at most 90 days of blocks after its creation block: 12960 on BTC, 51840 on LTC and 129600 on DOGE. Exactly the maximum is valid; an `END_BLOCK` one block later is `invalid: END_BLOCK (more than 12960 blocks ahead with DECIDE_THRESHOLD)`, naming that chain's maximum. A poll without `DECIDE_THRESHOLD` has no maximum length, a poll already open when the height is reached keeps its `END_BLOCK`, and polls created in a `BATCH` or by a contract follow the same rule. Below the height the length is not checked. The height is unarmed on mainnet and testnet and active from genesis on regtest.
 - `QUESTION`, when present, is bounded by `MAX_MESSAGE_LENGTH`.
 
 #### Deposit fields (v0, optional)

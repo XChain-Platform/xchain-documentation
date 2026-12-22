@@ -227,6 +227,7 @@ same chain or field.
 | `vm_math_exact_arith_activation` | `VM_MATH_EXACT_ARITH_ACTIVATION` makes contract math return exact results or refuse them instead of rounding. | height |
 | `vm_payable_address_heights` | `VM_PAYABLE_ADDRESS_ACTIVATION` exposes the chain-aware `isPayableAddress` validator to contracts. | height |
 | `vote_callback_binding_activation` | `VOTE_CALLBACK_BINDING_REQUIRES_USABLE_METHOD` | height |
+| `vote_decide_horizon_activation` | `VOTE_DECIDE_HORIZON_ACTIVATION` limits a VOTE v0 poll that sets `DECIDE_THRESHOLD` to an `END_BLOCK` at most 90 days of blocks after its creation block. | height |
 | `vote_settlement_exact_activation` | `VOTE_SETTLEMENT_EXACT_ACTIVATION` | height |
 | `vote_v3_tick_existence_activation` | `VOTE_V3_TICK_EXISTENCE_ACTIVATION` | height |
 | `xchain_bridge_activation` | `XCHAIN_BRIDGE_ACTIVATION` | height |
