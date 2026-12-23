@@ -1060,6 +1060,7 @@ See [configuration.md](configuration.md) for the `WS_*` environment variables th
 |---|---|---|
 | `WS_ENABLED` | `true` | Enable/disable WebSocket server |
 | `WS_POLL_INTERVAL` | `5000` | Change detection poll interval (ms) |
+| `MEMPOOL_WS_POLL_INTERVAL` | `1000` | Mempool change detection poll interval (ms), one timer per coin |
 | `WS_PING_INTERVAL` | `30000` | Server ping interval (ms) |
 | `WS_IDLE_TIMEOUT` | `300000` | Idle timeout for zero-subscription clients (ms) |
 | `WS_MAX_CONNECTIONS_PER_IP` | `5` | Max concurrent connections per IP |
