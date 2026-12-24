@@ -2641,14 +2641,11 @@ const PRELAUNCH_SEED_SOURCES = Object.freeze({
     ]),
 });
 
-// Restrict BTC mainnet validator eligibility from genesis through the lift boundary.
+// Restrict BTC mainnet validator eligibility while the lift remains unarmed.
 // Keep testnet and regtest open.
 const LAUNCH_VALIDATOR_SET_ACTIVATION = Object.freeze({ mainnet: 980200, testnet: null, regtest: null });
 const LAUNCH_VALIDATOR_SET_LIFT_HEIGHT = Object.freeze({
     mainnet: 9999999999,
-    'BTC:mainnet': 982500,
-    'LTC:mainnet': 3239840,
-    'DOGE:mainnet': 6522580,
     testnet: 0,
     'BTC:testnet': 0,
     'LTC:testnet': 0,
