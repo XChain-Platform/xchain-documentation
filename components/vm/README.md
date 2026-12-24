@@ -21,7 +21,8 @@ A pure function library. Takes contract code + state + inputs + block context. R
 - **Deterministic math**: `xchain.math.*` wraps mathjs bignumber, taking string amounts in and returning string arithmetic results (`compare` returns -1/0/1 and the `gt`/`gte`/`lt`/`lte`/`eq`/`isZero` predicates return booleans), no floating-point at the gateway boundary
 - **Contract state management**: key-value store with dirty tracking, key count, key size, and value size limits
 - **Deploy-time validation**: V8 syntax check, acorn metering pass, reserved identifier detection, float warnings
-- **Per-block compilation cache**: V8 cached compilation data reused for hot contracts within a block
+- **Per-block compilation cache**: V8 cached compilation data reused for hot contracts within a block, where none of the three contract engine gates is active
+- **Metered text cache**: the metered form of a contract is reused between calls, and is also bounded by size where one of those gates is active
 
 When `STATE_KEY_STORABLE_ACTIVATION` is active (testnet at the arm listed in [Flag-Day Values](../../protocol/flag-days.md), regtest from genesis, and mainnet from genesis), `state.set()` also refuses keys longer than 256 UTF-16 units or containing a code point above U+FFFF; `state.delete()` is unchanged.
 
@@ -29,7 +30,7 @@ When `STATE_KEY_STORABLE_ACTIVATION` is active (testnet at the arm listed in [Fl
 
 | Document | Description |
 |---|---|
-| [Architecture](architecture.md) | Execution pipeline, internal components, JSON bridge protocol, gas metering, sandbox security, compilation cache |
+| [Architecture](architecture.md) | Execution pipeline, internal components, JSON bridge protocol, gas metering, sandbox security, compilation cache, metered text cache |
 | [Configuration](configuration.md) | Constructor parameters, gas schedule, resource limits |
 | [Operations](operations.md) | Indexer integration, error classification, atomicity guarantees, troubleshooting |
 
@@ -58,7 +59,8 @@ const vm = new XChainVM({
         maxStateValueSize: 65536,
         maxCodeSize:       65536,
         maxStateKeySize:   1024,
-        maxBlockCacheSize: 1000
+        maxBlockCacheSize: 1000,
+        maxCacheBytes:     100663296
     }
 });
 
@@ -74,10 +76,11 @@ const result = await vm.execute({
     blockContext:       { height: 100, timestamp: 1700000000, hash: 'blockhash' },
     balances:           addressBalances,
     tokenInfo:          tokenInfoMap,
-    oracleData:         oracleAccessor,
-    crossChainData:     crossChainAccessor,
-    attestationData:    attestationAccessor,    // backs xchain.attestation.getResponse
-    contractStakeData:  contractStakeAccessor   // backs xchain.contract.*; scoped to THIS contract
+    // Plain data only: a function in any option is refused in subprocess mode and wherever the native-depth gate is active.
+    oracleData:         { prices: {}, rounds: {}, roundFloor: 0, snapshotAge: 0 },
+    crossChainData:     { attestations: {}, settled: {}, calls: {} },
+    attestationData:    { responses: {} },      // backs xchain.attestation.getResponse
+    contractStakeData:  { stakeByPubkeyTick: {}, totalByTick: {}, stakersByTick: {} }   // backs xchain.contract.*; scoped to THIS contract
 });
 
 // result = {

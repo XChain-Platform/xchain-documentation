@@ -86,8 +86,57 @@ memory a value can take before the value is made. Each syntax form that allocate
 and array literals, spreads, classes and text concatenation, has a price, and so does every
 built-in function a contract can reach. The prices are set so that a run spends its gas before it
 can exhaust the isolate's memory, and most contracts cost more gas than they do without the gate.
-The isolate heap limit is fixed at 112 MB under the gate, whatever `maxMemory` a node configures,
-and stays at the configured value where the gate is not active.
+The isolate heap limit is fixed at 512 MB under the gate, whatever `maxMemory` a node configures,
+and stays at the configured value where the gate is not active. A run that still reaches the limit
+ends as `out_of_memory`, a contract result like any other.
+
+Most prices are one gas for each eight bytes a value can take. A few are higher, because the
+engine can later set aside more room than the value first shows:
+
+| What the contract does | Gas |
+|---|---|
+| Object or array literal | 8, plus 3 for each property or 1 for each array element |
+| Arrow function, or a declared or stored function | 8, plus 1 for each variable it can keep in reach |
+| A `function` expression used where it is written | 16 |
+| A class | 24, plus 8 for each method |
+| A write to a property or an array element | 9, plus the room the write adds |
+| `new` | 64, plus 1 for each argument, plus what the constructor makes |
+| A built-in that runs a contract constructor, or that is handed a view or buffer whose constructor the contract changed | 64 more for each object |
+| A call of a function that uses `arguments` | room for the arguments, plus 8, plus 1 for each parameter and variable of the function |
+| Joined text, templates and spreads, past the first 500 in one contract source | 16 for each one in the source, each time the contract is run |
+| `delete` | 128 |
+| The text the VM keeps of a contract's functions, original and metered, past the first 65,536 characters | 1 for each 4 characters, each time the contract is run |
+| Text made by `+` or `+=` | 1 for each 4 characters of the whole result, each time it is made |
+| A template string | 8, plus 1 for each part, plus 1 for each 4 characters, each joined part counting as 8 more |
+| Number arithmetic, comparison and `++` | nothing beyond the ordinary statement charge |
+
+Built-in steps that make nothing still take time, more of it the larger their input is. These pay for the
+work they can do, counted before they do it. Parts of a gas add up over a run:
+
+| What the contract does | Gas |
+|---|---|
+| Comparing two strings of one length with `==`, `===`, a `switch` case or `Object.is`, or any two with `<` | 1 for each 4,096 characters they can share |
+| `indexOf`, `lastIndexOf`, `includes`, `split` and `replace` on text | 1 for each 4,096 steps: every place the search can start, times the length of what is looked for, plus 8 for each character |
+| `indexOf`, `lastIndexOf` and `includes` of a string in an array | 1 for each 4,096 steps: the elements times the length of the string |
+| A `sort` without a comparison function, of text over 64 characters or of objects | 1 for each 4,096 characters each comparison can read, plus the text of each object each time it is asked for |
+| A lookup in a `Map` or a `Set` | a quarter, plus 1 for each 1,024 entries it holds, plus 1 for each 4,096 characters of a text key |
+| `forEach` on a `Map` or a `Set` | 1 for each 128 entries, plus what the callback does |
+| `%` with a quotient past the safe integers | a half |
+| Long straight code | 1 for each 1,024 of its weight: 256 for a call, 64 for an operator the VM rewrites, 16 for a member, 3 for anything else |
+| Each `catch` and `finally` that runs | 1 for each 1,024 of the size of its function: 96 for a call, 128 for a `try`, 640 for a `for-of` or an array pattern |
+| A `TypeError` the engine raises | 1 for each 32 characters of the contract's longest function |
+| `xchain.math` `sqrt`, `log` / `log10` / `pow`, `log2` | 300 / 400 / 900 more |
+
+Three things have a limit instead of a price, because no price known in advance could cover them. A
+prototype chain may be at most 32 objects long, and a run may give existing objects another prototype for
+at most 64 links in all: past either it throws `prototype chain is too long` or `too many prototype changes`.
+Regular expressions, which can take any time at all on a short text, stay refused: the deploy lint bans the
+literal, and `RegExp`, `match`, `matchAll` and `search` are not available.
+
+With these prices gas ends a run long before the clock does. The slowest program known takes under 3 seconds
+of an ordinary x86-64 core for the full 1,000,000 gas. So under the gate the wall clock is no longer a
+result: a run that is still going after 120 seconds is a host fault. Nothing is stored for it, and the
+indexer stops at that block and tries it again.
 
 The meter works by default deny. It prices only the syntax in its closed table, and a form the
 table does not name is refused rather than run unpriced. A contract may not use, while the gate is
@@ -107,7 +156,8 @@ A deploy that uses one of these forms is refused with
 `invalid: CODE_ENCODING (unsupported syntax under the allocation meter)`. Code stored before the
 gate armed is checked again on every run: such a run ends as `failed` with
 `error: banned syntax: unsupported syntax under the allocation meter` and a fixed charge of 1,000 gas
-on top of the source lint, clamped to the ceiling. Built-in functions follow the same rule: one
+on top of the source lint, clamped to the ceiling. The names the meter itself uses, such as `__gas`,
+are not on the global object, so `globalThis['__gas']` is `undefined`. Built-in functions follow the same rule: one
 the price table does not allow, such as `Object.isFrozen` or `Object.isSealed`, throws
 `this built-in function is not available` when called. Where the gate is not active none of
 this applies, and every contract deploys and runs as before.
@@ -117,8 +167,89 @@ this applies, and every contract deploys and runs as before.
 | `vm_allocation_meter_activation.VM_ALLOCATION_METER_ACTIVATION` | UNARMED | UNARMED | `0` | allocations are charged before they are made |
 
 Mainnet and testnet remain unarmed until an operator names coordinated per-chain heights. A chain
-may only be armed at a height where every function its contracts can reach has a price and where
-the native-stack rule is also active; regtest runs the meter from genesis.
+may only be armed at a height where every function its contracts can reach has a price, where the
+native-stack rule is also active, together with the [native-depth gate](#vm-native-depth-height-gate)
+at the same height, and with the [metered-size gate](#vm-metered-size-height-gate) at that height or earlier; regtest runs the meter from genesis.
+
+## VM native-depth height gate
+
+While `vm_native_depth_activation.VM_NATIVE_DEPTH_ACTIVATION` is active, a contract that nests too deep
+ends the same way on every host, whatever stack its engine runs on. Three rules hold together:
+
+- the VM's own steps around a contract use only functions and objects taken before the contract
+  runs, so replacing a built-in such as `String.prototype.charCodeAt` or the global `JSON` changes
+  what the contract sees and nothing the VM does;
+- nesting is counted, not left to the native stack. One value or JSON text may nest 256 levels, in
+  `JSON.parse`, `JSON.stringify`, `flat`, contract state, call arguments and return values. Contract
+  frames and built-in functions running inside each other share a budget of 528 levels, so a deep
+  `join` or a chain of bound built-ins is counted too. Each running thing takes one level: a contract
+  frame, a built-in, a spread, an operator that turns an object into a number or text, a level of a
+  nested value. A contract frame takes more when it has many parameters or locals, or holds a long
+  argument list while a call runs: one more level for every 32 of them. That counts wherever the list
+  stands, in the right side of `*` or `-=` and in a parameter's default too. So about 256 plain calls
+  fit inside each other, or 524 built-ins that only call each other. Some built-ins run in two
+  or three steps that each count, so recursion through a callback of `map` or `sort` goes 84 deep.
+  A function may be bound again at most 64 times.
+  `instanceof` on a bound function takes a level for each link plus one, a class with `extends` and no
+  constructor takes the levels of one that passes its arguments on, and long argument lists take a level
+  for each 64 arguments a built-in passes on. A class of that kind also pays the gas of the constructor it
+  leaves out. A
+  function whose parameter list runs code (a default that is not a plain literal, or a destructuring
+  pattern) counts as two contract frames and pays 64 gas more for each call. The extra frame runs
+  the parameter list once: a contract that gets hold of it through `caller` and calls it again ends its run;
+- the contract runs on a thread the VM starts with a 64 MB stack, of which the engine may use 56 MB. The
+  budget ends a run long before that: the programs known to take the most stack still end on the budget
+  when it is 20 times as large. A host that cannot start the thread, or loses it during a run, reports a
+  host fault and gives no result, so an indexer stops and tries the block again.
+
+The engine's own `Symbol.hasInstance` function cannot be reached through an optional chain, a
+destructuring pattern or a template tag; read it as `f[Symbol.hasInstance]`. A run whose stored state
+holds a value nested past 256 levels ends before it starts.
+
+A run past any of these limits ends with `out_of_stack: maximum call depth exceeded` and is charged the
+full gas ceiling. A contract cannot catch the fault.
+
+The gate changes more than nesting limits. It switches on the native-stack, host-call bound and
+`JSON.stringify` re-entry rules with it, whatever their own gates say. It also moves ordinary gas: a run that
+ends in an error the VM wrapper builds (a revert, a refused state write or emit, a failed `xchain.math`
+call) costs 64 gas less, because the VM builds that error with the error constructor it took before the
+contract ran.
+
+| Gate | Mainnet | Testnet | Regtest | Active behavior |
+|---|---:|---:|---:|---|
+| `vm_native_depth_activation.VM_NATIVE_DEPTH_ACTIVATION` | UNARMED | UNARMED | `0` | deep nesting ends at fixed counts, and the VM uses no function a contract can replace |
+
+Mainnet and testnet remain unarmed until an operator names coordinated per-chain heights. This gate and the
+[allocation-meter gate](#vm-allocation-meter-height-gate) start together, at one height. The
+[metered-size gate](#vm-metered-size-height-gate) starts at that height or earlier, on purpose: it stands on its
+own, and the other two need it. A VM whose tables give a chain any other set of heights refuses to load. Regtest runs all three from genesis.
+
+## VM metered-size height gate
+
+Metering adds the gas charges to a contract's source and keeps a second copy of the text of every function,
+so nested functions can turn a few hundred bytes of source into millions of characters. While
+`metered_size_limit_heights.METERED_SIZE_LIMIT_ACTIVATION` is active, the VM measures the
+metered text a run would use before it compiles anything. A text over the limit ends the run with
+`error: contract too large to run once metered`, on every host alike and for only the gas charged so far.
+
+- With the allocation-meter gate active the limit is 1,048,576 characters, fourteen times the largest contract
+  in use. It bounds the time and memory a run takes before it has paid any gas. Function text whose price is more than any call can spend is left out of the metered
+  text, so it does not count; such a run ends as `out_of_gas`.
+- Without it the limit is what the engine compiles in the configured heap: 131,072 characters for each MB of
+  `maxMemory`, less 49, which is 1,048,527 at 8 MB.
+
+The largest contract in the template library meters to fewer than 100,000 characters. A deploy over the limit is
+refused with `invalid: CONTRACT_MANIFEST (manifest read failed)`, and a contract stored before the gate armed
+ends each run as `failed`. Where the gate is not active, such a contract ends by whatever the host's engine does
+with it, which can stop an indexer.
+
+| Gate | Mainnet | Testnet | Regtest | Active behavior |
+|---|---:|---:|---:|---|
+| `metered_size_limit_heights.METERED_SIZE_LIMIT_ACTIVATION` | UNARMED | UNARMED | `0` | a contract too large to compile once metered ends with one fixed error |
+
+Mainnet and testnet remain unarmed until an operator names coordinated per-chain heights. This gate may start
+earlier than the allocation-meter and native-depth gates, on purpose, and never later. From its height until
+theirs the second limit above applies. Regtest runs the limit from genesis.
 
 ## Canonical activation maps
 

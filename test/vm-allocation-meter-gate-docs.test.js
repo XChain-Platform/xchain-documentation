@@ -23,8 +23,23 @@ test('the VM allocation-meter gate row is generated from the registry', function
     });
     const section = generator.generate().split('## VM allocation-meter height gate')[1].split('\n## ')[0];
     assert.match(section, /pays for the\nmemory a value can take before the value is made/);
-    assert.match(section, /heap limit is fixed at 112 MB under the gate/);
+    assert.match(section, /heap limit is fixed at 512 MB under the gate/);
+    assert.match(section, /past the first 65,536 characters \| 1 for each 4 characters/);
+    assert.match(section, /together with the \[native-depth gate\][^;]*at the same height, and with the \[metered-size gate\][^;]*at that height or earlier/);
+    assert.match(section, /\| `delete` \| 128 \|/);
+    assert.match(section, /\| `new` \| 64, plus 1 for each argument/);
+    assert.match(section, /uses `arguments` \| room for the arguments, plus 8, plus 1 for each parameter/);
+    assert.match(section, /past the first 500 in one contract source \| 16 for each/);
+    assert.match(section, /`globalThis\['__gas'\]` is `undefined`/);
+    assert.match(section, /1 for each 4 characters, each joined part counting as 8 more/);
     assert.match(section, /VM_ALLOCATION_METER_ACTIVATION` \| UNARMED \| UNARMED \| `0` \|/);
+});
+
+test('the VM allocation-meter section prices the work of built-in steps and makes the wall clock a host fault', function () {
+    const section = generator.generate().split('## VM allocation-meter height gate')[1].split('\n## ')[0];
+    for (const text of ['1 for each 4,096 characters they can share', 'a quarter, plus 1 for each 1,024 entries', '300 / 400 / 900 more',
+        'at most 32 objects long', 'at most 64 links in all', 'still going after 120 seconds is a host fault'])
+        assert.ok(section.includes(text), 'the section no longer says: ' + text);
 });
 
 test('the VM allocation-meter section names the syntax a contract may not use under the gate', function () {
