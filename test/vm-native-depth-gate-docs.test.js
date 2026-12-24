@@ -21,11 +21,11 @@ const sectionOf = (page, heading = HEADING) => page.split(heading)[1].split('\n#
 test('the VM native-depth gate row is generated from the registry', function () {
     assert.deepStrictEqual(generator.collectVmNativeDepthGate(), {
         key: 'vm_native_depth_activation.VM_NATIVE_DEPTH_ACTIVATION',
-        mainnet: 'UNARMED',
-        testnet: 'UNARMED',
+        mainnet: { BTC: 982200, LTC: 3238700, DOGE: 6519700 },
+        testnet: { BTC: 168720, LTC: 5175540, DOGE: 68215100 },
         regtest: 0,
     });
-    assert.match(sectionOf(generator.generate()), /VM_NATIVE_DEPTH_ACTIVATION` \| UNARMED \| UNARMED \| `0` \|/);
+    assert.match(sectionOf(generator.generate()), /VM_NATIVE_DEPTH_ACTIVATION` \| BTC `982200`<br>LTC `3238700`<br>DOGE `6519700` \| BTC `168720`<br>LTC `5175540`<br>DOGE `68215100` \| `0` \|/);
 });
 
 test('the VM native-depth section names each limit and the fault', function () {
@@ -39,10 +39,12 @@ test('the VM native-depth section names each limit and the fault', function () {
 test('the metered size limit has its row, its limits and its error on the page', function () {
     const HEAD = '## VM metered-size height gate';
     assert.deepStrictEqual(generator.collectVmMeteredSizeLimitGate(), {
-        key: 'metered_size_limit_heights.METERED_SIZE_LIMIT_ACTIVATION', mainnet: 'UNARMED', testnet: 'UNARMED', regtest: 0 });
+        key: 'metered_size_limit_heights.METERED_SIZE_LIMIT_ACTIVATION',
+        mainnet: { BTC: 982200, LTC: 3238700, DOGE: 6519700 },
+        testnet: { BTC: 168720, LTC: 5175540, DOGE: 68215100 }, regtest: 0 });
     const section = sectionOf(generator.generate(), HEAD);
     for (const text of ['`error: contract too large to run once metered`', '1,048,576 characters', '1,048,527 at 8 MB',
-        'before it compiles anything', 'earlier than the allocation-meter and native-depth gates, on purpose, and never later', 'METERED_SIZE_LIMIT_ACTIVATION` | UNARMED | UNARMED | `0` |'])
+        'before it compiles anything', 'earlier than the allocation-meter and native-depth gates, on purpose, and never later', 'METERED_SIZE_LIMIT_ACTIVATION` | BTC `982200`<br>LTC `3238700`<br>DOGE `6519700` | BTC `168720`<br>LTC `5175540`<br>DOGE `68215100` | `0` |'])
         assert.ok(section.includes(text), 'the section no longer says: ' + text);
     const page = fs.readFileSync(path.join(__dirname, '..', 'protocol', 'flag-days.md'), 'utf8');
     assert.strictEqual(sectionOf(page, HEAD), section);

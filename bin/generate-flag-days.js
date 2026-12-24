@@ -1067,16 +1067,20 @@ function renderWalletSignedPolicyGates() {
     ];
     const rows = gates.map(([key, behavior]) => {
         const value = registry.get(key);
-        const shown = (network) => value[network] === registry.UNARMED
-            ? 'UNARMED'
-            : `\`${value[network]}\``;
+        const shown = (network) => {
+            const heights = Object.fromEntries(COINS.map((coin) => [coin,
+                value[`${coin}:${network}`] === undefined ? value[network] : value[`${coin}:${network}`]]));
+            const unique = [...new Set(Object.values(heights))];
+            if (unique.length === 1) return unique[0] === registry.UNARMED ? 'UNARMED' : `\`${unique[0]}\``;
+            return renderHeightCell(heights);
+        };
         return `| \`${key}\` | ${shown('mainnet')} | ${shown('testnet')} | ${shown('regtest')} | ${behavior} |`;
     }).join('\n');
     return `## Wallet signed-policy height gates
 
 These gates change transaction bytes authored by the wallet, without changing how an indexer
-grades an action. Mainnet and testnet keep the legacy bytes until an operator arms a height;
-regtest exercises each new policy from genesis.
+grades an action. Public chains switch at the v1.0.13 per-chain heights; regtest exercises each
+new policy from genesis.
 
 | Gate | Mainnet | Testnet | Regtest | Active behavior |
 |---|---:|---:|---:|---|
@@ -1087,7 +1091,7 @@ ${rows}`;
  * Read a VM height row that is parked on every live chain and on from regtest genesis,
  * refusing a row that is missing, repeated or armed anywhere else.
  */
-function collectParkedVmGate(key, indexerSrc) {
+function collectVmGate(key, indexerSrc, parkedOnly) {
     const sources = registrySources(indexerSrc);
     const matches = [...sources.scannable.matchAll(GATE_ROW)]
         .filter((row) => `${row[1]}.${row[2]}` === key && row[3] === 'height');
@@ -1100,38 +1104,61 @@ function collectParkedVmGate(key, indexerSrc) {
     const constants = registryConstants(sources);
     const consumed = new Set();
     const parked = unarmedValue(sources, sources.where(row.index), key);
+    const networks = {};
     for (const network of ['mainnet', 'testnet']) {
         const slots = resolveRowCoins(
             sources, body, network, sources.where(row.index), row[2], constants, consumed);
-        if (slots.some(([, value]) => value !== parked)) {
+        if (parkedOnly && slots.some(([, value]) => value !== parked)) {
             throw new Error(`${sources.where(row.index)}: ${key} must be UNARMED on every ${network} chain`);
         }
+        if (!parkedOnly && slots.some(([, value]) => value === null || value === parked)) {
+            throw new Error(`${sources.where(row.index)}: ${key} must name an armed height on every ${network} chain`);
+        }
+        networks[network] = Object.fromEntries(slots);
     }
     const regtest = propertyText(body, new RegExp(`(?:^|[,\\s{])${networkKeySource('regtest')}\\s*:\\s*`));
     if (regtest !== '0') {
         throw new Error(`${sources.where(row.index)}: ${key} regtest must be the literal 0`);
     }
-    return { key, mainnet: 'UNARMED', testnet: 'UNARMED', regtest: 0 };
+    return {
+        key,
+        mainnet: parkedOnly ? 'UNARMED' : networks.mainnet,
+        testnet: parkedOnly ? 'UNARMED' : networks.testnet,
+        regtest: 0,
+    };
+}
+
+function collectParkedVmGate(key, indexerSrc) {
+    return collectVmGate(key, indexerSrc, true);
+}
+
+function collectArmedVmGate(key, indexerSrc) {
+    return collectVmGate(key, indexerSrc, false);
+}
+
+function renderHeightCell(value) {
+    if (typeof value === 'string') return value;
+    return COINS.map((coin) => `${coin} \`${value[coin]}\``).join('<br>');
 }
 
 /** Read the VM payment-address height row from the indexer registry. */
 function collectVmPayableAddressGate(indexerSrc = INDEXER_SRC) {
-    return collectParkedVmGate('vm_payable_address_heights.VM_PAYABLE_ADDRESS_ACTIVATION', indexerSrc);
+    return collectArmedVmGate('vm_payable_address_heights.VM_PAYABLE_ADDRESS_ACTIVATION', indexerSrc);
 }
 
 /** Read the VM allocation-meter height row from the indexer registry. */
 function collectVmAllocationMeterGate(indexerSrc = INDEXER_SRC) {
-    return collectParkedVmGate('vm_allocation_meter_activation.VM_ALLOCATION_METER_ACTIVATION', indexerSrc);
+    return collectArmedVmGate('vm_allocation_meter_activation.VM_ALLOCATION_METER_ACTIVATION', indexerSrc);
 }
 
 /** Read the VM native-depth height row from the indexer registry. */
 function collectVmNativeDepthGate(indexerSrc = INDEXER_SRC) {
-    return collectParkedVmGate('vm_native_depth_activation.VM_NATIVE_DEPTH_ACTIVATION', indexerSrc);
+    return collectArmedVmGate('vm_native_depth_activation.VM_NATIVE_DEPTH_ACTIVATION', indexerSrc);
 }
 
 /** Read the metered size limit height row from the indexer registry. */
 function collectVmMeteredSizeLimitGate(indexerSrc = INDEXER_SRC) {
-    return collectParkedVmGate('metered_size_limit_heights.METERED_SIZE_LIMIT_ACTIVATION', indexerSrc);
+    return collectArmedVmGate('metered_size_limit_heights.METERED_SIZE_LIMIT_ACTIVATION', indexerSrc);
 }
 
 /** Render the contract-visible chain-aware address validator activation. */
@@ -1145,10 +1172,9 @@ legacy address-shape validation while the method is absent.
 
 | Gate | Mainnet | Testnet | Regtest | Active behavior |
 |---|---:|---:|---:|---|
-| \`${gate.key}\` | ${gate.mainnet} | ${gate.testnet} | \`${gate.regtest}\` | contracts can require the same chain-aware address verdict as SEND |
+| \`${gate.key}\` | ${renderHeightCell(gate.mainnet)} | ${renderHeightCell(gate.testnet)} | \`${gate.regtest}\` | contracts can require the same chain-aware address verdict as SEND |
 
-Mainnet and testnet remain unarmed until an operator names coordinated per-chain heights;
-regtest exercises the full validator from genesis.`;
+Public chains arm at the v1.0.13 per-chain heights; regtest exercises the full validator from genesis.`;
 }
 
 // What a contract pays for memory while the allocation meter is active.
@@ -1260,10 +1286,10 @@ this applies, and every contract deploys and runs as before.
 
 | Gate | Mainnet | Testnet | Regtest | Active behavior |
 |---|---:|---:|---:|---|
-| \`${gate.key}\` | ${gate.mainnet} | ${gate.testnet} | \`${gate.regtest}\` | allocations are charged before they are made |
+| \`${gate.key}\` | ${renderHeightCell(gate.mainnet)} | ${renderHeightCell(gate.testnet)} | \`${gate.regtest}\` | allocations are charged before they are made |
 
-Mainnet and testnet remain unarmed until an operator names coordinated per-chain heights. A chain
-may only be armed at a height where every function its contracts can reach has a price, where the
+Public chains arm at the v1.0.13 per-chain heights. A chain may only be armed at a height where every
+function its contracts can reach has a price, where the
 native-stack rule is also active, together with the [native-depth gate](#vm-native-depth-height-gate)
 at the same height, and with the [metered-size gate](#vm-metered-size-height-gate) at that height or earlier; regtest runs the meter from genesis.`;
 }
@@ -1316,9 +1342,9 @@ contract ran.
 
 | Gate | Mainnet | Testnet | Regtest | Active behavior |
 |---|---:|---:|---:|---|
-| \`${gate.key}\` | ${gate.mainnet} | ${gate.testnet} | \`${gate.regtest}\` | deep nesting ends at fixed counts, and the VM uses no function a contract can replace |
+| \`${gate.key}\` | ${renderHeightCell(gate.mainnet)} | ${renderHeightCell(gate.testnet)} | \`${gate.regtest}\` | deep nesting ends at fixed counts, and the VM uses no function a contract can replace |
 
-Mainnet and testnet remain unarmed until an operator names coordinated per-chain heights. This gate and the
+Public chains arm at the v1.0.13 per-chain heights. This gate and the
 [allocation-meter gate](#vm-allocation-meter-height-gate) start together, at one height. The
 [metered-size gate](#vm-metered-size-height-gate) starts at that height or earlier, on purpose: it stands on its
 own, and the other two need it. A VM whose tables give a chain any other set of heights refuses to load. Regtest runs all three from genesis.`;
@@ -1347,9 +1373,9 @@ with it, which can stop an indexer.
 
 | Gate | Mainnet | Testnet | Regtest | Active behavior |
 |---|---:|---:|---:|---|
-| \`${gate.key}\` | ${gate.mainnet} | ${gate.testnet} | \`${gate.regtest}\` | a contract too large to compile once metered ends with one fixed error |
+| \`${gate.key}\` | ${renderHeightCell(gate.mainnet)} | ${renderHeightCell(gate.testnet)} | \`${gate.regtest}\` | a contract too large to compile once metered ends with one fixed error |
 
-Mainnet and testnet remain unarmed until an operator names coordinated per-chain heights. This gate may start
+Public chains arm at the v1.0.13 per-chain heights. This gate may start
 earlier than the allocation-meter and native-depth gates, on purpose, and never later. From its height until
 theirs the second limit above applies. Regtest runs the limit from genesis.`;
 }
