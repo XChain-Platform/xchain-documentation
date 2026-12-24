@@ -19,8 +19,8 @@ test('the VM allocation-meter gate row is generated from the registry', function
     const gate = generator.collectVmAllocationMeterGate();
     assert.deepStrictEqual(gate, {
         key: 'vm_allocation_meter_activation.VM_ALLOCATION_METER_ACTIVATION',
-        mainnet: 'UNARMED',
-        testnet: 'UNARMED',
+        mainnet: { BTC: 982200, LTC: 3238700, DOGE: 6519700 },
+        testnet: { BTC: 168720, LTC: 5175540, DOGE: 68215100 },
         regtest: 0,
     });
     const section = generator.generate().split('## VM allocation-meter height gate')[1].split('\n## ')[0];
@@ -34,7 +34,7 @@ test('the VM allocation-meter gate row is generated from the registry', function
     assert.match(section, /past the first 500 in one contract source \| 16 for each/);
     assert.match(section, /`globalThis\['__gas'\]` is `undefined`/);
     assert.match(section, /1 for each 4 characters, each joined part counting as 8 more/);
-    assert.match(section, /VM_ALLOCATION_METER_ACTIVATION` \| UNARMED \| UNARMED \| `0` \|/);
+    assert.match(section, /VM_ALLOCATION_METER_ACTIVATION` \| BTC `982200`<br>LTC `3238700`<br>DOGE `6519700` \| BTC `168720`<br>LTC `5175540`<br>DOGE `68215100` \| `0` \|/);
 });
 
 test('the VM allocation-meter section prices the work of built-in steps and makes the wall clock a host fault', function () {
