@@ -52,6 +52,8 @@ The gas schedule defines the cost of each metered operation. These values are se
 
 Context accessors (`getBlockHeight`, `getSourceAddress`, etc.), control flow (`revert`, `require`), and logging (`log`, `isLogFull`, `getLogCount`) are gas-free. `oracle.getSnapshotAge()` is also gas-free. Its unit depends on the snapshot-age seconds flag day (`ORACLE_SNAPSHOT_AGE_SECONDS_ACTIVATION`): consensus seconds at and after it, whole blocks before it. The gate is armed on BTC testnet at height 156230, LTC testnet at height 4912984, DOGE testnet at height 67989993, and from genesis on regtest. Mainnet is armed from genesis, so mainnet contracts receive consensus seconds. A contract that compares the value to a limit must state which unit the limit is in.
 
+> **The source has a price where the [allocation-meter gate](../../protocol/flag-days.md#vm-allocation-meter-height-gate) is active.** Every run first pays 1 gas for each 16 tokens of the contract source, and 14 more for each token past 6,144.
+
 > **Indexed `for` loops cost 2 × `VM_COMPUTATION` per iteration.** The metering transform injects a charge at the top of the loop body *and* a second charge into the update expression (`for (…; i++)` is rewritten as `for (…; (__gas(1), i++))`) so each iteration is metered twice. A `for` loop of N iterations therefore costs `2 × N × VM_COMPUTATION`. `while`, `do-while`, `for-in`, and `for-of` loops have no update expression and cost `1 × VM_COMPUTATION` per iteration. Budget gas ceilings for indexed `for` loops accordingly.
 
 ## Resource Limits
