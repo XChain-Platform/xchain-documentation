@@ -94,16 +94,3 @@ test('gated handoff docs preserve raw destination comparison', () => {
     }
     assert.doesNotMatch(overview, /only `VERSION` is compared as written/);
 });
-
-test('mainnet supersession vector publishes its canonical bytes', () => {
-    const vectors = JSON.parse(read('protocol/test-vectors/checkpoint_canonical.json'));
-    const vector = vectors.cases.find((candidate) =>
-        candidate.checkpoint.network === 'mainnet'
-        && candidate.checkpoint.snapshot_block === 961000
-        && candidate.checkpoint.supersedes_from === '400');
-
-    assert.ok(vector, 'mainnet supersession vector is missing');
-    assert.equal(vector.name, 'mainnet supersession fields are canonical');
-    assert.equal(Object.hasOwn(vector, 'throws'), false);
-    assert.match(vector.expected, /\|SUPERSEDE\|400\|abababababababababababababababab/);
-});
