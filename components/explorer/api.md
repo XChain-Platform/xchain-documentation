@@ -2010,10 +2010,9 @@ GET /{COIN}/api/contract/{TICK}/balance[/{type}]
 GET /{COIN}/api/executions[/{query}/{type}]
 GET /{COIN}/api/execution/{query}
 GET /{COIN}/api/deploy_chunks
-GET /{COIN}/api/deploy_chunk_group/{source}?code_hash={64 hex}
 ```
 
-Smart contract (DEPLOY / CALL) data. `contracts` and `executions` `type` values: `block`, `address`, `contract` (or `source` for contracts). Single-contract detail, sandbox state, and per-contract token balance via the `contract/*` routes. `deploy_chunks` lists chunked upload records for large contracts. `deploy_chunk_group` reports whether one source address and code hash's chunk group has already been consumed by a deployment, with the consuming action, the assembler action and the carrier rows.
+Smart contract (DEPLOY / CALL) data. `contracts` and `executions` `type` values: `block`, `address`, `contract` (or `source` for contracts). Single-contract detail, sandbox state, and per-contract token balance via the `contract/*` routes. `deploy_chunks` lists chunked upload records for large contracts.
 
 ---
 
@@ -2323,7 +2322,6 @@ A rate-limit or load-shed refusal on this endpoint is an HTTP `429` REST body (`
 | `GET /{COIN}/api/validators` | Validator federation list |
 | `GET /{COIN}/api/controllers` | Controller-bound token event stream |
 | `GET /{COIN}/api/deploy_chunks` | Chunked DEPLOY upload records |
-| `GET /{COIN}/api/deploy_chunk_group/{source}?code_hash={hash}` | Whether a source and code-hash chunk group has been consumed |
 | `GET /{COIN}/api/actions` | All actions (filterable by block, txid, tick) |
 | `GET /{COIN}/api/checkpoints` | Latest quorum-signed state checkpoints |
 | `GET /{COIN}/api/checkpoints/range` | Slice of checkpoints between two heights (light-client sync) |
