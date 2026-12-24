@@ -1425,13 +1425,13 @@ const DISPENSER_WIDE_EXPIRATION_GATES = {
 };
 
 // Stop P2WSH source walkback at each chain's local-height threshold once that
-// chain supports segwit. DOGE mainnet is active from genesis; DOGE testnet stays
-// unarmed until its history is scanned. Vendor this map value-identically into the
+// chain supports segwit. DOGE mainnet is active from genesis; DOGE testnet arms at
+// its scanned-history boundary. Vendor this map value-identically into the
 // decoder and pin it in conformance.
 const P2WSH_WALKBACK_SEGWIT_GATE_ACTIVATION = {
     BTC:  { mainnet: 0, testnet: 0, regtest: 0 },
     LTC:  { mainnet: 0, testnet: 0, regtest: 0 },
-    DOGE: { mainnet: 0, testnet: null, regtest: 0 },
+    DOGE: { mainnet: 0, testnet: 68215100, regtest: 0 },
 };
 
 // CARRIER_WALKBACK_KEY_BINDING_ACTIVATION: the processing chain's own height at/above

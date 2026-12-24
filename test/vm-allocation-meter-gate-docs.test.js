@@ -55,6 +55,22 @@ test('the SDK pages name the calls that warn of the source price', function () {
     assert.match(guide, /`sdk\.validateContract\(source, \{ allocationMeter: true \}\)`[^\n]*`source-price`/);
 });
 
+test('the contract pages publish the armed v1.0.13 heights and median gas change', function () {
+    const read = (page) => fs.readFileSync(path.join(__dirname, '..', page), 'utf8');
+    const heights = 'BTC mainnet 982200, LTC mainnet 3238700, DOGE mainnet 6519700, '
+        + 'BTC testnet 168720, LTC testnet 5175540 and DOGE testnet 68215100';
+    const activation = read('protocol/protocol-activation.md');
+    for (const gate of ['RETURN_OVERSIZE_ACTIVATION', 'MATH_EXACT_ARITH_ACTIVATION']) {
+        const start = activation.indexOf(`\`${gate}\``);
+        assert.notStrictEqual(start, -1, `${gate} is missing from protocol activation`);
+        assert.ok(activation.slice(start, start + 1200).includes(heights), `${gate} omits the public heights`);
+    }
+    const contracts = read('concepts/smart-contracts.md');
+    assert.match(contracts, /mainnet at BTC 982200, LTC 3238700 and DOGE 6519700/);
+    assert.match(contracts, /testnet at BTC 168720, LTC 5175540 and DOGE 68215100/);
+    assert.ok(contracts.includes('contract calls cost about 1.5 times more gas at the median'));
+});
+
 test('the VM allocation-meter section names the syntax a contract may not use under the gate', function () {
     const section = generator.generate().split('## VM allocation-meter height gate')[1].split('\n## ')[0];
     assert.match(section, /default deny/);

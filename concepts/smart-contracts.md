@@ -318,7 +318,7 @@ When `STATE_VALUE_ASTRAL_ESCAPE` is active (testnet at the arm listed in [Flag-D
 
 Gas is the primary execution bound. The wall-clock timeout exists only as a safety net for gas metering bugs; it should never trigger under normal operation.
 
-Where the [allocation-meter gate](../protocol/flag-days.md#vm-allocation-meter-height-gate) is active, a contract may use only the syntax the meter prices. Writes through `super`, member expressions as destructuring targets or loop heads, and a few other forms are refused at deploy with `invalid: CODE_ENCODING (unsupported syntax under the allocation meter)`; the linked section lists them. The gate is unarmed on mainnet and testnet.
+Where the [allocation-meter gate](../protocol/flag-days.md#vm-allocation-meter-height-gate) is active, a contract may use only the syntax the meter prices. Writes through `super`, member expressions as destructuring targets or loop heads, and a few other forms are refused at deploy with `invalid: CODE_ENCODING (unsupported syntax under the allocation meter)`; the linked section lists them. The gate arms on mainnet at BTC 982200, LTC 3238700 and DOGE 6519700, on testnet at BTC 168720, LTC 5175540 and DOGE 68215100, and at regtest genesis. From those heights, contract calls cost about 1.5 times more gas at the median.
 
 ## Asking the Outside World: The Attestation Framework
 
