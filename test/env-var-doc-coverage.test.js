@@ -918,6 +918,51 @@ describe('the two tree readers (why a neighbour\'s in-flight edit no longer redd
     });
 });
 
+describe('the committed-tree batch parser', () => {
+    const objectId = '0123456789abcdef0123456789abcdef01234567';
+
+    test('rejects a missing object instead of returning a partial map', () => {
+        const batch = Buffer.from('HEAD:src/config.js missing\n');
+        assert.throws(
+            () => cov.parseCatFileBatch(batch, ['src/config.js']),
+            /src\/config\.js.*missing/,
+        );
+    });
+
+    test('rejects a truncated payload instead of dropping later files', () => {
+        const batch = Buffer.from(`${objectId} blob 8\nshort\n`);
+        assert.throws(
+            () => cov.parseCatFileBatch(batch, ['src/config.js']),
+            /src\/config\.js.*truncated/,
+        );
+    });
+
+    test('returns every complete payload under its listed path', () => {
+        const batch = Buffer.from(`${objectId} blob 4\none\n\n`);
+        assert.deepEqual(
+            [...cov.parseCatFileBatch(batch, ['src/config.js'])],
+            [['src/config.js', 'one\n']],
+        );
+    });
+});
+
+test('an exact reader cannot contribute fewer files than it listed', () => {
+    const serviceReader = {
+        exact: true,
+        listPaths: () => ['src/config.js', 'src/worker.js'],
+        readFiles: () => new Map([['src/config.js', 'process.env.PORT']]),
+    };
+    const docReader = {
+        exact: true,
+        listPaths: () => ['components/hub/configuration.md'],
+        readFiles: () => new Map([['components/hub/configuration.md', 'PORT']]),
+    };
+    assert.throws(() => cov.buildSurvey({
+        platformRoot: '/fixture', docRoot: '/fixture/docs', serviceReader, docReader,
+        components: ['hub'],
+    }), /hub source files: listed 2 but read 1/);
+});
+
 describe('the working-tree reader\'s error handling', () => {
     // A bare catch here made a file the scanner could not READ look exactly
     // like a file that was never there, so a permission or disk fault produced

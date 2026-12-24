@@ -126,6 +126,28 @@ describe('schema table coverage rules', () => {
                 `${doc} has no floor, so an empty scan of it would read as a pass`);
         }
     });
+
+    test('an absent page is listed before an exact reader is asked to read it', () => {
+        let listed = false;
+        const serviceReader = {
+            listPaths: () => ['src/sql/actions.sql'],
+            readFiles: () => new Map(),
+        };
+        const docReader = {
+            exact: true,
+            listPaths: () => { listed = true; return []; },
+            readFiles: (_root, paths) => {
+                assert.equal(listed, true);
+                assert.deepEqual(paths, []);
+                return new Map();
+            },
+        };
+        const entry = cov.readComponent({
+            platformRoot: '/fixture', docRoot: '/fixture/docs',
+            component: { doc: 'hub', repo: 'xchain-hub' }, serviceReader, docReader,
+        });
+        assert.equal(entry.docText, '');
+    });
 });
 
 /* ------------------------------------------------------------------ *
