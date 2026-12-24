@@ -85,7 +85,7 @@ every testnet chain until the v0.28.0 release writes post-roll heights. Regtest 
 and [Protocol Activation](../protocol-activation.md).
 
 ## System-Synthesized EXECUTE (attestation callbacks)
-When an `ATTEST v1` response (or `ATTEST v2` expiry) is accepted on-chain, the indexer synthesizes a fresh `EXECUTE` invoking the original `xchain.attestation.request(..., callbackMethod, callbackParams, ...)`. This is the same EXECUTE action used by users (same handler, same gas accounting, same emission semantics) with two differences:
+When an `ATTEST v1` response is applied, either from the hub response mirror at the first block reaching its signed effective time or from the legacy on-chain path below `ATTEST_RESPONSE_MIRROR_ACTIVATION`, the indexer synthesizes a fresh `EXECUTE` invoking the original `xchain.attestation.request(..., callbackMethod, callbackParams, ...)`. An `ATTEST v2` expiry does the same. This is the same EXECUTE action used by users (same handler, same gas accounting, same emission semantics) with two differences. See [response delivery](./attest.md#response-delivery-on-chain-versus-the-hub-mirror).
 
 - **No external `SOURCE`.** The synthesized EXECUTE's `SOURCE` is set to the contract's own derived address. Inside the callback, `xchain.getSourceAddress() === xchain.getContractAddress()`.
 - **Pre-built parameter list.** The first four params are always `[request_id, provider_id, status, response_payload]`; the original `callbackParams` from the v0 request follow.

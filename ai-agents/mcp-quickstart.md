@@ -40,7 +40,7 @@ Any other MCP client: run `npx -y xchain-mcp` as a stdio server. From a source c
 | Area | Tools |
 |---|---|
 | Platform | `get_status`, `get_fee_schedule`, `get_validators` |
-| Tokens | `get_token`, `search_tokens` (incl. `nft` type), `get_holders`, `get_project` |
+| Tokens | `get_token`, `search_tokens` (`token`, `subtoken`, `address`, and `block` types), `get_holders`, `get_project` |
 | Addresses | `get_balances`, `get_address`, `get_history` |
 | Chain data | `get_action`, `get_block`, `search` |
 | Trading | `get_dispensers`, `get_markets`, `get_market`, `get_orderbook` |
@@ -55,7 +55,7 @@ Plus two resources: `xchain://docs/llms.txt` and `xchain://docs/llms-full.txt`; 
 Ask your agent things like:
 
 - "What's the status of the XChain BTC network?"
-- "Search for NFTs on DOGE and show me the holders of the first one."
+- "Search for tokens whose ticker starts with ART on DOGE, then show me the holders of the first result."
 - "Verify the latest state checkpoint on BTC and explain what it commits to."
 
 ## Pointing at a regtest stack

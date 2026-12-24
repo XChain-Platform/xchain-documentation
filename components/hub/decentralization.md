@@ -49,7 +49,7 @@ After a `price` round PBFT-finalizes, a validator with `oracle_publish` broadcas
 
 ### `attestation`: External Attestation Framework
 
-Validators with `attestation` serve `ATTEST` v0 (request) actions emitted by VM contracts via `xchain.attestation.request(...)`. Responsible-set selection is deterministic via `SHA256(request_id || pubkey)` ordering; the top `redundancy` validators fetch from the named provider (`http_get` or `llm`) and reach PBFT consensus on the response. Two consensus strategies are supported: `byte_equality` (all responses must be identical, used by `http_get`) and `judge_model` (an LLM judges semantic equivalence, used by `llm`). The signed bundle is submitted on-chain as `ATTEST` v1 (response), which fires the requesting contract's callback EXECUTE.
+Validators with `attestation` serve `ATTEST` v0 (request) actions emitted by VM contracts via `xchain.attestation.request(...)`. Responsible-set selection is deterministic via `SHA256(request_id || pubkey)` ordering; the top `redundancy` validators fetch from the named provider (`http_get` or `llm`) and reach PBFT consensus on the response. Two consensus strategies are supported: `byte_equality` (all responses must be identical, used by `http_get`) and `judge_model` (an LLM judges semantic equivalence, used by `llm`). At or above `ATTEST_RESPONSE_MIRROR_ACTIVATION`, the signed bundle and effective time are delivered through the hub response mirror and applied by each indexer at the first block reaching that time, which fires the requesting contract's callback EXECUTE. Only older requests use an on-chain leader-broadcast `ATTEST` v1. See [response delivery](../../protocol/actions/attest.md#response-delivery-on-chain-versus-the-hub-mirror).
 
 ### Block-boundary snapshots
 

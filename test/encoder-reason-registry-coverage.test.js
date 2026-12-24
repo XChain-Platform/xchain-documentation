@@ -49,6 +49,11 @@ const NO_ROW_NEEDED = {
     UTXO_TRACKER_NOT_CONFIGURED: 'startup configuration check',
 };
 
+// Pass-through constructors rethrow reasons that originate as literals elsewhere.
+const PASS_THROUGH_EMITTERS = {
+    'XChainEncoder/trackerless_profile.js': 'throwIfRefused rethrows codes already collected from trackerless_profile.js and request_resolution.js',
+};
+
 // A public method whose body uses the shared mapper but whose reachable errors
 // are validation-only. Keep the reason beside the exclusion so additions are reviewed.
 const NO_OPERATIONAL_CODE = {
@@ -80,6 +85,28 @@ function raisedReasons() {
                     if (!found.has(reason)) found.set(reason, path.relative(ENCODER_SRC, file));
                 }
             }
+        }
+    }
+    return found;
+}
+
+function missingOperationalReasons(registry) {
+    const reasonTable = between(registry, '### Encoder operational reasons',
+        '#### `broadcast_tx` `node_reason` values');
+    return [...raisedReasons()]
+        .filter(([reason]) => !(reason in NO_ROW_NEEDED) && !reasonTable.includes('| `' + reason + '` |'))
+        .map(([reason, where]) => `${reason} (raised in ${where})`);
+}
+
+function nonLiteralOperationalErrors() {
+    const found = new Map();
+    for (const file of jsFilesUnder(ENCODER_SRC)) {
+        const source = fs.readFileSync(file, 'utf8');
+        const relative = path.relative(ENCODER_SRC, file);
+        for (const match of source.matchAll(/OperationalError\(\s*([^'\s])/g)) {
+            const line = source.slice(0, match.index).split('\n').length;
+            if (!found.has(relative)) found.set(relative, []);
+            found.get(relative).push(line);
         }
     }
     return found;
@@ -136,17 +163,32 @@ function missingNodeReasons(registry, source) {
 
 test('every encoder operational reason has a registry row', { skip: noEncoder }, () => {
     const registry = fs.readFileSync(REGISTRY_PAGE, 'utf8');
-    const reasonTable = between(registry, '### Encoder operational reasons',
-        '#### `broadcast_tx` `node_reason` values');
     const raised   = raisedReasons();
     assert.ok(raised.size >= 15,
         `collected only ${raised.size} reasons from the encoder source; the emit shape changed`);
-    const missing = [...raised]
-        .filter(([reason]) => !(reason in NO_ROW_NEEDED) && !reasonTable.includes('| `' + reason + '` |'))
-        .map(([reason, where]) => `${reason} (raised in ${where})`);
+    const missing = missingOperationalReasons(registry);
     assert.deepEqual(missing, [],
         'protocol/error-codes.md is the append-only reason registry, so every reason '
         + 'the encoder raises needs a row there. Missing:\n  ' + missing.join('\n  '));
+});
+
+test('every OperationalError constructor names its reason literally', { skip: noEncoder }, () => {
+    const indirect = nonLiteralOperationalErrors();
+    const unexpected = [...indirect]
+        .filter(([relative]) => !(relative in PASS_THROUGH_EMITTERS))
+        .map(([relative, lines]) => `${relative}:${lines.join(',')}`);
+    assert.deepEqual(unexpected, [],
+        'OperationalError reasons must be literals so registry coverage can collect them');
+    for (const relative of Object.keys(PASS_THROUGH_EMITTERS)) {
+        assert.ok(indirect.has(relative), `stale pass-through allowlist entry: ${relative}`);
+    }
+});
+
+test('the operational reason guard detects an omitted row', { skip: noEncoder }, () => {
+    const registry = fs.readFileSync(REGISTRY_PAGE, 'utf8');
+    const withoutBusy = registry.replace(/^\| `PREV_TX_MEMORY_BUSY` \|.*\n/m, '');
+    assert.deepEqual(missingOperationalReasons(withoutBusy),
+        ['PREV_TX_MEMORY_BUSY (raised in server/request_resources.js)']);
 });
 
 test('every broadcast node_reason has a registry row', { skip: noEncoder }, () => {

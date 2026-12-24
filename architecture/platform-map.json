@@ -672,7 +672,7 @@
     {
       "id": "f5",
       "name": "External attestation round-trip",
-      "description": "A contract requests off-chain data; the hub federation fetches, agrees and answers on-chain.",
+      "description": "A contract requests off-chain data; the hub federation fetches, agrees and delivers the signed answer through the response mirror.",
       "steps": [
         {
           "n": 1,
@@ -695,26 +695,26 @@
         {
           "n": 4,
           "node": "hub",
-          "edge": "r14",
-          "action": "AttestationPublisher submits ATTEST v1 (response) on-chain through the encoder."
+          "edge": "r13",
+          "action": "The federation finalizes a signed answer and effective time; every hub stores the response in attestation_responses."
         },
         {
           "n": 5,
-          "node": "encoder",
-          "edge": "r4",
-          "action": "Response transaction is broadcast and confirms."
+          "node": "indexer",
+          "edge": "r10",
+          "action": "The hub response mirror delivers the finalized response to every indexer, with no per-response transaction."
         },
         {
           "n": 6,
-          "node": "decoder",
-          "edge": "r6",
-          "action": "Decoder persists the ATTEST v1 action."
+          "node": "indexer",
+          "edge": "r9",
+          "action": "Each indexer applies the response at the first block reaching its signed effective time and fires the callback EXECUTE."
         },
         {
           "n": 7,
-          "node": "indexer",
-          "edge": "r9",
-          "action": "Indexer validates the cross_chain quorum of signatures and fires the contract's callback EXECUTE; on deadline expiry it injects ATTEST v2 and refunds escrow."
+          "node": "hub",
+          "edge": "r14",
+          "action": "Periodic Dogecoin v5/v6 batches archive mirror-delivered history; on deadline expiry the indexer injects ATTEST v2 and refunds escrow."
         }
       ]
     },
