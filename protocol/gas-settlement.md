@@ -18,6 +18,9 @@ DEPLOY reads the complete ledger balance after constructor execution, subtracts
 same-write carrier debits from that balance, then applies the existing fee clamp.
 Its execution record retains metered `GAS_USED`; only the amount charged is
 capped. Native payment and rejected deployments keep their existing behavior.
+The indexer refuses to load a gate table where this gate starts later than the
+[VM allocation-meter gate](./flag-days.md#vm-allocation-meter-height-gate) on any
+network, because that gate adds the price of the source to a deploy's fee.
 This gate adds no admission-time reserve and does not change constructor limits.
 
 For SEND and DESTROY, a GAS leg reserves guard fees from a copy already reduced
