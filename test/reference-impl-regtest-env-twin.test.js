@@ -44,6 +44,7 @@ const SHARED_ROWS_PARTS = [
     'shared_rows_3.js',
     'shared_rows_4.js',
     'shared_rows_5.js',
+    'shared_rows_6.js',
 ];
 
 function sha256(content) {

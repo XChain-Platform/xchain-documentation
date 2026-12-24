@@ -42,6 +42,8 @@ same chain or field.
 | `anchor_reward_activation` | `ANCHOR_REWARD_ACTIVATION` and related anchor/archive reward gates | height |
 | `anchor_reward_copy_selection_activation` | `ANCHOR_REWARD_COPY_SELECTION_ACTIVATION` | height |
 | `anchor_row_root_activation` | `ANCHOR_ROW_ROOT_ACTIVATION` | height |
+| `anchor_stable_due_activation` | `ANCHOR_STABLE_DUE_ACTIVATION` gives the elected leader a fixed due block, 144 BTC blocks after the oldest content a bundle owes, before the backup ranks unlock. Read at the bundle's newest BTC `SNAPSHOT_BLOCK`; UNARMED on mainnet and testnet. | height |
+| `anchor_supersession_marker_activation` | `ANCHOR_SUPERSESSION_MARKER_ACTIVATION` admits ANCHOR version 4, a checkpoint bundle whose sections carry the quorum-signed `supersedes_from` and `rules_digest` pair, read at the BTC `SNAPSHOT_BLOCK`. UNARMED on mainnet and testnet. | height |
 | `archive_body_digest_activation` | `ARCHIVE_BODY_DIGEST_ACTIVATION` admits `BODY_SHA256` on ANCHOR archive wrappers, read at the wrapper's BTC `SNAPSHOT_BLOCK`, and rejects an archive whose decompressed JSON does not match it. | height |
 | `archive_match_count_activation` | `ARCHIVE_MATCH_COUNT_ACTIVATION` | height |
 | `archive_orphan_geometry_activation` | `ARCHIVE_ORPHAN_GEOMETRY_ACTIVATION` | height |
@@ -55,6 +57,7 @@ same chain or field.
 | `attest_callback_batch_position_activation` | `ATTEST_CALLBACK_BATCH_POSITION_ACTIVATION` | height |
 | `attest_chain_response_activation` | `ATTEST_CHAIN_RESPONSE_ACTIVATION`, the request-block gate selecting signed on-chain ATTEST v7 responses instead of mirrored responses. Mainnet responses are mirror-delivered by hubs to every indexer and land on Dogecoin in hourly v5/v6 batches; the v7 chain-era gate is UNARMED on mainnet. | height |
 | `attest_mirror_lap_scan_activation` | `ATTEST_MIRROR_LAP_SCAN_ACTIVATION` scans ATTEST mirror requests in pinned laps over local rows and charges the per-block cap only to binds. | height |
+| `attest_refused_v0_slot_activation` | `ATTEST_REFUSED_V0_SLOT_ACTIVATION` stops a refused user-broadcast ATTEST v0 request from holding its request id's single v0 slot. UNARMED on mainnet and testnet. | height |
 | `attest_relay_activation` | `ATTEST_RELAY_ACTIVATION` | height |
 | `attest_relay_fee_activation` | `ATTEST_RELAY_FEE_ACTIVATION` | height |
 | `attest_relay_response_deadline_activation` | `ATTEST_RELAY_RESPONSE_DEADLINE_ACTIVATION` | time |
@@ -80,6 +83,7 @@ same chain or field.
 | `caret_ref_strict_activation` | `CARET_REF_STRICT_ACTIVATION` | height |
 | `checkpoint_commitment_activation` | `CHECKPOINT_COMMITMENT_ACTIVATION` | height |
 | `checkpoint_supersede_activation` | `CHECKPOINT_SUPERSEDE_ACTIVATION`, the superseding checkpoint marker: `supersedes_from` and `rules_digest` signed into the checkpoint canonical | height |
+| `checkpoint_superseder_quorum_activation` | `CHECKPOINT_SUPERSEDER_QUORUM_ACTIVATION` requires a mirrored checkpoint supersession marker to carry its own signature quorum before the indexer lets it replace a checkpoint. UNARMED on mainnet and testnet. | height |
 | `contract_delegation_slot_bound_activation` | `CONTRACT_DELEGATION_SLOT_BOUND_ACTIVATION` keeps one live DELEGATE v1 delegation per contract stake slot and retires it with the slot's final stake, so revoking it restores the original stake key. | height |
 | `contract_slash_active_first_activation` | `CONTRACT_SLASH_ACTIVE_FIRST_ACTIVATION` | height |
 | `cooldown_maturity_escrow_reversal_activation` | `COOLDOWN_MATURITY_ESCROW_REVERSAL_ACTIVATION` | height |
@@ -129,6 +133,7 @@ same chain or field.
 | `list_meta_activation` | `LIST_META_ACTIVATION` | height |
 | `list_owner_activation` | `LIST_OWNER_ACTIVATION` | height |
 | `list_reference_validity_activation` | `LIST_REFERENCE_REQUIRES_VALID_LIST` | height |
+| `list_remove_by_address_id_activation` | `LIST_REMOVE_BY_ADDRESS_ID_ACTIVATION` matches an address-list removal to the stored address id before the address format check. UNARMED on mainnet and testnet. | height |
 | `list_share_activation` | `LIST_SHARE_ACTIVATION` | height |
 | `list_share_consumer_activation` | `LIST_SHARE_CONSUMER_ACTIVATION` | height |
 | `list_share_producer_activation` | `LIST_SHARE_PRODUCER_ACTIVATION` | height |

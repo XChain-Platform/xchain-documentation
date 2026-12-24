@@ -417,6 +417,11 @@ Returns DEPLOY v4 chunk carrier records used to reassemble chunked contract depl
 - **Endpoint:** `GET /{COIN}/api/deploy_chunks`
 - **`opts`:** pagination supported
 
+#### `getDeployChunkGroup(source, codeHash, opts?)`
+Reports whether the chunk group for one source address and code hash has already been consumed by a deployment.
+
+- **Endpoint:** `GET /{COIN}/api/deploy_chunk_group/{source}?code_hash={codeHash}`
+
 #### `getFullNodeVerifications(query?, type?, opts?)`
 Returns full-node possession-proof verdicts (NODEPROOF v0).
 
