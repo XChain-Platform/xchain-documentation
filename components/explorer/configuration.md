@@ -76,6 +76,7 @@ Hub-sourced configuration takes precedence for database connection details, allo
 |---|---|---|---|
 | `WS_ENABLED` | No | `true` | Enable/disable WebSocket server. The WebSocket server is disabled ONLY when this variable is set to the exact string `false`. Any other value (including `0`, empty string, or unset) leaves it enabled. |
 | `WS_POLL_INTERVAL` | No | `5000` | Change detection poll interval in milliseconds |
+| `MEMPOOL_WS_POLL_INTERVAL` | No | `1000` | Mempool change detection poll interval in milliseconds. Each coin polls on its own timer. |
 | `WS_PING_INTERVAL` | No | `30000` | Server-to-client ping interval in milliseconds |
 | `WS_IDLE_TIMEOUT` | No | `300000` | Idle timeout for zero-subscription clients (ms) |
 | `WS_MAX_CONNECTIONS_PER_IP` | No | `5` | Max concurrent WebSocket connections per IP |
