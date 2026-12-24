@@ -42,8 +42,8 @@ same chain or field.
 | `anchor_reward_activation` | `ANCHOR_REWARD_ACTIVATION` and related anchor/archive reward gates | height |
 | `anchor_reward_copy_selection_activation` | `ANCHOR_REWARD_COPY_SELECTION_ACTIVATION` | height |
 | `anchor_row_root_activation` | `ANCHOR_ROW_ROOT_ACTIVATION` | height |
-| `anchor_stable_due_activation` | `ANCHOR_STABLE_DUE_ACTIVATION` gives the elected leader a fixed due block, 144 BTC blocks after the oldest content a bundle owes, before the backup ranks unlock. Read at the bundle's newest `SNAPSHOT_BLOCK`; public chains arm at their v1.0.13 heights. | height |
-| `anchor_supersession_marker_activation` | `ANCHOR_SUPERSESSION_MARKER_ACTIVATION` admits ANCHOR version 4, a checkpoint bundle whose sections carry the quorum-signed `supersedes_from` and `rules_digest` pair, read at the bundle's `SNAPSHOT_BLOCK`. Public chains arm at their v1.0.13 heights. | height |
+| `anchor_stable_due_activation` | `ANCHOR_STABLE_DUE_ACTIVATION` gives the elected leader a fixed due block, 144 BTC blocks after the oldest content a bundle owes, before the backup ranks unlock. Read at the bundle's newest `SNAPSHOT_BLOCK`; UNARMED on mainnet and testnet. | height |
+| `anchor_supersession_marker_activation` | `ANCHOR_SUPERSESSION_MARKER_ACTIVATION` admits ANCHOR version 4, a checkpoint bundle whose sections carry the quorum-signed `supersedes_from` and `rules_digest` pair, read at the bundle's `SNAPSHOT_BLOCK`. UNARMED on mainnet and testnet. | height |
 | `archive_body_digest_activation` | `ARCHIVE_BODY_DIGEST_ACTIVATION` admits `BODY_SHA256` on ANCHOR archive wrappers, read at the wrapper's BTC `SNAPSHOT_BLOCK`, and rejects an archive whose decompressed JSON does not match it. | height |
 | `archive_match_count_activation` | `ARCHIVE_MATCH_COUNT_ACTIVATION` | height |
 | `archive_orphan_geometry_activation` | `ARCHIVE_ORPHAN_GEOMETRY_ACTIVATION` | height |
@@ -55,7 +55,7 @@ same chain or field.
 | `attest_batch_sig_bound_activation` | `ATTEST_BATCH_SIG_BOUND_ACTIVATION` bounds ATTEST batch signature work by signature count and unique public key at the processing chain's landing height. | height |
 | `attest_broadcast_fee_activation` | `ATTEST_BROADCAST_FEE_CAP` | constant |
 | `attest_callback_batch_position_activation` | `ATTEST_CALLBACK_BATCH_POSITION_ACTIVATION` | height |
-| `attest_chain_response_activation` | `ATTEST_CHAIN_RESPONSE_ACTIVATION`, the request-block gate selecting signed on-chain ATTEST v7 responses instead of mirrored responses. Public chains arm the v7 chain era at their v1.0.13 heights. | height |
+| `attest_chain_response_activation` | `ATTEST_CHAIN_RESPONSE_ACTIVATION`, the request-block gate selecting signed on-chain ATTEST v7 responses instead of mirrored responses. UNARMED on mainnet; BTC testnet is armed and the other public testnet chains remain UNARMED. | height |
 | `attest_mirror_lap_scan_activation` | `ATTEST_MIRROR_LAP_SCAN_ACTIVATION` scans ATTEST mirror requests in pinned laps over local rows and charges the per-block cap only to binds. | height |
 | `attest_refused_v0_slot_activation` | `ATTEST_REFUSED_V0_SLOT_ACTIVATION` stops a refused user-broadcast ATTEST v0 request from holding its request id's single v0 slot. UNARMED on mainnet and testnet. | height |
 | `attest_relay_activation` | `ATTEST_RELAY_ACTIVATION` | height |
