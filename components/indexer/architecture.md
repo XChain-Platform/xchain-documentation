@@ -123,7 +123,11 @@ Contract state is never updated in place. Every execution that modifies state ap
 
 ### Per-Block Compilation Cache
 
-The VM maintains a per-block cache of V8 compiled script data (`beginBlock()`/`endBlock()`). For contracts called multiple times in the same block, the first execution compiles the code and stores the cached data; subsequent executions skip compilation. The cache is cleared after each block.
+The VM maintains a per-block cache of V8 compiled script data (`beginBlock()`/`endBlock()`). For contracts called multiple times in the same block, the first execution compiles the code and stores the cached data; subsequent executions skip compilation. The cache is cleared after each block. Where the [allocation-meter](../../protocol/flag-days.md#vm-allocation-meter-height-gate), [native-depth](../../protocol/flag-days.md#vm-native-depth-height-gate) or [metered-size](../../protocol/flag-days.md#vm-metered-size-height-gate) gate is active, contracts are compiled from source on every call instead.
+
+### Metered Text Cache
+
+The VM worker keeps the metered text of the contracts it runs, across blocks, so a contract called again is not metered again. See [Worker memory](../vm/operations.md#worker-memory). `beginBlock()`/`endBlock()` also mark the block for the cross-chain snapshot.
 
 ## Source Files
 

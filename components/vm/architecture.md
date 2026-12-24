@@ -151,7 +151,9 @@ Every `CallExpression`, except `__gas` and allocator-helper calls that already c
 
 ### Phase 4: Deterministic Depth Guards
 
-Every contract function body is wrapped with `__depth_enter()` and a `try`/`finally` that always calls `__depth_exit()`. This enforces the fixed [maximum stack depth](./configuration.md#resource-limits) with an [`out_of_stack`](./operations.md) fault. The phase runs last, so the synthetic guard calls are not themselves wrapped by the gas-injection passes. Under native-stack terminal metering, each guard charges a deterministic frame weight and the top-level frame is charged too.
+Every contract function body is wrapped with `__depth_enter()` and a `try`/`finally` that always calls `__depth_exit()`. This enforces the fixed [maximum stack depth](./configuration.md#resource-limits) with an [`out_of_stack`](./operations.md) fault. The phase runs last, so the synthetic guard calls are not themselves wrapped by the gas-injection passes. Under native-stack terminal metering, each guard charges a deterministic frame weight and the top-level frame is charged too. Where the [native-depth gate](../../protocol/flag-days.md#vm-native-depth-height-gate) is active, built-in functions running inside each other are counted against the same budget, and the contract runs in a separate worker process on a thread with a 64 MB stack, whichever execution mode the VM was made with.
+
+Where the [metered-size gate](../../protocol/flag-days.md#vm-metered-size-height-gate) is active, the length of the metered text is checked before the contract is compiled, and a text over the limit ends the run with `error: contract too large to run once metered`.
 
 The injected `__gas()` function is an `ivm.Reference` callback that calls `GasTracker.chargeComputation()` on the host side, with typed error encoding for `GasExhaustedError`.
 
@@ -206,6 +208,20 @@ The VM maintains a per-block compilation cache to avoid redundant V8 compilation
 **Cache bound:** The cache is limited to `maxBlockCacheSize` entries (default 1,000) per block. When the limit is reached, new unique contracts skip the cache but still execute normally. This prevents memory exhaustion from blocks with thousands of unique contracts.
 
 This eliminates redundant compilation for hot contracts (e.g., a popular AMM called 50 times in one block).
+
+Where the [allocation-meter](../../protocol/flag-days.md#vm-allocation-meter-height-gate), [native-depth](../../protocol/flag-days.md#vm-native-depth-height-gate) or [metered-size](../../protocol/flag-days.md#vm-metered-size-height-gate) gate is active, this cache is not used and a contract is compiled from source on every call. Reusing compiled data would save about 1% of an ordinary call there, but it leaves the isolate a few hundred bytes emptier, and the engine binding never frees one of the two copies it makes to produce that data. The sandbox harness is the exception: its compiled data is made on a worker's first call and reused on every later one, with or without these gates.
+
+## Metered Text Cache
+
+Metering is the slowest step of preparing a contract, so a worker keeps the metered text of the contracts it has run, across blocks:
+
+- **Key:** the SHA-256 of the contract source and one bit for every rule that changes metering, so a hit is the text a fresh pass would make.
+- **Bound:** at most `maxMeteredCacheSize` entries (default 1,000). The oldest text is dropped first and metered again if its contract is called again.
+- **Lint verdicts:** kept the same way, with the same number of entries.
+
+Executions where the [allocation-meter](../../protocol/flag-days.md#vm-allocation-meter-height-gate), [native-depth](../../protocol/flag-days.md#vm-native-depth-height-gate) or [metered-size](../../protocol/flag-days.md#vm-metered-size-height-gate) gate is active use a second pair of these caches, which is also bounded by size: `maxCacheBytes` (default 96 MB) for text, counting two bytes a character for text the engine stores that way, and a sixteenth of it for verdicts.
+
+An entry that is dropped is made again when it is needed. An empty cache only costs time.
 
 ## Contract Wrapper
 

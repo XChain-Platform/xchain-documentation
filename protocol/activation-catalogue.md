@@ -145,6 +145,7 @@ same chain or field.
 | `market_list_source_activation` | `MARKET_LIST_SOURCE_ACTIVATION` | height |
 | `match_equal_price_oldest_first_activation` | `MATCH_EQUAL_PRICE_OLDEST_FIRST` | height |
 | `match_origin_open_activation` | `MATCH_ORIGIN_OPEN_ACTIVATION` | height |
+| `metered_size_limit_heights` | `METERED_SIZE_LIMIT_ACTIVATION` ends a contract whose metered text is over a fixed length with one fixed error before it is compiled. It may start earlier than the two rules above, never later. | height |
 | `mirror_admission_activation` | `MIRROR_ADMISSION_ACTIVATION` and `MIRROR_ADMISSION_CONSUMER_ACTIVATION` | height |
 | `mirror_admission_margin_activation` | `ADMIT_CHAIN_MARGIN_ACTIVATION` | height |
 | `native_stack_terminal_heights` | `NATIVE_STACK_TERMINAL_ACTIVATION` | height |
@@ -231,6 +232,7 @@ same chain or field.
 | `vm_lint_optional_chain_heights` | `VM_LINT_OPTIONAL_CHAIN_ACTIVATION` | height |
 | `vm_lint_syntax_depth_heights` | `VM_LINT_SYNTAX_DEPTH_ACTIVATION` | height |
 | `vm_math_exact_arith_activation` | `VM_MATH_EXACT_ARITH_ACTIVATION` makes contract math return exact results or refuse them instead of rounding. | height |
+| `vm_native_depth_activation` | `VM_NATIVE_DEPTH_ACTIVATION` ends deep nesting at fixed counts on every host, and keeps the VM's own steps off functions a contract can replace. | height |
 | `vm_payable_address_heights` | `VM_PAYABLE_ADDRESS_ACTIVATION` exposes the chain-aware `isPayableAddress` validator to contracts. | height |
 | `vote_callback_binding_activation` | `VOTE_CALLBACK_BINDING_REQUIRES_USABLE_METHOD` | height |
 | `vote_decide_horizon_activation` | `VOTE_DECIDE_HORIZON_ACTIVATION` limits a VOTE v0 poll that sets `DECIDE_THRESHOLD` to an `END_BLOCK` at most 90 days of blocks after its creation block. | height |

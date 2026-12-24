@@ -36,6 +36,8 @@ The VM maintains **1,250+ total tests** across unit, E2E, security, fuzz, chaos,
 
 The VM is instantiated once in the indexer's `src/actions/index.js` and shared across all action handlers for the lifetime of the indexer process.
 
+Where the [native-depth gate](../../protocol/flag-days.md#vm-native-depth-height-gate) is active, each VM starts a second worker process at its first contract run and keeps it. That worker holds the 64 MB contract stack. Its start delays the first run by about 0.6 seconds, and it uses about 170 MB of memory. Under this gate `vm.execute()` takes plain data only: options that hold a function, such as an oracle accessor object, are refused with a host fault in both execution modes.
+
 ### Lifecycle
 
 1. **Startup:** Indexer creates `new XChainVM({ gasSchedule, gasCeiling, limits })` from its configuration
@@ -116,6 +118,23 @@ The `metaError` cases are worth reading literally: a value that **serialises to 
 
 The seven verdict strings the indexer derives from this report, and the text grammar it applies to the three named fields, are in [DEPLOY](../../protocol/actions/deploy.md#contract-identity-manifest-meta-required-at-the-flag-day).
 
+## Worker Memory
+
+A subprocess worker lives as long as the indexer and keeps metered contract text between calls, so that a contract called again is not metered again.
+
+**Where the [allocation-meter](../../protocol/flag-days.md#vm-allocation-meter-height-gate), [native-depth](../../protocol/flag-days.md#vm-native-depth-height-gate) or [metered-size](../../protocol/flag-days.md#vm-metered-size-height-gate) gate is active**, `limits.maxCacheBytes` (default 96 MB) bounds what it keeps, by size and not by number of contracts. Lint verdicts add at most a sixteenth of that. Measured over 20 blocks that each call 1,000 different contracts whose metered text is just under the limit:
+
+| Host | Worker memory, highest |
+|---|---|
+| x86-64 Linux | under 900 MB |
+| arm64 Linux | under 500 MB |
+
+It levels off within the first blocks and does not grow with later ones. A worker that runs ordinary contracts stays near 300 MB. While a contract runs it can use its own heap on top of this: 8 MB, or up to 512 MB where the [allocation-meter gate](../../protocol/flag-days.md#vm-allocation-meter-height-gate) is active. Where the [native-depth gate](../../protocol/flag-days.md#vm-native-depth-height-gate) is active a second worker runs the contracts, and one that has run blocks from both sides of the gate has two workers with caches of their own. Leave 2 GB of memory free for the workers; a host without it loses the worker and halts at the block.
+
+The cache size is safe to change on one node: it never changes a result, gas or an error. A smaller value saves memory and meters contracts more often. `0` keeps nothing. A block that calls more large contracts than fit meters each one again on every call.
+
+**Where none of these gates is active**, the texts and verdicts are bounded by number only (`maxMeteredCacheSize`, default 1,000 of each). Compiled data is reused within a block, and the engine binding does not free one of the two copies it makes to produce that data, so a worker's memory grows slowly with every distinct contract call it compiles. Restarting the indexer returns it.
+
 ## Error Classification
 
 The VM classifies execution failures into seven categories:
@@ -124,11 +143,11 @@ The VM classifies execution failures into seven categories:
 |---|---|---|
 | Contract revert | `revert: <reason>` | `xchain.revert(reason)` or `xchain.require(false, reason)` |
 | Gas exhaustion | `out_of_gas: used X of Y` | Gas ceiling exceeded during execution |
-| Wall-clock timeout | `timeout: wall-clock safety net triggered` | Execution exceeded its resolved wall-clock budget: the `CONSENSUS_MAX_WALL_MS` protocol constant (30,000 ms) for a consensus execution, the node's own `maxCpuTimeMs` only when ungated. Safety net only. See [Resource Limits](configuration.md#resource-limits) |
-| Memory exhaustion | `out_of_memory: isolate memory limit exceeded` | V8 isolate heap exceeded `maxMemory`, or the fixed 112 MB limit while the allocation-meter gate is active, where gas is meant to run out first |
+| Wall-clock timeout | `timeout: wall-clock safety net triggered` | Execution exceeded its resolved wall-clock budget: the `CONSENSUS_MAX_WALL_MS` protocol constant (30,000 ms) for a consensus execution, the node's own `maxCpuTimeMs` only when ungated. Safety net only. Never a result while the [allocation-meter gate](../../protocol/flag-days.md#vm-allocation-meter-height-gate) is active: a run past 120 seconds is a host fault there, and the indexer halts and retries. A process limited to less than about 2.6 GB of address space (`ulimit -v`) also halts there on x86-64, because the 512 MB isolate cannot start. See [Resource Limits](configuration.md#resource-limits) |
+| Memory exhaustion | `out_of_memory: isolate memory limit exceeded` | V8 isolate heap exceeded `maxMemory`, or the fixed 512 MB limit while the allocation-meter gate is active, where gas is meant to run out first |
 | Stack depth exceeded | `out_of_stack: maximum call depth exceeded` | Intra-contract recursion hit the deterministic depth limit, injected by the host as `__DEPTH_LIMIT`: 512 by default, tightened to **256** once the Package 3 VM-sandbox bundle gate is active for that (network, coin). The gate is active unconditionally on testnet and regtest today, and on mainnet at/above the per-coin heights BTC 961000 / LTC 3154250 / DOGE 6319000. The metering-injected `__depth_enter`/`__depth_exit` hooks throw when this limit is reached, producing a deterministic fault instead of relying on V8's architecture-variable native stack limit. `gasUsed` is clamped to the ceiling. |
-| Execution host terminated | `out_of_resource: execution host terminated (<kind>)` | Subprocess execution only (the mode the indexer runs). The worker hung past the watchdog (`<kind>` is `watchdog timeout`), or the contract crashed its own worker (`<kind>` is `signal <SIG>` for SIGABRT, SIGTRAP, SIGILL, SIGSEGV, SIGBUS or SIGFPE, or `exit <code>` for a non-zero exit). `gasUsed` is the ceiling and `logs` is empty. A worker killed from outside (another signal, or exit 0) produces no result: the call rejects with a host fault and the indexer halts and retries. |
-| Runtime error | `error: <message>` | Any other JavaScript error (undefined variable, type error, etc.). Where the allocation-meter gate is active, stored code that uses syntax outside the meter's table ends with `error: banned syntax: unsupported syntax under the allocation meter` and a fixed charge |
+| Execution host terminated | `out_of_resource: execution host terminated (<kind>)` | Subprocess execution only (the mode the indexer runs). The run is repeated once on a new worker that first checks that the host has the memory a contract may need; this result means the second worker was lost too, after its check passed. That worker hung past the watchdog (`<kind>` is `watchdog timeout`), or the contract crashed it (`<kind>` is `signal <SIG>` for SIGABRT, SIGTRAP, SIGILL, SIGSEGV, SIGBUS or SIGFPE, or `exit <code>` for a non-zero exit). `gasUsed` is the ceiling and `logs` is empty. A worker killed from outside (another signal, or exit 0), or lost before its host check passed, produces no result: the call rejects with a host fault and the indexer halts and retries. Where the [native-depth gate](../../protocol/flag-days.md#vm-native-depth-height-gate) is active, every worker that hangs or dies during a run is a host fault. |
+| Runtime error | `error: <message>` | Any other JavaScript error (undefined variable, type error, etc.). Where the allocation-meter gate is active, stored code that uses syntax outside the meter's table ends with `error: banned syntax: unsupported syntax under the allocation meter` and a fixed charge. `error: contract too large to run once metered` is one of these: the metered text of the contract is over the limit of the [metered-size gate](../../protocol/flag-days.md#vm-metered-size-height-gate), checked before anything is compiled |
 
 Errors thrown inside the V8 isolate lose their JavaScript class identity when crossing the isolate boundary. The VM uses a message-encoding scheme (see [architecture.md](architecture.md#json-bridge-protocol)) to preserve error type information.
 

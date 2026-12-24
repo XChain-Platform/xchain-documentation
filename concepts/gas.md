@@ -91,8 +91,8 @@ String concatenation, template literals, spread and gated destructuring-rest ope
 - Max 50 emitted actions per execution
 - Max 10,000 state keys per contract
 - Max 64KB state value per key
-- 30-second wall-clock safety-net timeout per execution (see [Execution Termination](#execution-termination); the gas ceiling is the primary limit and halts normal contracts in well under 1 second)
-- 8MB memory limit per isolate (112MB where [allocations are charged](../protocol/flag-days.md#vm-allocation-meter-height-gate), with prices set so that gas runs out first)
+- 30-second wall-clock safety-net timeout per execution (see [Execution Termination](#execution-termination); the gas ceiling is the primary limit and halts normal contracts in well under 1 second). Where [allocations are charged](../protocol/flag-days.md#vm-allocation-meter-height-gate) it is 120 seconds and a host fault, never a result
+- 8MB memory limit per isolate (512MB where [allocations are charged](../protocol/flag-days.md#vm-allocation-meter-height-gate), with prices set so that gas runs out first)
 - Max 64KB contract code size
 
 When `STATE_KEY_STORABLE_ACTIVATION` is active (testnet at the arm listed in [Flag-Day Values](../protocol/flag-days.md), regtest from genesis, and mainnet from genesis), `state.set()` also refuses keys longer than 256 UTF-16 units or containing a code point above U+FFFF; `state.delete()` is unchanged.
@@ -108,6 +108,8 @@ Contract execution is bounded by two independent mechanisms operating at differe
 The 30-second value is deliberately generous so that legitimate contracts are never killed prematurely on slower hardware (e.g. regtest machines), leaving the gas ceiling to enforce the practical limit.
 
 **Pathological case:** because the safety net is set to 30 seconds, a contract specially crafted to burn wall-clock time cheaply relative to gas can hold a single indexer worker process busy for up to 30 seconds per `EXECUTE`. The gas ceiling makes this expensive to attempt at scale, but operators should be aware that the wall-clock backstop (not 100ms) is the true upper bound on a single execution's duration.
+
+Where [allocations are charged](../protocol/flag-days.md#vm-allocation-meter-height-gate), native steps are charged for the work they do, so the slowest program known spends the full gas ceiling in under 3 seconds of an ordinary x86-64 core. A run that still reaches the wall clock there, set at 120 seconds, stores no result: the indexer stops at the block and tries it again.
 
 ### Expiration Free Period
 

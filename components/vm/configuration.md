@@ -19,7 +19,8 @@ const vm = new XChainVM({
         maxStateValueSize: 65536,
         maxCodeSize:       65536,
         maxStateKeySize:   1024,
-        maxBlockCacheSize: 1000
+        maxBlockCacheSize: 1000,
+        maxCacheBytes:     100663296
     }
 });
 ```
@@ -63,13 +64,14 @@ Context accessors (`getBlockHeight`, `getSourceAddress`, etc.), control flow (`r
 | Max stack depth | `maxStackDepth` | 512 | Intra-contract recursion bound, injected into the isolate as `__DEPTH_LIMIT`. **Consensus-affecting, so it is fixed:** a supplied value is replaced by the 512 protocol constant (`MAX_STACK_DEPTH`), and changing `vm.limits.maxStackDepth` after construction has no effect. Once the gate is active (unconditional on testnet/regtest; per-coin heights on mainnet) the value is ignored and the bound is pinned to 256 (`MAX_STACK_DEPTH_MUSL`). The native-input depth guard is capped at 256 whatever this value is |
 | CPU timeout | `maxCpuTimeMs` | 30,000 ms | Wall-clock timeout for **ungated (non-consensus) executions only**: benches, fuzzing, the toolkit simulator, and pre-activation replay. A consensus execution ignores this knob (see the next row) |
 | Consensus wall-clock budget | `CONSENSUS_MAX_WALL_MS` | 30,000 ms | The wall-clock budget every consensus execution runs against. A protocol constant, not a node setting: it is unconditional on testnet and regtest, and on mainnet from the contract-era flag day (see [Flag Days](../../protocol/flag-days.md)). Lowering `maxCpuTimeMs` on a live indexer does not tighten it |
-| Memory | `maxMemory` | 8 MB | V8 isolate heap size limit. Exceeding triggers `out_of_memory` error. **Fixed where allocations are charged:** while the [allocation-meter gate](../../protocol/flag-days.md#vm-allocation-meter-height-gate) is active the limit is the protocol constant `ALLOCATION_HEAP_LIMIT_MB` (112 MB) and a supplied value is ignored. The gate is active on regtest and unarmed on mainnet and testnet |
+| Memory | `maxMemory` | 8 MB | V8 isolate heap size limit. Exceeding triggers `out_of_memory` error. **Fixed where allocations are charged:** while the [allocation-meter gate](../../protocol/flag-days.md#vm-allocation-meter-height-gate) is active the limit is the protocol constant `ALLOCATION_HEAP_LIMIT_MB` (512 MB) and a supplied value is ignored. The gate is active on regtest and unarmed on mainnet and testnet |
 | Emissions | `maxEmissions` | 50 | Maximum platform actions a contract can emit per execution |
 | State keys | `maxStateKeys` | 10,000 | Maximum key-value pairs a contract can store |
 | State value size | `maxStateValueSize` | 65,536 bytes | Maximum size of a single state value (JSON-serialized) |
 | State key size | `maxStateKeySize` | 1,024 bytes | Maximum size of a single state key (UTF-8 encoded) |
 | Code size | `maxCodeSize` | 65,536 bytes | Maximum contract source code size (enforced at both deploy and execute) |
-| Block cache size | `maxBlockCacheSize` | 1,000 entries | Maximum compiled script entries cached per block |
+| Block cache size | `maxBlockCacheSize` | 1,000 entries | Maximum compiled script entries cached per block. Also the default for `maxMeteredCacheSize`, the most metered texts and the most lint verdicts a worker keeps |
+| Cache size | `maxCacheBytes` | 100,663,296 bytes (96 MB) | Metered text a worker keeps between calls where the [allocation-meter](../../protocol/flag-days.md#vm-allocation-meter-height-gate), [native-depth](../../protocol/flag-days.md#vm-native-depth-height-gate) or [metered-size](../../protocol/flag-days.md#vm-metered-size-height-gate) gate is active. Lint verdicts may add a sixteenth. Not a consensus value: it changes speed and memory, never a result. `0` keeps nothing. See [Worker memory](operations.md#worker-memory) |
 
 When `STATE_KEY_STORABLE_ACTIVATION` is active (testnet at the arm listed in [Flag-Day Values](../../protocol/flag-days.md), regtest from genesis, and mainnet from genesis), `state.set()` also refuses keys longer than 256 UTF-16 units or containing a code point above U+FFFF; `state.delete()` is unchanged.
 
@@ -114,17 +116,19 @@ The return-value cap is measured in UTF-16 code units, with `String.length` over
 | Resource | Limit | Enforcement |
 |---|---|---|
 | Gas | 1,000,000 per execution | `GasTracker` throws `GasExhaustedError` |
-| Memory | 8 MB per isolate; 112 MB while the allocation-meter gate is active | `isolated-vm` kills isolate |
-| Wall-clock time | 30 seconds | `script.runSync()` timeout parameter, set to the resolved budget: `CONSENSUS_MAX_WALL_MS` for a consensus execution, the node's `maxCpuTimeMs` only when ungated |
+| Memory | 8 MB per isolate; 512 MB while the allocation-meter gate is active | `isolated-vm` kills isolate |
+| Metered text | 1,048,527 characters at 8 MB; 1,048,576 while the allocation-meter gate is active | Checked before compile where the [metered-size gate](../../protocol/flag-days.md#vm-metered-size-height-gate) is active |
+| Wall-clock time | 30 seconds | `script.runSync()` timeout parameter, set to the resolved budget: `CONSENSUS_MAX_WALL_MS` for a consensus execution, the node's `maxCpuTimeMs` only when ungated. While the allocation-meter gate is active it is 120 seconds, `HOST_FAULT_WALL_MS`, and reaching it is a host fault, not a result |
 | Emitted actions | 50 per execution | `EmissionCollector` throws on overflow |
 | State keys | 10,000 per contract | `StateManager.set()` throws on overflow |
 | State key size | 1 KB per key | `StateManager.set()` / `delete()` throws on overflow |
 | State value size | 64 KB per value | `StateManager.set()` throws on overflow |
 | Code size | 64 KB per contract | Validated at deploy time and enforced at execution |
 | Block cache | 1,000 entries per block | Excess entries skip cache (non-fatal) |
+| Metered text cache | 1,000 entries, and 96 MB where a contract engine gate is active | The oldest text is dropped and metered again when needed (non-fatal) |
 | Log entries | 100 per execution | `EmissionCollector.addLog()` silently drops |
 
-Gas is the primary execution bound. The wall-clock timeout exists only as a safety net for gas metering bugs; it should never trigger under normal operation. Its budget is a consensus quantity, not an operator setting: every validator runs a consensus execution against the same `CONSENSUS_MAX_WALL_MS`, so a node configured with a tighter `maxCpuTimeMs` cannot return a different status or a different `gasUsed` for the same execution.
+Gas is the primary execution bound. The wall-clock timeout exists only as a safety net for gas metering bugs; it should never trigger under normal operation. Its budget is a consensus quantity, not an operator setting: every validator runs a consensus execution against the same `CONSENSUS_MAX_WALL_MS`, so a node configured with a tighter `maxCpuTimeMs` cannot return a different status or a different `gasUsed` for the same execution. Where the [allocation-meter gate](../../protocol/flag-days.md#vm-allocation-meter-height-gate) is active, gas is priced so that it ends every run long before the clock, and the clock gives no result at all: a run past `HOST_FAULT_WALL_MS` rejects with a host fault, and the indexer stops at the block and tries it again.
 
 That guarantee covers configuration differences only, not host speed or load. The budget is fork-safe only while every builtin reachable on the network is metered, so that the gas ceiling runs out well inside the budget; an execution that finishes just under the budget on a fast host would otherwise time out on a slower one. Unmetered, `String.prototype.trimLeft`, `trimRight`, `Number.parseInt` and `Number.parseFloat` can take about 15 to 29 seconds to exhaust the 1,000,000 gas ceiling; the string-receiver meter that charges them is live from genesis on mainnet and armed on testnet at the v0.25.0 shared instant.
 
