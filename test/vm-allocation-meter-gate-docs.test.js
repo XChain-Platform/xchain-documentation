@@ -10,6 +10,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { test } = require('node:test');
 const generator = require('../bin/generate-flag-days.js');
 
@@ -41,6 +43,16 @@ test('the VM allocation-meter section prices the work of built-in steps and make
         'each group `Map.groupBy` looks up or adds included', '| Up to 6,144 | 1 for each 16, and at least 1 |', '| Each one past 6,144 | 14 more |',
         'source can pay is 835,584', 'at most 32 objects long', 'at most 64 links in all', 'still going after 120 seconds is a host fault'])
         assert.ok(section.includes(text), 'the section no longer says: ' + text);
+});
+
+test('the SDK pages name the calls that warn of the source price', function () {
+    const read = (page) => fs.readFileSync(path.join(__dirname, '..', page), 'utf8');
+    const checks = read('components/sdk/contracts.md').split('### `sdk.contracts.validate(sourceCode)`')[1].split('\n### ')[0];
+    assert.ok(!/^- .*source-price/m.test(checks), 'validate() does not check the source price');
+    assert.match(checks, /`sdk\.validateContract\(code, \{ allocationMeter: true \}\)`[^\n]*`sdk\.deploy`[^\n]*`source-price`/);
+    assert.match(checks, /`allocation-syntax`/);
+    const guide = read('developer-guide/smart-contract-development.md');
+    assert.match(guide, /`sdk\.validateContract\(source, \{ allocationMeter: true \}\)`[^\n]*`source-price`/);
 });
 
 test('the VM allocation-meter section names the syntax a contract may not use under the gate', function () {
