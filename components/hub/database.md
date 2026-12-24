@@ -353,19 +353,19 @@ PBFT-finalized XCALL dispatch and result records. Each XCALL produces two rows i
 
 | Table | Purpose |
 |---|---|
-| `attest_published_requests` | Durable at-most-once broadcast marker for ATTEST v1 response publishes |
+| `attest_published_requests` | Durable at-most-once broadcast marker for legacy, pre-mirror ATTEST v1 response publishes |
 | `attest_published_batches` | Durable at-most-once broadcast marker for the periodic ATTEST v5/v6 response batch, one row per window |
 | `attestation_fetch_cache` | Per-request cache of a validator's own provider-fetch outcome, so a retry doesn't pay for the same fetch twice |
 
-These tables back the External Attestation Framework: validators fetch data from a governance-approved provider for an ATTEST v0 request, gossip their proposal to PBFT-style quorum, and the elected leader publishes the finalized ATTEST v1 response on-chain. They are unrelated to the `attestations` table under Cross-Chain Tables, which records cross-chain *action* confirmations rather than external-data attestations.
+These tables back the External Attestation Framework: validators fetch data from a governance-approved provider for an ATTEST v0 request and gossip their proposal to PBFT-style quorum. At or above `ATTEST_RESPONSE_MIRROR_ACTIVATION`, the signed answer and effective time are written to `attestation_responses`, delivered through the hub response mirror, and applied by every indexer at the first block reaching that time. Only older requests use a leader-broadcast on-chain ATTEST v1. Periodic Dogecoin v5/v6 batches archive mirror-delivered history. These tables are unrelated to the `attestations` table under Cross-Chain Tables, which records cross-chain *action* confirmations rather than external-data attestations. See [response delivery](../../protocol/actions/attest.md#response-delivery-on-chain-versus-the-hub-mirror).
 
 ### `attest_published_requests`
 
-The restart-surviving half of the at-most-once guard around `AttestationPublisher`'s broadcast of a finalized ATTEST v1 response. The indexer's pending-request set is the first double-broadcast guard, but an accepted-but-unmined response is still pending there and reads exactly like a request that was never sent, so it can't stand alone across a restart. This table closes that gap: broadcast intent is recorded here *before* the send, past every remaining no-send exit, and confirmed (`sent_at` + `txid`) after it. `sent_at`, not `txid`, is the authoritative "already broadcast" signal, since a broadcaster can legitimately return no txid. A row left with intent only after a restart is quarantined for an operator to verify on-chain and replay by hand, rather than re-broadcast automatically, because whether the response actually landed is unknown. Same pattern as `oracle_published_rounds` and `anchor_published_checkpoints`.
+The restart-surviving half of the at-most-once guard around `AttestationPublisher`'s legacy broadcast of a finalized ATTEST v1 response below `ATTEST_RESPONSE_MIRROR_ACTIVATION`. Mirror-era requests do not use this table because they have no per-response transaction. For the legacy path, the indexer's pending-request set is the first double-broadcast guard, but an accepted-but-unmined response is still pending there and reads exactly like a request that was never sent, so it cannot stand alone across a restart. This table closes that gap: broadcast intent is recorded here *before* the send, past every remaining no-send exit, and confirmed (`sent_at` + `txid`) after it. `sent_at`, not `txid`, is the authoritative "already broadcast" signal, since a broadcaster can legitimately return no txid. A row left with intent only after a restart is quarantined for an operator to verify on-chain and replay by hand, rather than re-broadcast automatically, because whether the response actually landed is unknown. Same pattern as `oracle_published_rounds` and `anchor_published_checkpoints`.
 
 | Column | Type | Description |
 |---|---|---|
-| `request_id` | `VARCHAR(80) NOT NULL` | ATTEST v1 request id; one response broadcast per request |
+| `request_id` | `VARCHAR(80) NOT NULL` | Legacy ATTEST v1 request id; one pre-mirror response broadcast per request |
 | `txid` | `VARCHAR(80)` | BTC txid of the ATTEST response tx; NULL until confirmed, and may stay NULL if the broadcaster returns none |
 | `intent_at` | `DATETIME DEFAULT CURRENT_TIMESTAMP` | When broadcast intent was durably recorded, before the send |
 | `sent_at` | `DATETIME NULL` | When the broadcast completed; authoritative at-most-once marker. NULL means intent only |

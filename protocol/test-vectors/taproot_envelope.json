@@ -260,7 +260,7 @@
     },
     {
       "name": "mixed_carrier_envelope_plus_marker_only_op_return",
-      "description": "Envelope reveal input plus an XCHN OP_RETURN that deobfuscates to exactly the magic and nothing after it. The OP_RETURN contributes zero payload bytes, so from the recognition height up to ENVELOPE_CARRIER_RECOGNITION_ACTIVATION the envelope is still accepted as the action; at and above the carrier height the tx is NOT a valid action (spec §3.8). Carrier height: unpinned on every mainnet, genesis-active on BTC/LTC testnet and regtest.",
+      "description": "Envelope reveal input plus an XCHN OP_RETURN that deobfuscates to exactly the magic and nothing after it. The OP_RETURN contributes zero payload bytes, so from the recognition height up to ENVELOPE_CARRIER_RECOGNITION_ACTIVATION the envelope is still accepted as the action; at and above the carrier height the tx is NOT a valid action (spec §3.8). Carrier recognition follows ENVELOPE_CARRIER_RECOGNITION_ACTIVATION: BTC and LTC are genesis-active on mainnet, testnet, and regtest; DOGE is unarmed on every network.",
       "expect": "no_action_post_carrier_flag__envelope_action_pre_carrier_flag"
     },
     {

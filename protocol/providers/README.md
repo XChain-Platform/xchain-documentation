@@ -3,7 +3,7 @@
 
 # Attestation Providers
 
-Attestation **providers** are the named services that the validator network can query on a smart contract's behalf through the [attestation framework](../actions/attest.md). A contract emits an `ATTEST v0` request naming a provider; validators holding the `attestation` capability fetch the answer through that provider, agree on a canonical result, and write it back on-chain as an `ATTEST v1` response.
+Attestation **providers** are the named services that the validator network can query on a smart contract's behalf through the [attestation framework](../actions/attest.md). A contract emits an `ATTEST v0` request naming a provider; validators holding the `attestation` capability fetch the answer through that provider and agree on a signed canonical result. At or above `ATTEST_RESPONSE_MIRROR_ACTIVATION`, hubs mirror that result to every indexer and each indexer applies it at the first block reaching its signed effective time. Only requests below the activation use a leader-broadcast on-chain `ATTEST v1`; periodic Dogecoin v5/v6 batches archive mirror-delivered history. See [response delivery](../actions/attest.md#response-delivery-on-chain-versus-the-hub-mirror).
 
 The provider determines two things: how the request payload is interpreted, and how validators decide that independent answers agree (the consensus strategy). The contract-facing API is identical across providers; only the payload format and trust model differ.
 
@@ -17,7 +17,7 @@ flowchart TD
     FeeCheck -->|"no"| Skipped["Validators skip the request"]
     FeeCheck -->|"yes"| Fetch["Validators holding the attestation capability<br>fetch the answer through the provider"]
     Fetch --> Consensus{"Validators agree via the provider's<br>consensus strategy?"}
-    Consensus -->|"yes, before deadline"| Respond["ATTEST v1 written on-chain with the canonical result"]
+    Consensus -->|"yes, before deadline"| Respond["Signed result delivered through the hub response mirror"]
     Consensus -->|"no"| Pending["Request stays pending until its deadline block"]
     Skipped --> Pending
     Pending --> Expire["Capped expiry sweep after deadline:<br>request expires, status=expired,<br>empty payload, fee refunded"]

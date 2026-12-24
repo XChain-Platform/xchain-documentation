@@ -234,6 +234,10 @@ A `-32010` error always carries `error.data.reason`, a stable string that is app
 | `BUILD_DEADLINE_EXCEEDED` | One transaction build ran past the encoder deadline (`CREATE_TX_DEADLINE_MS`, default 150000 ms) and was stopped | `deadlineMs`, `claimedInputCount` | Yes: retry the build |
 | `REQUEST_CLOSED` | The request ended before its PSBT could be serialized, so the response can no longer be written or tracked for release | none | No: issue a new request |
 | `PSBT_RESPONSE_LIMIT` | The cumulative serialized PSBTs in one request exceed its response byte budget | `limitBytes` | No: split the batch into smaller requests |
+| `PREV_TX_CLIENT_LIMIT` | This client IP already holds its share of previous-transaction bytes copied into PSBTs by running builds (`ENCODER_MAX_PREV_TX_BYTES_PER_CLIENT`) | `limitBytes` | Yes: retry after this client's other builds finish |
+| `PREV_TX_MEMORY_BUSY` | The encoder reached its global limit for previous-transaction bytes held by running builds (`ENCODER_MAX_INFLIGHT_PREV_TX_BYTES`) | `limitBytes` | Yes: retry shortly |
+| `PSBT_CLIENT_LIMIT` | This client IP already holds its share of serialized PSBT bytes in responses it has not yet read (`ENCODER_MAX_PSBT_BYTES_PER_CLIENT`) | `limitBytes` | Yes: read this client's other responses, then retry |
+| `PSBT_MEMORY_BUSY` | The encoder reached its global limit for serialized PSBT bytes held by active responses (`ENCODER_MAX_INFLIGHT_PSBT_BYTES`) | `limitBytes` | Yes: retry shortly |
 
 #### `broadcast_tx` `node_reason` values
 

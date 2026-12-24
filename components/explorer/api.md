@@ -2123,7 +2123,7 @@ Returns the on-chain-observed public key for `address`, or `null` if not yet see
 
 ### Token Search Types
 
-The `/{COIN}/api/tokens/{query}/{type}` endpoint accepts the additional type value `nft`, which restricts results to NFT-enabled tokens. All other type values (`block`, `address`, `token`, `subtoken`) are unchanged.
+The `/{COIN}/api/tokens/{query}/{type}` endpoint accepts `block`, `address`, `token`, and `subtoken` as its type values.
 
 ---
 

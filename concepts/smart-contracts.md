@@ -345,9 +345,10 @@ sequenceDiagram
     Validators->>Validators: gossip proposals and agree<br>on the canonical response
 
     alt response received before deadline
-        Validators->>Indexer: leader broadcasts ATTEST v1 (response)<br>with everyone's signatures
-        Note over Indexer: some block N+k
-        Indexer->>Indexer: accepts the ATTEST v1
+        Validators->>Validators: finalize signed answer<br>with an effective time
+        Validators->>Indexer: hubs mirror the finalized response
+        Note over Indexer: first block reaching the signed effective time
+        Indexer->>Indexer: applies the mirrored response
         Indexer->>Contract: synthesizes a fresh EXECUTE calling<br>the contract's callback method
         Note over Contract: callback receives: (requestId, providerId,<br>status, response, ...originalParams)
     else no v1 by the deadline
@@ -445,7 +446,7 @@ Provider-level limits the contract should know about:
 
 - **Asynchronous only.** A contract cannot block on a result; it must continue and react in the callback.
 - **One callback per admitted request, eventually.** Either the response, or expiry. Never both, never silent. A request the indexer rejects at creation reverts the calling EXECUTE instead, so it has no callback.
-- **Body encoding on response.** `RESPONSE_PAYLOAD` travels **base64-encoded** on the wire in ATTEST v1. The indexer decodes it to UTF-8 for storage and delivers it to the callback as a UTF-8 string. Binary content round-trips correctly as long as it is valid UTF-8 after decoding; arbitrary binary is not a supported use case.
+- **Body encoding on response.** `RESPONSE_PAYLOAD` is base64-encoded in both the legacy on-chain ATTEST v1 wire and the hub response mirror. The indexer decodes it to UTF-8 for storage and delivers it to the callback as a UTF-8 string. Binary content round-trips correctly as long as it is valid UTF-8 after decoding; arbitrary binary is not a supported use case. Mainnet and regtest use the mirror from genesis; only requests below `ATTEST_RESPONSE_MIRROR_ACTIVATION` use a leader-broadcast v1. See [response delivery](../protocol/actions/attest.md#response-delivery-on-chain-versus-the-hub-mirror).
 - **`getResponse(requestId)` is read-only.** It is readable inside the callback and from later methods. It returns only an `ok` response, and returns `null` for non-ok outcomes or requests older than the 100 most recent fulfilled requests for this contract. Persist a result in contract state when it is needed long-term.
 
 For the wire-level lifecycle see [`protocol/actions/attest.md`](../protocol/actions/attest.md); for provider-specific payloads see [`protocol/providers/`](../protocol/providers/).

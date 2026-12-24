@@ -368,7 +368,7 @@ The gas ceiling is **1,000,000** per execution. Inline deployment gas is `VM_DEP
 
 ## Asking the Outside World: `xchain.attestation.*`
 
-A contract can ask a question to a registered external provider and have the validator network deliver the answer back on-chain. The contract method that issued the request returns immediately; the answer arrives later as a callback into a method you name. The platform handles provider lookup, validator coordination, signature aggregation, and the on-chain write of the response; your contract just sends a question and writes a callback.
+A contract can ask a question to a registered external provider and have the validator network deliver the answer through the hub response mirror. The contract method that issued the request returns immediately; the answer arrives later as a callback into a method you name. Validators finalize a signed answer with an effective time, hubs deliver it to every indexer, and each indexer applies it at the first block whose clock reaches that signed time. Only requests below `ATTEST_RESPONSE_MIRROR_ACTIVATION` use the legacy leader-broadcast `ATTEST v1`; mirror-delivered history is archived in periodic Dogecoin v5/v6 batches. See [response delivery](../protocol/actions/attest.md#response-delivery-on-chain-versus-the-hub-mirror).
 
 ```mermaid
 sequenceDiagram
@@ -380,8 +380,9 @@ sequenceDiagram
     Indexer->>Indexer: emit ATTEST v0, method returns immediately
     Validators->>Validators: fetch answer via provider, reach quorum (redundancy)
     alt Agreed answer reaches quorum before deadline
-        Validators->>Indexer: broadcast ATTEST v1 (response, signatures)
-        Indexer->>Contract: invoke callback method (status, response payload)
+        Validators->>Validators: finalize signed answer and effective time
+        Validators->>Indexer: hubs mirror the finalized response
+        Indexer->>Contract: at first block reaching effective time,<br>invoke callback method (status, response payload)
     else Deadline passes with no agreed answer
         Indexer->>Indexer: synthesize ATTEST v2 (expired)
         Indexer->>Contract: invoke callback method (status expired, empty response)
@@ -449,7 +450,7 @@ module.exports = {
 
 > **A note on callback param types.** The `callbackParams` you supply are echoed back through the VM parameter bus, which is string-typed, so **every element is delivered to the callback as a string**, regardless of the type you passed. A request that supplies `[42, true, null]` reaches the callback as `['42', 'true', 'null']`. This has always been the case; it is a property of the string-based wire format, not a recent change. Re-parse numeric or boolean context inside the callback with `parseInt`, `parseFloat`, or `JSON.parse` as the example above does for `roundId`.
 
-Inside the callback, `xchain.getSourceAddress()` returns the contract's own derived address; the platform invokes the callback as if the contract were calling itself. The callback runs in its own savepoint: if the callback throws or runs out of gas, the response is still recorded on-chain (so the request doesn't get retried) but the contract's state changes are rolled back.
+Inside the callback, `xchain.getSourceAddress()` returns the contract's own derived address; the platform invokes the callback as if the contract were calling itself. The callback runs in its own savepoint: if the callback throws or runs out of gas, the response remains recorded (so the request doesn't get retried) but the contract's state changes are rolled back.
 
 **Secure every callback.** A callback remains an ordinary exported method that any user EXECUTE can name with arbitrary params. Start it with the source check above before trusting its status or payload. A contract that tracks an outstanding request can also compare `requestId` with its stored pending id and read the successful response through `xchain.attestation.getResponse(requestId)`. That accessor returns only `ok` responses, so trust a non-ok status param only after the source check passes.
 
