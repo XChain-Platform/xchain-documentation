@@ -38,7 +38,8 @@ test('the VM allocation-meter gate row is generated from the registry', function
 test('the VM allocation-meter section prices the work of built-in steps and makes the wall clock a host fault', function () {
     const section = generator.generate().split('## VM allocation-meter height gate')[1].split('\n## ')[0];
     for (const text of ['1 for each 4,096 characters they can share', 'a quarter, plus 1 for each 1,024 entries', '300 / 400 / 900 more',
-        'at most 32 objects long', 'at most 64 links in all', 'still going after 120 seconds is a host fault'])
+        'each group `Map.groupBy` looks up or adds included', '| Up to 6,144 | 1 for each 16, and at least 1 |', '| Each one past 6,144 | 14 more |',
+        'source can pay is 835,584', 'at most 32 objects long', 'at most 64 links in all', 'still going after 120 seconds is a host fault'])
         assert.ok(section.includes(text), 'the section no longer says: ' + text);
 });
 

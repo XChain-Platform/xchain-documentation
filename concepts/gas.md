@@ -70,6 +70,7 @@ The fee destination address is the per-network `ADDRESS.FEE_DESTINATION` value f
 | **EXECUTE base fee** | 1,000 | 0.01 | Minimum to invoke any contract |
 | **DEPLOY base fee** | 100,000 | 1.0 | Permanent state: on par with ISSUE |
 | **DEPLOY per byte** | 10 | None | Inline deploys bill each decoded source byte. Chunked deploys bill each base64 character in every carrier's `CODE_PART`, about 13.3 gas per source byte. 64KB source max |
+| **DEPLOY source price** | 1 for each 16 tokens, 14 more for each past 6,144 | None | Only where the [VM allocation-meter gate](../protocol/flag-days.md#vm-allocation-meter-height-gate) is active, for a contract without a constructor. A constructor's run pays it itself, as every EXECUTE does |
 | **State read** | 100 | 0.001 | Single indexed DB lookup |
 | **State write** | 200 | 0.002 | 2x read |
 | **State delete** | 100 | 0.001 | Same as read |

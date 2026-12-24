@@ -230,6 +230,7 @@ Checks for:
 - Banned async surface (`async`, `await`, `Promise`)
 - Float literal warnings (advisory; does not block deployment)
 - Sandbox-removal warnings (advisory; do not block deployment): `banned-proto-method` for a call to a prototype method the sandbox removes (`.match()`, `.localeCompare()`, ...) and `banned-stripped-global` for a read of a global it deletes (`Date`, `fetch`, ...); both throw at runtime. See [Deploy-Time Validation](../../developer-guide/smart-contract-development.md#deploy-time-validation) for the full name lists.
+- Source price warning (advisory; does not block deployment): `source-price` for a source of more than 6,144 tokens, where the chain charges each run for its source
 - Logic-level advisories: `crossCallable` integrity, unbounded loops, unchecked `state.get` dereferences, missing input validation
 
 ```js
@@ -293,7 +294,7 @@ let result = sdk.contracts.checkCodeSize(sourceCode);
 // { bytes: 1234, withinLimit: true, limit: 65536 }
 ```
 
-### `sdk.contracts.suggestGasLimit(sourceCode)`
+### `sdk.contracts.suggestGasLimit(sourceCode, opts?)`
 
 Heuristic gas limit suggestion based on code size and complexity (number of functions, loops, emit calls, state operations).
 
@@ -301,6 +302,8 @@ Heuristic gas limit suggestion based on code size and complexity (number of func
 let result = sdk.contracts.suggestGasLimit(sourceCode);
 // { suggested: 120000, rationale: '850 bytes, 3 functions, 1 loops, 2 emit calls, 4 state ops' }
 ```
+
+Pass `{ allocationMeter: true }` for a chain where the [VM allocation-meter gate](../../protocol/flag-days.md#vm-allocation-meter-height-gate) is active: the suggestion then includes what every run pays for the contract's source.
 
 This is a rough estimate, actual gas consumption depends on runtime execution paths.
 

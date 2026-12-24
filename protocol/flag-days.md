@@ -119,13 +119,28 @@ work they can do, counted before they do it. Parts of a gas add up over a run:
 | `indexOf`, `lastIndexOf`, `includes`, `split` and `replace` on text | 1 for each 4,096 steps: every place the search can start, times the length of what is looked for, plus 8 for each character |
 | `indexOf`, `lastIndexOf` and `includes` of a string in an array | 1 for each 4,096 steps: the elements times the length of the string |
 | A `sort` without a comparison function, of text over 64 characters or of objects | 1 for each 4,096 characters each comparison can read, plus the text of each object each time it is asked for |
-| A lookup in a `Map` or a `Set` | a quarter, plus 1 for each 1,024 entries it holds, plus 1 for each 4,096 characters of a text key |
+| A lookup in a `Map` or a `Set`, each group `Map.groupBy` looks up or adds included | a quarter, plus 1 for each 1,024 entries it holds, plus 1 for each 4,096 characters of a text key |
 | `forEach` on a `Map` or a `Set` | 1 for each 128 entries, plus what the callback does |
 | `%` with a quotient past the safe integers | a half |
 | Long straight code | 1 for each 1,024 of its weight: 256 for a call, 64 for an operator the VM rewrites, 16 for a member, 3 for anything else |
 | Each `catch` and `finally` that runs | 1 for each 1,024 of the size of its function: 96 for a call, 128 for a `try`, 640 for a `for-of` or an array pattern |
 | A `TypeError` the engine raises | 1 for each 32 characters of the contract's longest function |
 | `xchain.math` `sqrt`, `log` / `log10` / `pow`, `log2` | 300 / 400 / 900 more |
+
+A run also pays for its own source to be checked and metered, by the tokens in it: the names, numbers,
+strings, operators and marks the parser reads, not spaces, comments or the length of a string.
+
+| Tokens in the contract source | Gas, each time the contract is run |
+|---|---|
+| Up to 6,144 | 1 for each 16, and at least 1 |
+| Each one past 6,144 | 14 more |
+
+Every contract in the XChain library has fewer than 4,500 tokens and pays under 300 gas. The most a 64 KB
+source can pay is 835,584. The price is the same whether or not a node still holds the metered text, and it is
+paid first, so a run that cannot pay ends as `out_of_gas` before its source is checked. A deploy whose
+constructor runs pays it in that run; a deploy without a constructor pays it on top of the deploy fee. A call
+with a small gas limit must cover it too: 5,000 gas, the least another contract can pass on, is enough for a
+source of up to about 6,470 tokens.
 
 Three things have a limit instead of a price, because no price known in advance could cover them. A
 prototype chain may be at most 32 objects long, and a run may give existing objects another prototype for

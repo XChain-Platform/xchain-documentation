@@ -221,7 +221,9 @@ Metering is the slowest step of preparing a contract, so a worker keeps the mete
 
 Executions where the [allocation-meter](../../protocol/flag-days.md#vm-allocation-meter-height-gate), [native-depth](../../protocol/flag-days.md#vm-native-depth-height-gate) or [metered-size](../../protocol/flag-days.md#vm-metered-size-height-gate) gate is active use a second pair of these caches, which is also bounded by size: `maxCacheBytes` (default 96 MB) for text, counting two bytes a character for text the engine stores that way, and a sixteenth of it for verdicts.
 
-An entry that is dropped is made again when it is needed. An empty cache only costs time.
+Where the allocation-meter gate is active, a source refused because its metered text is too long is kept too, as a small mark, so it is not metered again on the next call.
+
+An entry that is dropped is made again when it is needed. An empty cache only costs time: a run pays the same [price for its source](../../protocol/flag-days.md#vm-allocation-meter-height-gate) whether or not the text is kept.
 
 ## Contract Wrapper
 
