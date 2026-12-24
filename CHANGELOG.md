@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Correct published protocol examples, activation claims, routes, search types, attestation delivery, and operational reason coverage to match the shipped services.
+- Correct published protocol examples, activation claims, routes, search types, attestation delivery, checkpoint bytes, and operational reason coverage to match the shipped services.
 
 ## [1.0.10] - 2026-12-22
 
