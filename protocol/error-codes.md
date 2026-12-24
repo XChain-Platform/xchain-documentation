@@ -47,6 +47,8 @@ Errors are JSON objects:
 | `INVALID_RANGE` | 400 | `from` and `to` are not both integers, or `to` is below `from` (block-range proof). `POST /{COIN}/api/history`: `since` or `until` is not a non-negative integer timestamp, or `since` is later than `until` | No |
 | `INVALID_INCLUDE` | 400 | `POST /{COIN}/api/history`: `include` is not an array, or an entry is not one of the supported summary fields, `details` and `status`. An absent or null field selects neither summary, and duplicate supported entries are accepted and collapsed | No: fix the request |
 | `INVALID_CONTRACT_INDEX` | 400 | The contract index is not a non-negative integer | No |
+| `INVALID_SOURCE` | 400 | `GET /{COIN}/api/deploy_chunk_group/{source}`: the `source` path segment is empty | No: fix the request |
+| `INVALID_CODE_HASH` | 400 | `GET /{COIN}/api/deploy_chunk_group/{source}`: the `code_hash` query parameter is missing or is not 64 hexadecimal characters | No: fix the request |
 | `INVALID_TX_INDEX` | 400 | API and explorer data routes: the `tx_index` path segment is not a non-negative integer | No: fix the request |
 | `INVALID_POLL_INDEX` | 400 | API and explorer data routes: the `poll_index` path segment is not a non-negative integer | No: fix the request |
 | `INVALID_FEED_INDEX` | 400 | API and explorer data routes: the `feed_action_index` path segment is not a non-negative integer | No: fix the request |
