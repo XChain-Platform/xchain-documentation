@@ -29,6 +29,16 @@ beyond that budget fails out of gas and the fee output is kept. There is no top-
 field on the wire. The XCHAIN-balance lane still settles actual metered gas. See
 [EXECUTE](../protocol/actions/execute.md#top-level-gas-budget-and-fees).
 
+The purchased budget is decided by the block where the call is mined, using that block's oracle
+price. It is not locked to the block used for an earlier quote. If the price moves, a cached fee
+output can buy less gas and an exhausted call still forfeits the native fee. Get a fresh exact quote
+with `feequoteexact` near the expected mining height and rebuild the fee output before broadcast.
+Inside a native-paid `BATCH`, only the native output for the `EXECUTE` sub-command's 0.01 XCHAIN base fee
+is credited to the call, which buys 1,052 gas under the current tolerance arithmetic even when the
+transaction carries a larger fee. Send any larger contract call as a standalone `EXECUTE`. The rule
+applies to native payment on BTC, LTC, and DOGE from mainnet block 0, and on testnet from BTC 168980,
+LTC 5176000, and DOGE 68218100. BTC calls paid from an XCHAIN balance are not subject to this cap.
+
 The fee destination address is the per-network `ADDRESS.FEE_DESTINATION` value from the bundled coin registry (pinned per coin and network). On testnet and regtest it can be redirected at runtime with the `XCHAIN_FEE_DESTINATION_<COIN>_<NETWORK>` environment variable (e.g. `XCHAIN_FEE_DESTINATION_DOGE_TESTNET`); on mainnet the override is ignored with a warning, because fee acceptance is consensus-relevant and must not depend on operator environment. If the registry value were the unset placeholder, native-coin fee detection would be disabled and the indexer would fall back to XCHAIN-balance deduction on BTC (and reject fee-bearing actions on LTC/DOGE).
 
 ## GAS_PRICE
@@ -237,10 +247,14 @@ explorer (the indexer itself is not internet-facing):
   adds a fixed safety margin, floors the result at `VM_EXECUTE_BASE`, caps it at the 1,000,000
   protocol ceiling, and converts that budget into `requiredFeeSats`. Field names that expose
   estimate details are not a protocol contract; clients size the output from `requiredFeeSats`.
+  Because the mined block decides how much gas that output buys, clients should take this exact quote
+  near the expected mining height and discard it after a price change.
   On LTC/DOGE, where the native coin is the only fee lane, a `BATCH` is quoted from one in-order
   dry-run of its exact wire. Each sub-command is priced against the state left by earlier ones,
   and `requiredFeeSats` clears the batch's in-order `minAcceptable`. An `EXECUTE` sub-command is
-  allowed only from `EXECUTE_NATIVE_METERED_GAS_ACTIVATION`. `DEPLOY`, `XEXEC`, nested `BATCH`,
+  allowed only from `EXECUTE_NATIVE_METERED_GAS_ACTIVATION`, but at execution it still receives only
+  its base-fee share and therefore only 1,052 gas, regardless of the batch's larger total fee. A
+  larger call must be a standalone `EXECUTE`. `DEPLOY`, `XEXEC`, nested `BATCH`,
   `ATTEST`, `VOTE`, and `XCALL` sub-commands remain forbidden.
   `valid: false` carries the handler's reason verbatim in `error`/`status`: an oracle price that
   is missing/stale, a supplied `feeOutputSats` below the acceptance floor, or the action itself

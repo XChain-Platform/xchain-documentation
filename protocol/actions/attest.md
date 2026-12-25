@@ -2,9 +2,9 @@
 <!-- Copyright © 2025–2026 Dankest, LLC -->
 
 # XChain Platform Action - ATTEST
-This action covers the external-data attestation lifecycle. A request is v0 (VM-emitted). Below a network's response-mirror activation height, the answer is v1, a validator-broadcast transaction. At or above that height, a finalized response does not arrive as its own on-chain transaction: it is agreed by the validator network and delivered to every indexer through the hub, and only shows up on chain afterward, batched together with other responses, as v5 (batch head) and v6 (batch continuation). See Response delivery, below, for how the two paths work and which one a given request uses. Two more versions round out the lifecycle: v2 (system-synthesized expiry) and the cross-chain relay legs v3 (a request materialized onto BTC) and v4 (the response relayed back to the origin chain).
+This action covers the external-data attestation lifecycle. A request is v0 (VM-emitted), an expiry is v2 (system-synthesized), and answers are archived on Dogecoin as v5 (batch head) and v6 (batch continuation). Only requests from Bitcoin contracts are answered. The answer reaches the Bitcoin contract through the hub response mirror, and its on-chain record lands on Dogecoin, never on Bitcoin.
 
-All `attestation` capability stake lives on BTC, so a request emitted by an LTC or DOGE contract has no responsible set where it landed and cannot be fulfilled there. v3 materializes such a request onto BTC, giving it a real BTC `block_index`; from that point the ordinary v0/v1 machinery services it. v4 carries the outcome back so the origin chain fires the contract callback. Both legs are gated (see the Formats section) and inert until then.
+A request emitted by a Litecoin or Dogecoin contract on mainnet or testnet is still accepted, but no validator answers it. It expires, its optional request fee returns to the payer, and the gas spent by the request does not return. Versions 3 and 4 retain the proposed cross-chain relay wire format for reference, but the relay is not in use and does not change that behavior.
 
 ## PARAMS
 | Name                   | Type    | Description                                                                                     |
@@ -53,13 +53,13 @@ The trailing `FEE_TICK|FEE_AMOUNT` pair is optional. A feeless request omits the
 ### Version `2` - Expire (system-synthesized; never user-broadcast)
 - `ATTEST|2|REQUEST_ID`
 
-### Version `3` - Relay request (cross-chain, BTC only, flag-day gated)
+### Version `3` - Relay request (wire reference only; not in use)
 - `ATTEST|3|REQUEST_ID|ORIGIN_CHAIN|ORIGIN_ACTION_INDEX|PROVIDER_ID|REQUEST_PAYLOAD|REDUNDANCY|DEADLINE_BLOCKS|SNAPSHOT_BLOCK|SIG_COUNT|PUBKEY1|SIG1|...`
 
-### Version `4` - Relay response (cross-chain, origin chain only, flag-day gated)
+### Version `4` - Relay response (wire reference only; not in use)
 - `ATTEST|4|REQUEST_ID|HOME_RESPONSE_ACTION_INDEX|RESPONSE_PAYLOAD|STATUS|META|SNAPSHOT_BLOCK|SIG_COUNT|PUBKEY1|SIG1|...`
 
-Both relay versions activate at `ATTEST_RELAY_ACTIVATION` (BTC 963000 on mainnet, genesis on testnet and regtest). Below the height they are rejected as an unknown VERSION and persist nothing. Every indexer and hub must be deployed before that height.
+These fields preserve the v3/v4 wire reference. No current service emits either relay leg. A Litecoin or Dogecoin contract request therefore expires unanswered even where `ATTEST_RELAY_ACTIVATION` has a configured value.
 
 ### Version `5` - Batch head (system-published, Dogecoin only)
 - `ATTEST|5|BATCH_KEY|NETWORK|WINDOW_START|WINDOW_END|ROW_COUNT|BTC_BLOCK_HEIGHT|BATCH_CRC32|TOTAL_CHUNKS|BODY_B64`
@@ -94,6 +94,7 @@ System-synthesized expiry for request abc...def
 
 ### Version 0 (request)
 - VM emission only; the `IS_EMISSION` flag must be set by `execute.processEmission`. User-broadcast v0 is rejected.
+- Only a request emitted by a Bitcoin contract enters validator service. A Litecoin or Dogecoin request is admitted and remains pending until v2 expiry; its request fee is refunded and its spent gas is not refunded.
 - `PROVIDER_ID` must be governance-registered (indexer validates against its provider registry).
 - `REDUNDANCY` must appear in the provider's `allowed_redundancy` list.
 - `REQUEST_PAYLOAD` size must be no larger than the provider's `max_request_bytes`.
@@ -132,8 +133,10 @@ Widening only ever changes who may additionally serve and earn a share of the fe
 - `PROVIDER_ID` must equal the request's provider.
 - Indexer's `BLOCK_INDEX` must be no greater than the request's `DEADLINE_BLOCK`.
 - Each `PUBKEY_n` is checked against the `attestation` capability snapshot at the request's `block_index` (not the response's; every hub must compute the same set).
+- Each signer must belong to the deterministic responsible subset selected from that request-block snapshot.
 - Each `SIG_n` must Ed25519-verify against the canonical message under `PUBKEY_n`.
 - Valid signature count must be at least `REDUNDANCY` (the request's `REDUNDANCY` parameter). Sub-quorum responses are rejected and the request remains pending.
+- `ok` and `expired` are terminal statuses and fire the callback. `no_quorum`, `timeout`, and `provider_error` are retryable; they leave the request pending and fire no callback.
 
 ### Version 2 (expire)
 - Never user-broadcast: `VALID_ACTION_NAMES` accepts `ATTEST` for the decoder's v0/v1 paths, but v2 is rejected if it appears in a user transaction.
@@ -141,7 +144,8 @@ Widening only ever changes who may additionally serve and earn a share of the fe
 - Expiries apply in `(deadline_block, action_index)` order, up to `ATTEST_MAX_EXPIRIES_PER_BLOCK` (25) per block; any overflow stays `pending` and carries forward to the next block. Because `action_index` is unique, every node selects the same capped prefix.
 - `REQUEST_ID` must match an existing `pending` row.
 
-### Version 3 (relay request, BTC only)
+### Version 3 (relay request wire reference; not in use)
+The rules below define the retained wire format. No current relay emits v3.
 - Accepted only on BTC, and only at/above `ATTEST_RELAY_ACTIVATION` resolved on BOTH planes: this action's own BTC `block_index` and the `SNAPSHOT_BLOCK` it carries. The landing height is what makes the leg inert before the flag day, since it cannot be forged the way a broadcaster-supplied `SNAPSHOT_BLOCK` can; the snapshot is the plane the hub resolves the same flag-day on, and the only one it has when it decides whether to co-sign, so gating on the landing height alone would accept a v3 the federation never produced and resolve its quorum against the pre-activation signer set. Below the height on either plane, and on any other chain, it is treated exactly as an unknown VERSION: nothing is persisted.
 - `ORIGIN_CHAIN` must be `LTC` or `DOGE`. `ORIGIN_ACTION_INDEX` must be a positive integer.
 - `SNAPSHOT_BLOCK` must not exceed this action's `block_index`, so a broadcaster cannot pin a future signer set.
@@ -151,7 +155,8 @@ Widening only ever changes who may additionally serve and earn a share of the fe
 - The signature list must meet the `cross_chain` federation quorum at `SNAPSHOT_BLOCK`: stake-weighted (source-deduped) at/above `STAKE_WEIGHTED_QUORUM_ACTIVATION`, otherwise the legacy `max(2f+1, ceil((N+1)/2))` signer count. This is the same rule the XCALL dispatch leg applies.
 - The stored request row is feeless, carries no callback and no `contract_index` (the contract is on the origin chain), and pins its responsible set at this action's BTC `block_index`. A v1 fulfilling it closes the request but fires no local callback.
 
-### Version 4 (relay response, origin chain only)
+### Version 4 (relay response wire reference; not in use)
+The rules below define the retained wire format. No current relay emits v4 or returns an answer to a Litecoin or Dogecoin contract.
 - Accepted only off BTC, and only at/above `ATTEST_RELAY_ACTIVATION` resolved on the `SNAPSHOT_BLOCK` the action carries. The gate is deliberately NOT resolved on the local `block_index`: a BTC-derived height is already exceeded by LTC and DOGE local heights, so gating there would activate the leg immediately.
 - `STATUS` must be `ok` or `expired`. The retryable statuses (`no_quorum`, `timeout`, `provider_error`) are refused, because the home chain may still fulfill the request.
 - `REQUEST_ID` must name a `pending` request on this chain whose `origin_chain` is this chain, i.e. one this chain admitted for relay. A native request cannot be closed by a v4.
@@ -200,10 +205,10 @@ The round's leader proposes the effective time a short margin ahead of the momen
 
 ## Lifecycle
 1. VM EXECUTE emits ATTEST v0; indexer stores a v0 row in the consolidated `attests` table (`version=0`) with `request_status='pending'`.
-2. Validators staked for the `attestation` capability detect the request via the hub's `AttestationRound` polling.
+2. For a Bitcoin contract request, validators staked for the `attestation` capability detect the request via the hub's `AttestationRound` polling. A Litecoin or Dogecoin request skips service and remains pending until expiry.
 3. Top-`REDUNDANCY` validators (deterministic leader sort by `SHA-256(request_id || pubkey)`) fetch via the provider and gossip `ATTEST_PROPOSE`.
-4. What happens next depends on the request's own response-mirror activation height (see Response delivery, below). Below it, the leader publishes ATTEST v1 on-chain with `REDUNDANCY` Ed25519 signatures, paying the broadcast cost itself. At or above it, nobody broadcasts a transaction: the finalized response is written into the validator network's shared database, passed on to every hub, and delivered to every indexer that way.
-5. On a terminal response, whether it arrived as an on-chain v1 or through the mirror, the indexer flips the request to `fulfilled` (`STATUS=ok`) or `errored` (a genuinely terminal failure such as `expired`) and injects a system EXECUTE invoking the callback. A retryable v1 (`STATUS` of `no_quorum`, `timeout`, or `provider_error`) is recorded but leaves `request_status='pending'`, so the responsible set can attempt another round before the deadline; no callback fires yet.
+4. For a Bitcoin contract request, the finalized response is written into the validator network's shared database and delivered through the hub mirror. No Bitcoin response transaction is broadcast. A later Dogecoin v5/v6 batch records the answer on-chain.
+5. On a terminal response, the Bitcoin indexer flips the request to `fulfilled` (`STATUS=ok`) or `errored` (a genuinely terminal failure such as `expired`) and injects a system EXECUTE invoking the callback. A retryable response (`STATUS` of `no_quorum`, `timeout`, or `provider_error`) leaves `request_status='pending'`, so the responsible set can attempt another round before the deadline; no callback fires yet.
 6. If `DEADLINE_BLOCK` passes while still `pending` (no terminal v1, or only retryable rounds), the indexer's per-block expiry pipeline synthesizes ATTEST v2 (flips status to `expired`, fires the callback with `status='expired'`). The pipeline applies at most `ATTEST_MAX_EXPIRIES_PER_BLOCK` (25) expiries per block, so a backlog can move v2 and its exactly-once callback one or more blocks past `DEADLINE_BLOCK`; see Version 2 above.
 
 ```mermaid
@@ -211,13 +216,13 @@ sequenceDiagram
     participant VM
     participant Indexer
     participant Validators
-    participant Leader
+    participant Hub
 
     VM->>Indexer: ATTEST v0, request emitted
     Note over Indexer: store v0 row, request_status=pending
     Validators->>Indexer: poll for pending requests, AttestationRound
     Validators->>Validators: fetch via provider, gossip ATTEST_PROPOSE
-    Leader->>Indexer: ATTEST v1, REDUNDANCY signatures
+    Hub->>Indexer: mirrored answer, REDUNDANCY signatures
     alt terminal status, ok or errored
         Indexer->>Indexer: flip request_status, inject callback EXECUTE
     else retryable, no_quorum or timeout or provider_error
@@ -240,17 +245,19 @@ stateDiagram-v2
     note right of pending: retryable v1, no_quorum, timeout, or provider_error, leaves request_status pending
 ```
 
-### Response delivery: on-chain versus the hub mirror
+### Response delivery and Dogecoin recording
 
-Each network has its own response-mirror activation height, `ATTEST_RESPONSE_MIRROR_ACTIVATION` in `protocol/constants.js`, checked against the request's own block: mainnet is `0` (active from genesis, so every mainnet request uses the mirror), testnet is `151324` (armed on 2026-09-07 at the chain tip in the v0.15.0 train, so a testnet request at or above that block uses the mirror), and regtest is `0` (active from genesis, so every regtest request already uses the mirror).
+Answered Bitcoin contract requests use the hub response mirror. Validators agree, hubs deliver the answer to the Bitcoin indexer, and the indexer fires the callback. The answer is not recorded in a Bitcoin transaction. Its on-chain record lands on Dogecoin in an hourly v5/v6 batch.
 
-While `ATTEST_CHAIN_RESPONSE_ACTIVATION` is unarmed, responses stay on that mirror path: validators agree, hubs deliver the record to every indexer, and the record lands on Dogecoin in an hourly v5/v6 batch. The signed per-response v7 chain era remains unarmed on mainnet. BTC testnet arms it at height `166300`; the other public testnet chains remain unarmed.
+`ATTEST_RESPONSE_MIRROR_ACTIVATION` and `ATTEST_CHAIN_RESPONSE_ACTIVATION` remain in the activation registry for replay and format compatibility. They do not move current answer records onto Bitcoin. Current answers are recorded on Dogecoin, never on Bitcoin.
 
-Steps 1 through 3 above are unchanged either way: the request is emitted the same way, and the same top-`REDUNDANCY` validators still agree on the answer together. What changes is what happens with that agreed answer.
+For historical replay, `ATTEST_RESPONSE_MIRROR_ACTIVATION` is checked against the request's own block: mainnet and regtest are `0`, and testnet is `151324`. A pre-activation request retains the earlier v1 wire behavior byte for byte. The request-block choice is permanent for that request, so a reindex never admits it under one signature format and applies it under another.
 
-Below the activation height, the leader broadcasts it on-chain as an ATTEST v1 transaction, paying the broadcast cost, and the callback fires once that transaction mines.
+For an answered Bitcoin request, the top-`REDUNDANCY` validators agree on the answer and the hub mirror delivers it.
 
-At or above the activation height, nobody broadcasts a transaction for the response. Instead, the agreed answer, together with a signed effective time the leader picks a short margin ahead of the moment of agreement, is written into the validator network's shared database and passed on to every hub in the federation, so every indexer receives it regardless of which hub it is connected to. Each indexer then applies the response on its own, deterministically, at the first block whose own clock has reached the response's signed effective time, as long as that block is still at or before the request's deadline; a response that would not become due until after the deadline never applies; the deadline's own expiry (v2) closes that request instead. The applied response is recorded exactly like an on-chain one, a v1 row with the agreed body and the verifying signatures, except that it carries no transaction: it is generated by the indexer itself, the same way a request's expiry (v2) is. Because delivery already happened through the mirror, an ATTEST v1 that reaches the chain for a request at or above the height is rejected as `invalid: ATTEST v1 after mirror activation`.
+The v1 transaction form remains documented for historical replay and wire compatibility. It is not the current answer-recording path.
+
+Nobody broadcasts a Bitcoin transaction for the response. Instead, the agreed answer, together with a signed effective time the leader picks a short margin ahead of the moment of agreement, is written into the validator network's shared database and passed on to every hub in the federation. The Bitcoin indexer applies the response deterministically at the first block whose clock has reached the signed effective time, as long as that block is still at or before the request's deadline; a response due after the deadline never applies, and v2 closes the request instead. The applied response is stored as a v1 row with the agreed body and signatures but carries no Bitcoin transaction. An ATTEST v1 response transaction on Bitcoin is rejected as `invalid: ATTEST v1 after mirror activation`.
 
 The full history of mirror-delivered responses still reaches the chain. For each closed hourly window, no finalized responses means the publisher publishes nothing; one or more responses means the federation lands one Dogecoin batch of the v5/v6 form described above. Before publishing, a hub asks its Dogecoin indexer which pending windows already have a valid, complete head and treats those windows as landed. A v5 head with `ROW_COUNT=0` remains valid if one lands, including one proposed by an older hub. A node with no connection to the validator network can therefore reconstruct every response and replay every callback from the chain alone, but the absence of a batch does not distinguish a quiet window from a missing one.
 
@@ -298,7 +305,7 @@ When a v0 request carries `FEE_AMOUNT > 0`, the fee is escrowed from `FEE_PAYER`
 | v1 retryable (`no_quorum` / `timeout` / `provider_error`) | No movement: escrow stays locked, request stays `pending`. |
 | v2 expiry (synthesized) | Release escrow and refund `FEE_PAYER`. |
 
-At and above the response-mirror activation height, nobody broadcasts a transaction for the response, so there is nothing to reimburse: the full escrow above is split across the responsible-set pubkeys with nothing carved out first. Below the height, on networks where a reimbursement for the leader's on-chain broadcast cost is active, that reimbursement is paid to the responsible set's lowest-hash member before the remaining escrow is split among the whole set; where no such reimbursement is active the full escrow already splits the same way as above the height.
+For an answered Bitcoin request, nobody broadcasts a Bitcoin transaction for the response, so there is nothing to reimburse: the full escrow above is split across the responsible-set pubkeys with nothing carved out first. When replaying a historical v1 response on a network where broadcast reimbursement was active, the responsible set's lowest-hash member receives that reimbursement before the remainder is split across the set; where it was inactive, the full escrow is split without a carve-out.
 
 At and above `ATTEST_ZERO_CONF_ACTIVATION`, keyed on the request's own block, a `fulfilled` settle changes once more. Because the widening ladder now grants headroom from the request's own block (see Responsible-set selection, above), the recomputed responsible set can include a member the round never actually needed and that never signed. So above the height the escrow instead splits equally among the pubkeys that verifiably signed the accepted response, sorted by pubkey before paying, rather than the recomputed responsible set; each signer's `validator_rewards` row and the `bcmulfloor` rounding are otherwise unchanged. `errored` and `expired` refunds are untouched by this change: a request that never fulfills has no signer set to pay, so it keeps refunding `FEE_PAYER` exactly as above.
 
@@ -311,7 +318,7 @@ At and above `ATTEST_ZERO_CONF_ACTIVATION`, keyed on the request's own block, a 
 - Storage is consolidated into a single `attests` table: v0 (request) and v1 (response) rows are version-discriminated and correlated by `request_id`, mirroring how `messages` holds every MESSAGE variant in one table. v2 (expire) writes no row, it only flips the v0 row's `request_status`. Validator sigs live inline as a JSON array in the response row's `validator_signatures` column; per-validator accountability tallies live in `attest_validator_stats`.
 - The optional `FEE_TICK`/`FEE_AMOUNT` request fee is live. The separate `gas_escrow` (callback-gas) field remains stubbed at `'0'`; real callback-gas escrow is Phase 3 economic work, independent of the request fee.
 - Publishing a v5/v6 batch pays no reward of its own; it is a durability measure, not a service the protocol compensates separately.
-- Which path answers a given request (on-chain broadcast or the hub mirror) is fixed for that request the moment it is admitted, by `ATTEST_RESPONSE_MIRROR_ACTIVATION` in [`protocol/constants.js`](../constants.js) checked against the request's own block, so a request is never admitted under one rule and answered under the other.
+- Only Bitcoin contract requests are answered, through the hub mirror. Litecoin and Dogecoin contract requests expire, return the optional request fee, and do not return spent gas. Answer records land on Dogecoin and never on Bitcoin. For historical replay, `ATTEST_RESPONSE_MIRROR_ACTIVATION` is fixed from the request's own block at admission, so the response path and canonical signing format cannot change while a request is pending.
 - See [`execute.md`](./execute.md) for the system-synthesized EXECUTE that delivers attestation callbacks and for the cross-contract call mechanics that share the same emission and savepoint patterns.
 
 ---

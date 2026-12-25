@@ -48,7 +48,7 @@ Execute the 'increment' method on contract 12345 with no parameters
 
 ## Notes
 - `CONTRACT_ACTION_INDEX` refers to the action index recorded when the contract was deployed via `DEPLOY`
-- The VM executes inside a sandboxed V8 isolate. No access to the host process, filesystem, or network. Contracts that need outside-world data emit `ATTEST v0` requests via `xchain.attestation.request(...)`; the validator network delivers the answer asynchronously through a system-synthesized EXECUTE, see below.
+- The VM executes inside a sandboxed V8 isolate. No access to the host process, filesystem, or network. Bitcoin contracts that need outside-world data emit `ATTEST v0` requests via `xchain.attestation.request(...)`; the validator network delivers the answer asynchronously through a system-synthesized EXECUTE. Litecoin and Dogecoin requests are accepted but expire unanswered; their request fee returns and spent gas does not. Answers are recorded on Dogecoin, never Bitcoin, and the v3/v4 relay wire format is not in use.
 - Execution is deterministic, all indexer nodes produce identical results for the same block
 - Each emitted action gets its own action_index and is processed through the same handler as user-submitted actions
 - Emitted actions are recorded in the `contract_emissions` table, linking them to the parent execution
@@ -76,16 +76,25 @@ Native-coin payment has a height-gated boundary:
 For a native-paid top-level `EXECUTE` at or above the gate, the indexer fee quote dry-runs the call
 to obtain a gas estimate, adds a fixed safety margin, applies the same base floor and protocol
 ceiling, and returns the converted output amount in the existing `requiredFeeSats` field. The quote
-does not create a wire gas field. Native quotes for `BATCH`, including a batch that contains an
-`EXECUTE`, remain refused.
+does not create a wire gas field. The gas that an output buys is recomputed at the block where the
+call is mined, using that block's oracle price. A quote taken before a price change can therefore buy
+less gas, and a call that exhausts the smaller budget keeps its fee. Obtain a fresh exact quote with
+`feequoteexact` near the expected mining height and rebuild the fee output before broadcast.
 
-`EXECUTE_NATIVE_METERED_GAS_ACTIVATION` is live from genesis on mainnet and remains UNARMED on
-every testnet chain until the v0.28.0 release writes post-roll heights. Regtest is UNPINNED and enters the rule only when
+Inside a native-paid `BATCH`, an `EXECUTE` receives only the native output attributed to its 0.01 XCHAIN base fee,
+which buys 1,052 gas under the current tolerance arithmetic, no matter how large the transaction's
+total fee output is. A larger batched call ends `out_of_resource`, rolls back its work, and keeps the
+fee, while the batch continues with later sub-commands. Send a call that needs more than 1,052 gas as
+a standalone `EXECUTE`. This native-payment rule covers BTC, LTC, and DOGE. It does not cap the BTC
+XCHAIN-balance payment lane.
+
+`EXECUTE_NATIVE_METERED_GAS_ACTIVATION` is live from mainnet block 0 and activates on testnet at
+BTC 168980, LTC 5176000, and DOGE 68218100. Regtest is UNPINNED and enters the rule only when
 `XC_EXECUTE_NATIVE_METERED_GAS_REGTEST_ACTIVATION` arms it. See [Flag-Day Values](../flag-days.md)
 and [Protocol Activation](../protocol-activation.md).
 
 ## System-Synthesized EXECUTE (attestation callbacks)
-When an `ATTEST v1` response is applied, either from the hub response mirror at the first block reaching its signed effective time or from the legacy on-chain path below `ATTEST_RESPONSE_MIRROR_ACTIVATION`, the indexer synthesizes a fresh `EXECUTE` invoking the original `xchain.attestation.request(..., callbackMethod, callbackParams, ...)`. An `ATTEST v2` expiry does the same. This is the same EXECUTE action used by users (same handler, same gas accounting, same emission semantics) with two differences. See [response delivery](./attest.md#response-delivery-on-chain-versus-the-hub-mirror).
+When a Bitcoin request's `ATTEST v1` response is applied from the hub response mirror at the first block reaching its signed effective time, the indexer synthesizes a fresh `EXECUTE` invoking the original `xchain.attestation.request(..., callbackMethod, callbackParams, ...)`. An `ATTEST v2` expiry does the same for any admitted request. This is the same EXECUTE action used by users (same handler, same gas accounting, same emission semantics) with two differences. See [response delivery](./attest.md#response-delivery-and-dogecoin-recording).
 
 - **No external `SOURCE`.** The synthesized EXECUTE's `SOURCE` is set to the contract's own derived address. Inside the callback, `xchain.getSourceAddress() === xchain.getContractAddress()`.
 - **Pre-built parameter list.** The first four params are always `[request_id, provider_id, status, response_payload]`; the original `callbackParams` from the v0 request follow.

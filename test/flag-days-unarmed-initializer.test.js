@@ -112,7 +112,7 @@ test('against the real indexer ORDER_GET_ADDRESS_COIN is armed at genesis on mai
         assertGenesisOnMainnetArmedOnTestnet('ORDER_GET_ADDRESS_COIN');
     });
 
-test('against the real indexer EXECUTE_NATIVE_METERED_GAS_ACTIVATION is armed at genesis on mainnet, unarmed on testnet and env-armed on regtest',
+test('against the real indexer EXECUTE_NATIVE_METERED_GAS_ACTIVATION is armed on public networks and env-armed on regtest',
     { skip: nativeMeteredGasIndexer.skip }, (t) => {
         const gates = fs.readFileSync(path.join(nativeMeteredGasIndexer.root, 'src/protocol_changes/gates_5.js'), 'utf8');
         const key = 'execute_native_metered_gas_activation.EXECUTE_NATIVE_METERED_GAS_ACTIVATION';
@@ -122,6 +122,9 @@ test('against the real indexer EXECUTE_NATIVE_METERED_GAS_ACTIVATION is armed at
         assert.ok(row, 'EXECUTE_NATIVE_METERED_GAS_ACTIVATION height row is missing');
         for (const marker of [
             'mainnet: 0,',
+            "'BTC:testnet': 168980",
+            "'LTC:testnet': 5176000",
+            "'DOGE:testnet': 68218100",
             'testnet: UNARMED',
             'regtest: UNPINNED',
         ]) assert.ok(row[1].includes(marker), `EXECUTE_NATIVE_METERED_GAS_ACTIVATION is missing ${marker}`);

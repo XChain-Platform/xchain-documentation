@@ -146,14 +146,13 @@ describe('reference registry ENTRY assembly', () => {
 });
 
 describe('reference registry ENTRY reads', () => {
-    test('documents the ruled ATTEST chain-response arming', () => {
+    test('documents the current ATTEST answer-recording scope', () => {
         const attest = fs.readFileSync(path.join(__dirname, '..', 'protocol', 'actions', 'attest.md'), 'utf8');
         const catalogue = fs.readFileSync(path.join(__dirname, '..', 'protocol', 'activation-catalogue.md'), 'utf8');
-        assert.match(attest, /While `ATTEST_CHAIN_RESPONSE_ACTIVATION` is unarmed, responses stay on that mirror path/);
-        assert.match(attest, /record lands on Dogecoin in an hourly v5\/v6 batch/);
-        assert.match(attest, /v7 chain era remains unarmed on mainnet/);
-        assert.match(attest, /BTC testnet arms it at height `166300`/);
-        assert.match(catalogue, /UNARMED on mainnet; BTC testnet is armed and the other public testnet chains remain UNARMED/);
+        assert.match(attest, /Only requests from Bitcoin contracts are answered/);
+        assert.match(attest, /record lands on Dogecoin, never on Bitcoin/);
+        assert.match(attest, /relay is not in use/);
+        assert.match(catalogue, /Current answers are recorded on Dogecoin, never Bitcoin/);
     });
 
     test('keeps chain-era ATTEST responses unarmed except BTC testnet', () => {
