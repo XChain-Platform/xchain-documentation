@@ -45,9 +45,6 @@ test('the five launch validators have no armed mainnet lift height', () => {
     assert.deepEqual(constants.LAUNCH_VALIDATOR_SET_LIFT_HEIGHT, {
         mainnet: 9999999999,
         testnet: 0,
-        'BTC:testnet': 0,
-        'LTC:testnet': 0,
-        'DOGE:testnet': 0,
         regtest: 0,
     });
 });
