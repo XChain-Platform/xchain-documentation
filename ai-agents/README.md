@@ -25,7 +25,7 @@ XChain is built to be easy for AI agents and LLM-powered tools to use. Not as an
 
 An XChain contract running on Bitcoin can request an LLM completion. The responsible validators fetch independently and sign the canonical answer, the hub mirror delivers it to the Bitcoin callback at its signed effective time, and Dogecoin records the answer on-chain, never Bitcoin. Only Bitcoin contract requests are answered. Litecoin and Dogecoin contract requests are accepted but expire; the optional request fee returns and spent gas does not. The ATTEST v3/v4 relay wire format is not in use. See the [LLM attestation provider](../protocol/providers/llm.md).
 
-`llm` requests are not answered on mainnet yet, because the mainnet validators have no `llm` provider set up: such a request is accepted, expires and returns its request fee but not its gas, while `http_get` requests are answered for Bitcoin contracts.
+`llm` requests are not answered on mainnet yet, because the mainnet validators have no `llm` provider set up: such a request is accepted, expires and returns its request fee but not its gas, while `http_get` requests for Bitcoin contracts are expected to be answered; none has run on mainnet yet.
 
 ## Conventions an agent should know
 

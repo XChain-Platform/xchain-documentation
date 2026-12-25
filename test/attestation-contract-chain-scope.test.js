@@ -78,7 +78,7 @@ const LLM_MAINNET_NOTE_PAGES = [
     'protocol/providers/llm.md',
 ];
 
-const LLM_MAINNET_NOTE = '`llm` requests are not answered on mainnet yet, because the mainnet validators have no `llm` provider set up: such a request is accepted, expires and returns its request fee but not its gas, while `http_get` requests are answered for Bitcoin contracts.';
+const LLM_MAINNET_NOTE = '`llm` requests are not answered on mainnet yet, because the mainnet validators have no `llm` provider set up: such a request is accepted, expires and returns its request fee but not its gas, while `http_get` requests for Bitcoin contracts are expected to be answered; none has run on mainnet yet.';
 
 test('llm feature pages say mainnet does not answer llm requests yet', () => {
     for (const relative of LLM_MAINNET_NOTE_PAGES) {

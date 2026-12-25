@@ -6,7 +6,7 @@ This action covers the external-data attestation lifecycle. A request is v0 (VM-
 
 A request emitted by a Litecoin or Dogecoin contract on mainnet or testnet is still accepted, but no validator answers it. It expires, its optional request fee returns to the payer, and the gas spent by the request does not return. Versions 3 and 4 retain the proposed cross-chain relay wire format for reference, but the relay is not in use and does not change that behavior.
 
-`llm` requests are not answered on mainnet yet, because the mainnet validators have no `llm` provider set up: such a request is accepted, expires and returns its request fee but not its gas, while `http_get` requests are answered for Bitcoin contracts.
+`llm` requests are not answered on mainnet yet, because the mainnet validators have no `llm` provider set up: such a request is accepted, expires and returns its request fee but not its gas, while `http_get` requests for Bitcoin contracts are expected to be answered; none has run on mainnet yet.
 
 ## PARAMS
 | Name                   | Type    | Description                                                                                     |
@@ -252,6 +252,8 @@ stateDiagram-v2
 Answered Bitcoin contract requests use the hub response mirror. Validators agree, hubs deliver the answer to the Bitcoin indexer, and the indexer fires the callback. The answer is not recorded in a Bitcoin transaction. Its on-chain record lands on Dogecoin in an hourly v5/v6 batch.
 
 `ATTEST_RESPONSE_MIRROR_ACTIVATION` and `ATTEST_CHAIN_RESPONSE_ACTIVATION` remain in the activation registry for replay and format compatibility. They do not move current answer records onto Bitcoin. Current answers are recorded on Dogecoin, never on Bitcoin.
+
+On Bitcoin testnet, `ATTEST_CHAIN_RESPONSE_END` stops requests being judged the Bitcoin way at block `168720`: a request at or above that block takes the mirror path and its record goes in the hourly Dogecoin batch. No other network has an end block.
 
 For historical replay, `ATTEST_RESPONSE_MIRROR_ACTIVATION` is checked against the request's own block: mainnet and regtest are `0`, and testnet is `151324`. A pre-activation request retains the earlier v1 wire behavior byte for byte. The request-block choice is permanent for that request, so a reindex never admits it under one signature format and applies it under another.
 
