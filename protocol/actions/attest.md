@@ -6,6 +6,8 @@ This action covers the external-data attestation lifecycle. A request is v0 (VM-
 
 A request emitted by a Litecoin or Dogecoin contract on mainnet or testnet is still accepted, but no validator answers it. It expires, its optional request fee returns to the payer, and the gas spent by the request does not return. Versions 3 and 4 retain the proposed cross-chain relay wire format for reference, but the relay is not in use and does not change that behavior.
 
+`llm` requests are not answered on mainnet yet, because the mainnet validators have no `llm` provider set up: such a request is accepted, expires and returns its request fee but not its gas, while `http_get` requests are answered for Bitcoin contracts.
+
 ## PARAMS
 | Name                   | Type    | Description                                                                                     |
 | ---------------------- | ------- | ----------------------------------------------------------------------------------------------- |

@@ -5,6 +5,8 @@
 
 The `llm` provider lets a Bitcoin contract delegate a prompt to a governance-approved large language model. It is a thin specialization of the External Attestation Framework: payloads are JSON envelopes, consensus uses a judge-model strategy, and the chosen model is recorded in the response's `META` field. Only Bitcoin contract requests are answered. A Litecoin or Dogecoin contract request is accepted on mainnet or testnet but expires unanswered; its optional request fee returns and its spent gas does not. The signed answer reaches the Bitcoin callback through the hub mirror at its effective time and is recorded on Dogecoin, never Bitcoin. The v3/v4 relay wire format is not in use.
 
+`llm` requests are not answered on mainnet yet, because the mainnet validators have no `llm` provider set up: such a request is accepted, expires and returns its request fee but not its gas, while `http_get` requests are answered for Bitcoin contracts.
+
 For the framework itself see [`actions/attest.md`](../actions/attest.md) (its request, response and expire lifecycle is v0=request, v1=response, v2=expire).
 
 ## Request
