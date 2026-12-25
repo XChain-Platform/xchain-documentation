@@ -55,7 +55,7 @@ same chain or field.
 | `attest_batch_sig_bound_activation` | `ATTEST_BATCH_SIG_BOUND_ACTIVATION` bounds ATTEST batch signature work by signature count and unique public key at the processing chain's landing height. | height |
 | `attest_broadcast_fee_activation` | `ATTEST_BROADCAST_FEE_CAP` | constant |
 | `attest_callback_batch_position_activation` | `ATTEST_CALLBACK_BATCH_POSITION_ACTIVATION` | height |
-| `attest_chain_response_activation` | `ATTEST_CHAIN_RESPONSE_ACTIVATION`, retained for replay and format compatibility. Current answers are recorded on Dogecoin, never Bitcoin. | height |
+| `attest_chain_response_activation` | `ATTEST_CHAIN_RESPONSE_ACTIVATION`, retained for replay and format compatibility. Current answers are recorded on Dogecoin, never Bitcoin. `ATTEST_CHAIN_RESPONSE_END` ends that era at BTC testnet block 168720 and is unarmed elsewhere. | height |
 | `attest_mirror_lap_scan_activation` | `ATTEST_MIRROR_LAP_SCAN_ACTIVATION` scans ATTEST mirror requests in pinned laps over local rows and charges the per-block cap only to binds. | height |
 | `attest_refused_v0_slot_activation` | `ATTEST_REFUSED_V0_SLOT_ACTIVATION` stops a refused user-broadcast ATTEST v0 request from holding its request id's single v0 slot. UNARMED on mainnet and testnet. | height |
 | `attest_relay_activation` | `ATTEST_RELAY_ACTIVATION` | height |
