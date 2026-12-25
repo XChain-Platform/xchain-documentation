@@ -672,13 +672,13 @@
     {
       "id": "f5",
       "name": "External attestation round-trip",
-      "description": "A contract requests off-chain data; the hub federation fetches, agrees and delivers the signed answer through the response mirror.",
+      "description": "A Bitcoin contract requests off-chain data; the hub federation fetches, agrees and delivers the signed answer through the response mirror at its effective time. Litecoin and Dogecoin requests are accepted but expire, return the request fee, and do not return spent gas. Answers are recorded on Dogecoin, never Bitcoin; the v3/v4 relay is not in use.",
       "steps": [
         {
           "n": 1,
           "node": "vm",
           "edge": "r9",
-          "action": "Contract calls xchain.attestation.request(providerId, payload, callback...), emitting ATTEST v0 with gas escrow."
+          "action": "Bitcoin contract calls xchain.attestation.request(providerId, payload, callback...), emitting ATTEST v0."
         },
         {
           "n": 2,

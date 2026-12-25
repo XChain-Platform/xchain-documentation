@@ -113,10 +113,12 @@ build step and nothing to install (contracts stay single-file and import-free).
 | `ReentrancyGuard` | usually unnecessary | snapshot semantics; still keep state-before-emit discipline |
 | `view` / `pure` | a method that only reads | just do not write state or emit |
 | oracle price feed (Chainlink) | `xchain.oracle.getPrice(coinPair)` | validator-attested, built in |
-| external data / API | `xchain.attestation.request(providerId, payload, callbackMethod, callbackParams, opts)` | PBFT-certified; `http_get` and `llm` providers |
+| external data / API | `xchain.attestation.request(providerId, payload, callbackMethod, callbackParams, opts)` | Bitcoin contracts only; `http_get` and `llm` providers; answer recorded on Dogecoin |
 | `payable receive()` | (none) | `DEPOSIT` |
 | `selfdestruct` / `delegatecall` | (none) | not in the model |
 | gas limit | Top-level EXECUTE has no gas-limit wire field; emitted calls carry `gasLimit` | native EXECUTE uses its paid-output budget from `EXECUTE_NATIVE_METERED_GAS_ACTIVATION`; XCHAIN-balance settlement remains metered |
+
+Only Bitcoin contract attestation requests are answered. Litecoin and Dogecoin requests are accepted but expire; the optional request fee returns and spent gas does not. The answer is recorded on Dogecoin, never Bitcoin, and the v3/v4 relay wire format is not in use.
 
 The `patterns/` column maps to the pattern library in `xchain-contracts/patterns/`,
 which ships an [OpenZeppelin alias table](https://github.com/XChain-Platform/xchain-contracts/blob/master/patterns/README.md#coming-from-openzeppelin)

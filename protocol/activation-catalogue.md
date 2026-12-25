@@ -55,7 +55,7 @@ same chain or field.
 | `attest_batch_sig_bound_activation` | `ATTEST_BATCH_SIG_BOUND_ACTIVATION` bounds ATTEST batch signature work by signature count and unique public key at the processing chain's landing height. | height |
 | `attest_broadcast_fee_activation` | `ATTEST_BROADCAST_FEE_CAP` | constant |
 | `attest_callback_batch_position_activation` | `ATTEST_CALLBACK_BATCH_POSITION_ACTIVATION` | height |
-| `attest_chain_response_activation` | `ATTEST_CHAIN_RESPONSE_ACTIVATION`, the request-block gate selecting signed on-chain ATTEST v7 responses instead of mirrored responses. UNARMED on mainnet; BTC testnet is armed and the other public testnet chains remain UNARMED. | height |
+| `attest_chain_response_activation` | `ATTEST_CHAIN_RESPONSE_ACTIVATION`, retained for replay and format compatibility. Current answers are recorded on Dogecoin, never Bitcoin. | height |
 | `attest_mirror_lap_scan_activation` | `ATTEST_MIRROR_LAP_SCAN_ACTIVATION` scans ATTEST mirror requests in pinned laps over local rows and charges the per-block cap only to binds. | height |
 | `attest_refused_v0_slot_activation` | `ATTEST_REFUSED_V0_SLOT_ACTIVATION` stops a refused user-broadcast ATTEST v0 request from holding its request id's single v0 slot. UNARMED on mainnet and testnet. | height |
 | `attest_relay_activation` | `ATTEST_RELAY_ACTIVATION` | height |
@@ -165,7 +165,7 @@ same chain or field.
 | `pass_progress_retirement_activation` | `PASS_PROGRESS_RETIREMENT_ACTIVATION` | height |
 | `price_batch_admission_activation` | `PRICE_BATCH_ADMISSION_ACTIVATION` | height |
 | `price_fee_batch_landed_activation` | `PRICE_FEE_BATCH_LANDED_ACTIVATION` | height |
-| `price_landed_median_bound_activation` | `PRICE_LANDED_MEDIAN_BOUND_ACTIVATION` | height |
+| `price_landed_median_bound_activation` | `PRICE_LANDED_MEDIAN_BOUND_ACTIVATION`; UNARMED on mainnet and testnet, active from regtest block 0. | height |
 | `price_landed_strict_activation` | `PRICE_LANDED_STRICT_ACTIVATION` | height |
 | `price_pair_activation` | `PRICE_PAIR_WIDEN_ACTIVATION` | time |
 | `price_scale_activation` | `PRICE_V1_CANONICAL_ACTIVATION` and the price format constants | mixed |

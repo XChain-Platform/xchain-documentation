@@ -282,9 +282,10 @@ top-level [EXECUTE](./actions/execute.md). Below the gate, a native-paid call ow
 `VM_EXECUTE_BASE` and may run to the protocol gas ceiling. At or above the gate, the paid native
 fee output buys the call's gas budget, floored at the base and capped at the 1,000,000 protocol
 ceiling; a call that needs more fails out of gas and the fee output is kept. The XCHAIN-balance
-settlement lane is unchanged. A top-level EXECUTE has no gas-budget field on the wire. Mainnet and
-every testnet chain are UNARMED until the v0.28.0 release assigns post-roll heights. Regtest is
-UNPINNED and is armed only through `XC_EXECUTE_NATIVE_METERED_GAS_REGTEST_ACTIVATION`.
+settlement lane is unchanged. A top-level EXECUTE has no gas-budget field on the wire. The gate is
+live from block 0 on mainnet and arms on testnet at `BTC:testnet` 168980, `LTC:testnet` 5176000,
+and `DOGE:testnet` 68218100. Regtest is UNPINNED and is armed only through
+`XC_EXECUTE_NATIVE_METERED_GAS_REGTEST_ACTIVATION`.
 
 Regtest runs every cohort according to its per-gate activation threshold. Many gates use threshold
 0, but some time-keyed rows are UNARMED or require a regtest environment override, and some

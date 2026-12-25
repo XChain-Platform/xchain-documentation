@@ -443,7 +443,7 @@ the full derivation is in
 
 ### Attestation Publishing
 
-Controls `AttestationPublisher`, which writes the validator network's answers to contract attestation requests back on-chain.
+Controls `AttestationPublisher`, which records answers to Bitcoin contract attestation requests in Dogecoin v5/v6 batches. Answers are never recorded on Bitcoin.
 
 | Variable | Required | Default | Description |
 |---|---|---|---|
@@ -463,13 +463,13 @@ Controls `AttestationPublisher`, which writes the validator network's answers to
 
 For each closed window, the batch publisher records an empty window as `skipped` and publishes nothing. It rechecks skipped windows inside the catch-up horizon so a late response can still produce a batch. Before a sweep publishes any pending windows, it makes one range request to the Dogecoin indexer through `getattestbatches` and records windows that already have a valid, complete head on-chain as `landed`; the read fails open if the indexer is unavailable or does not support the method. Publisher stats expose `chainReconcileRuns`, `chainReconcileLandedWindows`, and `chainReconcileFailures` for this path.
 
-### Attestation Relay
+### Attestation Relay (not in use)
 
-Controls `AttestationRelay`, the driver that carries attestation requests to the validator network and the response leg back. Attestation staking lives on Bitcoin, so an ATTEST request made on an origin chain (LTC, DOGE) is relayed to BTC as a v3 request, and the finalized answer is relayed back to the origin chain as a v4 response. The relay therefore needs a broadcast rail on every origin chain it serves, not just on the home chain.
+The variables below document the retained v3/v4 relay implementation, but the relay is not in use. Only Bitcoin contract requests are answered. A Litecoin or Dogecoin contract request is accepted on mainnet or testnet but expires unanswered; its request fee returns and its spent gas does not. Answer records land on Dogecoin, never Bitcoin.
 
 | Variable | Required | Default | Description |
 |---|---|---|---|
-| `ATTEST_RELAY_ENABLED` | No | `0` | Set to `1` to run the relay. Opt-in rather than a kill switch, deliberately: a fleet that has merely deployed this code must run nothing until an operator turns it on. |
+| `ATTEST_RELAY_ENABLED` | No | `0` | Reserved for the unused relay implementation. Leave at `0`; setting it does not make Litecoin or Dogecoin requests a supported service. |
 | `ATTEST_RELAY_POLL_MS` | No | `15000` | How often the relay sweeps for work. |
 | `ATTEST_RELAY_FAILOVER_MS` | No | `1200000` | Leader silence tolerated before another hub takes the relay over. Twenty minutes. |
 | `ATTEST_RELAY_QUEUE_PATH` | No | `./data/attest-relay-queue.jsonl` | Durable at-most-once record of v3 broadcasts. Point it at persistent storage: replaying a v3 is rejected on-chain but still burns a real BTC fee, and this file is what stops a restart from doing that. |
@@ -479,11 +479,11 @@ Controls `AttestationRelay`, the driver that carries attestation requests to the
 | `BTC_ENCODER_API_KEY` | No | _(from config table)_ | API key presented to that encoder when it runs keyed. Treat as a credential. |
 | `ATTESTATION_HTTP_GET_ALLOW_PRIVATE` | No | _(unset, fails closed)_ | Set to `1` to let the `http_get` attestation provider reach private and loopback addresses. **Off by default and security-relevant:** the provider normally resolves the hostname once and pins the request to that public address, which is what stops a contract-supplied URL being used for SSRF against the validator's own network. Enable only on an isolated test venue. |
 
-#### Per-origin-chain broadcast rail
+#### Per-origin-chain broadcast rail (unused reference)
 
 The variables below are read dynamically (`process.env[coin + '_ENCODER_URL']` and friends) for each origin chain, so a static scan of the source will not list them; `<COIN>` is any allowed coin other than BTC, so today `LTC` and `DOGE`. Each also resolves from the hub's `p2pConfig`; the env var wins.
 
-Leaving an origin chain's rail unconfigured does not fail loudly. The v4 response is still consensus-finalized and then held forever, behind one startup warning (`no <COIN> broadcast rail`). Responses are held rather than dropped, so the recovery is to configure the rail and restart, but nothing re-warns in the meantime. Check `attest_relay` on `/health` to see the hold: a rising `awaiting_broadcast` with a flat `responses_relayed` is this misconfiguration.
+No current service creates a v4 response or uses these origin-chain rails. In the retained implementation, leaving an origin rail unconfigured produces one startup warning (`no <COIN> broadcast rail`) and holds the response rather than dropping it; `attest_relay.awaiting_broadcast` rises while `responses_relayed` stays flat. Configuring the rail and restarting releases the hold. This behavior remains documented only so the unused configuration surface is identifiable.
 
 | Variable | Required | Default | Description |
 |---|---|---|---|

@@ -673,7 +673,7 @@ Emitted when the mempool row is promoted to a confirmed transaction or evicted.
 
 Channel: `attestation`
 
-Emitted when an ATTEST request, response or expiry lands in a confirmed block. Relay legs (ATTEST v3/v4) arrive as the request or response they record. Response-batch actions (ATTEST v5 head, v6 continuation) send no event on this channel; they still arrive as `NEW_ACTION` on `actions`.
+Emitted when an ATTEST request, response or expiry lands in a confirmed block. Only Bitcoin contract requests are answered, and their answer records land on Dogecoin, never Bitcoin. Litecoin and Dogecoin contract requests are accepted but expire; the request fee returns and spent gas does not. ATTEST v3/v4 preserve an unused relay wire reference. Response-batch actions (ATTEST v5 head, v6 continuation) send no event on this channel; they still arrive as `NEW_ACTION` on `actions`.
 
 #### ATTESTATION_REQUEST
 
