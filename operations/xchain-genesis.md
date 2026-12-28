@@ -17,7 +17,7 @@ validator **reward pool**. XCHAIN exists on the **BTC chain only**.
   decimals), and the genesis `ISSUE` carries no `MINT_SUPPLY`, so supply starts at zero. Genesis
   sets none of `LOCK_MAX_SUPPLY`, `LOCK_MINT_SUPPLY`, or `LOCK_MINT`. Until those locks are set,
   the cap is editable, owner issuance remains open, and burns can reopen public-mint headroom.
-- **Launch distribution.** Before launch, GAS issues 50,000,000 XCHAIN for the holder airdrop,
+- **Launch distribution.** Before launch, GAS issues 50,000,000 XCHAIN for the holder and community airdrop,
   1,000,000 for the airdrop to addresses that minted the token named `GAS` on BTNS (the Broadcast
   Token Naming System, unrelated to XChain's GAS address), 15,000,000 to the treasury, and
   5,000,000 to the reward pool. The public mint can add up to 29,000,000 more during a 60-day
@@ -60,9 +60,9 @@ overrides.
 
 The genesis pass can credit CP/DP snapshot holders from hash-pinned `address,quantity` CSVs,
 but this path stays disabled. The shipped mainnet coin-bundle fields are empty and must remain
-empty for launch. The actual 50,000,000 XCHAIN holder airdrop is operator-issued before launch,
-then sent with wallet CSV multi-send: 40,000,000 on BTC to XCP holders and 10,000,000 bridged to
-the DOGE airdrop source and sent to XDP holders. The genesis replay still reserves asset names;
+empty for launch. The actual 50,000,000 XCHAIN airdrop is operator-issued before launch, then sent
+with wallet CSV multi-send: 40,000,000 on BTC to XCP holders and community lists, and 10,000,000
+bridged to the DOGE airdrop source and sent to XDP holders and community lists. The genesis replay still reserves asset names;
 it does not allocate these balances.
 
 If this dormant mechanism is ever used on another deployment, arming it is an edit to the coin
@@ -158,8 +158,8 @@ Run these stages in order, using only sources pinned for prelaunch admission:
    after the launch instant, and `MINT_STOP_BLOCK=MINT_START_BLOCK+8640`. The projection uses
    144 BTC blocks per day, so 8,640 blocks represents 60 days. Any chosen start height must be
    at or above the block carrying this `ISSUE`.
-5. GAS multi-sends 40,000,000 XCHAIN to the BTC XCP-holder list. The DOGE airdrop source
-   multi-sends 10,000,000 XCHAIN to the DOGE XDP-holder list.
+5. GAS multi-sends 40,000,000 XCHAIN to the BTC XCP-holder and community lists. The DOGE
+   airdrop source multi-sends 10,000,000 XCHAIN to the DOGE XDP-holder and community lists.
 6. GAS issues 1,000,000 XCHAIN more for the BTNS `GAS` minter airdrop, directly to the BTC
    airdrop source. That source bridges the DOGE minters' total to the DOGE airdrop source, and
    each source multi-sends to the minter list of its own chain. The 0.05 XCHAIN bridge fee comes

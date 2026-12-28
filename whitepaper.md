@@ -9,7 +9,7 @@
 
 **Date:** 2026-08-31
 
-> **What is final and what is not.** The protocol described here (the wire format, the ledger rules, the ACTION set, the VM, the validator network) is implemented and running. Two things are deliberately **not final and remain pre-launch**: the **gas schedule and `GAS_PRICE`** (§13.1, Appendix A), and the **initial XCHAIN distribution**, meaning the two airdrops, the open-mint terms, and the allocation table (§13.2, §13.3, Appendix B). Both are consensus-critical, both are shown here at their current values so the model is legible, and both are finalized before the mainnet distribution runs; until then they may change.
+> **What is final and what is not.** The protocol described here (the wire format, the ledger rules, the ACTION set, the VM, the validator network) is implemented and running. Two things are deliberately **not final and remain pre-launch**: the **gas schedule and `GAS_PRICE`** (§13.1, Appendix A), and the **open-mint terms** for XCHAIN (§13.3, Appendix B). Both are consensus-critical, both are shown here at their current values so the model is legible, and both are finalized before mainnet launch; until then they may change. The two XCHAIN airdrops have already been sent, and their figures are final.
 
 ---
 
@@ -649,7 +649,7 @@ A general-purpose primitive available on **every chain, for any token**. A contr
 
 All protocol fees are expressed in **gas**, converted to XCHAIN by a single `GAS_PRICE` lever, and paid either in native coin (all chains, via oracle conversion) or by XCHAIN-balance deduction (BTC only). A fee output to the destination address signals native-coin payment (validated against the oracle within a 95-110% tolerance band); on BTC, its absence triggers an XCHAIN-balance debit, while LTC and DOGE require the native fee output. Native-coin fees are real on-chain outputs and are non-refundable if the action later fails, so clients pre-flight a fee quote and refuse to broadcast an action they cannot price. XCHAIN-balance fees route by the payer's `FEE_PREFERENCE`: **burn** (deflationary, `1`) or **protocol development** (`2`, and the default). A community-development bucket has been discussed but is not accepted by consensus; the ADDRESS validator's valid set is `{0, 1, 2}`. Actions emitted by a contract do not pay the per-transaction protocol fee a second time.
 
-The full schedule is in Appendix A and is **pre-launch, not final**: the gas costs and `GAS_PRICE` are consensus-critical and are finalized before the mainnet distribution runs, at protocol freeze. Everything in this section describes the mechanism; the numbers may still change.
+The full schedule is in Appendix A and is **pre-launch, not final**: the gas costs and `GAS_PRICE` are consensus-critical and are finalized before mainnet launch, at protocol freeze. Everything in this section describes the mechanism; the numbers may still change.
 
 ### 13.2 The XCHAIN monetary model
 
@@ -657,13 +657,13 @@ XCHAIN is the gas token, injected on the BTC chain at genesis with `MAX_SUPPLY` 
 
 ### 13.3 Genesis and fair launch
 
-> **Pre-launch.** The distribution in this section, including the two airdrops, the open-mint terms and the allocation table, is the current plan and is **not yet final**. It is finalized before the mainnet distribution runs, and any change before then is published on the docs site and in a revision of this paper. What is already fixed and running is the mechanism: the genesis cap value, the zero-supply genesis bootstrap, the hash-pinned snapshot files, and the halt-on-mismatch verification described below. The cap is not locked at genesis.
+> **What is final.** The 71,000,000 XCHAIN allocated before launch has been issued, and both airdrops have been sent. The open-mint terms are **pre-launch and not yet final**: they are finalized before the mint opens, and any change before then is published on the docs site and in a revision of this paper. The mechanism is also fixed and running: the genesis cap value, the zero-supply genesis bootstrap, the hash-pinned snapshot files, and the halt-on-mismatch verification described below. The cap is not locked at genesis.
 
 XCHAIN's cap starts at **100,000,000** units (8 decimals), on the BTC chain only, and the genesis `ISSUE` mints none of it: `MINT_SUPPLY` is empty and `MINT_START_BLOCK` sits at a far-future sentinel until the operator lowers it, so supply is literally zero until the launch distribution runs. Before launch, GAS issues 71,000,000 XCHAIN for the two airdrops, the treasury, and the validator reward pool. Up to 29,000,000 more is available through the public mint. There is no ICO or team, founder, or advisor allocation. The cap is currently allocated as follows.
 
 | Allocation | XCHAIN | Share | Notes |
 |---|---|---|---|
-| Counterparty / Dogeparty holder airdrop | 50,000,000 | 50% | GAS multi-sends 40,000,000 on BTC to XCP holders; 10,000,000 is bridged and multi-sent on DOGE to XDP holders |
+| Counterparty / Dogeparty airdrop | 50,000,000 | 50% | 40,000,000 sent on BTC, and 10,000,000 bridged and sent on DOGE. About 34,600,000 went to XCP and XDP holders and about 15,400,000 to community lists |
 | BTNS `GAS` minter airdrop | 1,000,000 | 1% | Multi-sent on BTC and DOGE to addresses that minted the token named `GAS` on BTNS, the Broadcast Token Naming System (unrelated to XChain's GAS address). Every valid mint counts equally, up to 17 mints per person; linked addresses count as one person |
 | Open mint (fair launch) | 29,000,000 | 29% | Public `MINT`: 1,000 XCHAIN per mint and per address during the 60-day window |
 | Treasury | 15,000,000 | 15% | Funds validator stakes and ongoing operations |
@@ -671,6 +671,8 @@ XCHAIN's cap starts at **100,000,000** units (8 decimals), on the BTC chain only
 | Team, founders, advisors | 0 | 0% | There is no team, founder or advisor allocation |
 
 **The snapshot.** Asset-*name* ownership from Counterparty (BTC) and Dogeparty (DOGE) is replayed onto the XChain ledger at genesis, so the communities that pioneered Bitcoin-native tokens keep their names here: name reservations only, no balances. The pin is a block height rather than a date, because a height is the only form every node can agree on: **BTC block 980,200** and **DOGE block 6,498,500**. Each carries a ledger hash and a state-dump hash that every indexer verifies before deriving a single genesis action. A node whose files do not match those pins halts rather than publish a divergent ledger. The separate genesis airdrop-credit path remains disarmed; GAS issues the launch allocation and the wallet sends it to the holder and minter lists.
+
+**The Counterparty and Dogeparty airdrop.** XCP holders on BTC and XDP holders on DOGE received about 34,600,000 XCHAIN, based on their balances. The other 15,400,000 or so went to community lists: token collectors (about 7,040,000), token artists (about 6,590,000), holders of the `XCHAINPEPE` and `BLACKBOX` tokens (about 660,000), members of the XChain Telegram channel who helped with the platform (630,000), and addresses that issued a token on BTNS (about 490,000). An address on more than one list was paid for each.
 
 **The open mint.** In the last prelaunch day, the operator sets `MINT_START_BLOCK` to the projected first BTC block at or after launch and `MINT_STOP_BLOCK` to that height plus 8,640, a 60-day window at 144 blocks per day. Anyone can `MINT` on a first-come basis for the cost of a Bitcoin transaction (`MINT` itself carries no protocol fee). Each address can mint 1,000 XCHAIN in total (`MINT_ADDRESS_MAX`), one full mint, so full participation adds 29,000,000. After the window, the operator sets `LOCK_MINT`, `LOCK_MINT_SUPPLY`, and `LOCK_MAX_SUPPLY`; final supply therefore lands between 71,000,000 and 100,000,000. Only after all three locks are set can total supply only fall through the burn bucket.
 
@@ -696,7 +698,7 @@ XChain can publish files on-chain that only holders of a given token can decrypt
 
 ## 16. Roadmap and Future Chains
 
-The site and API documentation are live, the source repositories are public under AGPL-3.0, and the contributor license agreement is in force. What remains before the mainnet distribution is the protocol freeze: locking the wire format, finalizing the gas schedule and `GAS_PRICE` (§13.1), finalizing the XCHAIN distribution and open-mint terms (§13.3), and arming the remaining consensus flag-days.
+The site and API documentation are live, the source repositories are public under AGPL-3.0, and the contributor license agreement is in force. What remains before mainnet launch is the protocol freeze: locking the wire format, finalizing the gas schedule and `GAS_PRICE` (§13.1), finalizing the open-mint terms (§13.3), and arming the remaining consensus flag-days.
 
 Beyond launch, the platform's chain-agnostic design makes **breadth across the UTXO family** the natural growth vector: each new chain is additive and config-driven, sharing the same protocol and tooling. The later economic phases of the attestation framework are planned protocol extensions. The light-client/SPV path described in §14 is implemented and active on testnet and regtest, with the reference wallet already wired in as its first consumer (balance and action proofs against quorum-signed, DOGE-anchored checkpoints); its mainnet activation heights have passed, and escrow and contract-state proofs are implemented as a separately staged commitment whose escrow leaf and contract-state sub-root are both armed on mainnet, so their mainnet availability follows the network launch. A growing open library of contract templates (collateralized vaults, English and Dutch auctions, delivery escrow, oracle-settled binary markets, and a declarative no-code token-policy generator) seeds the application layer. Support for **account-model chains** (Ethereum and similar) is a longer-term research direction: the pure data-layer of the protocol is bounded and additive, while reaching account-model ecosystems without reintroducing bridge risk is the harder, open part of the problem. The platform is designed so that supporting a large number of blockchains over time is an extension of its core technique, not a departure from it.
 
@@ -710,7 +712,7 @@ XChain demonstrates that a complete digital-asset platform, including tokens, an
 
 ## Appendix A: Fee Schedule (pre-launch, not final)
 
-> Current pre-launch values, shown to convey the model. The gas schedule and `GAS_PRICE` are consensus-critical and are finalized before the mainnet distribution runs; treat every number below as subject to change until then.
+> Current pre-launch values, shown to convey the model. The gas schedule and `GAS_PRICE` are consensus-critical and are finalized before mainnet launch; treat every number below as subject to change until then.
 
 | Parameter | Current value |
 |---|---|
@@ -753,7 +755,7 @@ XChain demonstrates that a complete digital-asset platform, including tokens, an
 | utxo-tracker reorg undo window | mainnet/regtest BTC 12 / LTC 120 / DOGE 120; testnet BTC 120 / LTC 5000 / DOGE 120 (default, env-overridable) |
 | Capability stake activation / cooldown | ~6 BTC blocks / 1,000 blocks (governance-set) |
 | XCHAIN supply | 100,000,000 (8 decimals), capped at genesis, zero-supply genesis bootstrap, BTC-chain only |
-| XCHAIN genesis distribution (§13.3; **pre-launch, not final**) | 51% airdrops (50% holders, 1% BTNS `GAS` minters) / up to 29% open mint / 15% treasury / 5% reward pool / 0% team |
+| XCHAIN genesis distribution (§13.3; airdrops sent) | 51% airdrops (50% Counterparty / Dogeparty, 1% BTNS `GAS` minters) / up to 29% open mint / 15% treasury / 5% reward pool / 0% team |
 | Genesis snapshot pins | BTC block 980,200, DOGE block 6,498,500 |
 | Open-mint terms (**pre-launch, not final**) | 1,000 XCHAIN per `MINT` and per address; 60 days (`MINT_STOP_BLOCK = MINT_START_BLOCK + 8,640`) |
 | Gas schedule and `GAS_PRICE` (**pre-launch, not final**) | Appendix A |
