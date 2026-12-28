@@ -9,7 +9,7 @@
 
 **Date:** 2026-08-31
 
-> **What is final and what is not.** The protocol described here (the wire format, the ledger rules, the ACTION set, the VM, the validator network) is implemented and running. Two things are deliberately **not final and remain pre-launch**: the **gas schedule and `GAS_PRICE`** (§13.1, Appendix A), and the **initial XCHAIN distribution**, meaning the holder airdrop, the open-mint terms, and the allocation table (§13.2, §13.3, Appendix B). Both are consensus-critical, both are shown here at their current values so the model is legible, and both are finalized before the mainnet distribution runs; until then they may change.
+> **What is final and what is not.** The protocol described here (the wire format, the ledger rules, the ACTION set, the VM, the validator network) is implemented and running. Two things are deliberately **not final and remain pre-launch**: the **gas schedule and `GAS_PRICE`** (§13.1, Appendix A), and the **initial XCHAIN distribution**, meaning the two airdrops, the open-mint terms, and the allocation table (§13.2, §13.3, Appendix B). Both are consensus-critical, both are shown here at their current values so the model is legible, and both are finalized before the mainnet distribution runs; until then they may change.
 
 ---
 
@@ -657,21 +657,22 @@ XCHAIN is the gas token, injected on the BTC chain at genesis with `MAX_SUPPLY` 
 
 ### 13.3 Genesis and fair launch
 
-> **Pre-launch.** The distribution in this section, including the holder airdrop, the open-mint terms and the allocation table, is the current plan and is **not yet final**. It is finalized before the mainnet distribution runs, and any change before then is published on the docs site and in a revision of this paper. What is already fixed and running is the mechanism: the genesis cap value, the zero-supply genesis bootstrap, the hash-pinned snapshot files, and the halt-on-mismatch verification described below. The cap is not locked at genesis.
+> **Pre-launch.** The distribution in this section, including the two airdrops, the open-mint terms and the allocation table, is the current plan and is **not yet final**. It is finalized before the mainnet distribution runs, and any change before then is published on the docs site and in a revision of this paper. What is already fixed and running is the mechanism: the genesis cap value, the zero-supply genesis bootstrap, the hash-pinned snapshot files, and the halt-on-mismatch verification described below. The cap is not locked at genesis.
 
-XCHAIN's cap starts at **100,000,000** units (8 decimals), on the BTC chain only, and the genesis `ISSUE` mints none of it: `MINT_SUPPLY` is empty and `MINT_START_BLOCK` sits at a far-future sentinel until the operator lowers it, so supply is literally zero until the launch distribution runs. Before launch, GAS issues 70,000,000 XCHAIN for the holder airdrop, treasury, and validator reward pool. Up to 30,000,000 more is available through the public mint. There is no ICO or team, founder, or advisor allocation. The cap is currently allocated as follows.
+XCHAIN's cap starts at **100,000,000** units (8 decimals), on the BTC chain only, and the genesis `ISSUE` mints none of it: `MINT_SUPPLY` is empty and `MINT_START_BLOCK` sits at a far-future sentinel until the operator lowers it, so supply is literally zero until the launch distribution runs. Before launch, GAS issues 71,000,000 XCHAIN for the two airdrops, the treasury, and the validator reward pool. Up to 29,000,000 more is available through the public mint. There is no ICO or team, founder, or advisor allocation. The cap is currently allocated as follows.
 
 | Allocation | XCHAIN | Share | Notes |
 |---|---|---|---|
 | Counterparty / Dogeparty holder airdrop | 50,000,000 | 50% | GAS multi-sends 40,000,000 on BTC to XCP holders; 10,000,000 is bridged and multi-sent on DOGE to XDP holders |
-| Open mint (fair launch) | 30,000,000 | 30% | Public `MINT`: 1,000 XCHAIN per mint and per address during the 60-day window |
+| BTNS `GAS` minter airdrop | 1,000,000 | 1% | Multi-sent on BTC and DOGE to addresses that minted the token named `GAS` on BTNS, the Broadcast Token Naming System (unrelated to XChain's GAS address). Every valid mint counts equally, up to 17 mints per person; linked addresses count as one person |
+| Open mint (fair launch) | 29,000,000 | 29% | Public `MINT`: 1,000 XCHAIN per mint and per address during the 60-day window |
 | Treasury | 15,000,000 | 15% | Funds validator stakes and ongoing operations |
 | Validator reward pool | 5,000,000 | 5% | Pre-funds the `REWARD` address; rewards are paid from it, never minted (§13.2) |
 | Team, founders, advisors | 0 | 0% | There is no team, founder or advisor allocation |
 
-**The snapshot.** Asset-*name* ownership from Counterparty (BTC) and Dogeparty (DOGE) is replayed onto the XChain ledger at genesis, so the communities that pioneered Bitcoin-native tokens keep their names here: name reservations only, no balances. The pin is a block height rather than a date, because a height is the only form every node can agree on: **BTC block 980,200** and **DOGE block 6,498,500**. Each carries a ledger hash and a state-dump hash that every indexer verifies before deriving a single genesis action. A node whose files do not match those pins halts rather than publish a divergent ledger. The separate genesis airdrop-credit path remains disarmed; GAS issues the launch allocation and the wallet sends it to the holder lists.
+**The snapshot.** Asset-*name* ownership from Counterparty (BTC) and Dogeparty (DOGE) is replayed onto the XChain ledger at genesis, so the communities that pioneered Bitcoin-native tokens keep their names here: name reservations only, no balances. The pin is a block height rather than a date, because a height is the only form every node can agree on: **BTC block 980,200** and **DOGE block 6,498,500**. Each carries a ledger hash and a state-dump hash that every indexer verifies before deriving a single genesis action. A node whose files do not match those pins halts rather than publish a divergent ledger. The separate genesis airdrop-credit path remains disarmed; GAS issues the launch allocation and the wallet sends it to the holder and minter lists.
 
-**The open mint.** In the last prelaunch day, the operator sets `MINT_START_BLOCK` to the projected first BTC block at or after launch and `MINT_STOP_BLOCK` to that height plus 8,640, a 60-day window at 144 blocks per day. Anyone can `MINT` on a first-come basis for the cost of a Bitcoin transaction (`MINT` itself carries no protocol fee). Each address can mint 1,000 XCHAIN in total (`MINT_ADDRESS_MAX`), one full mint, so full participation adds 30,000,000. After the window, the operator sets `LOCK_MINT`, `LOCK_MINT_SUPPLY`, and `LOCK_MAX_SUPPLY`; final supply therefore lands between 70,000,000 and 100,000,000. Only after all three locks are set can total supply only fall through the burn bucket.
+**The open mint.** In the last prelaunch day, the operator sets `MINT_START_BLOCK` to the projected first BTC block at or after launch and `MINT_STOP_BLOCK` to that height plus 8,640, a 60-day window at 144 blocks per day. Anyone can `MINT` on a first-come basis for the cost of a Bitcoin transaction (`MINT` itself carries no protocol fee). Each address can mint 1,000 XCHAIN in total (`MINT_ADDRESS_MAX`), one full mint, so full participation adds 29,000,000. After the window, the operator sets `LOCK_MINT`, `LOCK_MINT_SUPPLY`, and `LOCK_MAX_SUPPLY`; final supply therefore lands between 71,000,000 and 100,000,000. Only after all three locks are set can total supply only fall through the burn bucket.
 
 ---
 
@@ -752,7 +753,7 @@ XChain demonstrates that a complete digital-asset platform, including tokens, an
 | utxo-tracker reorg undo window | mainnet/regtest BTC 12 / LTC 120 / DOGE 120; testnet BTC 120 / LTC 5000 / DOGE 120 (default, env-overridable) |
 | Capability stake activation / cooldown | ~6 BTC blocks / 1,000 blocks (governance-set) |
 | XCHAIN supply | 100,000,000 (8 decimals), capped at genesis, zero-supply genesis bootstrap, BTC-chain only |
-| XCHAIN genesis distribution (§13.3; **pre-launch, not final**) | 50% holder airdrop / up to 30% open mint / 15% treasury / 5% reward pool / 0% team |
+| XCHAIN genesis distribution (§13.3; **pre-launch, not final**) | 51% airdrops (50% holders, 1% BTNS `GAS` minters) / up to 29% open mint / 15% treasury / 5% reward pool / 0% team |
 | Genesis snapshot pins | BTC block 980,200, DOGE block 6,498,500 |
 | Open-mint terms (**pre-launch, not final**) | 1,000 XCHAIN per `MINT` and per address; 60 days (`MINT_STOP_BLOCK = MINT_START_BLOCK + 8,640`) |
 | Gas schedule and `GAS_PRICE` (**pre-launch, not final**) | Appendix A |
