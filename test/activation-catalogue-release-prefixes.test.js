@@ -16,6 +16,8 @@ const REGISTRY_DIR = 'src/protocol_changes';
 const indexer = sibling('xchain-indexer', [REGISTRY_FILE, REGISTRY_DIR]);
 const TABLE_HEADINGS = ['A through E', 'G through P', 'R through X'];
 const EXPECTED = [
+    ['deploy_fee_cap_activation', 'DEPLOY_FEE_CAP_ACTIVATION', 'A through E', 'height'],
+    ['guard_gas_single_view_activation', 'GUARD_GAS_SINGLE_VIEW_ACTIVATION', 'G through P', 'height'],
     [
         'anchor_archive_fold_term_activation',
         'ANCHOR_ARCHIVE_FOLD_TERM_ACTIVATION',
@@ -184,6 +186,14 @@ test('a dropped release activation row fails catalogue parsing', () => {
         () => parseReleasePrefixes(dropped),
         /attest_relay_response_deadline_activation must appear exactly once/,
     );
+});
+
+test('each GAS accounting gate requires its own catalogue row', () => {
+    for (const prefix of ['deploy_fee_cap_activation', 'guard_gas_single_view_activation']) {
+        const dropped = doc.split('\n').filter((line) => !line.startsWith('| `' + prefix + '` |')).join('\n');
+        assert.notEqual(dropped, doc, 'falsification fixture did not remove its row');
+        assert.throws(() => parseReleasePrefixes(dropped), new RegExp(prefix + ' must appear exactly once'));
+    }
 });
 
 test('every registry *_activation / *_heights stem has a catalogue row', { skip: indexer.skip }, () => {

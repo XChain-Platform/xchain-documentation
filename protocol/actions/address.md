@@ -26,6 +26,14 @@ This action configures address specific options.
 - `VERSION|CONTROLLER|ACTION_CLASS|COOLDOWN_BLOCKS|UNBIND|MEMO`
 - Self-signed; the account gates itself. Append-only, with the same cooldown/unbind
   semantics as token bindings. See [Controller-Bound Tokens](../controller-bound-tokens.md#account-address-controllers).
+- Before the `ADDRESS_CONTROLLER_FULL_CONTROL` gate, which is not active on mainnet or testnet,
+  only a `transfer` (or `all`) binding does anything, and only on a direct `SEND`, a `DEPOSIT`
+  or a `WITHDRAW`. The other classes are accepted and recorded but gate nothing.
+- From that gate, every class is asked before tokens leave the account, and a binding made
+  earlier becomes live without being bound again. The routes per class, and what is never asked,
+  are listed in [Account spending control](../controller-bound-tokens.md#account-spending-control).
+- Binding and unbinding never run the bound controller. A controller that refuses every action,
+  fails, or exhausts its gas ceiling cannot prevent its owner from starting an unbind.
 
 ## Examples
 ```

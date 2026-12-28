@@ -1054,8 +1054,404 @@ leaders. Public heights are release settings and are resized from chain tips at 
 without moving a reached height.`;
 }
 
+/** Render the wallet-only gates that change authored transaction bytes. */
+function renderWalletSignedPolicyGates() {
+    const registry = require('../protocol/reference-impl/consensus/gate_registry.js');
+    const gates = [
+        ['wallet_cpfp_descriptor_parity.CPFP_DESCRIPTOR_PARITY_ACTIVATION',
+            'CPFP uses descriptor-capped RBF signals and stored flags'],
+        ['wallet_chunk_reveal_policy.CHUNK_REVEAL_POLICY_ACTIVATION',
+            'chunk reveals use the approved fee policy and verify the signed rate'],
+        ['wallet_atomic_fee_rate_policy.ATOMIC_FEE_RATE_POLICY_ACTIVATION',
+            'atomic builds retry at the selected sigop-adjusted fee rate'],
+    ];
+    const rows = gates.map(([key, behavior]) => {
+        const value = registry.get(key);
+        const shown = (network) => {
+            const heights = Object.fromEntries(COINS.map((coin) => [coin,
+                value[`${coin}:${network}`] === undefined ? value[network] : value[`${coin}:${network}`]]));
+            const unique = [...new Set(Object.values(heights))];
+            if (unique.length === 1) return unique[0] === registry.UNARMED ? 'UNARMED' : `\`${unique[0]}\``;
+            return renderHeightCell(heights);
+        };
+        return `| \`${key}\` | ${shown('mainnet')} | ${shown('testnet')} | ${shown('regtest')} | ${behavior} |`;
+    }).join('\n');
+    return `## Wallet signed-policy height gates
+
+These gates change transaction bytes authored by the wallet, without changing how an indexer
+grades an action. Public chains switch at the v1.0.13 per-chain heights; regtest exercises each
+new policy from genesis.
+
+| Gate | Mainnet | Testnet | Regtest | Active behavior |
+|---|---:|---:|---:|---|
+${rows}`;
+}
+
+/**
+ * Read a VM height row that is parked on every live chain and on from regtest genesis,
+ * refusing a row that is missing, repeated or armed anywhere else.
+ */
+function collectVmGate(key, indexerSrc, parkedOnly) {
+    const sources = registrySources(indexerSrc);
+    const matches = [...sources.scannable.matchAll(GATE_ROW)]
+        .filter((row) => `${row[1]}.${row[2]}` === key && row[3] === 'height');
+    if (matches.length !== 1) {
+        throw new Error(`${key} must have exactly one readable height row; found ${matches.length}`);
+    }
+    const row = matches[0];
+    const body = objectBody(sources.scannable, row.index + row[0].length - 1);
+    if (body === null) throw new Error(`${sources.where(row.index)}: ${key} table is not closed`);
+    const constants = registryConstants(sources);
+    const consumed = new Set();
+    const parked = unarmedValue(sources, sources.where(row.index), key);
+    const networks = {};
+    for (const network of ['mainnet', 'testnet']) {
+        const slots = resolveRowCoins(
+            sources, body, network, sources.where(row.index), row[2], constants, consumed);
+        if (parkedOnly && slots.some(([, value]) => value !== parked)) {
+            throw new Error(`${sources.where(row.index)}: ${key} must be UNARMED on every ${network} chain`);
+        }
+        if (!parkedOnly && slots.some(([, value]) => value === null || value === parked)) {
+            throw new Error(`${sources.where(row.index)}: ${key} must name an armed height on every ${network} chain`);
+        }
+        networks[network] = Object.fromEntries(slots);
+    }
+    const regtest = propertyText(body, new RegExp(`(?:^|[,\\s{])${networkKeySource('regtest')}\\s*:\\s*`));
+    if (regtest !== '0') {
+        throw new Error(`${sources.where(row.index)}: ${key} regtest must be the literal 0`);
+    }
+    return {
+        key,
+        mainnet: parkedOnly ? 'UNARMED' : networks.mainnet,
+        testnet: parkedOnly ? 'UNARMED' : networks.testnet,
+        regtest: 0,
+    };
+}
+
+function collectParkedVmGate(key, indexerSrc) {
+    return collectVmGate(key, indexerSrc, true);
+}
+
+function collectArmedVmGate(key, indexerSrc) {
+    return collectVmGate(key, indexerSrc, false);
+}
+
+function renderHeightCell(value) {
+    if (typeof value === 'string') return value;
+    return COINS.map((coin) => `${coin} \`${value[coin]}\``).join('<br>');
+}
+
+/** Read the VM payment-address height row from the indexer registry. */
+function collectVmPayableAddressGate(indexerSrc = INDEXER_SRC) {
+    return collectArmedVmGate('vm_payable_address_heights.VM_PAYABLE_ADDRESS_ACTIVATION', indexerSrc);
+}
+
+/** Read the VM allocation-meter height row from the indexer registry. */
+function collectVmAllocationMeterGate(indexerSrc = INDEXER_SRC) {
+    return collectArmedVmGate('vm_allocation_meter_activation.VM_ALLOCATION_METER_ACTIVATION', indexerSrc);
+}
+
+/** Read the VM native-depth height row from the indexer registry. */
+function collectVmNativeDepthGate(indexerSrc = INDEXER_SRC) {
+    return collectArmedVmGate('vm_native_depth_activation.VM_NATIVE_DEPTH_ACTIVATION', indexerSrc);
+}
+
+/** Read the metered size limit height row from the indexer registry. */
+function collectVmMeteredSizeLimitGate(indexerSrc = INDEXER_SRC) {
+    return collectArmedVmGate('metered_size_limit_heights.METERED_SIZE_LIMIT_ACTIVATION', indexerSrc);
+}
+
+const JANUARY_RELEASE_HEIGHT_GATES = Object.freeze([
+    ['attest_contract_request_refusal_activation.ATTEST_CONTRACT_REQUEST_REFUSAL_ACTIVATION',
+        'contract attestation request refusal'],
+    ['contract_bulk_emission_refusal_activation.CONTRACT_BULK_EMISSION_REFUSAL_ACTIVATION',
+        'contract AIRDROP, DIVIDEND, CALLBACK and SWEEP refusal'],
+    ['contract_work_limit_activation.CONTRACT_WORK_LIMIT_ACTIVATION',
+        'block work limit, XCALL closure and binding-poll callback closure'],
+    ['cross_chain_offers_closed_activation.CROSS_CHAIN_OFFERS_CLOSED_ACTIVATION',
+        'new cross-chain ORDER and SWAP offer closure on mainnet and testnet'],
+    ['cross_chain_transfers_closed_activation.CROSS_CHAIN_TRANSFERS_CLOSED_ACTIVATION',
+        'new cross-chain transfer closure (XBRIDGE versions 0 and 3) on mainnet and testnet'],
+    ['order_match_waiting_price_activation.ORDER_MATCH_WAITING_PRICE_ACTIVATION',
+        'local ORDER settlement at the waiting offer price'],
+]);
+
+function collectJanuaryReleaseHeightGates(indexerSrc = INDEXER_SRC) {
+    const sources = registrySources(indexerSrc);
+    const constants = registryConstants(sources);
+    const parked = unarmedValue(sources, 'January release gates', 'UNARMED');
+    return JANUARY_RELEASE_HEIGHT_GATES.map(([key, behavior]) => {
+        const matches = [...sources.scannable.matchAll(GATE_ROW)]
+            .filter((row) => `${row[1]}.${row[2]}` === key && row[3] === 'height');
+        if (matches.length !== 1)
+            throw new Error(`${key} must have exactly one readable height row; found ${matches.length}`);
+        const row = matches[0];
+        const where = sources.where(row.index);
+        const body = objectBody(sources.scannable, row.index + row[0].length - 1);
+        if (body === null) throw new Error(`${where}: ${key} table is not closed`);
+        const networkCell = (network) => {
+            const slots = resolveRowCoins(sources, body, network, where, row[2], constants, new Set());
+            if (slots.every(([, value]) => value === parked)) return 'UNARMED';
+            if (slots.some(([, value]) => value === null || value === parked))
+                throw new Error(`${where}: ${key} has a partial ${network} height row`);
+            return Object.fromEntries(slots);
+        };
+        const regtest = propertyText(body,
+            new RegExp(`(?:^|[,\\s{])${networkKeySource('regtest')}\\s*:\\s*`));
+        if (regtest !== '0' && regtest !== 'UNARMED')
+            throw new Error(`${where}: ${key} regtest must be 0 or UNARMED`);
+        return {
+            key, behavior,
+            mainnet: networkCell('mainnet'),
+            testnet: networkCell('testnet'),
+            regtest: regtest === '0' ? 0 : 'UNARMED',
+        };
+    });
+}
+
+function renderJanuaryReleaseHeightGates(gates) {
+    const rows = gates.map((gate) => `| \`${gate.key}\` | ${renderHeightCell(gate.mainnet)} | `
+        + `${renderHeightCell(gate.testnet)} | ${typeof gate.regtest === 'number' ? `\`${gate.regtest}\`` : gate.regtest} | `
+        + `${gate.behavior} |`);
+    return `## January release height gates
+
+These rows carry the current release heights. An unreached public height can move when the release
+pin tool updates every repository together.
+
+| Gate | Mainnet | Testnet | Regtest | Active behavior |
+|---|---:|---:|---:|---|
+${rows.join('\n')}`;
+}
+
+/** Render the contract-visible chain-aware address validator activation. */
+function renderVmPayableAddressGate(gate) {
+    return `## VM payable-address height gate
+
+The contract gateway exposes \`isPayableAddress(address)\` only when
+\`${gate.key}\` is active. It applies the processing coin and network's native SEND
+address rules, including checksum, version bytes, and witness HRP. Escrow templates retain their
+legacy address-shape validation while the method is absent.
+
+| Gate | Mainnet | Testnet | Regtest | Active behavior |
+|---|---:|---:|---:|---|
+| \`${gate.key}\` | ${renderHeightCell(gate.mainnet)} | ${renderHeightCell(gate.testnet)} | \`${gate.regtest}\` | contracts can require the same chain-aware address verdict as SEND |
+
+Public chains arm at the v1.0.13 per-chain heights; regtest exercises the full validator from genesis.`;
+}
+
+// What a contract pays for memory while the allocation meter is active.
+const VM_ALLOCATION_PRICES = `| What the contract does | Gas |
+|---|---|
+| Object or array literal | 8, plus 3 for each property or 1 for each array element |
+| Arrow function, or a declared or stored function | 8, plus 1 for each variable it can keep in reach |
+| A \`function\` expression used where it is written | 16 |
+| A class | 24, plus 8 for each method |
+| A write to a property or an array element | 9, plus the room the write adds |
+| \`new\` | 64, plus 1 for each argument, plus what the constructor makes |
+| A built-in that runs a contract constructor, or that is handed a view or buffer whose constructor the contract changed | 64 more for each object |
+| A call of a function that uses \`arguments\` | room for the arguments, plus 8, plus 1 for each parameter and variable of the function |
+| Joined text, templates and spreads, past the first 500 in one contract source | 16 for each one in the source, each time the contract is run |
+| \`delete\` | 128 |
+| The text the VM keeps of a contract's functions, original and metered, past the first 65,536 characters | 1 for each 4 characters, each time the contract is run |
+| Text made by \`+\` or \`+=\` | 1 for each 4 characters of the whole result, each time it is made |
+| A template string | 8, plus 1 for each part, plus 1 for each 4 characters, each joined part counting as 8 more |
+| Number arithmetic, comparison and \`++\` | nothing beyond the ordinary statement charge |`;
+
+const VM_WORK_PRICES = `| What the contract does | Gas |
+|---|---|
+| Comparing two strings of one length with \`==\`, \`===\`, a \`switch\` case or \`Object.is\`, or any two with \`<\` | 1 for each 4,096 characters they can share |
+| \`indexOf\`, \`lastIndexOf\`, \`includes\`, \`split\` and \`replace\` on text | 1 for each 4,096 steps: every place the search can start, times the length of what is looked for, plus 8 for each character |
+| \`indexOf\`, \`lastIndexOf\` and \`includes\` of a string in an array | 1 for each 4,096 steps: the elements times the length of the string |
+| A \`sort\` without a comparison function, of text over 64 characters or of objects | 1 for each 4,096 characters each comparison can read, plus the text of each object each time it is asked for |
+| A lookup in a \`Map\` or a \`Set\`, each group \`Map.groupBy\` looks up or adds included | a quarter, plus 1 for each 1,024 entries it holds, plus 1 for each 4,096 characters of a text key |
+| \`forEach\` on a \`Map\` or a \`Set\` | 1 for each 128 entries, plus what the callback does |
+| \`%\` with a quotient past the safe integers | a half |
+| Long straight code | 1 for each 1,024 of its weight: 256 for a call, 64 for an operator the VM rewrites, 16 for a member, 3 for anything else |
+| Each \`catch\` and \`finally\` that runs | 1 for each 1,024 of the size of its function: 96 for a call, 128 for a \`try\`, 640 for a \`for-of\` or an array pattern |
+| A \`TypeError\` the engine raises | 1 for each 32 characters of the contract's longest function |
+| \`xchain.math\` \`sqrt\`, \`log\` / \`log10\` / \`pow\`, \`log2\` | 300 / 400 / 900 more |`;
+
+const VM_SOURCE_PRICE = `A run also pays for its own source to be checked and metered, by the tokens in it: the names, numbers,
+strings, operators and marks the parser reads, not spaces, comments or the length of a string.
+
+| Tokens in the contract source | Gas, each time the contract is run |
+|---|---|
+| Up to 6,144 | 1 for each 16, and at least 1 |
+| Each one past 6,144 | 14 more |
+
+Every contract in the XChain library has fewer than 4,500 tokens and pays under 300 gas. The most a 64 KB
+source can pay is 835,584. The price is the same whether or not a node still holds the metered text, and it is
+paid first, so a run that cannot pay ends as \`out_of_gas\` before its source is checked. A deploy whose
+constructor runs pays it in that run; a deploy without a constructor pays it on top of the deploy fee. A call
+with a small gas limit must cover it too: 5,000 gas, the least another contract can pass on, is enough for a
+source of up to about 6,470 tokens.`;
+
+/** Render the contract-visible allocation price activation. */
+function renderVmAllocationMeterGate(gate) {
+    return `## VM allocation-meter height gate
+
+While \`${gate.key}\` is active, a contract pays for the
+memory a value can take before the value is made. Each syntax form that allocates, such as object
+and array literals, spreads, classes and text concatenation, has a price, and so does every
+built-in function a contract can reach. The prices are set so that a run spends its gas before it
+can exhaust the isolate's memory, and most contracts cost more gas than they do without the gate.
+The isolate heap limit is fixed at 512 MB under the gate, whatever \`maxMemory\` a node configures,
+and stays at the configured value where the gate is not active. A run that still reaches the limit
+ends as \`out_of_memory\`, a contract result like any other.
+
+Most prices are one gas for each eight bytes a value can take. A few are higher, because the
+engine can later set aside more room than the value first shows:
+
+${VM_ALLOCATION_PRICES}
+
+Built-in steps that make nothing still take time, more of it the larger their input is. These pay for the
+work they can do, counted before they do it. Parts of a gas add up over a run:
+
+${VM_WORK_PRICES}
+
+${VM_SOURCE_PRICE}
+
+Three things have a limit instead of a price, because no price known in advance could cover them. A
+prototype chain may be at most 32 objects long, and a run may give existing objects another prototype for
+at most 64 links in all: past either it throws \`prototype chain is too long\` or \`too many prototype changes\`.
+Regular expressions, which can take any time at all on a short text, stay refused: the deploy lint bans the
+literal, and \`RegExp\`, \`match\`, \`matchAll\` and \`search\` are not available.
+
+With these prices gas ends a run long before the clock does. The slowest program known takes under 3 seconds
+of an ordinary x86-64 core for the full 1,000,000 gas. So under the gate the wall clock is no longer a
+result: a run that is still going after 120 seconds is a host fault. Nothing is stored for it, and the
+indexer stops at that block and tries it again.
+
+The meter works by default deny. It prices only the syntax in its closed table, and a form the
+table does not name is refused rather than run unpriced. A contract may not use, while the gate is
+active:
+
+- a write through \`super\` (\`super.x = v\`, \`super.x += v\`, \`super.x++\`, or \`super.x\` inside a
+  destructuring pattern), \`delete super.x\`, or \`super[expr]\` in any position, reads included;
+- a member expression as a destructuring target, such as \`({ x: o.a } = s)\`, \`[o.a] = s\`,
+  \`[o.a = 1] = s\` or \`[...o.a] = s\`; destructure into plain names instead;
+- a member expression as the head of a \`for-in\` or \`for-of\` loop, such as \`for (o.k in s)\`;
+- getter or setter properties inside an object pattern;
+- \`new.target\`, BigInt literals, \`debugger\`, \`with\`, \`async\` functions, \`await\`, generators,
+  \`yield\`, \`for await\` and \`import()\`, most of which the deploy lint already refuses;
+- any syntax a later parser adds, until the table names it.
+
+A deploy that uses one of these forms is refused with
+\`invalid: CODE_ENCODING (unsupported syntax under the allocation meter)\`. Code stored before the
+gate armed is checked again on every run: such a run ends as \`failed\` with
+\`error: banned syntax: unsupported syntax under the allocation meter\` and a fixed charge of 1,000 gas
+on top of the source lint, clamped to the ceiling. The names the meter itself uses, such as \`__gas\`,
+are not on the global object, so \`globalThis['__gas']\` is \`undefined\`. Built-in functions follow the same rule: one
+the price table does not allow, such as \`Object.isFrozen\` or \`Object.isSealed\`, throws
+\`this built-in function is not available\` when called. Where the gate is not active none of
+this applies, and every contract deploys and runs as before.
+
+| Gate | Mainnet | Testnet | Regtest | Active behavior |
+|---|---:|---:|---:|---|
+| \`${gate.key}\` | ${renderHeightCell(gate.mainnet)} | ${renderHeightCell(gate.testnet)} | \`${gate.regtest}\` | allocations are charged before they are made |
+
+Public chains arm at the v1.0.13 per-chain heights. A chain may only be armed at a height where every
+function its contracts can reach has a price, where the
+native-stack rule is also active, together with the [native-depth gate](#vm-native-depth-height-gate)
+at the same height, and with the [metered-size gate](#vm-metered-size-height-gate) at that height or earlier; regtest runs the meter from genesis.`;
+}
+
+/** Render the contract-visible nesting limits activation. */
+function renderVmNativeDepthGate(gate) {
+    return `## VM native-depth height gate
+
+While \`${gate.key}\` is active, a contract that nests too deep
+ends the same way on every host, whatever stack its engine runs on. Three rules hold together:
+
+- the VM's own steps around a contract use only functions and objects taken before the contract
+  runs, so replacing a built-in such as \`String.prototype.charCodeAt\` or the global \`JSON\` changes
+  what the contract sees and nothing the VM does;
+- nesting is counted, not left to the native stack. One value or JSON text may nest 256 levels, in
+  \`JSON.parse\`, \`JSON.stringify\`, \`flat\`, contract state, call arguments and return values. Contract
+  frames and built-in functions running inside each other share a budget of 528 levels, so a deep
+  \`join\` or a chain of bound built-ins is counted too. Each running thing takes one level: a contract
+  frame, a built-in, a spread, an operator that turns an object into a number or text, a level of a
+  nested value. A contract frame takes more when it has many parameters or locals, or holds a long
+  argument list while a call runs: one more level for every 32 of them. That counts wherever the list
+  stands, in the right side of \`*\` or \`-=\` and in a parameter's default too. So about 256 plain calls
+  fit inside each other, or 524 built-ins that only call each other. Some built-ins run in two
+  or three steps that each count, so recursion through a callback of \`map\` or \`sort\` goes 84 deep.
+  A function may be bound again at most 64 times.
+  \`instanceof\` on a bound function takes a level for each link plus one, a class with \`extends\` and no
+  constructor takes the levels of one that passes its arguments on, and long argument lists take a level
+  for each 64 arguments a built-in passes on. A class of that kind also pays the gas of the constructor it
+  leaves out. A
+  function whose parameter list runs code (a default that is not a plain literal, or a destructuring
+  pattern) counts as two contract frames and pays 64 gas more for each call. The extra frame runs
+  the parameter list once: a contract that gets hold of it through \`caller\` and calls it again ends its run;
+- the contract runs on a thread the VM starts with a 64 MB stack, of which the engine may use 56 MB. The
+  budget ends a run long before that: the programs known to take the most stack still end on the budget
+  when it is 20 times as large. A host that cannot start the thread, or loses it during a run, reports a
+  host fault and gives no result, so an indexer stops and tries the block again.
+
+The engine's own \`Symbol.hasInstance\` function cannot be reached through an optional chain, a
+destructuring pattern or a template tag; read it as \`f[Symbol.hasInstance]\`. A run whose stored state
+holds a value nested past 256 levels ends before it starts.
+
+A run past any of these limits ends with \`out_of_stack: maximum call depth exceeded\` and is charged the
+full gas ceiling. A contract cannot catch the fault.
+
+The gate changes more than nesting limits. It switches on the native-stack, host-call bound and
+\`JSON.stringify\` re-entry rules with it, whatever their own gates say. It also moves ordinary gas: a run that
+ends in an error the VM wrapper builds (a revert, a refused state write or emit, a failed \`xchain.math\`
+call) costs 64 gas less, because the VM builds that error with the error constructor it took before the
+contract ran.
+
+| Gate | Mainnet | Testnet | Regtest | Active behavior |
+|---|---:|---:|---:|---|
+| \`${gate.key}\` | ${renderHeightCell(gate.mainnet)} | ${renderHeightCell(gate.testnet)} | \`${gate.regtest}\` | deep nesting ends at fixed counts, and the VM uses no function a contract can replace |
+
+Public chains arm at the v1.0.13 per-chain heights. This gate and the
+[allocation-meter gate](#vm-allocation-meter-height-gate) start together, at one height. The
+[metered-size gate](#vm-metered-size-height-gate) starts at that height or earlier, on purpose: it stands on its
+own, and the other two need it. A VM whose tables give a chain any other set of heights refuses to load. Regtest runs all three from genesis.`;
+}
+
+/** Render the metered text limit activation. */
+function renderVmMeteredSizeLimitGate(gate) {
+    return `## VM metered-size height gate
+
+Metering adds the gas charges to a contract's source and keeps a second copy of the text of every function,
+so nested functions can turn a few hundred bytes of source into millions of characters. While
+\`${gate.key}\` is active, the VM measures the
+metered text a run would use before it compiles anything. A text over the limit ends the run with
+\`error: contract too large to run once metered\`, on every host alike and for only the gas charged so far.
+
+- With the allocation-meter gate active the limit is 1,048,576 characters, fourteen times the largest contract
+  in use. It bounds the time and memory a run takes before it has paid any gas. Function text whose price is more than any call can spend is left out of the metered
+  text, so it does not count; such a run ends as \`out_of_gas\`.
+- Without it the limit is what the engine compiles in the configured heap: 131,072 characters for each MB of
+  \`maxMemory\`, less 49, which is 1,048,527 at 8 MB.
+
+The largest contract in the template library meters to fewer than 100,000 characters. A deploy over the limit is
+refused with \`invalid: CONTRACT_MANIFEST (manifest read failed)\`, and a contract stored before the gate armed
+ends each run as \`failed\`. Where the gate is not active, such a contract ends by whatever the host's engine does
+with it, which can stop an indexer.
+
+| Gate | Mainnet | Testnet | Regtest | Active behavior |
+|---|---:|---:|---:|---|
+| \`${gate.key}\` | ${renderHeightCell(gate.mainnet)} | ${renderHeightCell(gate.testnet)} | \`${gate.regtest}\` | a contract too large to compile once metered ends with one fixed error |
+
+Public chains arm at the v1.0.13 per-chain heights. This gate may start
+earlier than the allocation-meter and native-depth gates, on purpose, and never later. From its height until
+theirs the second limit above applies. Regtest runs the limit from genesis.`;
+}
+
+/** Render the VM memory and depth gates, which start together, and the size gate, which may start earlier. */
+function renderVmJointGates(allocationMeterGate, nativeDepthGate, meteredSizeGate) {
+    return [[allocationMeterGate, renderVmAllocationMeterGate], [nativeDepthGate, renderVmNativeDepthGate],
+        [meteredSizeGate, renderVmMeteredSizeLimitGate]]
+        .filter(([gate]) => gate !== null).map(([gate, section]) => `\n\n${section(gate)}`).join('');
+}
+
 function render(gates, testnetArms = [], testnetUnarmed = [], mainnetUnarmed = [], canonicalActivationMaps = [],
-                mainnetUnpinned = []) {
+                mainnetUnpinned = [], vmPayableAddressGate = null, vmAllocationMeterGate = null,
+                vmNativeDepthGate = null, vmMeteredSizeGate = null, januaryReleaseHeightGates = []) {
     const anchor = coordinatedFlagDay(gates);
     const others = gates.filter((g) => g.time !== anchor.time);
 
@@ -1065,6 +1461,11 @@ function render(gates, testnetArms = [], testnetUnarmed = [], mainnetUnarmed = [
     });
     const canonicalRows = canonicalActivationMaps.map((name) => `- \`${name}\``);
     const rowRootGate = renderAnchorRowRootGate(require(CANONICAL_CONSTANTS).ANCHOR_ROW_ROOT_ACTIVATION);
+    const walletSignedPolicyGates = renderWalletSignedPolicyGates();
+    const januaryReleaseSection = renderJanuaryReleaseHeightGates(januaryReleaseHeightGates);
+    const vmPayableAddressSection = vmPayableAddressGate === null
+        ? '' : `\n\n${renderVmPayableAddressGate(vmPayableAddressGate)}`;
+    const vmJointSections = renderVmJointGates(vmAllocationMeterGate, vmNativeDepthGate, vmMeteredSizeGate);
 
     const outliers = others.length === 0
         ? 'Every mainnet time-keyed gate rides the coordinated instant; none carries a date of its own.'
@@ -1158,13 +1559,18 @@ belongs to, and what happens to a node that misses one, see
 
 ## Native EXECUTE metering height gate
 
-\`EXECUTE_NATIVE_METERED_GAS_ACTIVATION\` is live from genesis on mainnet and UNARMED on
-every testnet chain until the v0.28.0 release writes post-roll heights. Its regtest slot is UNPINNED
+\`EXECUTE_NATIVE_METERED_GAS_ACTIVATION\` is live from block 0 on mainnet and activates on testnet at
+\`BTC:testnet\` 169381, \`LTC:testnet\` 5206635, and \`DOGE:testnet\` 68222171. Its regtest slot is UNPINNED
 and becomes active only when \`XC_EXECUTE_NATIVE_METERED_GAS_REGTEST_ACTIVATION\` arms it. This gate is height-keyed, so it has
 no timestamp row in the time-keyed table below. Its before and after rule is documented under
 [EXECUTE](./actions/execute.md#top-level-gas-budget-and-fees).
 
 ${rowRootGate}
+
+${walletSignedPolicyGates}
+
+${januaryReleaseSection}
+${vmPayableAddressSection}${vmJointSections}
 
 ## Canonical activation maps
 
@@ -1211,7 +1617,10 @@ here; they are inventoried on
 function generate(indexerSrc = INDEXER_SRC) {
     return render(collectGates(indexerSrc), collectTestnetArms(indexerSrc),
                   collectTestnetUnarmed(indexerSrc), collectMainnetUnarmed(indexerSrc),
-                  collectCanonicalActivationMaps(), collectMainnetUnpinned(indexerSrc));
+                  collectCanonicalActivationMaps(), collectMainnetUnpinned(indexerSrc),
+                  collectVmPayableAddressGate(indexerSrc), collectVmAllocationMeterGate(indexerSrc),
+                  collectVmNativeDepthGate(indexerSrc), collectVmMeteredSizeLimitGate(indexerSrc),
+                  collectJanuaryReleaseHeightGates(indexerSrc));
 }
 
 if (require.main === module) {
@@ -1232,6 +1641,8 @@ if (require.main === module) {
 
 module.exports = {
     collectGates, collectTestnetArms, collectTestnetUnarmed, collectMainnetUnarmed,
-    collectMainnetGenesis, collectMainnetUnpinned, collectCanonicalActivationMaps, coordinatedFlagDay, render, generate, utcInstant, utcDate,
+    collectMainnetGenesis, collectMainnetUnpinned, collectCanonicalActivationMaps,
+    collectVmPayableAddressGate, collectVmAllocationMeterGate, collectVmNativeDepthGate, collectVmMeteredSizeLimitGate, coordinatedFlagDay, render, generate, utcInstant, utcDate,
+    collectJanuaryReleaseHeightGates, renderJanuaryReleaseHeightGates,
     DOC_ROOT, INDEXER_SRC, REGISTRY, OUTPUT, CANONICAL_CONSTANTS, TIMESTAMP_FLOOR, SENTINEL_FLOOR, COINS,
 };

@@ -30,19 +30,46 @@ test('EXECUTE documents the native paid-output gas budget boundary', () => {
         /Gas fee is calculated as the actual gas consumed during VM execution, multiplied by the gas price/);
 });
 
-test('activation pages publish the new gate without inventing public-chain heights', () => {
+test('activation pages publish the native metering public-chain heights', () => {
     const flagDays = read('protocol/flag-days.md');
     const activation = read('protocol/protocol-activation.md');
     for (const page of [flagDays, activation]) {
         for (const marker of [
             'EXECUTE_NATIVE_METERED_GAS_ACTIVATION',
-            'UNARMED',
+            '169381',
+            '5206635',
+            '68222171',
             'XC_EXECUTE_NATIVE_METERED_GAS_REGTEST_ACTIVATION',
         ]) assert.ok(page.includes(marker), `activation page is missing ${marker}`);
     }
-    assert.match(flagDays, /every testnet chain[^.]*UNARMED|UNARMED[^.]*every testnet chain/);
+    assert.match(flagDays, /live from block 0 on mainnet/);
     assert.match(activation, /Below (?:the gate|it)[^.]*VM_EXECUTE_BASE/i);
     assert.match(activation, /At or above (?:the gate|it)[^.]*paid[^.]*output/i);
+});
+
+test('BATCH, EXECUTE and fee docs warn about the native 1052 gas ceiling and mining-height quote', () => {
+    for (const rel of ['protocol/actions/batch.md', 'protocol/actions/execute.md', 'concepts/gas.md']) {
+        const page = read(rel);
+        for (const marker of [
+            '1,052',
+            'feequoteexact',
+            '169381',
+            '5206635',
+            '68222171',
+        ]) assert.ok(page.includes(marker), `${rel} omits ${marker}`);
+        assert.match(page, /block where (?:the\s+)?call is mined|mined block/,
+            `${rel} omits mining-height pricing`);
+        assert.match(page, /standalone `EXECUTE`/,
+            `${rel} omits standalone EXECUTE guidance`);
+        assert.match(page, /fee[^.]*kept|keeps its fee|forfeits the native fee/,
+            `${rel} omits retained-fee behavior`);
+    }
+});
+
+test('activation catalogue keeps the landed median bound off public networks', () => {
+    const catalogue = read('protocol/activation-catalogue.md');
+    assert.match(catalogue,
+        /PRICE_LANDED_MEDIAN_BOUND_ACTIVATION`; UNARMED on mainnet and testnet, active from regtest block 0/);
 });
 
 test('native EXECUTE quote guidance uses a dry-run estimate plus safety margin', () => {

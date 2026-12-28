@@ -124,6 +124,35 @@ flowchart TD
 - `initialize` remains callable by name through a later `EXECUTE`. Contracts must refuse a second call before changing owner, administrator, beneficiary, or accounting state.
 - A derived address is created for the contract in the format `C:<CHAIN>:<ACTION_INDEX>` (e.g., `C:BTC:500`). This address participates in the standard balance system for token custody via DEPOSIT/WITHDRAW.
 
+### Per-block constructor admission
+
+A DEPLOY that would run `initialize` shares the block's ordinary contract-work allowance. If the
+remaining allowance cannot reserve 5,320,000 units for the call's largest possible synchronous
+subtree, the deployment is refused with `invalid: BLOCK_LIMIT`. The load and manifest VM probes run
+before constructor admission; the constructor does not run and no usable contract is
+published; only a record of the refused deployment is kept. Build a
+new deployment transaction and retry it in a later block. No XCHAIN fee is debited for this
+constructor-admission refusal, but a native-coin output in an already mined transaction cannot be
+refunded. See
+[EXECUTE: Per-block contract work](./execute.md#per-block-contract-work).
+
+### Chunked deployments paid in native coin
+
+At the release activation height, a chunked contract that has a constructor and pays its base fee in
+native coin needs every carrier on chain before its assembler. Otherwise it is refused with
+`invalid: CODE_HASH (native-paid constructor needs every chunk first)`. An assembler that names
+constructor parameters is refused when it lands, and its carriers stay usable for a new assembler.
+Without parameters the group is refused at its last carrier and is consumed. A group paid in XCHAIN
+and a contract without a constructor deploy in any order.
+
+### Contract load admission
+
+At the release activation height, every contract must load within 250,000 gas before its manifest
+or constructor is admitted. A contract over that limit is refused with
+`invalid: CODE_ENCODING (contract needs more than 250000 gas to load)`. The refusal costs no
+XCHAIN. For a chunked deployment, carrier and pending-assembler actions published before the
+completing action keep the fees they already paid.
+
 ### Staking fields (v1/v3)
 - Both staking fields are optional in the wire format. A v1 DEPLOY with empty `COOLDOWN_BLOCKS` is treated the same as a v0 deploy (the contract is not stakeable). `SLASH_DESTINATION` without `COOLDOWN_BLOCKS` is rejected as `invalid: SLASH_DESTINATION (requires COOLDOWN_BLOCKS)`.
 - `COOLDOWN_BLOCKS` must be an integer in `[1, 100000]`. Sets the unstaking cooldown for STAKE v3 actions against this contract (overrides the global `STAKING.COOLDOWN_BLOCKS` for v3 unstakes on this contract).
@@ -176,7 +205,7 @@ Evaluated strictly top to bottom, first failure wins, and **after** the `permiss
 
 | # | Condition | Verdict |
 |---|-----------|---------|
-| 1 | the manifest read failed: the module top level threw, or it hit the CPU or memory limit during the read, or the report was unparseable | `invalid: CONTRACT_MANIFEST (manifest read failed)` |
+| 1 | the manifest read failed: the module top level threw, it hit the CPU or memory limit during the read, or the report was unparseable or exceeded the activated 65,536-unit VM return limit | `invalid: CONTRACT_MANIFEST (manifest read failed)` |
 | 2 | no `meta` export | `invalid: CONTRACT_MANIFEST (meta required)` |
 | 3 | `meta` is not a plain object (`null`, an array, a function, a primitive), or it could not be serialised (circular, `BigInt`, a throwing getter or `toJSON`), or it serialises to a value that is not an object | `invalid: CONTRACT_MANIFEST (meta must be a plain object)` |
 | 4 | the serialised `meta` exceeds 4096 characters | `invalid: CONTRACT_MANIFEST (meta exceeds 4096 characters)` |

@@ -5,6 +5,26 @@
 
 This guide covers writing, deploying, and interacting with smart contracts on the XChain Platform.
 
+## January 1 mainnet availability
+
+Contracts are open on mainnet at the January 1 launch: developers can deploy contracts and call
+them on Bitcoin, Litecoin, and Dogecoin. New requests to call a contract on another chain are refused
+wherever the work-limit rule is active. New binding polls are refused wherever the work-limit rule
+is active. That includes mainnet and testnet at their release heights and regtest from genesis.
+Previously accepted requests still receive a result or expire. A binding poll that was already open
+still finalizes, but its contract callback does not run. Same-chain contract calls, supported
+same-chain emissions, and advisory polls remain available. Cross-chain orders and swaps are not open
+on mainnet.
+
+The launch release also limits aggregate contract work per block. Admission keeps 5,320,000 work
+units free for each call's largest possible synchronous subtree. If an ordinary call is recorded as
+`invalid: BLOCK_LIMIT`, that reservation did not fit, the contract did not run, and its state and
+emissions did not change. Build a new transaction and retry it in a later block. Do not rebroadcast
+the already mined transaction because its transaction id and invalid result are final on that chain. See
+[EXECUTE: Per-block contract work](../protocol/actions/execute.md#per-block-contract-work).
+
+A contract payment adds 6,600 units for every dispenser that could serve it. User payments have no such limit.
+
 ## Prerequisites
 
 - An address with XCHAIN tokens (for gas fees)
@@ -236,7 +256,15 @@ var config = JSON.parse(xchain.state.get('config'));
 
 ## Emitting Actions
 
-Contracts emit platform actions using `xchain.emit.*`. Each emission costs 500 gas and is capped at 50 per execution.
+Contracts emit platform actions using `xchain.emit.*`. Each emission costs 500 gas.
+
+Each VM run retains its 50-emission limit. One transaction can attempt at most 100 accepted
+emissions in total across its root calls, BATCH legs, constructors, controller guards, and nested
+calls. The 101st attempt is refused. This aggregate counter does not rewind when a call or savepoint
+rolls back.
+
+Contracts cannot emit AIRDROP, DIVIDEND, CALLBACK, or SWEEP in this release. Submit those actions
+from a user address instead. Other supported same-chain emissions remain available.
 
 ```javascript
 // Send tokens from the contract to an address
@@ -317,6 +345,8 @@ if (!result.valid) console.error(result.errors);
 
 `sdk.validateContract` runs the acorn-coverable checks in the numbered list above. It does not run the V8 syntax check (step 1) or the separate contract-identity check described below. That's why the result is marked `authoritative: false`: a `valid: true` here means the contract clears the rules in `lintSource`, but the other preflights and the on-chain deploy still have the final word.
 
+Some VM rules are active on some chains only, so a plain call does not judge them. `sdk.validateContract(source, { allocationMeter: true })` checks the source for a chain where the [allocation-meter gate](../protocol/flag-days.md#vm-allocation-meter-height-gate) is active: it warns with `source-price` of a source of more than 6,144 tokens, and with `allocation-syntax` of a form that gate refuses. Add `enforceAllocationSyntax: true` or `enforceMeteredSize: true` to get those refusals as errors. `sdk.deploy` sets all three from the rules active in the block it targets.
+
 Contract identity is a separate deploy preflight. `sdk.validateContract` does not emit a `contract-meta` finding. `sdk.deploy` calls `sdk.contracts.checkExportedMeta(source)` and refuses a provably missing or invalid literal `meta` with `SDKContractError` code `CONTRACT_META_REQUIRED` or `CONTRACT_META_INVALID`; a computed value is advisory because the static read cannot decide it. The command-line linter and the foundry's `runGate` report the same check under the `contract-meta` rule id. A CI check that calls `sdk.validateContract` directly must also call `sdk.contracts.checkExportedMeta` when it needs deploy-parity for contract identity.
 
 Beyond the deploy-time rules above, `sdk.validateContract` adds **logic-level** checks. These do not change what the chain accepts at deploy; they are author-facing signal to catch footguns early:
@@ -327,6 +357,11 @@ Beyond the deploy-time rules above, `sdk.validateContract` adds **logic-level** 
 - **`banned-stripped-global`** (warning): a read of a global the sandbox deletes so every validator computes the same result: `Date`, `setTimeout`, `setInterval`, `setImmediate`, `clearTimeout`, `clearInterval`, `clearImmediate`, `WeakRef`, `FinalizationRegistry`, `Proxy`, `Reflect`, `fetch`, `XMLHttpRequest`, `WebSocket`, `SharedArrayBuffer`, `Atomics`, `queueMicrotask`, `BigInt`, `Intl`, `Temporal`, `structuredClone`, and `performance`, bare or [global-object-qualified](../components/vm/operations.md#global-object-spellings). The contract deploys but throws `ReferenceError` the first time that line runs. Use the `xchain.*` gateway instead: `xchain.attestation.request` to read a URL, `xchain.getBlockTimestamp()` for time, `xchain.math.*` for big numbers. `Promise` and `WebAssembly` are stripped too but are reported by the error-severity `banned-async` and `banned-wasm` checks above instead.
 
 `sdk.deploy(params, encoder, { lint })` runs the lint and contract-identity preflights automatically. The default `lint: 'block'` **throws before building the transaction** if either check finds a proven error, so a guaranteed-to-fail deploy never reaches the chain. Pass `lint: 'warn'` to log and proceed, or `lint: 'off'` to skip. Chunked deploys (`sdk.deployContract`) check the fully-assembled source once, before chunking.
+
+At publishing, the indexer also loads the contract with a 250,000 gas ceiling. A contract that
+needs more is refused with `invalid: CODE_ENCODING (contract needs more than 250000 gas to load)`.
+That refusal costs no XCHAIN. For a chunked deployment, carrier and pending-assembler actions that
+were published earlier keep the fees they already paid.
 
 **CLI (authoritative: conservative superset of the deploy gate, never exact parity, requires Node 22):**
 
@@ -340,7 +375,7 @@ node xchain-vm/bin/lint.js path/to/contract.js   # or: npx xchain-lint contract.
 
 Exit 1 does not by itself mean the contract is defective: a missing or unreadable file and a machine that cannot run the syntax check also exit 1. A CI script that needs to tell them apart should run with `--json` and check each result for `readError` or `hostFault` before treating it as a lint failure.
 
-The CLI runs the **full** validator including the V8 syntax check, so a clean result is a conservative preflight: it is a SUPERSET of the deploy gate, never exact parity. Author-facing gates default on and future or mainnet-gated rules are enforced immediately (see below), and a malformed `crossCallable` is a CLI error the chain itself accepts, so the CLI can refuse code a given chain, network and block would deploy. The `code-size` rule that rejects source over the 64KiB deploy cap before it even reaches the syntax gate lives in shared `lint-core`, not the CLI alone, so `sdk.validateContract` carries it too; the only check the SDK pre-flight cannot run is the V8 syntax step, which needs the VM's isolated runtime. Use the CLI as a local pre-commit / CI gate for contract source.
+The CLI runs the **full** validator including the V8 syntax check, so a clean result is a conservative preflight: it is a SUPERSET of the deploy gate, never exact parity. It also reports what the VM's own meter refuses, `allocation-syntax` and `metered-size`, as errors on every chain. Author-facing gates default on and future or mainnet-gated rules are enforced immediately (see below), and a malformed `crossCallable` is a CLI error the chain itself accepts, so the CLI can refuse code a given chain, network and block would deploy. The `code-size` rule that rejects source over the 64KiB deploy cap before it even reaches the syntax gate lives in shared `lint-core`, not the CLI alone, so `sdk.validateContract` carries it too; the only check the SDK pre-flight cannot run is the V8 syntax step, which needs the VM's isolated runtime. Use the CLI as a local pre-commit / CI gate for contract source.
 
 ## Gas Costs
 
@@ -368,7 +403,7 @@ The gas ceiling is **1,000,000** per execution. Inline deployment gas is `VM_DEP
 
 ## Asking the Outside World: `xchain.attestation.*`
 
-A contract can ask a question to a registered external provider and have the validator network deliver the answer back on-chain. The contract method that issued the request returns immediately; the answer arrives later as a callback into a method you name. The platform handles provider lookup, validator coordination, signature aggregation, and the on-chain write of the response; your contract just sends a question and writes a callback.
+A Bitcoin contract can ask a registered external provider a question and receive the answer through the hub response mirror. The responsible validators independently fetch the result and finalize a signed canonical answer with an effective time; the Bitcoin indexer applies it at the first block whose clock reaches that time and synthesizes the callback EXECUTE. At and after the contract-request-refusal height, a request from a Litecoin or Dogecoin contract is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. Bitcoin contract answer records land on Dogecoin, never Bitcoin. The ATTEST v3/v4 relay wire format is retained for reference but is not in use. For an answered request, the issuing method returns immediately and the answer arrives later as a callback into the named method. See [response delivery](../protocol/actions/attest.md#response-delivery-and-dogecoin-recording).
 
 ```mermaid
 sequenceDiagram
@@ -380,8 +415,9 @@ sequenceDiagram
     Indexer->>Indexer: emit ATTEST v0, method returns immediately
     Validators->>Validators: fetch answer via provider, reach quorum (redundancy)
     alt Agreed answer reaches quorum before deadline
-        Validators->>Indexer: broadcast ATTEST v1 (response, signatures)
-        Indexer->>Contract: invoke callback method (status, response payload)
+        Validators->>Validators: finalize signed answer and effective time
+        Validators->>Indexer: hubs mirror the finalized response
+        Indexer->>Contract: at first block reaching effective time,<br>invoke callback method (status, response payload)
     else Deadline passes with no agreed answer
         Indexer->>Indexer: synthesize ATTEST v2 (expired)
         Indexer->>Contract: invoke callback method (status expired, empty response)
@@ -449,7 +485,7 @@ module.exports = {
 
 > **A note on callback param types.** The `callbackParams` you supply are echoed back through the VM parameter bus, which is string-typed, so **every element is delivered to the callback as a string**, regardless of the type you passed. A request that supplies `[42, true, null]` reaches the callback as `['42', 'true', 'null']`. This has always been the case; it is a property of the string-based wire format, not a recent change. Re-parse numeric or boolean context inside the callback with `parseInt`, `parseFloat`, or `JSON.parse` as the example above does for `roundId`.
 
-Inside the callback, `xchain.getSourceAddress()` returns the contract's own derived address; the platform invokes the callback as if the contract were calling itself. The callback runs in its own savepoint: if the callback throws or runs out of gas, the response is still recorded on-chain (so the request doesn't get retried) but the contract's state changes are rolled back.
+Inside the callback, `xchain.getSourceAddress()` returns the contract's own derived address; the platform invokes the callback as if the contract were calling itself. The callback runs in its own savepoint: if the callback throws or runs out of gas, the response remains recorded (so the request doesn't get retried) but the contract's state changes are rolled back.
 
 **Secure every callback.** A callback remains an ordinary exported method that any user EXECUTE can name with arbitrary params. Start it with the source check above before trusting its status or payload. A contract that tracks an outstanding request can also compare `requestId` with its stored pending id and read the successful response through `xchain.attestation.getResponse(requestId)`. That accessor returns only `ok` responses, so trust a non-ok status param only after the source check passes.
 
@@ -461,6 +497,8 @@ Two providers ship in the initial release. Governance can add more over time.
 |---|---|---|---|
 | `http_get` | Fetches an HTTPS URL and returns the response body | URL string | Exact byte-equality across validators |
 | `llm` | Sends a prompt to an approved language model | JSON `{prompt, max_tokens?, temperature?, system?}` | Judge-model semantic equivalence |
+
+`llm` requests are not answered on mainnet yet, because the mainnet validators have no `llm` provider set up: such a request is accepted, expires and returns its request fee but not its gas, while `http_get` requests for Bitcoin contracts are expected to be answered; none has run on mainnet yet.
 
 For `llm` payload fields, approved models, and provider-specific limits, see [`protocol/providers/llm.md`](../protocol/providers/llm.md). For the full protocol-level lifecycle, see [`protocol/actions/attest.md`](../protocol/actions/attest.md).
 
@@ -614,6 +652,11 @@ Inside the callee, `xchain.getSourceAddress()` is the **calling contract's** add
 - Cycles (A→B→A) are allowed within the depth budget.
 
 ## Calling Contracts on Other Chains: `emit.crossExecute`
+
+New requests to call a contract on another chain are refused wherever the work-limit rule is active.
+That includes mainnet and testnet at their release heights and regtest from genesis. Previously
+accepted requests still receive a result or expire. Same-chain `xchain.emit.execute` remains
+available. The lifecycle and API below describe those accepted requests and the protocol interface.
 
 A contract can invoke a method on a contract deployed on a **different chain** (BTC/LTC/DOGE). The validator federation relays the call after your chain's confirmation depth and relays the outcome back (there is no extra on-chain transaction), but the round trip takes **minutes to tens of minutes**. Design fully async: emit the call, return, and handle the outcome in the callback.
 

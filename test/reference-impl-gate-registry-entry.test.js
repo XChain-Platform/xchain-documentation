@@ -146,18 +146,16 @@ describe('reference registry ENTRY assembly', () => {
 });
 
 describe('reference registry ENTRY reads', () => {
-    test('documents mirror-only mainnet ATTEST response delivery', () => {
+    test('documents the current ATTEST answer-recording scope', () => {
         const attest = fs.readFileSync(path.join(__dirname, '..', 'protocol', 'actions', 'attest.md'), 'utf8');
         const catalogue = fs.readFileSync(path.join(__dirname, '..', 'protocol', 'activation-catalogue.md'), 'utf8');
-        assert.match(attest, /Mainnet responses stay on that mirror path/);
-        assert.match(attest, /record lands on Dogecoin in an hourly v5\/v6 batch/);
-        assert.match(attest, /v7 gate[^.]+is UNARMED on mainnet/);
-        assert.match(catalogue, /Mainnet responses are mirror-delivered by hubs to every indexer/);
-        assert.match(catalogue, /land on Dogecoin in hourly v5\/v6 batches/);
-        assert.match(catalogue, /v7 chain-era gate is UNARMED on mainnet/);
+        assert.match(attest, /only Bitcoin contracts can create attestation requests/i);
+        assert.match(attest, /record lands on Dogecoin, never on Bitcoin/);
+        assert.match(attest, /relay is not in use/);
+        assert.match(catalogue, /Current answers are recorded on Dogecoin, never Bitcoin/);
     });
 
-    test('keeps chain-era ATTEST responses unarmed on mainnet without changing testnet or regtest', () => {
+    test('keeps chain-era ATTEST responses unarmed except BTC testnet', () => {
         const key = 'attest_chain_response_activation.ATTEST_CHAIN_RESPONSE_ACTIVATION';
         assert.deepEqual(entry.get(key), {
             'BTC:mainnet': entry.UNARMED,
@@ -166,10 +164,27 @@ describe('reference registry ENTRY reads', () => {
             testnet: entry.UNARMED,
             regtest: 0,
         });
-        assert.equal(entry.activeAt(key, 'mainnet', 'BTC', entry.UNARMED - 1, undefined), false);
+        assert.equal(entry.activeAt(key, 'mainnet', 'BTC', 9999999998, undefined), false);
+        assert.equal(entry.activeAt(key, 'testnet', 'LTC', 9999999998, undefined), false);
+        assert.equal(entry.activeAt(key, 'testnet', 'DOGE', 9999999998, undefined), false);
         assert.equal(entry.activeAt(key, 'testnet', 'BTC', 166299, undefined), false);
         assert.equal(entry.activeAt(key, 'testnet', 'BTC', 166300, undefined), true);
         assert.equal(entry.activeAt(key, 'regtest', 'BTC', 0, undefined), true);
+    });
+
+    test('keeps the stable-due and supersession-marker gates unarmed on public networks', () => {
+        for (const key of [
+            'anchor_stable_due_activation.ANCHOR_STABLE_DUE_ACTIVATION',
+            'anchor_supersession_marker_activation.ANCHOR_SUPERSESSION_MARKER_ACTIVATION',
+        ]) {
+            assert.deepEqual(entry.get(key), {
+                mainnet: entry.UNARMED,
+                testnet: entry.UNARMED,
+                regtest: entry.UNARMED,
+            });
+            assert.equal(entry.activeAt(key, 'mainnet', 'BTC', entry.UNARMED - 1, undefined), false);
+            assert.equal(entry.activeAt(key, 'testnet', 'BTC', entry.UNARMED - 1, undefined), false);
+        }
     });
 
     test('publishes the relay-response deadline as a time gate armed on regtest and testnet', () => {

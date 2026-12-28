@@ -60,7 +60,8 @@ There are two exceptions:
   `sdk.workflows.bridgeTokenLock()`, `sdk.workflows.bridgeTokenBurn()`), which
   check the destination address against the chain the value lands on before
   broadcasting, because a bridge lock cannot be undone. For a raw submit, use
-  `session.submit()` below. See [XBRIDGE](actions.md#xbridge).
+  `session.submit()` below. New locks are closed on mainnet and testnet from release 1.0.13 on;
+  burns stay open. See [XBRIDGE](actions.md#xbridge).
 
 The SDK object itself also carries the raw builder `sdk.xbridge()`, which is why the
 [Developer Quickstart](../../getting-started/quickstart-developer.md) counts 31
@@ -85,9 +86,9 @@ convenience methods on `sdk` against 30 on a session.
 
 Three convenience methods handle protocol-version-pinned variants that differ from the base staking and deploy actions:
 
-- **`session.stakeToContract(params)`** submits a `STAKE VERSION=3` action targeting a specific deployed contract. Required params: `AMOUNT`, `SIGNING_PUBKEY`, `TARGET_CONTRACT_INDEX`, `TICK`.
+- **`session.stakeToContract(params, enc, opts, signingKey)`** submits a `STAKE VERSION=3` action targeting a specific deployed contract. Required params: `AMOUNT`, `SIGNING_PUBKEY`, `TARGET_CONTRACT_INDEX`, `TICK`. Pass the matching Ed25519 seed as `signingKey` wherever `STAKE_KEY_PROOF_ACTIVATION` is active so the SDK appends `KEY_PROOF`.
 - **`session.unstakeFromContract(params)`** submits an `UNSTAKE VERSION=1` action to withdraw stake from a contract. Required params: `SIGNING_PUBKEY`, `TARGET_CONTRACT_INDEX`, `TICK`. Optional: `AMOUNT` for a [partial unstake](../../protocol/actions/unstake.md#partial-unstake-optional-amount); omit it for a full unstake.
-- **`session.delegateForContract(params)`** submits a `DELEGATE VERSION=1` action to rotate the signing key of a contract-targeted stake row. Required params: `SIGNING_PUBKEY`, `TARGET_CONTRACT_INDEX`, `TICK`.
+- **`session.delegateForContract(params, enc, opts, signingKey)`** submits a `DELEGATE VERSION=1` action to rotate the signing key of a contract-targeted stake row. Required params: `NEW_SIGNING_PUBKEY`, `TARGET_CONTRACT_INDEX`, `TICK`. Where `STAKE_KEY_PROOF_ACTIVATION` is active, `signingKey` is the Ed25519 seed matching `NEW_SIGNING_PUBKEY` and the SDK appends `KEY_PROOF`.
 - **`session.deployChunk(params)`** submits a `DEPLOY VERSION=4` carrier for one base64 code slice of a chunked contract deploy (contracts larger than the OP_RETURN limit). Use `sdk.deployContract()` for the high-level chunked deploy workflow; `deployChunk` is the per-slice primitive.
 
 These methods force the `VERSION` field so callers cannot accidentally route to the wrong protocol variant. All other session options (UTXO caching, `waitForIndexer`, encoder overrides) apply normally.

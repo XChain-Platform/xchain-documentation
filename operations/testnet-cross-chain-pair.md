@@ -5,6 +5,8 @@
 
 A recipe for an operator who already runs a testnet validator per [Run a Validator](./run-a-validator.md). It adds a Litecoin testnet indexer beside your Bitcoin testnet one, places a crossing pair of cross-chain `ORDER` actions, and reads the settlement from the public explorer.
 
+> **New cross-chain offers are closed on testnet from this release's start heights.** From then on the orders in this recipe are refused and nothing is escrowed. The recipe applies again once a later activation reopens the offers.
+
 > **Settlement needs the live federation.** Your indexers never match or settle a cross-chain trade on their own. The validator federation matches the two offers, signs one match record with a `cross_chain`-capability quorum (stake-weighted and source-deduped at or above `STAKE_WEIGHTED_QUORUM_ACTIVATION`, otherwise `max(2f+1, ceil((N+1)/2))` signers by count), and each chain's indexer then releases its escrow from that record. If the live testnet federation's `cross_chain` validators cannot reach that quorum, the orders in this recipe stay open and nothing settles. A stack of your own does not substitute for the federation. See [Cross-Chain DEX](../protocol/cross-chain-dex.md#trust-model) for the model.
 
 ## Prerequisites

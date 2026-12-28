@@ -46,6 +46,8 @@ Cooldown-locked balances **remain slashable** until they're released by the bloc
 
 Rotates the signing pubkey on a contract-targeted stake. Pubkey-collision check is scoped to `contract_stakes` + `contract_delegations` only; a pubkey can simultaneously be a capability validator and a contract-stake signer.
 
+From the `CONTRACT_DELEGATION_SLOT_BOUND_ACTIVATION` height, each `(contract, source, tick)` slot keeps one live delegation. A valid DELEGATE v1 retires the slot's previous delegation at the new delegation's activation block. An UNSTAKE v1 that leaves the slot with no undeactivated stake retires its delegation one activation delay later, while a partial UNSTAKE keeps it live. A DELEGATE v3 of the live delegation returns the slot's stake rows to the key they were staked with, never to an older delegation's key. When the delegation retires after the final UNSTAKE, its cooldown-locked rows likewise return to the key they were staked with and stay slashable under that key, as a DELEGATE v3 after the final UNSTAKE already does below the height. Below that height every earlier delegation stays live, and revoking the newest one hands the slot to the next most recent.
+
 ### DEPLOY v1
 
 Two new trailing fields beyond `DEPLOY v0`:

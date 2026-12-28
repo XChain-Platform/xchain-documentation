@@ -3,7 +3,7 @@
 
 # Attestation Providers
 
-Attestation **providers** are the named services that the validator network can query on a smart contract's behalf through the [attestation framework](../actions/attest.md). A contract emits an `ATTEST v0` request naming a provider; validators holding the `attestation` capability fetch the answer through that provider, agree on a canonical result, and write it back on-chain as an `ATTEST v1` response.
+Attestation **providers** are named services that the validator network queries for Bitcoin contracts through the [attestation framework](../actions/attest.md). A Bitcoin contract emits an `ATTEST v0` request naming a provider; the deterministic responsible validators fetch independently and agree on a signed canonical result. Hubs deliver that result and its signed effective time to the Bitcoin callback through the response mirror, and Dogecoin records it in a v5/v6 batch, never Bitcoin. At and after the contract-request-refusal height, a Litecoin or Dogecoin contract request is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. The v3/v4 relay wire format is not in use. See [response delivery](../actions/attest.md#response-delivery-and-dogecoin-recording).
 
 The provider determines two things: how the request payload is interpreted, and how validators decide that independent answers agree (the consensus strategy). The contract-facing API is identical across providers; only the payload format and trust model differ.
 
@@ -17,7 +17,7 @@ flowchart TD
     FeeCheck -->|"no"| Skipped["Validators skip the request"]
     FeeCheck -->|"yes"| Fetch["Validators holding the attestation capability<br>fetch the answer through the provider"]
     Fetch --> Consensus{"Validators agree via the provider's<br>consensus strategy?"}
-    Consensus -->|"yes, before deadline"| Respond["ATTEST v1 written on-chain with the canonical result"]
+    Consensus -->|"yes, before deadline"| Respond["Signed result delivered through the hub response mirror"]
     Consensus -->|"no"| Pending["Request stays pending until its deadline block"]
     Skipped --> Pending
     Pending --> Expire["Capped expiry sweep after deadline:<br>request expires, status=expired,<br>empty payload, fee refunded"]

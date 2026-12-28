@@ -255,9 +255,9 @@ XChain actions involved: DEPLOY (to publish a contract), EXECUTE (to call a meth
 
 ### AI-Powered Smart Contracts
 
-A smart contract on XChain can ask a question of the outside world (including a large language model) and get a verified answer back, written to the blockchain by the validator network. The contract then continues running with the answer in hand. This is one of the most distinctive features of the platform: smart contracts can reason about the real world, not just the data already on the chain.
+A smart contract on Bitcoin can ask a question of the outside world, including a large language model, and receive a verified answer through its callback. At and after the contract-request-refusal height, a request from a Litecoin or Dogecoin contract is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. The Bitcoin contract answer is recorded on Dogecoin, never Bitcoin. The ATTEST v3/v4 relay wire format is not in use.
 
-Here's how it works in plain terms. A contract calls a built-in function with a question: "what is the price of gold right now?", or "is this Twitter post in violation of community guidelines?", or simply "summarize this article in one sentence". The platform's validator network independently looks up the answer (each validator does it separately, so no single party controls the result), compares everyone's answers, and writes the agreed-upon answer back to the blockchain. The contract then receives the answer through a callback and decides what to do with it.
+Here's how it works in plain terms. A Bitcoin contract calls a built-in function with a question: "what is the price of gold right now?", or "is this Twitter post in violation of community guidelines?", or simply "summarize this article in one sentence". The validator network independently looks up the answer, compares the results, and sends the agreed answer through the hub mirror to the callback. A Dogecoin batch records it on-chain.
 
 Two providers ship in the initial release:
 
@@ -273,7 +273,7 @@ Two providers ship in the initial release:
 - **Translation, summarization, classification.** Any contract that needs the kind of judgment a person would make; but at machine speed, on every transaction.
 - **Dispute resolution.** A contract submits both sides' arguments to an AI judge and acts on the verdict.
 
-The answers are recorded on-chain forever, alongside the validators' cryptographic signatures, so the result can be audited and replayed by anyone running their own XChain node.
+The answers are recorded on Dogecoin alongside the validators' cryptographic signatures, so the result can be audited and replayed. They are never recorded on Bitcoin.
 
 XChain actions involved: DEPLOY + EXECUTE on the contract side, ATTEST behind the scenes (the platform handles this automatically; contract authors call `xchain.attestation.request(...)` from inside the contract).
 

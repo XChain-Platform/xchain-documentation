@@ -3,7 +3,9 @@
 
 # XChain Attestation Provider: `llm`
 
-The `llm` provider lets a contract delegate a prompt to a governance-approved large language model. It's a thin specialization of the External Attestation Framework: payloads are JSON envelopes, consensus uses a judge-model strategy, and the chosen model is recorded in the on-chain response's `META` field.
+The `llm` provider lets a Bitcoin contract delegate a prompt to a governance-approved large language model. It is a thin specialization of the External Attestation Framework: payloads are JSON envelopes, consensus uses a judge-model strategy, and the chosen model is recorded in the response's `META` field. The signed answer reaches the Bitcoin callback through the hub mirror at its effective time and is recorded on Dogecoin, never Bitcoin. At and after the contract-request-refusal height, a Litecoin or Dogecoin contract request is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. The v3/v4 relay wire format is not in use.
+
+`llm` requests are not answered on mainnet yet, because the mainnet validators have no `llm` provider set up: such a request is accepted, expires and returns its request fee but not its gas, while `http_get` requests for Bitcoin contracts are expected to be answered; none has run on mainnet yet.
 
 For the framework itself see [`actions/attest.md`](../actions/attest.md) (its request, response and expire lifecycle is v0=request, v1=response, v2=expire).
 
@@ -66,7 +68,7 @@ The `judge_model` (default `claude-haiku-4-5`) is also block-anchored. The leade
 | `1`        | No consensus. The single responsible validator's response is final after the deadline window. The responsible validator is still selected deterministically: all validators with the `attestation` capability are sorted by SHA-256(request_id \|\| pubkey) and only the top-1 entry serves the request. |
 | `3` / `5`  | `judge_model` strategy. Validators fetch independently; the judge picks the canonical response. The top-REDUNDANCY entries by the same SHA-256 sort form the responsible set, with the lowest-hash validator acting as leader. |
 
-LLM responses won't be byte-identical even at `temperature=0` (whitespace, occasional rerouting). The judge call decides whether they're *semantically* equivalent; if so, it returns a `canonical_index` and that proposal becomes the on-chain response. If not, the round emits no-quorum and the request stays pending until its deadline has passed. Under an expiry backlog, the callback with `status='expired'` can land a few blocks later because the [ATTEST expiry sweep](../actions/attest.md#version-2-expire) is capped per block.
+LLM responses won't be byte-identical even at `temperature=0` (whitespace, occasional rerouting). For a Bitcoin request, the judge call decides whether they are *semantically* equivalent; if so, it returns a `canonical_index` and that proposal becomes the signed response delivered through the hub response mirror. If the judge finds no agreement, the round emits no-quorum and the request stays pending until its deadline has passed. Under an expiry backlog, the callback with `status='expired'` can land a few blocks later because the [ATTEST expiry sweep](../actions/attest.md#version-2-expire) is capped per block.
 
 ```mermaid
 flowchart TD
@@ -76,7 +78,7 @@ flowchart TD
     D --> E["Single response is final<br>after the deadline window"]
     C -->|"3 or 5"| F["Top-REDUNDANCY validators<br>fetch independently"]
     F --> G["Judge model evaluates<br>semantic equivalence"]
-    G -->|"equivalent"| H["Returns canonical_index,<br>becomes the on-chain response"]
+    G -->|"equivalent"| H["Returns canonical_index,<br>delivered by mirror and recorded on DOGE"]
     G -->|"not equivalent"| I["Round emits no-quorum,<br>request expires on deadline"]
     I --> J["Callback fires with status='expired'"]
 ```

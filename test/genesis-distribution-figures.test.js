@@ -31,7 +31,7 @@
  *   3. The snapshot pins named in §13.3 equal the genesis pins in the runbook.
  *   4. The open-mint terms (per-mint quantity, per-address cap and 60-day
  *      block window) appear in both places and agree.
- *   5. The operator-issued 70,000,000 XCHAIN prelaunch allocation is explicit
+ *   5. The operator-issued 71,000,000 XCHAIN prelaunch allocation is explicit
  *      in the white paper, overview and Gate 5 runbook.
  *   6. The Gate 5 prelaunch stages remain in their required order.
  *   7. The retired placeholder, and the absolutes that only held while it
@@ -182,16 +182,18 @@ describe('§13.3 agrees with the genesis runbook', () => {
     });
 
     test('the operator-issued prelaunch allocation is explicit', () => {
-        const issuedBeforeLaunch = /(?:Before launch, GAS issues 70,000,000 XCHAIN|GAS issues 70,000,000 XCHAIN before launch)/;
+        const issuedBeforeLaunch = /(?:Before launch, GAS issues 71,000,000 XCHAIN|GAS issues 71,000,000 XCHAIN before launch)/;
         assert.match(flat(genesis), issuedBeforeLaunch,
-            '§13.3 must state that GAS issues 70,000,000 XCHAIN before launch');
+            '§13.3 must state that GAS issues 71,000,000 XCHAIN before launch');
         assert.match(flat(overview), issuedBeforeLaunch,
-            'the overview must state that GAS issues 70,000,000 XCHAIN before launch');
+            'the overview must state that GAS issues 71,000,000 XCHAIN before launch');
 
         const gate = flat(section(runbook, '## Gate 5: Prelaunch sequence'));
         assert.match(gate,
             /GAS issues 50,000,000 XCHAIN[^.]*15,000,000[^.]*5,000,000/,
             'Gate 5 must state every operator-issued prelaunch allocation leg');
+        assert.match(gate, /GAS issues 1,000,000 XCHAIN more for the BTNS `GAS` minter airdrop/,
+            'Gate 5 must state the BTNS GAS minter airdrop leg');
 
         for (const [label, prose] of [
             ['whitepaper.md', whitepaper],
@@ -211,6 +213,7 @@ describe('§13.3 agrees with the genesis runbook', () => {
             'GAS bridges 10,000,000 XCHAIN',
             'GAS issues the mint terms',
             'GAS multi-sends 40,000,000 XCHAIN',
+            'GAS issues 1,000,000 XCHAIN more',
             'Soak the system'
         ];
         let cursor = -1;

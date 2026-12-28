@@ -16,12 +16,13 @@ A pure function library. Takes contract code + state + inputs + block context. R
 - **AST-based gas metering**: `acorn` parses the source, metered helpers rewrite size-dependent allocators, gas charges cover control flow and calls, deterministic depth guards bound recursion, and `astring` regenerates the source
 - **JSON bridge protocol**: host-side gateway functions communicate with the isolate via JSON-serialized arguments and type-prefixed return values
 - **21 emittable action types**: SEND, DESTROY, ISSUE, MINT, ORDER, DISPENSER, DIVIDEND, AIRDROP, CALLBACK, FILE, LIST, COINPAY, SWEEP, LINK, BROADCAST, MESSAGE, VOTE, ATTEST, SLASH, plus `emit.execute` (cross-contract call) and `emit.crossExecute` (cross-chain call via XCALL)
-- **External attestation gateway**: `xchain.attestation.request(...)` and `getResponse(...)`. Contracts ask an HTTPS endpoint or an approved LLM, and the validator network writes a signed answer back on-chain that re-enters the contract through a callback. See [Smart Contracts; Attestation Framework](../../concepts/smart-contracts.md#asking-the-outside-world-the-attestation-framework).
+- **External attestation gateway**: `xchain.attestation.request(...)` and `getResponse(...)`. The responsible validators independently fetch an HTTPS endpoint or approved LLM result for a Bitcoin contract, sign the canonical answer, and deliver it to the Bitcoin callback through the hub mirror; Dogecoin records it on-chain, never Bitcoin. At and after the contract-request-refusal height, a Litecoin or Dogecoin contract request is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. The v3/v4 relay wire format is not in use. See [Smart Contracts; Attestation Framework](../../concepts/smart-contracts.md#asking-the-outside-world-the-attestation-framework).
 - **Contract-targeted staking gateway**: `xchain.contract.getStake`, `getTotalStaked`, `getStakers`, `slash`. Any contract can declare itself stakeable at deploy time and slash its own stakers per its own rules. See [Smart Contracts; Stakeable Contracts](../../concepts/smart-contracts.md#stakeable-contracts).
 - **Deterministic math**: `xchain.math.*` wraps mathjs bignumber, taking string amounts in and returning string arithmetic results (`compare` returns -1/0/1 and the `gt`/`gte`/`lt`/`lte`/`eq`/`isZero` predicates return booleans), no floating-point at the gateway boundary
 - **Contract state management**: key-value store with dirty tracking, key count, key size, and value size limits
 - **Deploy-time validation**: V8 syntax check, acorn metering pass, reserved identifier detection, float warnings
-- **Per-block compilation cache**: V8 cached compilation data reused for hot contracts within a block
+- **Per-block compilation cache**: V8 cached compilation data reused for hot contracts within a block, where none of the three contract engine gates is active
+- **Metered text cache**: the metered form of a contract is reused between calls, and is also bounded by size where one of those gates is active
 
 When `STATE_KEY_STORABLE_ACTIVATION` is active (testnet at the arm listed in [Flag-Day Values](../../protocol/flag-days.md), regtest from genesis, and mainnet from genesis), `state.set()` also refuses keys longer than 256 UTF-16 units or containing a code point above U+FFFF; `state.delete()` is unchanged.
 
@@ -29,7 +30,7 @@ When `STATE_KEY_STORABLE_ACTIVATION` is active (testnet at the arm listed in [Fl
 
 | Document | Description |
 |---|---|
-| [Architecture](architecture.md) | Execution pipeline, internal components, JSON bridge protocol, gas metering, sandbox security, compilation cache |
+| [Architecture](architecture.md) | Execution pipeline, internal components, JSON bridge protocol, gas metering, sandbox security, compilation cache, metered text cache |
 | [Configuration](configuration.md) | Constructor parameters, gas schedule, resource limits |
 | [Operations](operations.md) | Indexer integration, error classification, atomicity guarantees, troubleshooting |
 
@@ -58,7 +59,8 @@ const vm = new XChainVM({
         maxStateValueSize: 65536,
         maxCodeSize:       65536,
         maxStateKeySize:   1024,
-        maxBlockCacheSize: 1000
+        maxBlockCacheSize: 1000,
+        maxCacheBytes:     100663296
     }
 });
 
@@ -74,10 +76,11 @@ const result = await vm.execute({
     blockContext:       { height: 100, timestamp: 1700000000, hash: 'blockhash' },
     balances:           addressBalances,
     tokenInfo:          tokenInfoMap,
-    oracleData:         oracleAccessor,
-    crossChainData:     crossChainAccessor,
-    attestationData:    attestationAccessor,    // backs xchain.attestation.getResponse
-    contractStakeData:  contractStakeAccessor   // backs xchain.contract.*; scoped to THIS contract
+    // Plain data only: a function in any option is refused in subprocess mode and wherever the native-depth gate is active.
+    oracleData:         { prices: {}, rounds: {}, roundFloor: 0, snapshotAge: 0 },
+    crossChainData:     { attestations: {}, settled: {}, calls: {} },
+    attestationData:    { responses: {} },      // backs xchain.attestation.getResponse
+    contractStakeData:  { stakeByPubkeyTick: {}, totalByTick: {}, stakersByTick: {} }   // backs xchain.contract.*; scoped to THIS contract
 });
 
 // result = {

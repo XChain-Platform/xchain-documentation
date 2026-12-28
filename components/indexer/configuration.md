@@ -310,6 +310,16 @@ baseline; never by the indexer service itself. The harness also reads the
 |---|---|---|
 | `XCHAIN_DECODER_SQL_PATH` | **Harness only.** Path to the decoder's SQL schema directory, used to build the scratch decoder database the measured blocks are read from. The harness refuses to run when it is unset rather than measuring against a schema it guessed at | `/path/to/xchain-decoder/src/sql` |
 
+### Token-name index measurement
+
+Read only by `bin/measure-token-name-index.js`, which fills a scratch database
+with generated token names and measures the lowercase-name index; never by the
+indexer service itself. Host, port, user and database come from the command line.
+
+| Variable | Description | Default |
+|---|---|---|
+| `CTNAMES_DB_PASSWORD` | **Harness only.** Password for the scratch database server the measurement connects to | _(unset: connects without a password)_ |
+
 ### Diagnostic Scripts (`bin/`)
 
 Read-only operator tools; neither broadcasts nor writes anything and neither is read by the running indexer process itself.

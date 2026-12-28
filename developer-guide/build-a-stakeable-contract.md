@@ -191,44 +191,40 @@ A staker uses `STAKE v3`. The SDK exposes this as `stakeToContract`:
 const stakerSession = sdk.session(STAKER_WIF);
 
 // Stake 250 MYTOKEN. signingPubkey is the Ed25519 key the staker will use
-// to delegate / unstake / be slashed. It is independent of the staker's
-// regular wallet address; generate one per stake.
+// to delegate / unstake / be slashed. Keep its matching 32-byte private seed
+// as STAKER_SIGNING_SEED_HEX; the SDK uses it locally to sign KEY_PROOF.
 const stakeResult = await stakerSession.stakeToContract({
     amount:              '250',
     signingPubkey:       STAKER_SIGNING_PUBKEY_HEX,   // 64 hex chars (Ed25519)
     targetContractIndex: contractActionIndex,
     tick:                'MYTOKEN'
-});
+}, {}, {}, STAKER_SIGNING_SEED_HEX);
 ```
+
+The fourth argument is the private seed for `signingPubkey`. The SDK uses it locally to sign the required `KEY_PROOF`; the seed never leaves the client. The proof is required wherever [`STAKE_KEY_PROOF_ACTIVATION`](../protocol/activation-catalogue.md) is active, including mainnet and regtest from block 0. See the [`STAKE` action](../protocol/actions/stake.md) for the wire rule.
 
 This locks 250 MYTOKEN out of the staker's balance and writes a row in the `contract_stakes` table. Once the action is confirmed (and the per-chain activation delay has elapsed: 6 blocks on BTC, 24 on LTC, 60 on DOGE), `xchain.contract.getStake(pubkey, 'MYTOKEN')` inside the contract will return `'250'` for that staker.
 
-**Stake-and-execute pattern:** if the contract grants access on stake, a staker often wants to call a contract method right after staking. Use `BATCH v0` to bundle `STAKE v3 + EXECUTE v0` into one broadcast so both actions land together and in order. The batch saves a second broadcast; it does not shorten the activation delay, so a bundled EXECUTE still runs before the new stake is visible to the contract.
-
-Compose the two commands with the SDK's [batch builder](./batch-operations.md#the-batch-builder), then submit the resulting `BATCH` from the staker's session so it is paid for and signed by the staker's key. The builder has no `stakeToContract` shortcut, so add the STAKE with `.add('STAKE', ...)` and set `version: '3'` yourself; that is the version that targets a contract rather than validator capability staking.
+**Stake-and-execute pattern:** submit the proof-aware `stakeToContract` helper first, then submit `EXECUTE`. The raw batch builder resolves and may compact `TICK` only while it builds the command, after a caller could have signed a proof over the uncompressed ticker. Until the SDK exposes a batch helper that signs after that resolution, a hand-built `STAKE v3` sub-command is not proof-safe.
 
 ```js
 const targetContractIndex = contractActionIndex;
 
-const batch = await sdk.batch()
-    .add('STAKE', {
-        version:             '3',                          // contract-targeted stake
-        amount:              '250',
-        signingPubkey:       STAKER_SIGNING_PUBKEY_HEX,
-        targetContractIndex,
-        tick:                'MYTOKEN'
-    })
-    .execute({
-        contractActionIndex: targetContractIndex,
-        method:              'getSecret',
-        params:              [STAKER_SIGNING_PUBKEY_HEX]
-    })
-    .build();
+await stakerSession.stakeToContract({
+    amount:              '250',
+    signingPubkey:       STAKER_SIGNING_PUBKEY_HEX,
+    targetContractIndex,
+    tick:                'MYTOKEN'
+}, {}, {}, STAKER_SIGNING_SEED_HEX);
 
-await stakerSession.submit({ action: 'BATCH', params: { command: batch.fields.COMMAND } });
+await stakerSession.execute({
+    contractActionIndex: targetContractIndex,
+    method:              'getSecret',
+    params:              [STAKER_SIGNING_PUBKEY_HEX]
+});
 ```
 
-(Note: the activation delay still applies; the stake isn't visible inside the contract until after the per-chain delay (6 blocks on BTC, 24 on LTC, 60 on DOGE) following BATCH confirmation. The EXECUTE will see `getStake(...) === '0'` if it runs in the same block as the STAKE.)
+(The activation delay still applies. Wait 6 blocks on BTC, 24 on LTC, or 60 on DOGE before the contract is expected to see the new stake.)
 
 ---
 
@@ -309,8 +305,10 @@ await stakerSession.delegateForContract({
     newSigningPubkey:    NEW_STAKER_PUBKEY_HEX,
     targetContractIndex: targetContractIndex,
     tick:                'MYTOKEN'
-});
+}, {}, {}, NEW_STAKER_SIGNING_SEED_HEX);
 ```
+
+The proof is signed by the new key being claimed, so the fourth argument is the matching seed for `NEW_STAKER_PUBKEY_HEX`, not the old key's seed.
 
 After the per-chain activation delay (6 blocks on BTC, 24 on LTC, 60 on DOGE), the old pubkey is retired and the new pubkey owns the stake row: the indexer writes the new key onto the stake rows themselves at that height, so `getStakers()` lists the new pubkey, an `UNSTAKE` names it, and a slash against it debits the stake. Useful for key hygiene without exiting the stake. (Rotations reach the stake rows at and after the `CONTRACT_DELEGATION_MATERIALIZE` flag day; see [Flag Days](../protocol/flag-days.md).)
 

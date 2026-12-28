@@ -32,10 +32,21 @@ uncontrolled token changes. A binding is added, and dropped, by its owner.
 
 ## At a glance
 
-- **Token controllers** gate actions on a bound `TICK`: transfers, trades, burns, mints,
-  contract-targeted staking, and ownership deed-overs. Bound via [`ISSUE`](./actions/issue.md) v6.
+- **Token controllers** gate the actions routed to them in the
+  [class table](#action-classes): transfers, trades, burns, the `MINT` action,
+  contract-targeted staking, and the ownership a `SWEEP` hands over. Bound via
+  [`ISSUE`](./actions/issue.md) v6.
+- **The owner's own `ISSUE` does not ask the token's controller.** The `mint` controller covers
+  `MINT` and the `ownership` controller covers `SWEEP`. An owner who re-issues the token to add
+  supply (`MINT_SUPPLY`) or to hand it to a new owner (`TRANSFER`) runs neither, and an `all`
+  binding does not change that, so a holder should not rely on the token's controller to limit
+  either one. The native lock `LOCK_MINT_SUPPLY` does stop the owner adding supply through
+  `ISSUE`; `LOCK_MINT` closes public `MINT`. No lock stops an ownership transfer.
 - **Address controllers** gate direct sends and contract-custody moves involving a bound
-  account. Bound via [`ADDRESS`](./actions/address.md) v1.
+  account. From `ADDRESS_CONTROLLER_FULL_CONTROL`, which is not active on mainnet or testnet,
+  they also gate the outflows listed under
+  [Account spending control](#account-spending-control). Bound via
+  [`ADDRESS`](./actions/address.md) v1.
 - **The guard is programmable.** It runs as a normal VM execution, so every validator
   reaches the identical decision and side effects.
 - **A `trade` guard can set a proceeds split** (`payoutLegs`), the generic primitive behind
@@ -181,6 +192,7 @@ and owner rows are checked before any `CONTROLLER` or `ACTION_CLASS` row.
 | `invalid: issued by another address` | both | `ISSUE` v6 | `SOURCE` is not the token's current owner (the standard `ISSUE` owner gate). |
 | `invalid: TICK (ownership escrowed)` | both | `ISSUE` v6 | The token's ownership record is escrowed in an open `ORDER`, `SWAP` or `DISPENSER` offer (`GIVE_OWNERSHIP=1`). This also refuses starting an unbind; close the offer first. |
 | `invalid: TICK (unknown)` | both | `ISSUE` v6 | `TICK` names no existing token. |
+| `invalid: CONTROLLER (format)` | bind | both | `CONTROLLER` is not a storable unsigned 64-bit contract action index. |
 | `invalid: CONTROLLER (unknown)` | both | both | `CONTROLLER` is set but no contract has that `ACTION_INDEX`. |
 | `invalid: CONTROLLER (not active)` | both | both | The `CONTROLLER` contract exists but its status is not `valid`. |
 | `invalid: ACTION_CLASS (unknown)` | both | both | `ACTION_CLASS` (case-insensitive) is not one of `transfer`, `trade`, `burn`, `mint`, `stake`, `ownership`, `all`. |
@@ -384,6 +396,11 @@ There is no royalty-specific mechanism; "royalty" is simply the most common use 
    value, which is also the value the cap is measured against. An empty array means the
    same as an absent `payoutLegs`.
 
+   At or after `RETURN_OVERSIZE_ACTIVATION`, a serialized guard return over 65,536 UTF-16
+   code units is suppressed and the guarded action is denied as
+   `invalid: controller (return payload too large)`. Before activation the VM preserves
+   the historical cut return, including its parse-to-no-legs behavior.
+
    The truncation is `parseInt` of the value's string form, not numeric truncation, so a
    `bps` whose string form is not plain decimal digits is read by its leading digits. That
    covers exponent notation (a JSON number below `1e-6` or at or above `1e21`, or a string
@@ -564,8 +581,25 @@ VERSION|CONTROLLER|ACTION_CLASS|COOLDOWN_BLOCKS|UNBIND|MEMO
 - The guard runs with the same [ABI](#the-guard-abi), gas rules, and determinism guarantees;
   the subject is the account and `tick` is the token in motion.
 
-**What it gates today:** both sides of a direct `SEND`, plus the account's contract-custody
-moves. On direct sends, a `transfer` address binding is **symmetric**: it runs whether the
+What an address controller gates depends on the `ADDRESS_CONTROLLER_FULL_CONTROL` gate:
+
+- **Before the gate**, an address controller is consulted on three things only: both sides of a
+  direct `SEND`, a `DEPOSIT` out of the account, and a `WITHDRAW` back into it (all class
+  `transfer`). Every other action leaves the account without asking it, so a `transfer`
+  binding does **not** stop a `SWEEP`, `AIRDROP`, `DIVIDEND` or bridge lock, and a `trade`,
+  `burn`, `mint`, `stake` or `ownership` binding is accepted and recorded but gates nothing.
+- **From the gate**, the binding is a spending control: it is asked about every route in
+  [Account spending control](#account-spending-control).
+
+The gate has no activation on mainnet or testnet yet, so the first bullet is what applies on
+both today; [Flag-Day Values](./flag-days.md) lists where every gate stands.
+
+> ⚠️ **Bindings already on file become live at the gate**, without being bound again. An account
+> that bound `trade`, `burn`, `mint`, `stake`, `ownership` or `all` while nothing asked that
+> binding starts being gated by it at activation. Check that the bound `guard` handles the
+> `action_type` values below, or unbind before then.
+
+On direct sends, a `transfer` address binding is **symmetric**: it runs whether the
 account is the **`SOURCE`** (an *outbound* self-gate:
 self-imposed spending controls such as velocity limits, allowlists, or compliance) or the
 **`DESTINATION`** (an *inbound* gate: refuse an unsolicited incoming transfer). The guard
@@ -578,6 +612,57 @@ contract custody. These account guard runs follow the token guard, with cumulati
 a contract custody address never carries an address-controller binding, so no address guard
 runs for the custody endpoint itself. DEX and dispenser deliveries are *solicited pulls*, not
 direct sends, so they are never gated this way.
+
+### Account spending control
+
+From `ADDRESS_CONTROLLER_FULL_CONTROL`, the source account's own controller approves each of
+these before the action settles. It runs after the token's guard where the token has one,
+`SOURCE` pays for both, and a refusal fails the whole action or leg.
+
+| `action_type` | Class | What leaves the account | `to` | `amount` |
+|---|---|---|---|---|
+| `AIRDROP` / `DIVIDEND` | `transfer` | the total distributed | `''` | that total |
+| `SWEEP` | `transfer` | each swept balance, and each open `ORDER` / `SWAP` / `DISPENSER` balance the sweep hands on | sweep `DESTINATION` | that balance |
+| `CALLBACK` | `transfer` | the `CALLBACK_TICK` total a token owner pays its holders | `''` | that total |
+| `XBRIDGE` (v0, v3) | `transfer` | the amount locked for another chain | the bridge escrow address | amount locked |
+| `ATTEST_FEE` | `transfer` | the attestation fee a contract charges the account that called it | `''` | the fee |
+| `DESTROY` | `burn` | the burned amount | `''` | amount burned |
+| `XBRIDGE` (v1, v4) | `burn` | the bridged copy burned to return to its origin chain | `''` | amount burned |
+| `ORDER_CREATE` / `SWAP_CREATE` / `DISPENSER_CREATE` / `DISPENSER_REFILL` | `trade` | the balance or ownership put into escrow | `''` | escrowed amount, `''` on an ownership give |
+| `STAKE` | `stake` | every `STAKE`, the v1 and v2 capability stakes included | `''` | amount staked |
+| `BET` | `stake` | a placed bet | `''` | amount wagered |
+| `VOTE` | `stake` | a new poll's `DEPOSIT` and `GAS_ESCROW` | `''` | their sum |
+| `MINT` | `mint` | new supply, whether kept or sent on | `DESTINATION`, or the minter | amount minted |
+| `ISSUE_MINT_SUPPLY` | `mint` | `MINT_SUPPLY` on an `ISSUE` of a token that already exists | `TRANSFER_SUPPLY`, or the owner | `MINT_SUPPLY` |
+| `SWEEP_OWNERSHIP` | `ownership` | each swept ownership, escrowed ones included | sweep `DESTINATION` | `''` |
+| `ISSUE_TRANSFER` | `ownership` | `TRANSFER` on an `ISSUE` of a token that already exists | the new owner | `''` |
+
+`CALLBACK`, `XBRIDGE`, `ATTEST_FEE`, `BET`, `VOTE`, `ISSUE_MINT_SUPPLY` and `ISSUE_TRANSFER`
+reach **account** guards only. A token controller never sees them, so the token-side
+[class table](#action-classes) and [invocation points](#invocation-points-per-action_type) do
+not list them. A guard that reverts on an `action_type` it does not know will refuse these.
+
+**Bind `all` to hold an account.** Each class covers only its own routes: a `transfer` binding
+does not stop the account from selling the same balance (`trade`), burning it (`burn`) or
+staking it (`stake`).
+
+**What the account is never asked about:**
+
+- **Getting its own escrow back.** Cancel, expiry, refund and unstake releases are not gated. A
+  `SWEEP` that sends open offers to another address is not a return, and is gated.
+- **An offer it already made.** Matches, dispenses and settlements complete an offer whose
+  controller was asked when the escrow was taken.
+- **Binding and unbinding.** `ADDRESS` v1 runs no guard and costs no guard gas, so a controller
+  that refuses everything, fails, or runs out of gas cannot stop its owner from unbinding. The
+  `COOLDOWN_BLOCKS` committed at bind time still applies.
+- **The cost of acting.** Protocol fees, and the gas of an `EXECUTE` or `DEPLOY`, are not moves
+  the account asked to make.
+- **Moves its key did not authorize.** A stake slash, and a token owner's `CALLBACK` recalling
+  that token from its holders, follow rules the account accepted earlier.
+- **The `ISSUE` that first creates a token**, which gives up nothing the account already held.
+
+A proceeds split returned by an account guard is validated like any other and then discarded:
+only the token's own controller sets a split.
 
 Where a token controller makes the rules travel with the *asset*, an address controller makes
 them travel with the *account*.
@@ -636,6 +721,16 @@ string. See [DEPLOY](actions/deploy.md#contract-identity-manifest-meta-required-
 ---
 
 ## Gas
+
+A controller guard shares the block's ordinary contract-work allowance. If the remaining allowance
+cannot reserve 5,320,000 units for the action's largest possible synchronous subtree, the guarded
+action is refused before the guard VM starts with `invalid: BLOCK_LIMIT`; no guard state or
+emissions are applied. Build a new action and retry in a later block. See
+[EXECUTE: Per-block contract work](./actions/execute.md#per-block-contract-work).
+
+A controller contract must load within the 200,000 gas guard ceiling when it is bound. A contract
+that needs more is refused with `invalid: CONTROLLER (contract needs more than 200000 gas to load)`.
+The bind does not run the guard and costs no guard gas.
 
 Running the guard costs VM gas, billed to the action's `SOURCE` in `XCHAIN`. The metered fee
 is `fee = gasBilled × GAS_PRICE`, and what is actually charged depends on the chain:

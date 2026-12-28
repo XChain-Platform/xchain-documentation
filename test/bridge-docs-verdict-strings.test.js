@@ -46,6 +46,7 @@ const VERDICTS = {
     'invalid: ORIGIN_ADDRESS',
     'invalid: TICK (not native here)',
     'invalid: XBRIDGE v5 is system-injected',
+    'invalid: XBRIDGE (new cross-chain transfers closed)',
   ],
   'protocol/actions/issue.md': [
     'invalid: TICK (BTC-only)',

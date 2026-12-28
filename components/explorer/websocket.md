@@ -673,7 +673,7 @@ Emitted when the mempool row is promoted to a confirmed transaction or evicted.
 
 Channel: `attestation`
 
-Emitted when an ATTEST request, response or expiry lands in a confirmed block. Relay legs (ATTEST v3/v4) arrive as the request or response they record. Response-batch actions (ATTEST v5 head, v6 continuation) send no event on this channel; they still arrive as `NEW_ACTION` on `actions`.
+Emitted when an ATTEST request, response or expiry lands in a confirmed block. Bitcoin contract answers reach the callback through the hub mirror, and their answer records land on Dogecoin, never Bitcoin. At and after the contract-request-refusal height, a request from a Litecoin or Dogecoin contract is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. ATTEST v3/v4 preserve an unused relay wire reference. Response-batch actions (ATTEST v5 head, v6 continuation) send no event on this channel; they still arrive as `NEW_ACTION` on `actions`.
 
 #### ATTESTATION_REQUEST
 
@@ -1060,8 +1060,11 @@ See [configuration.md](configuration.md) for the `WS_*` environment variables th
 |---|---|---|
 | `WS_ENABLED` | `true` | Enable/disable WebSocket server |
 | `WS_POLL_INTERVAL` | `5000` | Change detection poll interval (ms) |
+| `MEMPOOL_WS_POLL_INTERVAL` | `1000` | Mempool change detection poll interval (ms), one timer per coin |
 | `WS_PING_INTERVAL` | `30000` | Server ping interval (ms) |
 | `WS_IDLE_TIMEOUT` | `300000` | Idle timeout for zero-subscription clients (ms) |
 | `WS_MAX_CONNECTIONS_PER_IP` | `5` | Max concurrent connections per IP |
+| `WS_MAX_CONNECTIONS` | `1000` | Max concurrent WebSocket connections across all IPs and coins. At the limit a new upgrade is refused with HTTP 503. `0` or a negative value removes the cap; a blank or non-numeric value keeps the default. |
+| `WS_MAX_CONCURRENT_READS` | `4` | Max database reads running at once for WebSocket snapshots and catch-up replays, across all connections. A read over the limit waits up to 5 seconds for a free slot. A catch-up that times out waiting gets a `CATCH_UP_NOT_READY` error and can be retried; a snapshot that times out waiting is not sent in full and no `error` frame reports it. `0` or a negative value removes the limit; a blank or non-numeric value keeps the default. |
 | `WS_MAX_SUBSCRIPTIONS` | `25` | Max subscriptions per connection |
 | `WS_MAX_BACKPRESSURE` | `65536` | Max buffered bytes per client. Backpressure admission is decided once per action row at its first wanted frame: at or below the limit the whole wanted row is sent, while above it no frame from that row is sent and the connection closes with code `4008` (`backpressure`) after the row ends. A catch-up replay checks the same limit before each replayed row and waits up to 30 seconds for the socket to drain below it before closing, and a `REORG` frame that finds a client above it closes that client instead of skipping the frame. Reconnect and catch up from the last processed action index. |

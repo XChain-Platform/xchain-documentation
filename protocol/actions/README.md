@@ -61,7 +61,7 @@ The same ACTION specifications apply across all chains. Chain-specific behavior 
 
 | ACTION | Description |
 |---|---|
-| [`XBRIDGE`](./xbridge.md) | Lock-and-mint / burn-and-release across chains: v0/v1/v2 move XCHAIN itself, v3/v4/v5 generalize the same lifecycle to any bridgeable token under its origin chain's root |
+| [`XBRIDGE`](./xbridge.md) | Lock-and-mint / burn-and-release across chains: v0/v1/v2 move XCHAIN itself, v3/v4/v5 generalize the same lifecycle to any bridgeable token under its origin chain's root. New transfers to another chain are closed on mainnet and testnet from release 1.0.13 on. Tokens that are already on another chain can be sent back. |
 
 ### Data and Communication
 
@@ -76,7 +76,7 @@ The same ACTION specifications apply across all chains. Chain-specific behavior 
 | ACTION | Description |
 |---|---|
 | [`PRICE`](./price.md) | Publishes oracle price data on-chain (v0: validator COIN/FIAT snapshots, v1: user TOKEN/FIAT oracles) |
-| [`ATTEST`](./attest.md) | External-data attestation lifecycle: v0=request (VM-emitted), v1=response (validator-broadcast), v2=expire (system-synthesized), v3=relay request (cross-chain, BTC only), v4=relay response (origin chain only), v5=batch head and v6=batch continuation (system-published, Dogecoin only) |
+| [`ATTEST`](./attest.md) | External-data attestation lifecycle: Bitcoin contract answers arrive through the hub mirror, and their signed answer records land on Dogecoin, never Bitcoin. At and after the contract-request-refusal height, a Litecoin or Dogecoin contract request is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. v0=VM-emitted request, v1=quorum-signed response wire, v2=system-synthesized expiry, v3/v4=unused relay wire reference, v5/v6=system-published Dogecoin answer batch. |
 | [`ANCHOR`](./anchor.md) | Validator-broadcast, DOGE-only: the quorum-signed checkpoint bundle (v0, one anchor per network per cycle carrying every chain as a section, with SPV light-client roots and a publisher attestation), plus the cross-chain match archive (v1, publisher attestation always appended; v2 continuation chunks) for full-parse recoverability; at or above `ANCHOR_FOLD_ACTIVATION`, v3 folds the checkpoint sections and at most one archive section into a single ANCHOR action per cycle |
 
 ### Betting

@@ -21,6 +21,7 @@ const path = require('node:path');
 
 const ROOT = process.env.XCHAIN_DOCS_ROOT || path.join(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+const constants = require('../protocol/constants.js');
 
 const INTRO_PATHS = [
     'getting-started/overview.md',
@@ -37,6 +38,15 @@ test('the pre-launch guard has not passed the published launch instant', () => {
     const launchTime = Number(match[1]);
     assert.ok(Math.floor(Date.now() / 1000) < launchTime,
         'the mainnet launch instant has arrived; update the status pages and retire this guard');
+});
+
+test('the five launch validators have no armed mainnet lift height', () => {
+    assert.equal(constants.MAINNET_LAUNCH_VALIDATOR_PUBKEYS.length, 5);
+    assert.deepEqual(constants.LAUNCH_VALIDATOR_SET_LIFT_HEIGHT, {
+        mainnet: 9999999999,
+        testnet: 0,
+        regtest: 0,
+    });
 });
 
 test('user-facing introductions describe mainnet as pre-launch', () => {

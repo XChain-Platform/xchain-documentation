@@ -150,7 +150,7 @@ function assertBigIntSurface(architecture, names) {
 test('the sandbox page lists the gated BigInt-surface strip the VM ships', { skip: vmStrip.skip }, () => {
     const sandbox = fs.readFileSync(path.join(vmStrip.root, VM_STRIP_SOURCES[1]), 'utf8');
     assert.match(sandbox,
-        /buildStripScript\(\s*names,\s*stripWasm \|\| stripBigIntSurface,\s*stripFloatSurface\s*\)/,
+        /buildStripScript\(\s*names,\s*stripWasm \|\| stripBigIntSurface,\s*stripFloatSurface\b/,
         'sandbox.js no longer runs the BigInt-surface strip under the Package 3 flag; '
         + 'architecture.md says it does, so reword the bullet and re-point this check');
     assertBigIntSurface(PAGES.architecture, bigIntSurfaceNames(vmStrip.root));

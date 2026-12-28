@@ -61,7 +61,7 @@ None of these hand an override to XChain, to its validators, or to any company. 
 
 ### Can I publish a file that is too large for one transaction?
 
-Yes. XChain can publish a large file by splitting it into parts, each its own transaction, which the network reassembles byte-for-byte. A multi-part file is one manifest plus its parts. The wallet's Publish file, Attach artwork and Gated publish forms offer it as an upload method: the review screen shows the number of parts and transactions and the total fee, one approval covers the funding and every part transaction, and artwork is linked only after the last part confirms. The explorer serves the reassembled file, identical to the original, at `/api/file/<manifest action index>/raw`. See [Multi-part files](../protocol/actions/file.md#multi-part-files-versions-1-and-2) for the wire format. A file can have up to 65,535 parts, and each part holds up to 389,920 bytes as a Taproot envelope part or 8,114 bytes as a Standard part, so the wallet can publish a file of up to about 25.5 GB with envelope parts or about 531 MB with Standard parts. Within those limits, the practical limit is the cost of the transactions. A gated file is limited to 64 MiB (67,108,864 bytes).
+Yes. XChain can publish a large file by splitting it into parts, each its own transaction, which the network reassembles byte-for-byte. A multi-part file is one manifest plus its parts. The wallet's Publish file, Attach artwork and Gated publish forms offer it as an upload method: the review screen shows the number of parts and transactions and the total fee, one approval covers the funding and every part transaction, and artwork is linked only after the last part confirms. The explorer serves the reassembled file, identical to the original, at `/{COIN}/api/file/<manifest action index>/raw`. See [Multi-part files](../protocol/actions/file.md#multi-part-files-versions-1-and-2) for the wire format. A file can have up to 65,535 parts, and each part holds up to 389,920 bytes as a Taproot envelope part or 8,114 bytes as a Standard part, so the wallet can publish a file of up to about 25.5 GB with envelope parts or about 531 MB with Standard parts. Within those limits, the practical limit is the cost of the transactions. A gated file is limited to 64 MiB (67,108,864 bytes).
 
 ### Can I sell encrypted content as a token?
 
@@ -93,7 +93,12 @@ A dispenser is a token vending machine. You set it up with a token, a price, and
 
 ### Can I trade tokens across different blockchains?
 
-Yes. The SWAP action allows cross-chain exchanges: you can trade a token on Bitcoin for a token on Litecoin, for example. Your tokens are held in protocol-level escrow on your own blockchain throughout the process; they never pass through a third party, and the escrow is released only against a match signed by a supermajority of hub validators, or returned to you at the deadline if no match is signed. Note that two blockchains cannot commit in a single step: each chain settles its own leg once it sees the signed match, so this is not atomic in the way a single-chain trade is. See the [Cross-Chain guide](./cross-chain.md) for the settlement flow and its residual risk.
+Not on mainnet yet. Cross-chain orders and swaps are not open on mainnet at the January 1 launch.
+New offers are closed on testnet too from its release heights. Developers can try them on their own
+regtest chain. Same-chain trading remains available.
+When the feature opens later, the SWAP action will allow a token on
+Bitcoin to trade for one on Litecoin, for example. The escrow and residual-risk model is described
+in the [Cross-Chain guide](./cross-chain.md).
 
 ### Are my tokens safe while a trade is in progress?
 
@@ -101,7 +106,7 @@ Yes. When you place a sell order or set up a swap, your tokens are moved into pr
 
 ### Can I cancel an order once it is placed?
 
-Yes. You can cancel any of your open orders at any time before they are filled, and you do not need anyone's permission to cancel your own order. Cancelling stops further matching straight away, and your escrowed tokens go back to your available balance in the same transaction, unless a buyer who matched you still owes a coin payment on it: that escrow is released when the payment settles or its deadline passes. See [Cancelling an Order](./trading.md#cancelling-an-order).
+Yes. You can cancel any of your open orders at any time before they are filled, and you do not need anyone's permission to cancel your own order. If a buyer of this order still owes a payment, wait until that payment is made or its time is over, then cancel. Cancelling stops further matching straight away, and your escrowed tokens go back to your available balance in the same transaction, unless a buyer who matched you still owes a coin payment on it: that escrow is released when the payment settles or its deadline passes. See [Cancelling an Order](./trading.md#cancelling-an-order).
 
 ---
 
@@ -109,11 +114,11 @@ Yes. You can cancel any of your open orders at any time before they are filled, 
 
 ### What is a smart contract on XChain?
 
-A smart contract is a small program, written in JavaScript, that lives permanently on the blockchain and can be called by anyone. Like every other XChain action, contracts run on Bitcoin, Litecoin, or Dogecoin, there is no separate "contract chain" to set up. Once deployed, a contract can hold tokens, change its own state, issue and transfer tokens, place orders on the exchange, and respond to calls from users. Contracts run inside a sandbox that limits how much computation they can do per call (so they cannot run forever), and every operation costs a small amount of XCHAIN as gas.
+A smart contract is a small program, written in JavaScript, that lives permanently on the blockchain and can be called by anyone. Contracts are open on mainnet at the January 1 launch and run on Bitcoin, Litecoin, or Dogecoin, with no separate "contract chain" to set up. Once deployed, a contract can hold tokens, change its own state, issue and transfer tokens, place same-chain orders on the exchange, and respond to calls from users. Contracts run inside a sandbox that limits how much computation they can do per call, and every operation costs a small amount of XCHAIN as gas. Aggregate contract work is also limited per block; a call refused with `invalid: BLOCK_LIMIT` did not run and should be rebuilt for a later block. New requests to call a contract on another chain are refused wherever the work-limit rule is active. New binding polls are refused wherever the work-limit rule is active. That includes mainnet and testnet at their release heights and regtest from genesis. Previously accepted requests still receive a result or expire. A binding poll that was already open still finalizes, but its contract callback does not run. Advisory polls remain available.
 
 ### Can my smart contract call an AI or an external website?
 
-Yes. A contract on XChain can ask the outside world a question (including a question to a large language model) and get a verified answer back on-chain. Inside the contract, the author calls a built-in function with the question they want answered. The network's validators each look up the answer independently, compare their results, and write the agreed-upon answer to the blockchain. The contract then receives the answer through a callback and continues running. Two kinds of questions are supported in the initial release: fetches from any HTTPS web address (validators agree only if the responses match exactly), and prompts to an approved AI model (Claude Sonnet 4.6 or Claude Opus 4.7 at launch, with a separate AI judge deciding whether the validators' answers are equivalent in meaning). This lets contracts run AI-judged contests, react to real-world data, settle prediction markets from official sources, moderate content, and a lot more. See the [AI-Powered Smart Contracts](./use-cases.md#ai-powered-smart-contracts) use case for examples.
+Yes, when the contract runs on Bitcoin. The responsible validators fetch independently, agree on and sign the answer, and the hub mirror delivers it to the callback at its signed effective time. Dogecoin records the answer on-chain, never Bitcoin. HTTPS fetches require exact byte agreement, while prompts to an approved AI model use a judge model to decide semantic equivalence. At and after the contract-request-refusal height, a request from a Litecoin or Dogecoin contract is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. The ATTEST v3/v4 relay wire format is not in use. See the [AI-Powered Smart Contracts](./use-cases.md#ai-powered-smart-contracts) use case for examples.
 
 ### What is the difference between contract staking and validator staking?
 

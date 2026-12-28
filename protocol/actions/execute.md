@@ -42,13 +42,13 @@ Execute the 'increment' method on contract 12345 with no parameters
 - All state changes and emitted actions are processed atomically via a database savepoint:
   - If any emitted action fails validation, ALL state changes and ALL earlier emissions are rolled back
   - The applicable top-level fee is still charged or retained (outside the savepoint)
-- Contracts can emit up to 50 platform actions per EXECUTE invocation; each cross-contract callee gets its own independent 50-emission budget
+- Each VM run can emit up to 50 platform actions
 - The contract's derived address (`C:<CHAIN>:<CONTRACT_ACTION_INDEX>`) is used as the source for all emitted actions; the contract can only spend tokens deposited to its derived address
 - `PARAMS` beyond `METHOD` are pipe-delimited and passed to the contract as an array of strings
 
 ## Notes
 - `CONTRACT_ACTION_INDEX` refers to the action index recorded when the contract was deployed via `DEPLOY`
-- The VM executes inside a sandboxed V8 isolate. No access to the host process, filesystem, or network. Contracts that need outside-world data emit `ATTEST v0` requests via `xchain.attestation.request(...)`; the validator network delivers the answer asynchronously through a system-synthesized EXECUTE, see below.
+- The VM executes inside a sandboxed V8 isolate. No access to the host process, filesystem, or network. Bitcoin contracts that need outside-world data emit `ATTEST v0` requests via `xchain.attestation.request(...)`; the validator network delivers the answer asynchronously through a system-synthesized EXECUTE. At and after the contract-request-refusal height, a Litecoin or Dogecoin contract request is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. Bitcoin contract answers are recorded on Dogecoin, never Bitcoin, and the v3/v4 relay wire format is not in use.
 - Execution is deterministic, all indexer nodes produce identical results for the same block
 - Each emitted action gets its own action_index and is processed through the same handler as user-submitted actions
 - Emitted actions are recorded in the `contract_emissions` table, linking them to the parent execution
@@ -76,16 +76,55 @@ Native-coin payment has a height-gated boundary:
 For a native-paid top-level `EXECUTE` at or above the gate, the indexer fee quote dry-runs the call
 to obtain a gas estimate, adds a fixed safety margin, applies the same base floor and protocol
 ceiling, and returns the converted output amount in the existing `requiredFeeSats` field. The quote
-does not create a wire gas field. Native quotes for `BATCH`, including a batch that contains an
-`EXECUTE`, remain refused.
+does not create a wire gas field. The gas that an output buys is recomputed at the block where the
+call is mined, using that block's oracle price. A quote taken before a price change can therefore buy
+less gas, and a call that exhausts the smaller budget keeps its fee. Obtain a fresh exact quote with
+`feequoteexact` near the expected mining height and rebuild the fee output before broadcast.
 
-`EXECUTE_NATIVE_METERED_GAS_ACTIVATION` is live from genesis on mainnet and remains UNARMED on
-every testnet chain until the v0.28.0 release writes post-roll heights. Regtest is UNPINNED and enters the rule only when
+Inside a native-paid `BATCH`, an `EXECUTE` receives only the native output attributed to its 0.01 XCHAIN base fee,
+which buys 1,052 gas under the current tolerance arithmetic, no matter how large the transaction's
+total fee output is. A larger batched call ends `out_of_resource`, rolls back its work, and keeps the
+fee, while the batch continues with later sub-commands. Send a call that needs more than 1,052 gas as
+a standalone `EXECUTE`. This native-payment rule covers BTC, LTC, and DOGE. It does not cap the BTC
+XCHAIN-balance payment lane.
+
+`EXECUTE_NATIVE_METERED_GAS_ACTIVATION` is live from mainnet block 0 and activates on testnet at
+BTC 169381, LTC 5206635, and DOGE 68222171. Regtest is UNPINNED and enters the rule only when
 `XC_EXECUTE_NATIVE_METERED_GAS_REGTEST_ACTIVATION` arms it. See [Flag-Day Values](../flag-days.md)
 and [Protocol Activation](../protocol-activation.md).
 
+## Per-block contract work
+
+At the January 1 mainnet launch, ordinary contract calls share a deterministic work allowance in
+each block: BTC 100,000,000 work units, LTC 25,000,000, and DOGE 10,000,000. A top-level VM run adds
+60,000 units plus its settled billed gas plus 40,000 units for every accepted emission attempt.
+An emitted VOTE adds 3,000 units for each option or selection. An emitted ORDER adds 60 units for
+each candidate or fill read. Its first settled fill is covered by the emission base; each further
+settled fill adds 15,000 units. A contract payment adds 6,600 units for every dispenser that could serve it.
+User payments have no such limit. Failed and reverted runs count the work they consumed. The meter
+resets when the block transaction opens, including on retry, replay, and reorg.
+
+Ordinary admission reserves 5,320,000 units for a top-level run's largest possible synchronous
+subtree. An `EXECUTE` method or controller guard is refused with `invalid: BLOCK_LIMIT` before its
+contract code starts when that reservation no longer fits. For a `DEPLOY`, the load and manifest VM
+probes run before constructor admission; `BLOCK_LIMIT` prevents the constructor run, so no
+usable contract is published and only a record of the refused deployment is kept. No contract state changes, no emission is applied, and no XCHAIN fee is charged or debited
+for the refused run. A native-coin fee output in an already mined transaction cannot be refunded,
+because the chain has already paid that output.
+
+Build and sign a new transaction, obtain a fresh fee quote if using native coin, and retry in a
+later block. Do not rebroadcast the same mined transaction. Dry runs and fee quotes do not consume
+the block meter and cannot reserve a place in a future block, so a successful preflight does not
+guarantee admission if earlier calls fill that block.
+
+An ATTEST expiry callback is admitted after the ordinary allowance is full, but its work still adds
+to the meter. Each VM run keeps its existing 50-emission limit. In addition, one transaction can
+attempt at most 100 accepted emissions across root calls, BATCH legs, constructors, controller
+guards, and nested calls. The rejected 101st attempt is not counted, and savepoint rollback does
+not rewind either counter.
+
 ## System-Synthesized EXECUTE (attestation callbacks)
-When an `ATTEST v1` response (or `ATTEST v2` expiry) is accepted on-chain, the indexer synthesizes a fresh `EXECUTE` invoking the original `xchain.attestation.request(..., callbackMethod, callbackParams, ...)`. This is the same EXECUTE action used by users (same handler, same gas accounting, same emission semantics) with two differences:
+When a Bitcoin request's `ATTEST v1` response is applied from the hub response mirror at the first block reaching its signed effective time, the indexer synthesizes a fresh `EXECUTE` invoking the original `xchain.attestation.request(..., callbackMethod, callbackParams, ...)`. An `ATTEST v2` expiry does the same for any admitted request. This is the same EXECUTE action used by users (same handler, same gas accounting, same emission semantics) with two differences. See [response delivery](./attest.md#response-delivery-and-dogecoin-recording).
 
 - **No external `SOURCE`.** The synthesized EXECUTE's `SOURCE` is set to the contract's own derived address. Inside the callback, `xchain.getSourceAddress() === xchain.getContractAddress()`.
 - **Pre-built parameter list.** The first four params are always `[request_id, provider_id, status, response_payload]`; the original `callbackParams` from the v0 request follow.

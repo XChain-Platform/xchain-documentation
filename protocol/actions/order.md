@@ -138,7 +138,7 @@ At or above `ORDER_GET_ADDRESS_COIN`, a Version 0 ORDER's `GET_ADDRESS` must be 
 - Child `TICK`s (e.g. `JDOG.SUB1`) have independent ownership records and are **not** transferred when a parent's ownership is sold, sell each child separately if needed. Below the independent child-edit gate, a full-name child edit also requires the parent owner, while a compact `^id` edit does not run parent checks. The gate is live from genesis on mainnet, so mainnet full-name edits require only the child owner; see [NFT Standard collections](../nft-standard.md#collections)
 - On match: ownership transfers atomically to the counterparty's SOURCE
 - On cancel (Version 1) or `EXPIRATION`: ownership returns to the original SOURCE
-- When matched against a native-coin counterparty: ownership remains in escrow as a `pending_coinpay` obligation and is delivered to the buyer once `COINPAY` settles; if the obligation expires or is cancelled, ownership returns to the original SOURCE
+- When matched against a native-coin counterparty: ownership remains in escrow as a `pending_coinpay` obligation and is delivered to the buyer once `COINPAY` settles. From `OWNERSHIP_ESCROW_HOLDER_ACTIVATION`, expiry of one obligation leaves an otherwise open ownership order and its gate in place so it can match again; a cancelling or expiring order releases ownership only when it holds the gate and its last obligation ends. At the activation block, a losing legacy order and its unpaid obligations expire as described under [`DISPENSER`](./dispenser.md#token-ownership-dispensers).
 
 ```mermaid
 flowchart TD
@@ -149,7 +149,9 @@ flowchart TD
     D -->|"matched against native-coin counterparty"| F["Ownership remains in escrow<br>as a pending_coinpay obligation"]
     F --> G{"COINPAY settles?"}
     G -->|"yes"| H["Ownership delivered to the buyer"]
-    G -->|"no, obligation expires or is cancelled"| I["Ownership returns to original SOURCE"]
+    G -->|"no, obligation expires or is cancelled"| J{"Order remains open after holder activation?"}
+    J -->|"yes"| K["Order keeps the ownership gate<br>and can match again"]
+    J -->|"no"| I["Ownership returns to original SOURCE"]
     D -->|"cancel (v1) or EXPIRATION"| I
 ```
 
@@ -158,6 +160,13 @@ flowchart TD
 
 ### Equal-Price Priority
 - Candidate orders are ranked best price first. At or above the `MATCH_EQUAL_PRICE_OLDEST_FIRST` height, orders at an equal price are taken oldest first (lowest `ACTION_INDEX` first), the price-time priority rule in which the earlier offer is the maker (see [Cross-Chain DEX](../cross-chain-dex.md#order-offers-partial-fills)). Below the height orders at an equal price are taken newest first (highest `ACTION_INDEX` first). The height is live from genesis on mainnet, armed on testnet at each chain's own height, and armed on regtest by `XC_MATCH_EQUAL_PRICE_OLDEST_FIRST_REGTEST_ACTIVATION`.
+
+### Settlement Price and Amounts
+
+At or above `ORDER_MATCH_WAITING_PRICE_ACTIVATION`, a local match trades at the price of the offer
+that was already waiting. A fill never transfers more than either order's remaining `GIVE_AMOUNT`
+and never credits more than its remaining `GET_AMOUNT`. When an incoming order completes at a
+better waiting price, its unused escrow is returned to its source.
 
 ### Sweep Closure
 - When `SWEEP` is broadcast from this order's SOURCE with `ORDERS=1`, the order is cancelled and the escrowed `GIVE_TICK` balance (or `GIVE_OWNERSHIP` ownership record) is credited to the SWEEP `DESTINATION` rather than returned to SOURCE (see [`SWEEP`](./sweep.md))

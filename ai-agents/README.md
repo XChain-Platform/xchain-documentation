@@ -23,7 +23,9 @@ XChain is built to be easy for AI agents and LLM-powered tools to use. Not as an
 
 ## What smart contracts can do with AI
 
-XChain smart contracts can call AI models. Not the other way to say it: a contract running on Bitcoin can request an LLM completion, the validator federation runs the request and agrees on the answer, and the result lands back on-chain in the contract's callback. See the [LLM attestation provider](../protocol/providers/llm.md) for how consensus over AI responses works.
+An XChain contract running on Bitcoin can request an LLM completion. The responsible validators fetch independently and sign the canonical answer, the hub mirror delivers it to the Bitcoin callback at its signed effective time, and Dogecoin records the answer on-chain, never Bitcoin. At and after the contract-request-refusal height, a request from a Litecoin or Dogecoin contract is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. The ATTEST v3/v4 relay wire format is not in use. See the [LLM attestation provider](../protocol/providers/llm.md).
+
+`llm` requests are not answered on mainnet yet, because the mainnet validators have no `llm` provider set up: such a request is accepted, expires and returns its request fee but not its gas, while `http_get` requests for Bitcoin contracts are expected to be answered; none has run on mainnet yet.
 
 ## Conventions an agent should know
 
@@ -36,7 +38,7 @@ XChain smart contracts can call AI models. Not the other way to say it: a contra
 
 - **Give an agent a wallet, safely.** A bounded agent session caps what an agent may spend (which actions, to where, how much per rolling window) enforced before anything is signed. See [Giving an AI Agent a Wallet, Safely](agent-wallets.md).
 - **Charge agents for data and APIs.** An HTTP 402-style flow lets an agent pay for a data feed, API, or file in your token, inside the request itself. No accounts, no keys. See [Charging Agents for Data and APIs](charging-agents.md).
-- **Contracts that pay for AI.** A smart contract requesting an LLM or web attestation can attach a fee; the validator federation that fulfills the request earns it. See the [LLM attestation provider](../protocol/providers/llm.md) and [ATTEST](../protocol/actions/attest.md).
+- **Bitcoin contracts that pay for AI.** A Bitcoin contract requesting an LLM or web attestation can attach a fee; the validator federation that fulfills the request earns it. At and after the contract-request-refusal height, a Litecoin or Dogecoin contract request is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. See the [LLM attestation provider](../protocol/providers/llm.md) and [ATTEST](../protocol/actions/attest.md).
 
 ## Hard, network-enforced spending limits
 

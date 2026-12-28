@@ -47,6 +47,8 @@ Errors are JSON objects:
 | `INVALID_RANGE` | 400 | `from` and `to` are not both integers, or `to` is below `from` (block-range proof). `POST /{COIN}/api/history`: `since` or `until` is not a non-negative integer timestamp, or `since` is later than `until` | No |
 | `INVALID_INCLUDE` | 400 | `POST /{COIN}/api/history`: `include` is not an array, or an entry is not one of the supported summary fields, `details` and `status`. An absent or null field selects neither summary, and duplicate supported entries are accepted and collapsed | No: fix the request |
 | `INVALID_CONTRACT_INDEX` | 400 | The contract index is not a non-negative integer | No |
+| `INVALID_SOURCE` | 400 | `GET /{COIN}/api/deploy_chunk_group/{source}`: the `source` path segment is empty | No: fix the request |
+| `INVALID_CODE_HASH` | 400 | `GET /{COIN}/api/deploy_chunk_group/{source}`: the `code_hash` query parameter is missing or is not 64 hexadecimal characters | No: fix the request |
 | `INVALID_TX_INDEX` | 400 | API and explorer data routes: the `tx_index` path segment is not a non-negative integer | No: fix the request |
 | `INVALID_POLL_INDEX` | 400 | API and explorer data routes: the `poll_index` path segment is not a non-negative integer | No: fix the request |
 | `INVALID_FEED_INDEX` | 400 | API and explorer data routes: the `feed_action_index` path segment is not a non-negative integer | No: fix the request |
@@ -90,6 +92,7 @@ Errors are JSON objects:
 | `MIRROR_NOT_BOOTSTRAPPED` | 503 | The hub mirror has not completed its initial bootstrap, so consensus data is unavailable rather than served empty | Yes: with backoff |
 | `MIRROR_STALE` | 503 | The hub mirror is stale beyond its configured lag and fail-closed is set | Yes: with backoff |
 | `HUB_LOCAL_TABLE_NOT_MIRRORED` | 503 | A hub-local operational page (peers, consensus state, configs, telemetry pings) was requested for a coin whose hub mirror is self-synced; the mirror never replicates those tables, so the page is refused whatever the mirror's health | No: use an install that reads a co-located hub database |
+| `HUB_READ_ERROR` | 503 | The hub answered a hub-served route's read with an error and no cached rows within the stale ceiling were available; the explorer's own database is fine | Yes: with backoff |
 | `HUB_UNAVAILABLE` | 503 | A hub-served route could not read its table from the hub over JSON-RPC and no cached rows within the stale ceiling were available; the explorer's own database is fine | Yes: with backoff |
 | `VM_QUERY_DISABLED` | 503 | Contract simulation is disabled on this explorer | No: use another instance |
 | `VM_QUERY_VM_DRIFT` | 503 | Contract simulation is disabled because the deployed VM is not the canonical one | No: operator action |
@@ -201,13 +204,14 @@ A `-32010` error always carries `error.data.reason`, a stable string that is app
 | `INSUFFICIENT_FUNDS` | The selected inputs cannot cover the outputs plus fee, or every candidate input is reserved by a transaction built inside the reservation window | `required`, `available`, `outputs`, `fee`; `reservedCandidates` when every candidate is reserved | No: fund the address, or broadcast the pending transaction and wait for its change |
 | `NO_UTXOS` | No UTXOs were provided and none were found for the address | none | No |
 | `MAINNET_PRELAUNCH` | A mainnet encoder refuses to build any action outside the validator set (ANCHOR, PRICE format 0, NODEPROOF, ROLLCALL, quorum ATTEST) before the mainnet launch instant, unless its operator sets `ENCODER_MAINNET_PRELAUNCH_OVERRIDE` | `opens_at` (Unix seconds of the launch instant) | Yes: after `opens_at` |
+| `MAINNET_CROSS_CHAIN_OFFERS_CLOSED` | A mainnet encoder refuses a new cross-chain ORDER or SWAP offer while those offers are closed | `action` (`ORDER` or `SWAP`) | No: use a same-chain offer or wait for a later release |
 | `NO_CONFIRMED_UTXO` | Input selection reached the maximum input count without enough value to fund the transaction | `selectedInputCount`, `maximum` | Yes: wait for a larger output to confirm, or consolidate the confirmed outputs |
 | `CHANGE_ADDRESS_REQUIRED` | The build would burn significant satoshis as fee; supply a change address | none | No: supply `change` |
 | `CHANGE_BELOW_OUTPUT_FLOOR` | An operator-raised authored-output floor would omit otherwise relayable change and make the transaction's actual miner fee exceed the fee-rate cap or burn backstop | `changeSatoshis`, `outputFloor`, `actualFee`, `ceiling` | No: add inputs or adjust the payment amounts |
 | `DUPLICATE_TRANSACTION` | A transaction with the same inputs and outputs (same txid) was built inside the reservation window | `txid` | No: broadcast the one already built, or change the inputs or outputs |
 | `INPUT_RESERVED` | `options.exactInputs` names outpoints reserved by a transaction built inside the reservation window | `reserved` (outpoints) | No: broadcast that transaction and rebuild, or wait for the reservation to lapse |
 | `INPUT_SELECTION_RACE` | Input selection raced a concurrent reservation, so the obfuscation key is bound to an outpoint that is not the first input | `expectedFirstInput`, `actualFirstInput` | Caller may retry the request |
-| `RESERVATION_LIMIT` | This client already holds the maximum number of live input reservations | `maximum` | Yes: retry after another build releases its reservations |
+| `RESERVATION_LIMIT` | A live input-reservation limit was reached: this client's share, its smaller share for caller-supplied inputs, or the encoder's global table; no live reservation is evicted to make room | `limit` (`client_share`, `unverified_client_share` or `global`), `maximum` | Yes: retry after another build releases its reservations |
 | `UTXO_SET_TOO_LARGE` | `create_tx` and `get_utxos`: the address holds more UTXOs than the encoder will use or return in one set, so it refuses rather than use a partial set | `limit` | No: consolidate the address or pass `utxos` explicitly to `create_tx` |
 | `UTXO_TRACKER_ERROR` | The UTXO tracker is unreachable or returned a malformed response | none | Caller may retry with backoff |
 | `UTXO_TRACKER_STALE` | The tracker's view lags the node past the configured threshold, or is ahead of the node (an orphaned view), or the tracker reports `synced: false` (the remote tracker profile also refuses an absent `synced`) | `lag`, `tracker_height`, `node_height` | Caller may retry with backoff |
@@ -233,6 +237,10 @@ A `-32010` error always carries `error.data.reason`, a stable string that is app
 | `BUILD_DEADLINE_EXCEEDED` | One transaction build ran past the encoder deadline (`CREATE_TX_DEADLINE_MS`, default 150000 ms) and was stopped | `deadlineMs`, `claimedInputCount` | Yes: retry the build |
 | `REQUEST_CLOSED` | The request ended before its PSBT could be serialized, so the response can no longer be written or tracked for release | none | No: issue a new request |
 | `PSBT_RESPONSE_LIMIT` | The cumulative serialized PSBTs in one request exceed its response byte budget | `limitBytes` | No: split the batch into smaller requests |
+| `PREV_TX_CLIENT_LIMIT` | This client IP already holds its share of previous-transaction bytes copied into PSBTs by running builds (`ENCODER_MAX_PREV_TX_BYTES_PER_CLIENT`) | `limitBytes` | Yes: retry after this client's other builds finish |
+| `PREV_TX_MEMORY_BUSY` | The encoder reached its global limit for previous-transaction bytes held by running builds (`ENCODER_MAX_INFLIGHT_PREV_TX_BYTES`) | `limitBytes` | Yes: retry shortly |
+| `PSBT_CLIENT_LIMIT` | This client IP already holds its share of serialized PSBT bytes in responses it has not yet read (`ENCODER_MAX_PSBT_BYTES_PER_CLIENT`) | `limitBytes` | Yes: read this client's other responses, then retry |
+| `PSBT_MEMORY_BUSY` | The encoder reached its global limit for serialized PSBT bytes held by active responses (`ENCODER_MAX_INFLIGHT_PSBT_BYTES`) | `limitBytes` | Yes: retry shortly |
 
 #### `broadcast_tx` `node_reason` values
 

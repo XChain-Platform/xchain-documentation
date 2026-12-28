@@ -219,7 +219,7 @@ let source = sdk.contracts.decode(b64);
 
 ### `sdk.contracts.validate(sourceCode)`
 
-Pre-flight syntax and rule validation (no V8 or `isolated-vm` required). Delegates to `contract/lint-core.js`, a byte-identical vendored copy of the indexer's lint core, so a passing result here means the contract clears the indexer's syntax gate exactly - except the V8-only compile step, which can only run at deploy time.
+Pre-flight syntax and rule validation (no V8 or `isolated-vm` required). Delegates to `contract/lint-core.js`, a byte-identical vendored copy of the indexer's lint core, so a passing result here means the contract clears the lint rules of the indexer's syntax gate. The V8-only compile step can only run at deploy time, and what only some chains refuse is a warning, because this call names no chain.
 
 Checks for:
 - Code size limit (64 KB)
@@ -230,6 +230,7 @@ Checks for:
 - Banned async surface (`async`, `await`, `Promise`)
 - Float literal warnings (advisory; does not block deployment)
 - Sandbox-removal warnings (advisory; do not block deployment): `banned-proto-method` for a call to a prototype method the sandbox removes (`.match()`, `.localeCompare()`, ...) and `banned-stripped-global` for a read of a global it deletes (`Date`, `fetch`, ...); both throw at runtime. See [Deploy-Time Validation](../../developer-guide/smart-contract-development.md#deploy-time-validation) for the full name lists.
+- VM rule warnings (advisory here; a chain where the rule is active refuses the contract): `allocation-syntax` for a form the [allocation meter](../../protocol/flag-days.md#vm-allocation-meter-height-gate) does not price, and `metered-size` for a source whose metered text is too long
 - Logic-level advisories: `crossCallable` integrity, unbounded loops, unchecked `state.get` dereferences, missing input validation
 
 ```js
@@ -238,6 +239,8 @@ let result = sdk.contracts.validate(sourceCode);
 // { valid: true, warnings: ['WARNING: decimal number literal (0.5) detected at line 3...'] }
 // { valid: false, error: 'banned API: Math.sqrt at line 5; ...' }
 ```
+
+The price of the source is not checked here. `sdk.validateContract(code, { allocationMeter: true })`, and `sdk.deploy` where the allocation-meter gate is active in the block it targets, warn with `source-price` of a source of more than 6,144 tokens, which every run then pays steeply for.
 
 **Note:** This covers all acorn-detectable checks but not the V8 compile step (step 1 in the indexer). A passing `validate()` result is a strong pre-flight signal, not a deployment guarantee.
 
@@ -293,7 +296,7 @@ let result = sdk.contracts.checkCodeSize(sourceCode);
 // { bytes: 1234, withinLimit: true, limit: 65536 }
 ```
 
-### `sdk.contracts.suggestGasLimit(sourceCode)`
+### `sdk.contracts.suggestGasLimit(sourceCode, opts?)`
 
 Heuristic gas limit suggestion based on code size and complexity (number of functions, loops, emit calls, state operations).
 
@@ -301,6 +304,8 @@ Heuristic gas limit suggestion based on code size and complexity (number of func
 let result = sdk.contracts.suggestGasLimit(sourceCode);
 // { suggested: 120000, rationale: '850 bytes, 3 functions, 1 loops, 2 emit calls, 4 state ops' }
 ```
+
+Pass `{ allocationMeter: true }` for a chain where the [VM allocation-meter gate](../../protocol/flag-days.md#vm-allocation-meter-height-gate) is active: the suggestion then includes what every run pays for the contract's source.
 
 This is a rough estimate, actual gas consumption depends on runtime execution paths.
 
