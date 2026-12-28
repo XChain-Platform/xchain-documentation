@@ -11,6 +11,11 @@ backed one for one in a protocol-owned escrow on BTC, redeemable by anyone. See
 [`XBRIDGE`](./actions/xbridge.md) for the wire action and [Token Bridge](./token-bridge.md) for
 the general framework this same mechanism extends to any issuer's token.
 
+**New transfers are closed.** New transfers to another chain are closed on mainnet and testnet from release 1.0.13 on. Tokens that are already on another chain can be sent back. From the start height of its chain, a new transfer
+(`XBRIDGE` version `0` or `3`) is refused and the tokens stay with the sender. A transfer that was
+locked before that height still arrives. Regtest stays open. See
+[XBRIDGE](./actions/xbridge.md#new-transfers-are-closed).
+
 ## The problem
 
 The fee role already works everywhere: every chain can pay gas in native coin at the oracle

@@ -673,7 +673,7 @@ Emitted when the mempool row is promoted to a confirmed transaction or evicted.
 
 Channel: `attestation`
 
-Emitted when an ATTEST request, response or expiry lands in a confirmed block. Only Bitcoin contract requests are answered, and their answer records land on Dogecoin, never Bitcoin. Litecoin and Dogecoin contract requests are accepted but expire; the request fee returns and spent gas does not. ATTEST v3/v4 preserve an unused relay wire reference. Response-batch actions (ATTEST v5 head, v6 continuation) send no event on this channel; they still arrive as `NEW_ACTION` on `actions`.
+Emitted when an ATTEST request, response or expiry lands in a confirmed block. Bitcoin contract answers reach the callback through the hub mirror, and their answer records land on Dogecoin, never Bitcoin. At and after the contract-request-refusal height, a request from a Litecoin or Dogecoin contract is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. ATTEST v3/v4 preserve an unused relay wire reference. Response-batch actions (ATTEST v5 head, v6 continuation) send no event on this channel; they still arrive as `NEW_ACTION` on `actions`.
 
 #### ATTESTATION_REQUEST
 

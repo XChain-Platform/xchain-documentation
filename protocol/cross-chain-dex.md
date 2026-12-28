@@ -8,6 +8,12 @@ chain (e.g. BTC) traded for a token on another (e.g. LTC), with each side settli
 chain. Same-chain (local) order/swap matching is unchanged; see [`ORDER`](./actions/order.md)
 and [`SWAP`](./actions/swap.md).
 
+**January 1 mainnet status:** Cross-chain orders and swaps are not open on mainnet yet. New
+cross-chain `ORDER` and `SWAP` offers are refused and nothing is escrowed. Same-chain orders and
+swaps, cancellation, expiry, and refunds remain available. New cross-chain
+offers are closed on mainnet and testnet from the start heights of this release. The protocol below
+describes the staged feature, which developers can try on their own regtest chain.
+
 ## The problem
 
 Each chain's indexer only sees its own database. No single indexer can see a counterparty's
@@ -158,10 +164,15 @@ fraction of the offer, with price-time priority. (A cross-chain `SWAP` remains e
   reference it (computed from the mirrored `cross_chain_matches` table alone). This is deterministic
   across nodes and restarts and is the authoritative reservation source; it does not depend on the
   indexer-reported remaining, which lags until the indexer's settlement pass runs.
-- **Matching mirrors the local book.** Price-time priority (earlier offer = maker), the maker's
-  price-cross gate, and the bottleneck-clamped fill quantity reproduce the same arithmetic the
-  indexer uses for same-chain `ORDER` matching (`order_match.js`), so a federation-computed fill and
-  the indexer's `getOrderAmountsRemaining` stay consistent. SWAP↔ORDER cross-matching is not yet
+- **Matching follows the local book, except for the price.** Price-time priority (earlier offer =
+  maker), the price-cross check, the clamp to the smaller remaining amount, and the rounding to each
+  token's decimals work as in same-chain `ORDER` matching. The trade price differs. A cross-chain fill
+  settles at the price of the later offer. A same-chain match settles at the price of the offer that
+  was already waiting, at or above `ORDER_MATCH_WAITING_PRICE_ACTIVATION` (see
+  [Settlement Price and Amounts](./actions/order.md#settlement-price-and-amounts)); below that height
+  it also used the later order's price. New cross-chain offers are closed on mainnet and testnet from
+  the start of the same release, so no new offer there trades under the cross-chain price rule.
+- **Swaps and orders do not mix.** SWAP↔ORDER cross-matching is not yet
   supported (a swap matches only another swap; an order only another order; a pending SWAP will not match an open ORDER of complementary terms; deferred to a future phase).
 - **Settlement.** Each fill releases only `a_amount`/`b_amount` from the local order's escrow and
   records the fill so the order's remaining drops; the order is marked `complete` only once nothing

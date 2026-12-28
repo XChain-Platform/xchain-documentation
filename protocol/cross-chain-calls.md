@@ -1,5 +1,10 @@
 # Cross-Chain Contract Calls
 
+New requests to call a contract on another chain are refused wherever the work-limit rule is active.
+That includes mainnet and testnet at their release heights and regtest from genesis. Previously
+accepted requests still receive a result or expire. Same-chain contract calls remain available. The
+relay, target execution, and source callback below remain active for those accepted requests.
+
 A smart contract on one chain (BTC/LTC/DOGE) asynchronously invokes a method on
 a contract deployed on another chain and receives the outcome via a callback.
 Built from the platform's existing primitives: the emission pipeline

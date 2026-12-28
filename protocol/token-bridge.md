@@ -10,6 +10,11 @@ protocol-owned escrow, with shadow balances anyone can mint and redeem elsewhere
 [`XBRIDGE`](./actions/xbridge.md) for the wire action (versions `3`, `4` and `5`) and
 [Token Bridge](../concepts/token-bridge.md) for the issuer-facing explanation.
 
+**New transfers are closed.** New transfers to another chain are closed on mainnet and testnet from release 1.0.13 on. Tokens that are already on another chain can be sent back. From the start height of its chain, a new transfer
+(`XBRIDGE` version `0` or `3`) is refused and the tokens stay with the sender. A transfer that was
+locked before that height still arrives. Regtest stays open. See
+[XBRIDGE](./actions/xbridge.md#new-transfers-are-closed).
+
 ## Who this is for
 
 - **Quote assets.** A stablecoin issuer who issues on one chain and wants the same supply

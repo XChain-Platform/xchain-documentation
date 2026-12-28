@@ -4,6 +4,11 @@
 # XChain Platform Action - XCALL
 This action lets a smart contract on one chain call a method on a contract deployed on another chain, then receive the outcome through a callback. The relay between chains is performed by the validator federation with no per-call on-chain transaction. See [Cross-Chain Contract Calls](../cross-chain-calls.md) for the full architecture, trust model, and latency.
 
+New requests to call a contract on another chain are refused wherever the work-limit rule is active.
+That includes mainnet and testnet at their release heights and regtest from genesis. Previously
+accepted requests still receive a result or expire. Use same-chain `xchain.emit.execute` for new
+work. The wire and lifecycle below also define how accepted requests finish.
+
 ## PARAMS
 | Name                    | Type    | Description                                                                 |
 | ----------------------- | ------- | --------------------------------------------------------------------------- |

@@ -465,7 +465,7 @@ For each closed window, the batch publisher records an empty window as `skipped`
 
 ### Attestation Relay (not in use)
 
-The variables below document the retained v3/v4 relay implementation, but the relay is not in use. Only Bitcoin contract requests are answered. A Litecoin or Dogecoin contract request is accepted on mainnet or testnet but expires unanswered; its request fee returns and its spent gas does not. Answer records land on Dogecoin, never Bitcoin.
+The variables below document the retained v3/v4 relay implementation, but the relay is not in use. At and after the contract-request-refusal height, only Bitcoin contracts can create attestation requests. A Litecoin or Dogecoin contract request is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. Bitcoin contract answer records land on Dogecoin, never Bitcoin.
 
 | Variable | Required | Default | Description |
 |---|---|---|---|

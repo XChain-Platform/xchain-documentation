@@ -5,6 +5,11 @@
 
 The `CrossChainHelper` class coordinates actions across multiple SDK instances connected to different blockchains (Bitcoin, Litecoin, and Dogecoin today).
 
+**January 1 mainnet status:** Cross-chain orders and swaps are not open on mainnet yet. Use
+`createSwap` only on your own regtest chain: testnet closes new cross-chain offers at its release
+heights too, until a later activation reopens them. Read-only
+helpers, LINK, and independent `parallel` calls are not cross-chain DEX offers and are unaffected.
+
 ---
 
 ## Setup

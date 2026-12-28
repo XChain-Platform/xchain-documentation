@@ -6,6 +6,15 @@ This action moves a token between chains by lock-and-mint / burn-and-release aga
 
 Every version shares one manifest entry, one decoder name, one doc page (the `ATTEST` precedent: one name, mixed user- and system-formats). A version is refused with `invalid: XBRIDGE before activation` below its activation height (`XCHAIN_BRIDGE_ACTIVATION` for versions 0 to 2, keyed per chain as `'<COIN>:<network>'` because BTC, LTC and DOGE arm at three different heights; `TOKEN_BRIDGE_ACTIVATION` for versions 3 to 5, keyed the same way; both fall back to the bare network key, and the latter is never lower than the former on any chain).
 
+## New transfers are closed
+
+New transfers to another chain are closed on mainnet and testnet from release 1.0.13 on. Tokens that are already on another chain can be sent back.
+
+- **Refused:** a new lock, version `0` or `3`, at or above `CROSS_CHAIN_TRANSFERS_CLOSED_ACTIVATION` on the chain being parsed. The verdict is `invalid: XBRIDGE (new cross-chain transfers closed)`. No balance or escrow changes, so the tokens stay with the sender.
+- **Open:** the way home, version `1` for XCHAIN and version `4` for a bridged token. The usual rules still apply, so a paused or list-blocked copy waits until the issuer lifts the block.
+- **Open:** every arrival. A lock below the height still settles through version `2` or `5`, and so does every burn.
+- **Heights:** each chain has its own on mainnet and testnet, listed in [Flag-Day Values](../flag-days.md). Regtest never closes.
+
 ## PARAMS
 | Name           | Type    | Description                                                                                     |
 | -------------- | ------- | ------------------------------------------------------------------------------------------------- |
@@ -62,6 +71,7 @@ Burns 250 of the bridged BTC.PEPECASH row on DOGE; a matching XBRIDGE v5 release
 
 ## Rules
 - Below `XCHAIN_BRIDGE_ACTIVATION` for v0 to v2 or `TOKEN_BRIDGE_ACTIVATION` for v3 to v5 on this chain (both maps are keyed `'<COIN>:<network>'`, falling back to the bare network key), every version returns `invalid: XBRIDGE before activation`. The height compared is always the block index of the chain being parsed, never a transfer's snapshot block.
+- At or above `CROSS_CHAIN_TRANSFERS_CLOSED_ACTIVATION` on this chain, v0 and v3 return `invalid: XBRIDGE (new cross-chain transfers closed)`. This check comes right after the activation check and before every other rule of the two versions.
 - **Version 0 (lock XCHAIN).** BTC only; on any other chain, `invalid: XBRIDGE (BTC only)`. `DEST_COIN` must be a supported coin other than BTC (`invalid: DEST_COIN`). `DEST_ADDRESS` is validated with the coin-and-network-aware address check for `DEST_COIN` (`invalid: DEST_ADDRESS`). `AMOUNT` must be a positive decimal at up to 8 fractional digits and no more than the source's XCHAIN balance (`invalid: AMOUNT`, `invalid: insufficient funds`). Debits the source and credits `ADDRESS.BRIDGE_<DEST_COIN>`; no supply change on BTC. Fee: `XBRIDGE_BASE` (5,000 gas).
 - **Version 1 (burn XCHAIN).** Non-BTC only; on BTC, `invalid: XBRIDGE v1 is not valid on BTC`. `BTC_ADDRESS` is validated as a BTC address (`invalid: BTC_ADDRESS`). Debits the source and lowers this chain's XCHAIN supply by `AMOUNT`. Fee: `XBRIDGE_BASE`, paid in native coin.
 - **Version 2 (settle XCHAIN).** System-injected only from a finalized `bridge_transfers` row; a broadcast v2 is refused with `invalid: XBRIDGE v2 is system-injected`. On the destination (from a lock): credits `DEST_ADDRESS` and raises this chain's XCHAIN supply, creating the token row on first use if it does not yet exist. On BTC (from a burn): debits `ADDRESS.BRIDGE_<src_chain>` and credits the named BTC address; an escrow that would go negative is refused outright and logged once, applying nothing. Pays no fee.

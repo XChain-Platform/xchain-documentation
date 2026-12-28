@@ -69,6 +69,7 @@ At and above `SWEEP_LIST_SLEEP_ACTIVATION`, the token's `ALLOW_LIST` and `BLOCK_
 
 ### Version `7` - Bridge opt-in
 - `VERSION|TICK|BRIDGE_CHAINS|MIN_DEPTH|LOCK_BRIDGE|MEMO`
+- New transfers to another chain are closed on mainnet and testnet from release 1.0.13 on (see [XBRIDGE](./xbridge.md#new-transfers-are-closed)). The settings are still accepted, and apply to transfers when new ones open again.
 
 ## Examples
 ```

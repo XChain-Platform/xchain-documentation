@@ -21,7 +21,7 @@ belongs to, and what happens to a node that misses one, see
 ## Native EXECUTE metering height gate
 
 `EXECUTE_NATIVE_METERED_GAS_ACTIVATION` is live from block 0 on mainnet and activates on testnet at
-`BTC:testnet` 168980, `LTC:testnet` 5176000, and `DOGE:testnet` 68218100. Its regtest slot is UNPINNED
+`BTC:testnet` 169381, `LTC:testnet` 5206635, and `DOGE:testnet` 68222171. Its regtest slot is UNPINNED
 and becomes active only when `XC_EXECUTE_NATIVE_METERED_GAS_REGTEST_ACTIVATION` arms it. This gate is height-keyed, so it has
 no timestamp row in the time-keyed table below. Its before and after rule is documented under
 [EXECUTE](./actions/execute.md#top-level-gas-budget-and-fees).
@@ -60,9 +60,23 @@ new policy from genesis.
 
 | Gate | Mainnet | Testnet | Regtest | Active behavior |
 |---|---:|---:|---:|---|
-| `wallet_cpfp_descriptor_parity.CPFP_DESCRIPTOR_PARITY_ACTIVATION` | BTC `982200`<br>LTC `3238700`<br>DOGE `6519700` | BTC `168720`<br>LTC `5175540`<br>DOGE `68215100` | `0` | CPFP uses descriptor-capped RBF signals and stored flags |
-| `wallet_chunk_reveal_policy.CHUNK_REVEAL_POLICY_ACTIVATION` | BTC `982200`<br>LTC `3238700`<br>DOGE `6519700` | BTC `168720`<br>LTC `5175540`<br>DOGE `68215100` | `0` | chunk reveals use the approved fee policy and verify the signed rate |
-| `wallet_atomic_fee_rate_policy.ATOMIC_FEE_RATE_POLICY_ACTIVATION` | BTC `982200`<br>LTC `3238700`<br>DOGE `6519700` | BTC `168720`<br>LTC `5175540`<br>DOGE `68215100` | `0` | atomic builds retry at the selected sigop-adjusted fee rate |
+| `wallet_cpfp_descriptor_parity.CPFP_DESCRIPTOR_PARITY_ACTIVATION` | BTC `982272`<br>LTC `3238988`<br>DOGE `6520420` | BTC `169121`<br>LTC `5206175`<br>DOGE `68219171` | `0` | CPFP uses descriptor-capped RBF signals and stored flags |
+| `wallet_chunk_reveal_policy.CHUNK_REVEAL_POLICY_ACTIVATION` | BTC `982272`<br>LTC `3238988`<br>DOGE `6520420` | BTC `169121`<br>LTC `5206175`<br>DOGE `68219171` | `0` | chunk reveals use the approved fee policy and verify the signed rate |
+| `wallet_atomic_fee_rate_policy.ATOMIC_FEE_RATE_POLICY_ACTIVATION` | BTC `982272`<br>LTC `3238988`<br>DOGE `6520420` | BTC `169121`<br>LTC `5206175`<br>DOGE `68219171` | `0` | atomic builds retry at the selected sigop-adjusted fee rate |
+
+## January release height gates
+
+These rows carry the current release heights. An unreached public height can move when the release
+pin tool updates every repository together.
+
+| Gate | Mainnet | Testnet | Regtest | Active behavior |
+|---|---:|---:|---:|---|
+| `attest_contract_request_refusal_activation.ATTEST_CONTRACT_REQUEST_REFUSAL_ACTIVATION` | BTC `982272`<br>LTC `3238988`<br>DOGE `6520420` | BTC `169121`<br>LTC `5206175`<br>DOGE `68219171` | `0` | contract attestation request refusal |
+| `contract_bulk_emission_refusal_activation.CONTRACT_BULK_EMISSION_REFUSAL_ACTIVATION` | BTC `982272`<br>LTC `3238988`<br>DOGE `6520420` | BTC `169121`<br>LTC `5206175`<br>DOGE `68219171` | `0` | contract AIRDROP, DIVIDEND, CALLBACK and SWEEP refusal |
+| `contract_work_limit_activation.CONTRACT_WORK_LIMIT_ACTIVATION` | BTC `982272`<br>LTC `3238988`<br>DOGE `6520420` | BTC `169121`<br>LTC `5206175`<br>DOGE `68219171` | `0` | block work limit, XCALL closure and binding-poll callback closure |
+| `cross_chain_offers_closed_activation.CROSS_CHAIN_OFFERS_CLOSED_ACTIVATION` | BTC `982272`<br>LTC `3238988`<br>DOGE `6520420` | BTC `169121`<br>LTC `5206175`<br>DOGE `68219171` | UNARMED | new cross-chain ORDER and SWAP offer closure on mainnet and testnet |
+| `cross_chain_transfers_closed_activation.CROSS_CHAIN_TRANSFERS_CLOSED_ACTIVATION` | BTC `982272`<br>LTC `3238988`<br>DOGE `6520420` | BTC `169121`<br>LTC `5206175`<br>DOGE `68219171` | UNARMED | new cross-chain transfer closure (XBRIDGE versions 0 and 3) on mainnet and testnet |
+| `order_match_waiting_price_activation.ORDER_MATCH_WAITING_PRICE_ACTIVATION` | BTC `982272`<br>LTC `3238988`<br>DOGE `6520420` | BTC `169121`<br>LTC `5206175`<br>DOGE `68219171` | `0` | local ORDER settlement at the waiting offer price |
 
 
 ## VM payable-address height gate
@@ -74,7 +88,7 @@ legacy address-shape validation while the method is absent.
 
 | Gate | Mainnet | Testnet | Regtest | Active behavior |
 |---|---:|---:|---:|---|
-| `vm_payable_address_heights.VM_PAYABLE_ADDRESS_ACTIVATION` | BTC `982200`<br>LTC `3238700`<br>DOGE `6519700` | BTC `168720`<br>LTC `5175540`<br>DOGE `68215100` | `0` | contracts can require the same chain-aware address verdict as SEND |
+| `vm_payable_address_heights.VM_PAYABLE_ADDRESS_ACTIVATION` | BTC `982272`<br>LTC `3238988`<br>DOGE `6520420` | BTC `169121`<br>LTC `5206175`<br>DOGE `68219171` | `0` | contracts can require the same chain-aware address verdict as SEND |
 
 Public chains arm at the v1.0.13 per-chain heights; regtest exercises the full validator from genesis.
 
@@ -178,7 +192,7 @@ this applies, and every contract deploys and runs as before.
 
 | Gate | Mainnet | Testnet | Regtest | Active behavior |
 |---|---:|---:|---:|---|
-| `vm_allocation_meter_activation.VM_ALLOCATION_METER_ACTIVATION` | BTC `982200`<br>LTC `3238700`<br>DOGE `6519700` | BTC `168720`<br>LTC `5175540`<br>DOGE `68215100` | `0` | allocations are charged before they are made |
+| `vm_allocation_meter_activation.VM_ALLOCATION_METER_ACTIVATION` | BTC `982272`<br>LTC `3238988`<br>DOGE `6520420` | BTC `169121`<br>LTC `5206175`<br>DOGE `68219171` | `0` | allocations are charged before they are made |
 
 Public chains arm at the v1.0.13 per-chain heights. A chain may only be armed at a height where every
 function its contracts can reach has a price, where the
@@ -231,7 +245,7 @@ contract ran.
 
 | Gate | Mainnet | Testnet | Regtest | Active behavior |
 |---|---:|---:|---:|---|
-| `vm_native_depth_activation.VM_NATIVE_DEPTH_ACTIVATION` | BTC `982200`<br>LTC `3238700`<br>DOGE `6519700` | BTC `168720`<br>LTC `5175540`<br>DOGE `68215100` | `0` | deep nesting ends at fixed counts, and the VM uses no function a contract can replace |
+| `vm_native_depth_activation.VM_NATIVE_DEPTH_ACTIVATION` | BTC `982272`<br>LTC `3238988`<br>DOGE `6520420` | BTC `169121`<br>LTC `5206175`<br>DOGE `68219171` | `0` | deep nesting ends at fixed counts, and the VM uses no function a contract can replace |
 
 Public chains arm at the v1.0.13 per-chain heights. This gate and the
 [allocation-meter gate](#vm-allocation-meter-height-gate) start together, at one height. The
@@ -259,7 +273,7 @@ with it, which can stop an indexer.
 
 | Gate | Mainnet | Testnet | Regtest | Active behavior |
 |---|---:|---:|---:|---|
-| `metered_size_limit_heights.METERED_SIZE_LIMIT_ACTIVATION` | BTC `982200`<br>LTC `3238700`<br>DOGE `6519700` | BTC `168720`<br>LTC `5175540`<br>DOGE `68215100` | `0` | a contract too large to compile once metered ends with one fixed error |
+| `metered_size_limit_heights.METERED_SIZE_LIMIT_ACTIVATION` | BTC `982272`<br>LTC `3238988`<br>DOGE `6520420` | BTC `169121`<br>LTC `5206175`<br>DOGE `68219171` | `0` | a contract too large to compile once metered ends with one fixed error |
 
 Public chains arm at the v1.0.13 per-chain heights. This gate may start
 earlier than the allocation-meter and native-depth gates, on purpose, and never later. From its height until
@@ -358,10 +372,10 @@ simultaneously on Bitcoin, Litecoin, and Dogecoin.
 | **UTC instant** | 2026-08-07 00:00:00 UTC |
 | **Gates riding it** | 37 |
 
-7 gates do not ride it and carry a date of its own: `BATCH_ISSUANCE_LIMITS` at 2026-08-16 00:00:00 UTC, `CONTRACT_DELEGATION_MATERIALIZE` at 2026-09-15 00:00:00 UTC, `DISPENSER_ORACLE_PER_TOKEN_PRICE` at 2026-09-15 00:00:00 UTC, `ADDRESS_CONTROLLER_FULL_CONTROL` at 2026-12-30 00:00:00 UTC, `ATTEST_REQUEST_BYTES` at 2026-12-30 00:00:00 UTC, `GATEWAY_OWN_KEY` at 2026-12-30 00:00:00 UTC, `MAINNET_LAUNCH_ACTIVATION` at 2027-01-01 00:00:00 UTC. Each carries the reason it is armed separately in its registration comment, in the file the **Declared in** column names below. For how a gate is evaluated and what happens to a node that misses one, see [Protocol Activation](./protocol-activation.md).
+7 gates do not ride it and carry a date of its own: `BATCH_ISSUANCE_LIMITS` at 2026-08-16 00:00:00 UTC, `CONTRACT_DELEGATION_MATERIALIZE` at 2026-09-15 00:00:00 UTC, `DISPENSER_ORACLE_PER_TOKEN_PRICE` at 2026-09-15 00:00:00 UTC, `ADDRESS_CONTROLLER_FULL_CONTROL` at 2026-12-30 12:00:00 UTC, `ATTEST_REQUEST_BYTES` at 2026-12-30 12:00:00 UTC, `GATEWAY_OWN_KEY` at 2026-12-30 12:00:00 UTC, `MAINNET_LAUNCH_ACTIVATION` at 2027-01-01 00:00:00 UTC. Each carries the reason it is armed separately in its registration comment, in the file the **Declared in** column names below. For how a gate is evaluated and what happens to a node that misses one, see [Protocol Activation](./protocol-activation.md).
 
 **Testnet is genesis-active by default** for the time-keyed gates, subject to
-the derived exceptions below. 48 gates are the exception: `ISSUE_INHERITED_MINT_WINDOW` arms testnet at `1787961600` (2026-08-29 00:00:00 UTC), `DEPLOY_DEFERRED_ASSEMBLY` arms testnet at `1788868800` (2026-09-08 12:00:00 UTC), `CONTRACT_META_REQUIRED` arms testnet at `1789257600` (2026-09-13 00:00:00 UTC), `OWNER_WITHDRAW_OPT_IN` arms testnet at `1790492400` (2026-09-27 07:00:00 UTC), `PRICE_ZERO_VALIDITY_ACTIVATION` arms testnet at `1790812800` (2026-10-01 00:00:00 UTC), `UNIFIED_FEES_SWEEP_CALLBACK` arms testnet at `1790812800` (2026-10-01 00:00:00 UTC), `AMOUNT_REPRESENTABILITY_ACTIVATION` arms testnet at `1791061097` (2026-10-03 20:58:17 UTC), `BROADCAST_FEE_LENGTH` arms testnet at `1791061097` (2026-10-03 20:58:17 UTC), `CONTROLLER_CUSTODY_GUARD` arms testnet at `1791061097` (2026-10-03 20:58:17 UTC), `CONTROLLER_GUARD_LEG_SAVEPOINTS` arms testnet at `1791061097` (2026-10-03 20:58:17 UTC), `DISPENSER_FRESHNESS_PROVEN_USE_ACTIVATION` arms testnet at `1791061097` (2026-10-03 20:58:17 UTC), `DISPENSER_SETTLEMENT_PRICE_ACTIVATION` arms testnet at `1791061097` (2026-10-03 20:58:17 UTC), `JSON_STRINGIFY_HOOK` arms testnet at `1791061097` (2026-10-03 20:58:17 UTC), `LIST_EDIT_REMOVE_ACTIVATION` arms testnet at `1791061097` (2026-10-03 20:58:17 UTC), `PRICE_V1_CANONICAL_ACTIVATION` arms testnet at `1791061097` (2026-10-03 20:58:17 UTC), `APPLY_LENGTH_METER` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `ATTEST_RELAY_RESPONSE_DEADLINE_ACTIVATION` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `DELEGATION_ROTATE_IN_WINDOW` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `DISPENSER_REFILL` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `EXACT_INTEGER_WIRE_FIELDS` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `GAS_CEILING_SUCCESS` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `ITER_SET_METER` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `SEND_GATED_TOTAL_TICK_ID_ACTIVATION` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `SLASH_ATTEST_MULTIROUND_EXEMPT` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `SLASH_XANCPUB_PUBLISHER_PAIR` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `STAKE_DELEGATED_SIGNING_KEY` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `STAKE_SNAPSHOT_DECIMAL_STRINGS` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `STAKE_SNAPSHOT_SLASH_WINDOW` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `ARCHIVE_REPLAY_WRAPPER_WATERMARK` arms testnet at `1792303200` (2026-10-18 06:00:00 UTC), `CALLBACK_ARGS_EXACT` arms testnet at `1792303200` (2026-10-18 06:00:00 UTC), `EMISSION_DEPTH_EXECUTE_ONLY` arms testnet at `1792303200` (2026-10-18 06:00:00 UTC), `GUARD_STAKE_SNAPSHOT_DECIMAL_STRINGS` arms testnet at `1792303200` (2026-10-18 06:00:00 UTC), `HOST_CALL_BOUNDS` arms testnet at `1792303200` (2026-10-18 06:00:00 UTC), `PER_ELEMENT_METER` arms testnet at `1792303200` (2026-10-18 06:00:00 UTC), `LEGACY_ANCHOR_REWARD_PIN` arms testnet at `1792454400` (2026-10-20 00:00:00 UTC), `STRING_RECEIVER_METER` arms testnet at `1792454400` (2026-10-20 00:00:00 UTC), `STRING_RESULT_METER` arms testnet at `1792454400` (2026-10-20 00:00:00 UTC), `TOSTRING_SIZE_METER` arms testnet at `1792454400` (2026-10-20 00:00:00 UTC), `ISSUE_CARET_TICK_NO_CREATE` arms testnet at `1792674000` (2026-10-22 13:00:00 UTC), `FILE_MULTIPART` arms testnet at `1794787200` (2026-11-16 00:00:00 UTC), `LINT_REGEX_GROUP_DEPTH` arms testnet at `1794873600` (2026-11-17 00:00:00 UTC), `ORDER_GET_ADDRESS_COIN` arms testnet at `1794873600` (2026-11-17 00:00:00 UTC), `STATE_KEY_STORABLE` arms testnet at `1794873600` (2026-11-17 00:00:00 UTC), `STATE_VALUE_ASTRAL_ESCAPE` arms testnet at `1794873600` (2026-11-17 00:00:00 UTC), `LINT_TOKENIZER_COMPLETE` arms testnet at `1796961600` (2026-12-11 04:00:00 UTC), `ADDRESS_CONTROLLER_FULL_CONTROL` arms testnet at `1798372800` (2026-12-27 12:00:00 UTC), `ATTEST_REQUEST_BYTES` arms testnet at `1798372800` (2026-12-27 12:00:00 UTC), `GATEWAY_OWN_KEY` arms testnet at `1798372800` (2026-12-27 12:00:00 UTC). The reason it cannot be genesis-active there is written in its registration comment under `xchain-indexer/src/protocol_changes/`. The values on this page are otherwise mainnet values only.
+the derived exceptions below. 48 gates are the exception: `ISSUE_INHERITED_MINT_WINDOW` arms testnet at `1787961600` (2026-08-29 00:00:00 UTC), `DEPLOY_DEFERRED_ASSEMBLY` arms testnet at `1788868800` (2026-09-08 12:00:00 UTC), `CONTRACT_META_REQUIRED` arms testnet at `1789257600` (2026-09-13 00:00:00 UTC), `OWNER_WITHDRAW_OPT_IN` arms testnet at `1790492400` (2026-09-27 07:00:00 UTC), `PRICE_ZERO_VALIDITY_ACTIVATION` arms testnet at `1790812800` (2026-10-01 00:00:00 UTC), `UNIFIED_FEES_SWEEP_CALLBACK` arms testnet at `1790812800` (2026-10-01 00:00:00 UTC), `AMOUNT_REPRESENTABILITY_ACTIVATION` arms testnet at `1791061097` (2026-10-03 20:58:17 UTC), `BROADCAST_FEE_LENGTH` arms testnet at `1791061097` (2026-10-03 20:58:17 UTC), `CONTROLLER_CUSTODY_GUARD` arms testnet at `1791061097` (2026-10-03 20:58:17 UTC), `CONTROLLER_GUARD_LEG_SAVEPOINTS` arms testnet at `1791061097` (2026-10-03 20:58:17 UTC), `DISPENSER_FRESHNESS_PROVEN_USE_ACTIVATION` arms testnet at `1791061097` (2026-10-03 20:58:17 UTC), `DISPENSER_SETTLEMENT_PRICE_ACTIVATION` arms testnet at `1791061097` (2026-10-03 20:58:17 UTC), `JSON_STRINGIFY_HOOK` arms testnet at `1791061097` (2026-10-03 20:58:17 UTC), `LIST_EDIT_REMOVE_ACTIVATION` arms testnet at `1791061097` (2026-10-03 20:58:17 UTC), `PRICE_V1_CANONICAL_ACTIVATION` arms testnet at `1791061097` (2026-10-03 20:58:17 UTC), `APPLY_LENGTH_METER` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `ATTEST_RELAY_RESPONSE_DEADLINE_ACTIVATION` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `DELEGATION_ROTATE_IN_WINDOW` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `DISPENSER_REFILL` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `EXACT_INTEGER_WIRE_FIELDS` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `GAS_CEILING_SUCCESS` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `ITER_SET_METER` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `SEND_GATED_TOTAL_TICK_ID_ACTIVATION` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `SLASH_ATTEST_MULTIROUND_EXEMPT` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `SLASH_XANCPUB_PUBLISHER_PAIR` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `STAKE_DELEGATED_SIGNING_KEY` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `STAKE_SNAPSHOT_DECIMAL_STRINGS` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `STAKE_SNAPSHOT_SLASH_WINDOW` arms testnet at `1791804379` (2026-10-12 11:26:19 UTC), `ARCHIVE_REPLAY_WRAPPER_WATERMARK` arms testnet at `1792303200` (2026-10-18 06:00:00 UTC), `CALLBACK_ARGS_EXACT` arms testnet at `1792303200` (2026-10-18 06:00:00 UTC), `EMISSION_DEPTH_EXECUTE_ONLY` arms testnet at `1792303200` (2026-10-18 06:00:00 UTC), `GUARD_STAKE_SNAPSHOT_DECIMAL_STRINGS` arms testnet at `1792303200` (2026-10-18 06:00:00 UTC), `HOST_CALL_BOUNDS` arms testnet at `1792303200` (2026-10-18 06:00:00 UTC), `PER_ELEMENT_METER` arms testnet at `1792303200` (2026-10-18 06:00:00 UTC), `LEGACY_ANCHOR_REWARD_PIN` arms testnet at `1792454400` (2026-10-20 00:00:00 UTC), `STRING_RECEIVER_METER` arms testnet at `1792454400` (2026-10-20 00:00:00 UTC), `STRING_RESULT_METER` arms testnet at `1792454400` (2026-10-20 00:00:00 UTC), `TOSTRING_SIZE_METER` arms testnet at `1792454400` (2026-10-20 00:00:00 UTC), `ISSUE_CARET_TICK_NO_CREATE` arms testnet at `1792674000` (2026-10-22 13:00:00 UTC), `FILE_MULTIPART` arms testnet at `1794787200` (2026-11-16 00:00:00 UTC), `LINT_REGEX_GROUP_DEPTH` arms testnet at `1794873600` (2026-11-17 00:00:00 UTC), `ORDER_GET_ADDRESS_COIN` arms testnet at `1794873600` (2026-11-17 00:00:00 UTC), `STATE_KEY_STORABLE` arms testnet at `1794873600` (2026-11-17 00:00:00 UTC), `STATE_VALUE_ASTRAL_ESCAPE` arms testnet at `1794873600` (2026-11-17 00:00:00 UTC), `LINT_TOKENIZER_COMPLETE` arms testnet at `1796961600` (2026-12-11 04:00:00 UTC), `ADDRESS_CONTROLLER_FULL_CONTROL` arms testnet at `1798520400` (2026-12-29 05:00:00 UTC), `ATTEST_REQUEST_BYTES` arms testnet at `1798520400` (2026-12-29 05:00:00 UTC), `GATEWAY_OWN_KEY` arms testnet at `1798520400` (2026-12-29 05:00:00 UTC). The reason it cannot be genesis-active there is written in its registration comment under `xchain-indexer/src/protocol_changes/`. The values on this page are otherwise mainnet values only.
 
 **One gate is UNARMED on testnet** (`MAINNET_LAUNCH_ACTIVATION`): testnet carries the sentinel rather than `0`, so a testnet stack has **never** run the post-activation behavior and will not until an operator arms it. A consensus change registered after the public testnet launch cannot be genesis-active there without re-deciding history that outside nodes have already committed. Each names its reason in its registration comment under `xchain-indexer/src/protocol_changes/`.
 
@@ -414,9 +428,9 @@ of its post-activation behavior.
 | `BATCH_ISSUANCE_LIMITS` | `1786838400` | 2026-08-16 00:00:00 UTC | own date | `protocol_changes/changes_4.js` |
 | `CONTRACT_DELEGATION_MATERIALIZE` | `1789430400` | 2026-09-15 00:00:00 UTC | own date | `protocol_changes/changes_3.js` |
 | `DISPENSER_ORACLE_PER_TOKEN_PRICE` | `1789430400` | 2026-09-15 00:00:00 UTC | own date | `protocol_changes/changes_2.js` |
-| `ADDRESS_CONTROLLER_FULL_CONTROL` | `1798588800` | 2026-12-30 00:00:00 UTC | own date | `protocol_changes/changes_5.js` |
-| `ATTEST_REQUEST_BYTES` | `1798588800` | 2026-12-30 00:00:00 UTC | own date | `protocol_changes/changes_5.js` |
-| `GATEWAY_OWN_KEY` | `1798588800` | 2026-12-30 00:00:00 UTC | own date | `protocol_changes/changes_5.js` |
+| `ADDRESS_CONTROLLER_FULL_CONTROL` | `1798632000` | 2026-12-30 12:00:00 UTC | own date | `protocol_changes/changes_5.js` |
+| `ATTEST_REQUEST_BYTES` | `1798632000` | 2026-12-30 12:00:00 UTC | own date | `protocol_changes/changes_5.js` |
+| `GATEWAY_OWN_KEY` | `1798632000` | 2026-12-30 12:00:00 UTC | own date | `protocol_changes/changes_5.js` |
 | `MAINNET_LAUNCH_ACTIVATION` | `1798761600` | 2027-01-01 00:00:00 UTC | own date | `protocol_changes/gates_5.js` |
 
 Thresholds keyed on a **block height** rather than a block time (the

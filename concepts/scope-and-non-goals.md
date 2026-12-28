@@ -32,7 +32,8 @@ Bitcoin-family blockchains:
   proof against the origin chain's [signed checkpoint](../protocol/xchain-bridge.md#trust-model).
   It is not trustless because both validator quorums remain trust assumptions. On the
   public networks the bridge is armed on testnet and on mainnet (see
-  [Token Bridge](./token-bridge.md)).
+  [Token Bridge](./token-bridge.md)). New transfers to another chain are closed on mainnet and
+  testnet from release 1.0.13 on. Tokens that are already on another chain can be sent back.
 - **A smart-contract VM** that orchestrates the protocol's validated ACTIONs, can reach the
   outside world through validator-attested HTTPS/AI calls, and can be staked against (see
   [Smart Contracts](./smart-contracts.md)).

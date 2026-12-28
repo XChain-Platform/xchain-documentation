@@ -17,12 +17,12 @@ test('the VM payable-address gate row is generated from the registry', function 
     const gate = generator.collectVmPayableAddressGate();
     assert.deepStrictEqual(gate, {
         key: 'vm_payable_address_heights.VM_PAYABLE_ADDRESS_ACTIVATION',
-        mainnet: { BTC: 982200, LTC: 3238700, DOGE: 6519700 },
-        testnet: { BTC: 168720, LTC: 5175540, DOGE: 68215100 },
+        mainnet: { BTC: 982272, LTC: 3238988, DOGE: 6520420 },
+        testnet: { BTC: 169121, LTC: 5206175, DOGE: 68219171 },
         regtest: 0,
     });
     const page = generator.generate();
     assert.match(page, /## VM payable-address height gate/);
     assert.match(page, /legacy address-shape validation while the method is absent/);
-    assert.match(page, /VM_PAYABLE_ADDRESS_ACTIVATION` \| BTC `982200`<br>LTC `3238700`<br>DOGE `6519700` \| BTC `168720`<br>LTC `5175540`<br>DOGE `68215100` \| `0` \|/);
+    assert.match(page, /VM_PAYABLE_ADDRESS_ACTIVATION` \| BTC `982272`<br>LTC `3238988`<br>DOGE `6520420` \| BTC `169121`<br>LTC `5206175`<br>DOGE `68219171` \| `0` \|/);
 });

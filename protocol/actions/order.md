@@ -161,6 +161,13 @@ flowchart TD
 ### Equal-Price Priority
 - Candidate orders are ranked best price first. At or above the `MATCH_EQUAL_PRICE_OLDEST_FIRST` height, orders at an equal price are taken oldest first (lowest `ACTION_INDEX` first), the price-time priority rule in which the earlier offer is the maker (see [Cross-Chain DEX](../cross-chain-dex.md#order-offers-partial-fills)). Below the height orders at an equal price are taken newest first (highest `ACTION_INDEX` first). The height is live from genesis on mainnet, armed on testnet at each chain's own height, and armed on regtest by `XC_MATCH_EQUAL_PRICE_OLDEST_FIRST_REGTEST_ACTIVATION`.
 
+### Settlement Price and Amounts
+
+At or above `ORDER_MATCH_WAITING_PRICE_ACTIVATION`, a local match trades at the price of the offer
+that was already waiting. A fill never transfers more than either order's remaining `GIVE_AMOUNT`
+and never credits more than its remaining `GET_AMOUNT`. When an incoming order completes at a
+better waiting price, its unused escrow is returned to its source.
+
 ### Sweep Closure
 - When `SWEEP` is broadcast from this order's SOURCE with `ORDERS=1`, the order is cancelled and the escrowed `GIVE_TICK` balance (or `GIVE_OWNERSHIP` ownership record) is credited to the SWEEP `DESTINATION` rather than returned to SOURCE (see [`SWEEP`](./sweep.md))
 

@@ -9,7 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Correct published protocol examples, activation claims, routes, search types, attestation delivery, checkpoint bytes, and operational reason coverage to match the shipped services, including Bitcoin-only attestation service and Dogecoin answer records.
+- Correct published examples, activation claims, routes, search types, attestation delivery and checkpoint bytes to match the shipped services.
+
+### Changed
+
+- The bridge pages say that new token transfers to another chain are closed on mainnet and testnet, and that the way back is open.
 
 ## [1.0.10] - 2026-12-22
 

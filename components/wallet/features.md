@@ -115,6 +115,11 @@ Validator (capability) staking is Bitcoin-only and stakes XCHAIN, not BTC. Contr
 
 Token-weighted governance polls, on every chain:
 
+New binding polls are refused wherever the work-limit rule is active. That includes mainnet and
+testnet at their release heights and regtest from genesis. A binding poll that was already open still
+finalizes, but its contract callback does not run. Advisory polls leave the callback fields empty
+and remain available.
+
 - **Browse polls**: `GovernancePolls.jsx` lists polls per chain with lifecycle status (open / finalized / failed quorum); `PollDetail.jsx` shows the question, options, tallies, and the caller's ballot.
 - **Create poll**: `CreatePollForm.jsx`. Pick the weight token, end block, options, tally and weight modes, optional quorum / deposit, and the binding-poll callback fields.
 - **Vote**: cast approval or split ballots from `PollDetail`; a later ballot replaces your earlier one.
@@ -131,6 +136,10 @@ See [Multisig](multisig.md) for the full state machine. The wallet supports:
 - **Transport**: paste-inbox + camera scanner + AnimatedQrFrames for offline cosigner round-trips. See [URI Schemes](uri-schemes.md) for the encoded envelope.
 
 ## Cross-chain flows
+
+**January 1 mainnet status:** Cross-chain orders and swaps are not open on mainnet yet. Their wallet
+forms describe staged functionality. New offers are closed on testnet too from its release heights,
+and stay open on regtest. Same-chain DEX forms remain available.
 
 - **Cross-chain swap**: `CrossChainSwapForm.jsx`. SWAP action across chains (BTC ↔ LTC ↔ DOGE) coordinated by `xchain-hub`.
 - **Cross-chain order**: `CrossChainOrderForm.jsx`. ORDER with `GIVE_COIN` and `GET_COIN` on different chains, escrowed on the give chain, matched by the validator federation with partial fills and settled through CROSS_SETTLE; token-only on both sides, with the receive address resolved on the get chain.

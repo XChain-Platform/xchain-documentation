@@ -44,12 +44,10 @@ const SCOPE_PAGES = [
 test('attestation feature pages state the Bitcoin-only service boundary', () => {
     for (const relative of SCOPE_PAGES) {
         const page = read(relative);
-        assert.match(page, /Bitcoin contract/i, `${relative}: Bitcoin contract scope`);
+        assert.match(page, /Bitcoin contract|contract runs on Bitcoin/i, `${relative}: Bitcoin contract scope`);
         assert.match(page, /Litecoin[\s\S]{0,160}Dogecoin/i, `${relative}: other contract chains`);
-        assert.match(page, /accept(?:ed|s)[\s\S]{0,100}expir/i, `${relative}: accepted then expires`);
-        assert.match(page, /request fee|optional fee/i, `${relative}: request-fee outcome`);
-        assert.match(page, /(?:(?:spent )?gas[\s\S]{0,60}(?:does not|not)(?: (?:return|refunded))?|do not return[\s\S]{0,30}(?:spent )?gas)/i,
-            `${relative}: gas is not returned`);
+        assert.match(page, /invalid: ATTEST contract requests are unavailable on this chain/,
+            `${relative}: immediate non-Bitcoin refusal`);
         assert.match(page, /(?:(?:record|land)[\s\S]{0,80}Dogecoin|Dogecoin[\s\S]{0,80}(?:record|land))[\s\S]{0,80}never[\s\S]{0,40}Bitcoin/i,
             `${relative}: Dogecoin-only answer record`);
         assert.match(page, /(?:(?:v3\/v4|versions? 3 and 4)[\s\S]{0,100}(?:not in use|unused)|(?:not in use|unused)[\s\S]{0,40}v3\/v4)/i,

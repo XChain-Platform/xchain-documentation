@@ -2,9 +2,9 @@
 <!-- Copyright © 2025–2026 Dankest, LLC -->
 
 # XChain Platform Action - ATTEST
-This action covers the external-data attestation lifecycle. A request is v0 (VM-emitted), an expiry is v2 (system-synthesized), and answers are archived on Dogecoin as v5 (batch head) and v6 (batch continuation). Only requests from Bitcoin contracts are answered. The answer reaches the Bitcoin contract through the hub response mirror, and its on-chain record lands on Dogecoin, never on Bitcoin.
+This action covers the external-data attestation lifecycle. A request is v0 (VM-emitted), an expiry is v2 (system-synthesized), and answers are archived on Dogecoin as v5 (batch head) and v6 (batch continuation). A Bitcoin contract answer reaches the callback through the hub response mirror, and its on-chain record lands on Dogecoin, never on Bitcoin.
 
-A request emitted by a Litecoin or Dogecoin contract on mainnet or testnet is still accepted, but no validator answers it. It expires, its optional request fee returns to the payer, and the gas spent by the request does not return. Versions 3 and 4 retain the proposed cross-chain relay wire format for reference, but the relay is not in use and does not change that behavior.
+At and after the contract-request-refusal height, only Bitcoin contracts can create attestation requests. A request emitted by a Litecoin or Dogecoin contract is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. Versions 3 and 4 retain the proposed cross-chain relay wire format for reference, but the relay is not in use.
 
 `llm` requests are not answered on mainnet yet, because the mainnet validators have no `llm` provider set up: such a request is accepted, expires and returns its request fee but not its gas, while `http_get` requests for Bitcoin contracts are expected to be answered; none has run on mainnet yet.
 
@@ -61,7 +61,7 @@ The trailing `FEE_TICK|FEE_AMOUNT` pair is optional. A feeless request omits the
 ### Version `4` - Relay response (wire reference only; not in use)
 - `ATTEST|4|REQUEST_ID|HOME_RESPONSE_ACTION_INDEX|RESPONSE_PAYLOAD|STATUS|META|SNAPSHOT_BLOCK|SIG_COUNT|PUBKEY1|SIG1|...`
 
-These fields preserve the v3/v4 wire reference. No current service emits either relay leg. A Litecoin or Dogecoin contract request therefore expires unanswered even where `ATTEST_RELAY_ACTIVATION` has a configured value.
+These fields preserve the v3/v4 wire reference. No current service emits either relay leg. At and after the contract-request-refusal height, a Litecoin or Dogecoin contract request is refused before either relay leg could apply.
 
 ### Version `5` - Batch head (system-published, Dogecoin only)
 - `ATTEST|5|BATCH_KEY|NETWORK|WINDOW_START|WINDOW_END|ROW_COUNT|BTC_BLOCK_HEIGHT|BATCH_CRC32|TOTAL_CHUNKS|BODY_B64`
@@ -96,7 +96,7 @@ System-synthesized expiry for request abc...def
 
 ### Version 0 (request)
 - VM emission only; the `IS_EMISSION` flag must be set by `execute.processEmission`. User-broadcast v0 is rejected.
-- Only a request emitted by a Bitcoin contract enters validator service. A Litecoin or Dogecoin request is admitted and remains pending until v2 expiry; its request fee is refunded and its spent gas is not refunded.
+- At and after `ATTEST_CONTRACT_REQUEST_REFUSAL_ACTIVATION`, only a request emitted by a Bitcoin contract is admitted. A Litecoin or Dogecoin contract request is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Below that height, those requests retain the historical admitted-then-expired behavior.
 - `PROVIDER_ID` must be governance-registered (indexer validates against its provider registry).
 - `REDUNDANCY` must appear in the provider's `allowed_redundancy` list.
 - `REQUEST_PAYLOAD` size must be no larger than the provider's `max_request_bytes`.
@@ -253,7 +253,7 @@ Answered Bitcoin contract requests use the hub response mirror. Validators agree
 
 `ATTEST_RESPONSE_MIRROR_ACTIVATION` and `ATTEST_CHAIN_RESPONSE_ACTIVATION` remain in the activation registry for replay and format compatibility. They do not move current answer records onto Bitcoin. Current answers are recorded on Dogecoin, never on Bitcoin.
 
-On Bitcoin testnet, `ATTEST_CHAIN_RESPONSE_END` stops requests being judged the Bitcoin way at block `168720`: a request at or above that block takes the mirror path and its record goes in the hourly Dogecoin batch. No other network has an end block.
+On Bitcoin testnet, `ATTEST_CHAIN_RESPONSE_END` stops requests being judged the Bitcoin way at block `169121`: a request at or above that block takes the mirror path and its record goes in the hourly Dogecoin batch. No other network has an end block.
 
 For historical replay, `ATTEST_RESPONSE_MIRROR_ACTIVATION` is checked against the request's own block: mainnet and regtest are `0`, and testnet is `151324`. A pre-activation request retains the earlier v1 wire behavior byte for byte. The request-block choice is permanent for that request, so a reindex never admits it under one signature format and applies it under another.
 
@@ -322,7 +322,7 @@ At and above `ATTEST_ZERO_CONF_ACTIVATION`, keyed on the request's own block, a 
 - Storage is consolidated into a single `attests` table: v0 (request) and v1 (response) rows are version-discriminated and correlated by `request_id`, mirroring how `messages` holds every MESSAGE variant in one table. v2 (expire) writes no row, it only flips the v0 row's `request_status`. Validator sigs live inline as a JSON array in the response row's `validator_signatures` column; per-validator accountability tallies live in `attest_validator_stats`.
 - The optional `FEE_TICK`/`FEE_AMOUNT` request fee is live. The separate `gas_escrow` (callback-gas) field remains stubbed at `'0'`; real callback-gas escrow is Phase 3 economic work, independent of the request fee.
 - Publishing a v5/v6 batch pays no reward of its own; it is a durability measure, not a service the protocol compensates separately.
-- Only Bitcoin contract requests are answered, through the hub mirror. Litecoin and Dogecoin contract requests expire, return the optional request fee, and do not return spent gas. Answer records land on Dogecoin and never on Bitcoin. For historical replay, `ATTEST_RESPONSE_MIRROR_ACTIVATION` is fixed from the request's own block at admission, so the response path and canonical signing format cannot change while a request is pending.
+- Bitcoin contract requests are answered through the hub mirror. Their answer records land on Dogecoin and never on Bitcoin. At and after `ATTEST_CONTRACT_REQUEST_REFUSAL_ACTIVATION`, a Litecoin or Dogecoin contract request is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. For historical replay, `ATTEST_RESPONSE_MIRROR_ACTIVATION` is fixed from an accepted request's own block at admission, so the response path and canonical signing format cannot change while a request is pending.
 - See [`execute.md`](./execute.md) for the system-synthesized EXECUTE that delivers attestation callbacks and for the cross-contract call mechanics that share the same emission and savepoint patterns.
 
 ---

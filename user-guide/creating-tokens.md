@@ -187,7 +187,7 @@ Once your token exists, you can:
 - **Pay dividends** to eligible holders proportionally (see [DIVIDEND](../protocol/actions/dividend.md) for who is left out)
 - **Sleep** it temporarily to pause all trading
 - **Callback** (recall) tokens from all holders if you configured a callback at creation
-- **Opt into the bridge** to choose which chains the token may move to as the same asset, and optionally a deeper confirmation depth for each move (armed on testnet and mainnet; see [Moving a Token to Another Chain](./cross-chain.md#moving-a-token-to-another-chain-xbridge))
+- **Opt into the bridge** to choose which chains the token may move to as the same asset, and optionally a deeper confirmation depth for each move (armed on testnet and mainnet; see [Moving a Token to Another Chain](./cross-chain.md#moving-a-token-to-another-chain-xbridge)). New transfers to another chain are closed on mainnet and testnet from release 1.0.13 on, so the choice has no effect until they open again
 - **Bind a controller** to hand enforcement of transfers, trades, mints, burns, staking, or ownership changes to a contract you deploy, and drop it later subject to the cooldown you set
 
 Your token lives on the blockchain permanently. Even if every XChain node went offline, the token records remain embedded in Bitcoin, Litecoin, or Dogecoin transactions forever.

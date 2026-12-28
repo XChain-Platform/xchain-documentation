@@ -1198,7 +1198,13 @@ Token-weighted governance: create a poll, cast a ballot, or set a standing deleg
 
 **Notes:**
 - `quadratic` weighting requires `minVoteBalance > 0` (the builder enforces this): without a per-voter floor a holder could split across addresses to inflate quadratic weight.
-- Setting `callbackContract` makes the poll binding (`callbackMethod` then required): finalization fires a synthesized EXECUTE with the poll result.
+- Setting `callbackContract` makes the poll binding (`callbackMethod` then required). Before the work-limit rule activates, finalization fires a synthesized EXECUTE with the poll result.
+
+New binding polls are refused wherever the work-limit rule is active. That includes mainnet and
+testnet at their release heights and regtest from genesis. A binding poll that was already open still
+finalizes, but its contract callback does not run. Advisory polls remain available when
+`callbackContract` and all other callback fields are omitted.
+
 - `callbackDelayBlocks` is a non-negative integer for binding polls. It delays the callback EXECUTE by that many blocks after finalization, giving holders a reaction window while the tally and deposit settlement remain final. The indexer drops the field before the `VOTE_CALLBACK_TIMELOCK` flag-day and still accepts the poll, and the builder does not check activation, so confirm the gate is active on the target chain before relying on the delay. See the [VOTE spec](../../protocol/actions/vote.md).
 - A later valid ballot from the same voter replaces the earlier one (last-write-wins); storage is append-only, so a reorg that removes the replacement restores the prior ballot.
 
@@ -1297,6 +1303,8 @@ See also: [`../actions/bet.md`](../../protocol/actions/bet.md)
 ---
 
 ### XBRIDGE
+
+**New transfers are closed.** New transfers to another chain are closed on mainnet and testnet from release 1.0.13 on. Tokens that are already on another chain can be sent back. v0 and v3, and the recipes `bridgeLock` and `bridgeTokenLock`, are refused there with `invalid: XBRIDGE (new cross-chain transfers closed)`. Use them on regtest only.
 
 Cross-chain lock/burn/settle: moves XCHAIN or a bridged token between chains against a protocol-owned escrow. `sdk.xbridge(params)` is the raw wrapper; the version is taken from `params.version` (0 lock XCHAIN, 1 burn XCHAIN, 3 lock a general token, 4 burn a bridged token). Versions 2 and 5 are the settle legs, system-injected by the indexer from a finalized transfer, and a broadcast one is refused with `invalid: XBRIDGE v2 is system-injected` / `invalid: XBRIDGE v5 is system-injected`.
 

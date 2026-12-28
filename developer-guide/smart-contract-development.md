@@ -5,6 +5,26 @@
 
 This guide covers writing, deploying, and interacting with smart contracts on the XChain Platform.
 
+## January 1 mainnet availability
+
+Contracts are open on mainnet at the January 1 launch: developers can deploy contracts and call
+them on Bitcoin, Litecoin, and Dogecoin. New requests to call a contract on another chain are refused
+wherever the work-limit rule is active. New binding polls are refused wherever the work-limit rule
+is active. That includes mainnet and testnet at their release heights and regtest from genesis.
+Previously accepted requests still receive a result or expire. A binding poll that was already open
+still finalizes, but its contract callback does not run. Same-chain contract calls, supported
+same-chain emissions, and advisory polls remain available. Cross-chain orders and swaps are not open
+on mainnet.
+
+The launch release also limits aggregate contract work per block. Admission keeps 5,320,000 work
+units free for each call's largest possible synchronous subtree. If an ordinary call is recorded as
+`invalid: BLOCK_LIMIT`, that reservation did not fit, the contract did not run, and its state and
+emissions did not change. Build a new transaction and retry it in a later block. Do not rebroadcast
+the already mined transaction because its transaction id and invalid result are final on that chain. See
+[EXECUTE: Per-block contract work](../protocol/actions/execute.md#per-block-contract-work).
+
+A contract payment adds 6,600 units for every dispenser that could serve it. User payments have no such limit.
+
 ## Prerequisites
 
 - An address with XCHAIN tokens (for gas fees)
@@ -236,7 +256,15 @@ var config = JSON.parse(xchain.state.get('config'));
 
 ## Emitting Actions
 
-Contracts emit platform actions using `xchain.emit.*`. Each emission costs 500 gas and is capped at 50 per execution.
+Contracts emit platform actions using `xchain.emit.*`. Each emission costs 500 gas.
+
+Each VM run retains its 50-emission limit. One transaction can attempt at most 100 accepted
+emissions in total across its root calls, BATCH legs, constructors, controller guards, and nested
+calls. The 101st attempt is refused. This aggregate counter does not rewind when a call or savepoint
+rolls back.
+
+Contracts cannot emit AIRDROP, DIVIDEND, CALLBACK, or SWEEP in this release. Submit those actions
+from a user address instead. Other supported same-chain emissions remain available.
 
 ```javascript
 // Send tokens from the contract to an address
@@ -330,6 +358,11 @@ Beyond the deploy-time rules above, `sdk.validateContract` adds **logic-level** 
 
 `sdk.deploy(params, encoder, { lint })` runs the lint and contract-identity preflights automatically. The default `lint: 'block'` **throws before building the transaction** if either check finds a proven error, so a guaranteed-to-fail deploy never reaches the chain. Pass `lint: 'warn'` to log and proceed, or `lint: 'off'` to skip. Chunked deploys (`sdk.deployContract`) check the fully-assembled source once, before chunking.
 
+At publishing, the indexer also loads the contract with a 250,000 gas ceiling. A contract that
+needs more is refused with `invalid: CODE_ENCODING (contract needs more than 250000 gas to load)`.
+That refusal costs no XCHAIN. For a chunked deployment, carrier and pending-assembler actions that
+were published earlier keep the fees they already paid.
+
 **CLI (authoritative: conservative superset of the deploy gate, never exact parity, requires Node 22):**
 
 ```bash
@@ -370,7 +403,7 @@ The gas ceiling is **1,000,000** per execution. Inline deployment gas is `VM_DEP
 
 ## Asking the Outside World: `xchain.attestation.*`
 
-A Bitcoin contract can ask a registered external provider a question and receive the answer through the hub response mirror. Only requests from Bitcoin contracts are answered. The responsible validators independently fetch the result and finalize a signed canonical answer with an effective time; the Bitcoin indexer applies it at the first block whose clock reaches that time and synthesizes the callback EXECUTE. A request from a Litecoin or Dogecoin contract is accepted on mainnet or testnet but expires unanswered; its optional request fee returns and its spent gas does not. Answer records land on Dogecoin, never Bitcoin. The ATTEST v3/v4 relay wire format is retained for reference but is not in use. For an answered request, the issuing method returns immediately and the answer arrives later as a callback into the named method. See [response delivery](../protocol/actions/attest.md#response-delivery-and-dogecoin-recording).
+A Bitcoin contract can ask a registered external provider a question and receive the answer through the hub response mirror. The responsible validators independently fetch the result and finalize a signed canonical answer with an effective time; the Bitcoin indexer applies it at the first block whose clock reaches that time and synthesizes the callback EXECUTE. At and after the contract-request-refusal height, a request from a Litecoin or Dogecoin contract is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. Bitcoin contract answer records land on Dogecoin, never Bitcoin. The ATTEST v3/v4 relay wire format is retained for reference but is not in use. For an answered request, the issuing method returns immediately and the answer arrives later as a callback into the named method. See [response delivery](../protocol/actions/attest.md#response-delivery-and-dogecoin-recording).
 
 ```mermaid
 sequenceDiagram
@@ -619,6 +652,11 @@ Inside the callee, `xchain.getSourceAddress()` is the **calling contract's** add
 - Cycles (A→B→A) are allowed within the depth budget.
 
 ## Calling Contracts on Other Chains: `emit.crossExecute`
+
+New requests to call a contract on another chain are refused wherever the work-limit rule is active.
+That includes mainnet and testnet at their release heights and regtest from genesis. Previously
+accepted requests still receive a result or expire. Same-chain `xchain.emit.execute` remains
+available. The lifecycle and API below describe those accepted requests and the protocol interface.
 
 A contract can invoke a method on a contract deployed on a **different chain** (BTC/LTC/DOGE). The validator federation relays the call after your chain's confirmation depth and relays the outcome back (there is no extra on-chain transaction), but the round trip takes **minutes to tens of minutes**. Design fully async: emit the call, return, and handle the outcome in the callback.
 

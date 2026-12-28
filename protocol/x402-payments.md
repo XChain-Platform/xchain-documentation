@@ -90,7 +90,7 @@ Decoder mempool rows are **pre-validation**: the decoder records whatever parses
 
 This section is relevant context for gateway operators running validators that use the `http_get` attestation provider (a separate concern from the x402 payment flow, but often deployed on the same infrastructure).
 
-The `http_get` provider fetches URLs supplied verbatim from Bitcoin `ATTEST v0` requests. Only Bitcoin contract requests are answered; Litecoin and Dogecoin requests expire without a provider fetch. Because any Bitcoin contract author can submit such a request, the validator executes the GET from inside its own network, alongside the hub database and coin-node daemons. Without filtering, the attestation fleet would act as an internal port-scanner.
+The `http_get` provider fetches URLs supplied verbatim from Bitcoin `ATTEST v0` requests. At and after the contract-request-refusal height, a Litecoin or Dogecoin contract request is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Bitcoin contract answers are recorded on Dogecoin, never Bitcoin. Because any Bitcoin contract author can submit such a request, the validator executes the GET from inside its own network, alongside the hub database and coin-node daemons. Without filtering, the attestation fleet would act as an internal port-scanner.
 
 The provider applies a two-layer SSRF guard (`xchain-hub/src/providers/http_get.js`):
 

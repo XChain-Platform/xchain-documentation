@@ -36,9 +36,9 @@ test('activation pages publish the native metering public-chain heights', () => 
     for (const page of [flagDays, activation]) {
         for (const marker of [
             'EXECUTE_NATIVE_METERED_GAS_ACTIVATION',
-            '168980',
-            '5176000',
-            '68218100',
+            '169381',
+            '5206635',
+            '68222171',
             'XC_EXECUTE_NATIVE_METERED_GAS_REGTEST_ACTIVATION',
         ]) assert.ok(page.includes(marker), `activation page is missing ${marker}`);
     }
@@ -53,9 +53,9 @@ test('BATCH, EXECUTE and fee docs warn about the native 1052 gas ceiling and min
         for (const marker of [
             '1,052',
             'feequoteexact',
-            '168980',
-            '5176000',
-            '68218100',
+            '169381',
+            '5206635',
+            '68222171',
         ]) assert.ok(page.includes(marker), `${rel} omits ${marker}`);
         assert.match(page, /block where (?:the\s+)?call is mined|mined block/,
             `${rel} omits mining-height pricing`);

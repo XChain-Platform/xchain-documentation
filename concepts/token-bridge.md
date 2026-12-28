@@ -10,6 +10,11 @@ that gives [XCHAIN](./gas.md#the-xchain-token) itself a balance on chains it was
 on; see [Token Bridge](../protocol/token-bridge.md) for the protocol-level design and
 [`XBRIDGE`](../protocol/actions/xbridge.md) for the wire action.
 
+**New transfers are closed.** New transfers to another chain are closed on mainnet and testnet from release 1.0.13 on. Tokens that are already on another chain can be sent back. From the start height of its chain, a new transfer
+(`XBRIDGE` version `0` or `3`) is refused and the tokens stay with the sender. A transfer that was
+locked before that height still arrives. Regtest stays open. See
+[XBRIDGE](../protocol/actions/xbridge.md#new-transfers-are-closed).
+
 ## The idea in one paragraph
 
 Lock a token on the chain it was issued on ("the origin"), into a protocol-owned escrow nobody
@@ -43,6 +48,9 @@ bridge to, and, optionally, a required confirmation depth beyond the platform's 
 a natural knob for an issuer who wants extra assurance against a reorg before a lock is treated
 as final. That choice can be locked permanently, which is the issuer's way of promising holders
 the settings can never be pulled out from under them, even by a future owner of the token.
+
+An issuer can still change these settings while new transfers are closed. They take effect for
+transfers only when new ones open again.
 
 ## What holders should know before bridging value
 
