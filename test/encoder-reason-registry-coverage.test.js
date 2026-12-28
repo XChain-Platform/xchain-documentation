@@ -47,11 +47,15 @@ const EMIT_SHAPES = [
 const NO_ROW_NEEDED = {
     // The encoder constructor raises it at startup, before the API listens.
     UTXO_TRACKER_NOT_CONFIGURED: 'startup configuration check',
+    // Marks a plain error as a transport failure; the encoder replaces it before it answers.
+    ETIMEDOUT: 'transport code, a build answers UTXO_TRACKER_ERROR or UTXO_TRACKER_UNREACHABLE',
 };
 
 // Pass-through constructors rethrow reasons that originate as literals elsewhere.
 const PASS_THROUGH_EMITTERS = {
     'XChainEncoder/trackerless_profile.js': 'throwIfRefused rethrows codes already collected from trackerless_profile.js and request_resolution.js',
+    'build/tracker_ready_wait.js': 'operationalRefusal rethrows codes already collected from trackerless_profile.js and request_resolution.js',
+    'build/utxo_tracker.js': 'mergeUtxoPage rethrows codes already collected from trackerless_profile.js and request_resolution.js',
 };
 
 // A public method whose body uses the shared mapper but whose reachable errors

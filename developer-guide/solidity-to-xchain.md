@@ -118,7 +118,7 @@ build step and nothing to install (contracts stay single-file and import-free).
 | `selfdestruct` / `delegatecall` | (none) | not in the model |
 | gas limit | Top-level EXECUTE has no gas-limit wire field; emitted calls carry `gasLimit` | native EXECUTE uses its paid-output budget from `EXECUTE_NATIVE_METERED_GAS_ACTIVATION`; XCHAIN-balance settlement remains metered |
 
-Only Bitcoin contract attestation requests are answered. Litecoin and Dogecoin requests are accepted but expire; the optional request fee returns and spent gas does not. The answer is recorded on Dogecoin, never Bitcoin, and the v3/v4 relay wire format is not in use.
+At and after the contract-request-refusal height, only Bitcoin contracts can create attestation requests. A Litecoin or Dogecoin contract request is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. Bitcoin contract answers are recorded on Dogecoin, never Bitcoin, and the v3/v4 relay wire format is not in use.
 
 The `patterns/` column maps to the pattern library in `xchain-contracts/patterns/`,
 which ships an [OpenZeppelin alias table](https://github.com/XChain-Platform/xchain-contracts/blob/master/patterns/README.md#coming-from-openzeppelin)

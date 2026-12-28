@@ -7,6 +7,13 @@ XChain runs on every supported chain simultaneously, today Bitcoin, Litecoin, an
 
 XChain solves this with **SWAP**; a cross-chain exchange that lets you trade tokens on one blockchain for tokens on another, without any intermediary holding your assets. To move a token you already hold onto another chain without trading it, XChain also has a native bridge, covered in [Moving a Token to Another Chain](#moving-a-token-to-another-chain-xbridge).
 
+**January 1 mainnet status:** Cross-chain orders and swaps are not open on mainnet yet. New requests
+to call a contract on another chain are refused wherever the work-limit rule is active. That includes
+mainnet and testnet at their release heights and regtest from genesis. Previously accepted requests
+still receive a result or expire. Same-chain trading is not part of this closure.
+
+**Moving tokens to another chain:** New transfers to another chain are closed on mainnet and testnet from release 1.0.13 on. Tokens that are already on another chain can be sent back.
+
 ---
 
 ## The Problem
@@ -113,11 +120,18 @@ Use SWAP when you want a precise exchange with a single counterparty. Use a cros
 
 The DEX order book is best when you are trading two tokens that both exist on the same blockchain. Swaps are for when the tokens you want to exchange live on different blockchains.
 
-You can combine both: use the order book to trade on a single chain, and use SWAP or cross-chain ORDER when you need to move value across chains. To move a token you hold to another chain without trading it for anything, use the bridge below.
+You can combine both: use the order book to trade on a single chain, and use SWAP or cross-chain ORDER when you need to move value across chains. Moving a token you hold to another chain without trading it is the job of the bridge below, which takes no new transfers on mainnet and testnet at present.
 
 ---
 
 ## Moving a Token to Another Chain (XBRIDGE)
+
+**New transfers are closed.** New transfers to another chain are closed on mainnet and testnet from release 1.0.13 on. Tokens that are already on another chain can be sent back. From the start height of its chain, a new transfer
+(`XBRIDGE` version `0` or `3`) is refused and the tokens stay with the sender. A transfer that was
+locked before that height still arrives. Regtest stays open. See
+[XBRIDGE](../protocol/actions/xbridge.md#new-transfers-are-closed).
+
+The rest of this section explains how the bridge works, for tokens that are already on another chain and for the time when new transfers open again.
 
 SWAP and ORDER exchange one token for a different token with a counterparty. The bridge does something else: it moves a token you already hold to another chain, as the same asset, with no counterparty and no trade.
 
@@ -125,7 +139,7 @@ SWAP and ORDER exchange one token for a different token with a counterparty. The
 
 In the wallet, **Move across chains** performs the move, and **Bridge settings** is where an issuer opts a token in.
 
-**What is live today.** XCHAIN can be bridged between Bitcoin and Litecoin or Dogecoin on testnet and regtest, and is armed on mainnet from BTC height 950000, LTC height 3120000 and DOGE height 6240000. On Bitcoin and Dogecoin those heights sit below the XChain genesis block (BTC 980200, DOGE 6498500), so `XCHAIN_BRIDGE_ACTIVATION` is active there from genesis. Bridging other tokens through the issuer opt-in is active on regtest, armed on testnet behind `TOKEN_BRIDGE_ACTIVATION`, switching on for each testnet chain at that chain's own height, and armed on mainnet from the block after each chain's XChain genesis block. [Flag-Day Values](../protocol/flag-days.md) lists where each activation stands.
+**What is live today.** The closure above applies to new transfers. Apart from it, XCHAIN can be bridged between Bitcoin and Litecoin or Dogecoin on testnet and regtest, and is armed on mainnet from BTC height 950000, LTC height 3120000 and DOGE height 6240000. On Bitcoin and Dogecoin those heights sit below the XChain genesis block (BTC 980200, DOGE 6498500), so `XCHAIN_BRIDGE_ACTIVATION` is active there from genesis. Bridging other tokens through the issuer opt-in is active on regtest, armed on testnet behind `TOKEN_BRIDGE_ACTIVATION`, switching on for each testnet chain at that chain's own height, and armed on mainnet from the block after each chain's XChain genesis block. [Flag-Day Values](../protocol/flag-days.md) lists where each activation stands.
 
 **What it trusts.** The destination verifies the `cross_chain` federation's signature and proves the origin lock or burn against the origin chain's quorum-signed ANCHOR checkpoint before applying a credit. A record the checkpoint does not support is refused. This replaces the earlier hub-trusted mint, but is not trustless: it assumes the transfer-record quorum and checkpoint quorum did not both lie.
 

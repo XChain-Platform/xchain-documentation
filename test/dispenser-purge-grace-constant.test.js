@@ -51,7 +51,7 @@ test('the P2WSH walkback gate is the canonical per-chain height map', () => {
     assert.deepEqual(CONSTANTS.P2WSH_WALKBACK_SEGWIT_GATE_ACTIVATION, {
         BTC:  { mainnet: 0, testnet: 0, regtest: 0 },
         LTC:  { mainnet: 0, testnet: 0, regtest: 0 },
-        DOGE: { mainnet: 0, testnet: 68215100, regtest: 0 },
+        DOGE: { mainnet: 0, testnet: null, regtest: 0 },
     });
 });
 

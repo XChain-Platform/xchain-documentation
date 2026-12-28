@@ -55,7 +55,8 @@ same chain or field.
 | `attest_batch_sig_bound_activation` | `ATTEST_BATCH_SIG_BOUND_ACTIVATION` bounds ATTEST batch signature work by signature count and unique public key at the processing chain's landing height. | height |
 | `attest_broadcast_fee_activation` | `ATTEST_BROADCAST_FEE_CAP` | constant |
 | `attest_callback_batch_position_activation` | `ATTEST_CALLBACK_BATCH_POSITION_ACTIVATION` | height |
-| `attest_chain_response_activation` | `ATTEST_CHAIN_RESPONSE_ACTIVATION`, retained for replay and format compatibility. Current answers are recorded on Dogecoin, never Bitcoin. `ATTEST_CHAIN_RESPONSE_END` ends that era at BTC testnet block 168720 and is unarmed elsewhere. | height |
+| `attest_chain_response_activation` | `ATTEST_CHAIN_RESPONSE_ACTIVATION`, retained for replay and format compatibility. Current answers are recorded on Dogecoin, never Bitcoin. `ATTEST_CHAIN_RESPONSE_END` ends that era at BTC testnet block 169121 and is unarmed elsewhere. | height |
+| `attest_contract_request_refusal_activation` | `ATTEST_CONTRACT_REQUEST_REFUSAL_ACTIVATION` refuses new contract attestation requests on chains where validators do not answer them. | height |
 | `attest_mirror_lap_scan_activation` | `ATTEST_MIRROR_LAP_SCAN_ACTIVATION` scans ATTEST mirror requests in pinned laps over local rows and charges the per-block cap only to binds. | height |
 | `attest_refused_v0_slot_activation` | `ATTEST_REFUSED_V0_SLOT_ACTIVATION` stops a refused user-broadcast ATTEST v0 request from holding its request id's single v0 slot. UNARMED on mainnet and testnet. | height |
 | `attest_relay_activation` | `ATTEST_RELAY_ACTIVATION` | height |
@@ -85,9 +86,13 @@ same chain or field.
 | `checkpoint_supersede_activation` | `CHECKPOINT_SUPERSEDE_ACTIVATION`, the superseding checkpoint marker: `supersedes_from` and `rules_digest` signed into the checkpoint canonical | height |
 | `checkpoint_superseder_quorum_activation` | `CHECKPOINT_SUPERSEDER_QUORUM_ACTIVATION` requires a mirrored checkpoint supersession marker to carry its own signature quorum before the indexer lets it replace a checkpoint. UNARMED on mainnet and testnet. | height |
 | `contract_delegation_slot_bound_activation` | `CONTRACT_DELEGATION_SLOT_BOUND_ACTIVATION` keeps one live DELEGATE v1 delegation per contract stake slot and retires it with the slot's final stake, so revoking it restores the original stake key. | height |
+| `contract_bulk_emission_refusal_activation` | `CONTRACT_BULK_EMISSION_REFUSAL_ACTIVATION` refuses contract-emitted AIRDROP, DIVIDEND, CALLBACK and SWEEP actions. | height |
 | `contract_slash_active_first_activation` | `CONTRACT_SLASH_ACTIVE_FIRST_ACTIVATION` | height |
+| `contract_work_limit_activation` | `CONTRACT_WORK_LIMIT_ACTIVATION` bounds contract work per block and closes new XCALL and binding-poll callback work. | height |
 | `cooldown_maturity_escrow_reversal_activation` | `COOLDOWN_MATURITY_ESCROW_REVERSAL_ACTIVATION` | height |
 | `cross_chain_offer_list_export_activation` | `CROSS_CHAIN_OFFER_LIST_EXPORT` | height |
+| `cross_chain_offers_closed_activation` | `CROSS_CHAIN_OFFERS_CLOSED_ACTIVATION` refuses new cross-chain ORDER and SWAP offers on mainnet and testnet. | height |
+| `cross_chain_transfers_closed_activation` | `CROSS_CHAIN_TRANSFERS_CLOSED_ACTIVATION` refuses new XBRIDGE locks (versions 0 and 3) on mainnet and testnet, while burns and settle legs stay open. | height |
 | `cross_chain_remote_token_activation` | `CROSS_CHAIN_REMOTE_TOKEN_ACTIVATION` | height |
 | `cross_chain_royalty_activation` | `CROSS_CHAIN_ROYALTY_ACTIVATION` | height |
 | `deploy_chunk_group_activation` | `DEPLOY_CHUNK_GROUP_ACTIVATION` consumes an assembled DEPLOY chunk group once, charges GAS-paying chunked assemblers for decoded bytes and checks fee payment before VM admission. | height |
@@ -160,6 +165,7 @@ same chain or field.
 | `order_complete_residual_refund_activation` | `ORDER_COMPLETE_RESIDUAL_REFUND_ACTIVATION` returns a completed order's unused GIVE escrow to its source. | height |
 | `order_expiry_cap_activation` | `ORDER_EXPIRY_CAP_ACTIVATION` caps ORDER, SWAP and DISPENSER expiries per block at `ORDER_EXPIRY_MAX_PER_BLOCK` in ascending action order and keeps expired items still awaiting expiry from being matched or edited. | height |
 | `order_match_price_cross_activation` | `ORDER_MATCH_PRICE_CROSS_ACTIVATION` | height |
+| `order_match_waiting_price_activation` | `ORDER_MATCH_WAITING_PRICE_ACTIVATION` settles a local ORDER match at the price of the offer already waiting. | height |
 | `order_swap_payout_policy_activation` | `ORDER_SWAP_PAYOUT_POLICY_PER_TOKEN` | height |
 | `ownership_escrow_holder_activation` | `OWNERSHIP_ESCROW_HOLDER_ACTIVATION` binds an ownership escrow release to the offer that currently holds it. | height |
 | `pass_progress_retirement_activation` | `PASS_PROGRESS_RETIREMENT_ACTIVATION` | height |

@@ -5,6 +5,13 @@
 
 XChain runs independently on each supported blockchain. Bitcoin, Litecoin, and Dogecoin, the three chains it runs on today, each have their own full pipeline; their own decoder, indexer, and state database. Tokens on Bitcoin are not the same assets as tokens on Litecoin, even if they share a ticker. The chains are parallel, independent ledgers.
 
+**January 1 mainnet status:** Cross-chain orders and swaps are not open on mainnet yet. New requests
+to call a contract on another chain are refused wherever the work-limit rule is active. New binding
+polls are refused wherever the work-limit rule is active. That includes mainnet and testnet at their
+release heights and regtest from genesis. Previously accepted requests still receive a result or
+expire. A binding poll that was already open still finalizes, but its contract callback does not run.
+Same-chain trading, ordinary same-chain contract execution, and advisory polls remain available.
+
 ## Independent Per-Chain State
 
 Each chain maintains:

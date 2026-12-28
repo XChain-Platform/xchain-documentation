@@ -149,7 +149,7 @@ describe('reference registry ENTRY reads', () => {
     test('documents the current ATTEST answer-recording scope', () => {
         const attest = fs.readFileSync(path.join(__dirname, '..', 'protocol', 'actions', 'attest.md'), 'utf8');
         const catalogue = fs.readFileSync(path.join(__dirname, '..', 'protocol', 'activation-catalogue.md'), 'utf8');
-        assert.match(attest, /Only requests from Bitcoin contracts are answered/);
+        assert.match(attest, /only Bitcoin contracts can create attestation requests/i);
         assert.match(attest, /record lands on Dogecoin, never on Bitcoin/);
         assert.match(attest, /relay is not in use/);
         assert.match(catalogue, /Current answers are recorded on Dogecoin, never Bitcoin/);

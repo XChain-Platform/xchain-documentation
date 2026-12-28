@@ -1161,6 +1161,68 @@ function collectVmMeteredSizeLimitGate(indexerSrc = INDEXER_SRC) {
     return collectArmedVmGate('metered_size_limit_heights.METERED_SIZE_LIMIT_ACTIVATION', indexerSrc);
 }
 
+const JANUARY_RELEASE_HEIGHT_GATES = Object.freeze([
+    ['attest_contract_request_refusal_activation.ATTEST_CONTRACT_REQUEST_REFUSAL_ACTIVATION',
+        'contract attestation request refusal'],
+    ['contract_bulk_emission_refusal_activation.CONTRACT_BULK_EMISSION_REFUSAL_ACTIVATION',
+        'contract AIRDROP, DIVIDEND, CALLBACK and SWEEP refusal'],
+    ['contract_work_limit_activation.CONTRACT_WORK_LIMIT_ACTIVATION',
+        'block work limit, XCALL closure and binding-poll callback closure'],
+    ['cross_chain_offers_closed_activation.CROSS_CHAIN_OFFERS_CLOSED_ACTIVATION',
+        'new cross-chain ORDER and SWAP offer closure on mainnet and testnet'],
+    ['cross_chain_transfers_closed_activation.CROSS_CHAIN_TRANSFERS_CLOSED_ACTIVATION',
+        'new cross-chain transfer closure (XBRIDGE versions 0 and 3) on mainnet and testnet'],
+    ['order_match_waiting_price_activation.ORDER_MATCH_WAITING_PRICE_ACTIVATION',
+        'local ORDER settlement at the waiting offer price'],
+]);
+
+function collectJanuaryReleaseHeightGates(indexerSrc = INDEXER_SRC) {
+    const sources = registrySources(indexerSrc);
+    const constants = registryConstants(sources);
+    const parked = unarmedValue(sources, 'January release gates', 'UNARMED');
+    return JANUARY_RELEASE_HEIGHT_GATES.map(([key, behavior]) => {
+        const matches = [...sources.scannable.matchAll(GATE_ROW)]
+            .filter((row) => `${row[1]}.${row[2]}` === key && row[3] === 'height');
+        if (matches.length !== 1)
+            throw new Error(`${key} must have exactly one readable height row; found ${matches.length}`);
+        const row = matches[0];
+        const where = sources.where(row.index);
+        const body = objectBody(sources.scannable, row.index + row[0].length - 1);
+        if (body === null) throw new Error(`${where}: ${key} table is not closed`);
+        const networkCell = (network) => {
+            const slots = resolveRowCoins(sources, body, network, where, row[2], constants, new Set());
+            if (slots.every(([, value]) => value === parked)) return 'UNARMED';
+            if (slots.some(([, value]) => value === null || value === parked))
+                throw new Error(`${where}: ${key} has a partial ${network} height row`);
+            return Object.fromEntries(slots);
+        };
+        const regtest = propertyText(body,
+            new RegExp(`(?:^|[,\\s{])${networkKeySource('regtest')}\\s*:\\s*`));
+        if (regtest !== '0' && regtest !== 'UNARMED')
+            throw new Error(`${where}: ${key} regtest must be 0 or UNARMED`);
+        return {
+            key, behavior,
+            mainnet: networkCell('mainnet'),
+            testnet: networkCell('testnet'),
+            regtest: regtest === '0' ? 0 : 'UNARMED',
+        };
+    });
+}
+
+function renderJanuaryReleaseHeightGates(gates) {
+    const rows = gates.map((gate) => `| \`${gate.key}\` | ${renderHeightCell(gate.mainnet)} | `
+        + `${renderHeightCell(gate.testnet)} | ${typeof gate.regtest === 'number' ? `\`${gate.regtest}\`` : gate.regtest} | `
+        + `${gate.behavior} |`);
+    return `## January release height gates
+
+These rows carry the current release heights. An unreached public height can move when the release
+pin tool updates every repository together.
+
+| Gate | Mainnet | Testnet | Regtest | Active behavior |
+|---|---:|---:|---:|---|
+${rows.join('\n')}`;
+}
+
 /** Render the contract-visible chain-aware address validator activation. */
 function renderVmPayableAddressGate(gate) {
     return `## VM payable-address height gate
@@ -1389,7 +1451,7 @@ function renderVmJointGates(allocationMeterGate, nativeDepthGate, meteredSizeGat
 
 function render(gates, testnetArms = [], testnetUnarmed = [], mainnetUnarmed = [], canonicalActivationMaps = [],
                 mainnetUnpinned = [], vmPayableAddressGate = null, vmAllocationMeterGate = null,
-                vmNativeDepthGate = null, vmMeteredSizeGate = null) {
+                vmNativeDepthGate = null, vmMeteredSizeGate = null, januaryReleaseHeightGates = []) {
     const anchor = coordinatedFlagDay(gates);
     const others = gates.filter((g) => g.time !== anchor.time);
 
@@ -1400,6 +1462,7 @@ function render(gates, testnetArms = [], testnetUnarmed = [], mainnetUnarmed = [
     const canonicalRows = canonicalActivationMaps.map((name) => `- \`${name}\``);
     const rowRootGate = renderAnchorRowRootGate(require(CANONICAL_CONSTANTS).ANCHOR_ROW_ROOT_ACTIVATION);
     const walletSignedPolicyGates = renderWalletSignedPolicyGates();
+    const januaryReleaseSection = renderJanuaryReleaseHeightGates(januaryReleaseHeightGates);
     const vmPayableAddressSection = vmPayableAddressGate === null
         ? '' : `\n\n${renderVmPayableAddressGate(vmPayableAddressGate)}`;
     const vmJointSections = renderVmJointGates(vmAllocationMeterGate, vmNativeDepthGate, vmMeteredSizeGate);
@@ -1497,7 +1560,7 @@ belongs to, and what happens to a node that misses one, see
 ## Native EXECUTE metering height gate
 
 \`EXECUTE_NATIVE_METERED_GAS_ACTIVATION\` is live from block 0 on mainnet and activates on testnet at
-\`BTC:testnet\` 168980, \`LTC:testnet\` 5176000, and \`DOGE:testnet\` 68218100. Its regtest slot is UNPINNED
+\`BTC:testnet\` 169381, \`LTC:testnet\` 5206635, and \`DOGE:testnet\` 68222171. Its regtest slot is UNPINNED
 and becomes active only when \`XC_EXECUTE_NATIVE_METERED_GAS_REGTEST_ACTIVATION\` arms it. This gate is height-keyed, so it has
 no timestamp row in the time-keyed table below. Its before and after rule is documented under
 [EXECUTE](./actions/execute.md#top-level-gas-budget-and-fees).
@@ -1505,6 +1568,8 @@ no timestamp row in the time-keyed table below. Its before and after rule is doc
 ${rowRootGate}
 
 ${walletSignedPolicyGates}
+
+${januaryReleaseSection}
 ${vmPayableAddressSection}${vmJointSections}
 
 ## Canonical activation maps
@@ -1554,7 +1619,8 @@ function generate(indexerSrc = INDEXER_SRC) {
                   collectTestnetUnarmed(indexerSrc), collectMainnetUnarmed(indexerSrc),
                   collectCanonicalActivationMaps(), collectMainnetUnpinned(indexerSrc),
                   collectVmPayableAddressGate(indexerSrc), collectVmAllocationMeterGate(indexerSrc),
-                  collectVmNativeDepthGate(indexerSrc), collectVmMeteredSizeLimitGate(indexerSrc));
+                  collectVmNativeDepthGate(indexerSrc), collectVmMeteredSizeLimitGate(indexerSrc),
+                  collectJanuaryReleaseHeightGates(indexerSrc));
 }
 
 if (require.main === module) {
@@ -1577,5 +1643,6 @@ module.exports = {
     collectGates, collectTestnetArms, collectTestnetUnarmed, collectMainnetUnarmed,
     collectMainnetGenesis, collectMainnetUnpinned, collectCanonicalActivationMaps,
     collectVmPayableAddressGate, collectVmAllocationMeterGate, collectVmNativeDepthGate, collectVmMeteredSizeLimitGate, coordinatedFlagDay, render, generate, utcInstant, utcDate,
+    collectJanuaryReleaseHeightGates, renderJanuaryReleaseHeightGates,
     DOC_ROOT, INDEXER_SRC, REGISTRY, OUTPUT, CANONICAL_CONSTANTS, TIMESTAMP_FLOOR, SENTINEL_FLOOR, COINS,
 };

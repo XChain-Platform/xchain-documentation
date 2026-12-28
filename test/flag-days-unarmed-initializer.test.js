@@ -122,9 +122,9 @@ test('against the real indexer EXECUTE_NATIVE_METERED_GAS_ACTIVATION is armed on
         assert.ok(row, 'EXECUTE_NATIVE_METERED_GAS_ACTIVATION height row is missing');
         for (const marker of [
             'mainnet: 0,',
-            "'BTC:testnet': 168980",
-            "'LTC:testnet': 5176000",
-            "'DOGE:testnet': 68218100",
+            "'BTC:testnet': 169381",
+            "'LTC:testnet': 5206635",
+            "'DOGE:testnet': 68222171",
             'testnet: UNARMED',
             'regtest: UNPINNED',
         ]) assert.ok(row[1].includes(marker), `EXECUTE_NATIVE_METERED_GAS_ACTIVATION is missing ${marker}`);

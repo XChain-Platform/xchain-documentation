@@ -192,6 +192,9 @@ described in words.
 | `xchain.emit.execute(params)` | `contractIndex`, `method`, `gasLimit` (cross-contract call: deferred, caller-funded gas, max depth 4; see the [developer guide](../developer-guide/smart-contract-development.md#calling-other-contracts-emitexecute)) |
 | `xchain.emit.vote(params)` | `version` (0 = create poll, 1 = cast ballot); v0 also requires `tick`, `endBlock`, `options`, v1 also requires `pollRef`, `ballot` (contract acts as its own poll actor and is the poll's `SOURCE`; see [VOTE](../protocol/actions/vote.md#contracts-as-poll-actors)) |
 
+Contracts cannot emit AIRDROP, DIVIDEND, CALLBACK, or SWEEP in this release. A user can still
+submit those actions directly.
+
 ### Deterministic Math
 | Method | Description |
 |---|---|
@@ -264,6 +267,11 @@ block **after** the one where it was applied; the same one-block visibility rule
 `getCallResult`.
 
 ### Cross-Chain Contract Calls
+
+New requests to call a contract on another chain are refused wherever the work-limit rule is active.
+That includes mainnet and testnet at their release heights and regtest from genesis. Previously
+accepted requests still receive a result or expire. Same-chain contract calls remain available.
+
 | Method | Gas | Description |
 |---|---|---|
 | `xchain.emit.crossExecute({targetChain, contractIndex, method, params?, gasLimit, callbackMethod, callbackParams?, deadlineBlocks?})` | 500 + 2,000 + gasLimit + 20,000 | Asynchronously invoke a `crossCallable` method on a contract on another chain; the outcome arrives via `callbackMethod(callId, targetChain, status, payload, ...callbackParams)`. Returns the deterministic 64-hex `callId`. No refunds; hop budget 2 (`xchain.getCrossHops()`). See [`protocol/cross-chain-calls.md`](../protocol/cross-chain-calls.md). |
@@ -318,11 +326,11 @@ When `STATE_VALUE_ASTRAL_ESCAPE` is active (testnet at the arm listed in [Flag-D
 
 Gas is the primary execution bound. The wall-clock timeout exists only as a safety net for gas metering bugs; it should never trigger under normal operation.
 
-Where the [allocation-meter gate](../protocol/flag-days.md#vm-allocation-meter-height-gate) is active, a contract may use only the syntax the meter prices. Writes through `super`, member expressions as destructuring targets or loop heads, and a few other forms are refused at deploy with `invalid: CODE_ENCODING (unsupported syntax under the allocation meter)`; the linked section lists them. The gate arms on mainnet at BTC 982200, LTC 3238700 and DOGE 6519700, on testnet at BTC 168720, LTC 5175540 and DOGE 68215100, and at regtest genesis. From those heights, contract calls cost about 1.5 times more gas at the median.
+Where the [allocation-meter gate](../protocol/flag-days.md#vm-allocation-meter-height-gate) is active, a contract may use only the syntax the meter prices. Writes through `super`, member expressions as destructuring targets or loop heads, and a few other forms are refused at deploy with `invalid: CODE_ENCODING (unsupported syntax under the allocation meter)`; the linked section lists them. The gate arms on mainnet at BTC 982272, LTC 3238988 and DOGE 6520420, on testnet at BTC 169121, LTC 5206175 and DOGE 68219171, and at regtest genesis. From those heights, contract calls cost about 1.5 times more gas at the median.
 
 ## Asking the Outside World: The Attestation Framework
 
-Most smart contract platforms can only see data already on-chain. A Bitcoin XChain contract can ask the outside world a question: an HTTPS endpoint, an AI prompt, anything a governance-approved provider knows how to answer; and receive a verified answer through its callback. Only requests from Bitcoin contracts are answered. A request from a Litecoin or Dogecoin contract is accepted on mainnet or testnet but expires unanswered; its optional request fee returns and its spent gas does not. Answer records land on Dogecoin, never Bitcoin. The ATTEST v3/v4 relay wire format is retained for reference but is not in use.
+Most smart contract platforms can only see data already on-chain. A Bitcoin XChain contract can ask the outside world a question: an HTTPS endpoint, an AI prompt, anything a governance-approved provider knows how to answer; and receive a verified answer through its callback. At and after the contract-request-refusal height, a request from a Litecoin or Dogecoin contract is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. Bitcoin contract answer records land on Dogecoin, never Bitcoin. The ATTEST v3/v4 relay wire format is retained for reference but is not in use.
 
 This is built on two ideas. First, the contract doesn't talk to the outside world directly, the **validator network** does it on the contract's behalf. Second, no single validator's answer is trusted by itself; multiple validators fetch the answer independently and the network agrees on the result before it's written to the chain. The result is that the answer is reproducible (anyone replaying the chain arrives at the same outcome) even though the underlying fetch isn't.
 

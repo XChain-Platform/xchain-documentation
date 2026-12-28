@@ -29,7 +29,7 @@ When you place a buy order, you specify what you want to buy, how much, and what
 
 ### How Matching Works
 
-The exchange matches orders by **best price first**. If you place a buy order at a price above what a seller is asking, the trade executes at the seller's price, you get the better deal. This is the same as how stock exchanges work: you always get the best available price, never worse than what you specified.
+The exchange matches orders by **best price first**. A trade uses the price of the offer that was already waiting. If you place a buy order at a price above what a seller is asking, the trade executes at the seller's price, so you get the better deal. A fill never gives away more than the order offered and never receives more than it requested. Any unused escrow from a completed order returns to its owner.
 
 Matching happens as orders are processed by the indexer. You do not need to be online for a match to happen. Once your order is on-chain, it works automatically.
 
@@ -39,7 +39,7 @@ Orders do not stay open forever. When you place an order, you set an expiration.
 
 ### Cancelling an Order
 
-You can cancel any of your open orders at any time before they are filled. You do not need anyone's permission to cancel your own order.
+You can cancel any of your open orders at any time before they are filled. You do not need anyone's permission to cancel your own order. If a buyer of this order still owes a payment, wait until that payment is made or its time is over, then cancel.
 
 Cancelling stops any further matching straight away. When your order is priced in tokens on both sides, or has matched nothing that still owes you a coin payment, your escrowed tokens go back to your available balance in the same transaction that cancels the order.
 
@@ -166,8 +166,8 @@ sequenceDiagram
         Indexer->>Buyer: Validate payment, release escrowed tokens
     else Buyer never pays within 2-hour window
         Note over Indexer: Obligation expires automatically
-        Indexer->>Seller: Release tokens back to order
-        Note over Buyer: Buyer's order remains open for other sellers
+        Indexer->>Seller: Return tokens to Seller's address
+        Note over Seller,Buyer: Both orders read open: when no other payment is owed, cancel and place again
     else COINPAY broadcast but confirms after expiry
         Buyer->>Seller: Native coin reaches Seller
         Note over Indexer: No tokens released, Buyer loses their coin
@@ -176,11 +176,45 @@ sequenceDiagram
 
 ### What If the Buyer Doesn't Pay?
 
-If the buyer doesn't send a COINPAY within the 2-hour window, the obligation expires automatically. The seller's tokens are released back to their order (available for other buyers). The buyer's order remains open and can match with other sellers.
+If the buyer doesn't send a COINPAY within the 2-hour window, the obligation expires automatically. The seller's tokens from that match go back to the seller's address, not to the order.
+
+Both orders still read open, but the amount that was matched is used up on both sides and is not offered again.
+
+**After a missed payment, do this in order:**
+
+1. Wait until no other payment on the same order is still owed. Other buyers may still be paying; wait until their time is over.
+2. Cancel the order.
+3. Place a new order for what is left.
+
+The same goes for a buyer who still wants to buy: first pay what you still owe on the order, or let its time run out.
+
+**Why the seller should not leave the order as it is:** the rest of the order can be stuck. When a buyer offers more per token than the seller asked, that buyer's small part can use up the whole amount the seller asked for. For example:
+
+1. A seller offers 100 tokens for 0.01 BTC.
+2. The order matches a buyer who offers 0.01 BTC for only 40 tokens, at the buyer's price. The buyer never pays.
+3. The 40 tokens go back to the seller's address. The other 60 stay locked in the order. The order reads open, but it has no coin left to ask for, so nobody can match it.
+4. No other buyer is still paying, so the seller cancels the order. The 60 tokens come back in the block that confirms the cancel, and the seller can place a new order for all 100.
+
+Each buyer has 2 hours from the match. After that, the payment is either made or missed.
+
+From the start heights of release 1.0.13 on, a cancel finishes only when every other match on the same order is paid or has expired. The remaining tokens come back then.
 
 ### Important: Late Payment Risk
 
-If a COINPAY transaction is broadcast but confirms **after** the obligation has expired, the native coin reaches the seller but no tokens are released. The buyer loses their coin. To avoid this, always use appropriate miner fees for timely confirmation and avoid sending COINPAY close to the expiration deadline.
+A COINPAY that confirms after the deadline does not count, even if it is late by seconds. The buyer gets no tokens, and the coin stays with the seller. The protocol cannot send it back.
+
+What counts is the timestamp of the block that confirms the payment, not the moment you send it. To be safe:
+
+- **Pay early.** Send the COINPAY as soon as the orders match, not near the end of the 2 hours.
+- **Pay enough miner fee.** Choose a fee that confirms well before the deadline, above all when the network is busy.
+- **Do not send it late.** If the time left may not be enough for a confirmation, let the match expire. When no other payment on the order is owed, cancel it and place it again.
+
+### Which Trades Are Not Affected
+
+The deadline, the late payment risk and the stuck rest apply only to orders with BTC, LTC or DOGE on one side.
+
+- **Token-for-token orders on one chain** settle in the same block as the match. Nobody has to pay afterwards.
+- **Dispensers** have no match and no 2-hour payment window. The payment itself triggers the delivery.
 
 ### How It Differs from Dispensers
 

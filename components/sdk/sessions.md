@@ -60,7 +60,8 @@ There are two exceptions:
   `sdk.workflows.bridgeTokenLock()`, `sdk.workflows.bridgeTokenBurn()`), which
   check the destination address against the chain the value lands on before
   broadcasting, because a bridge lock cannot be undone. For a raw submit, use
-  `session.submit()` below. See [XBRIDGE](actions.md#xbridge).
+  `session.submit()` below. New locks are closed on mainnet and testnet from release 1.0.13 on;
+  burns stay open. See [XBRIDGE](actions.md#xbridge).
 
 The SDK object itself also carries the raw builder `sdk.xbridge()`, which is why the
 [Developer Quickstart](../../getting-started/quickstart-developer.md) counts 31

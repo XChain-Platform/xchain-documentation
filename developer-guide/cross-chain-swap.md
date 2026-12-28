@@ -5,6 +5,10 @@
 
 The SWAP action lets you trade a token on one chain for a token on a different chain (for example, `RAREPEPE` on Bitcoin for `LTCTOKEN` on Litecoin) without a centralized exchange. The xchain-hub coordinates matching across chains.
 
+**January 1 mainnet status:** Cross-chain orders and swaps are not open on mainnet yet. New
+offers are closed on testnet too from its release heights, so run this tutorial on your own regtest
+chain. Same-chain orders and swaps remain available.
+
 > **Important:** SWAP works only between XChain tokens. It does not support native coins (BTC, LTC, DOGE) directly. To sell a token for native coin, use a [DISPENSER](build-a-dispenser.md) instead.
 
 ---

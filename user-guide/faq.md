@@ -93,7 +93,12 @@ A dispenser is a token vending machine. You set it up with a token, a price, and
 
 ### Can I trade tokens across different blockchains?
 
-Yes. The SWAP action allows cross-chain exchanges: you can trade a token on Bitcoin for a token on Litecoin, for example. Your tokens are held in protocol-level escrow on your own blockchain throughout the process; they never pass through a third party, and the escrow is released only against a match signed by a supermajority of hub validators, or returned to you at the deadline if no match is signed. Note that two blockchains cannot commit in a single step: each chain settles its own leg once it sees the signed match, so this is not atomic in the way a single-chain trade is. See the [Cross-Chain guide](./cross-chain.md) for the settlement flow and its residual risk.
+Not on mainnet yet. Cross-chain orders and swaps are not open on mainnet at the January 1 launch.
+New offers are closed on testnet too from its release heights. Developers can try them on their own
+regtest chain. Same-chain trading remains available.
+When the feature opens later, the SWAP action will allow a token on
+Bitcoin to trade for one on Litecoin, for example. The escrow and residual-risk model is described
+in the [Cross-Chain guide](./cross-chain.md).
 
 ### Are my tokens safe while a trade is in progress?
 
@@ -101,7 +106,7 @@ Yes. When you place a sell order or set up a swap, your tokens are moved into pr
 
 ### Can I cancel an order once it is placed?
 
-Yes. You can cancel any of your open orders at any time before they are filled, and you do not need anyone's permission to cancel your own order. Cancelling stops further matching straight away, and your escrowed tokens go back to your available balance in the same transaction, unless a buyer who matched you still owes a coin payment on it: that escrow is released when the payment settles or its deadline passes. See [Cancelling an Order](./trading.md#cancelling-an-order).
+Yes. You can cancel any of your open orders at any time before they are filled, and you do not need anyone's permission to cancel your own order. If a buyer of this order still owes a payment, wait until that payment is made or its time is over, then cancel. Cancelling stops further matching straight away, and your escrowed tokens go back to your available balance in the same transaction, unless a buyer who matched you still owes a coin payment on it: that escrow is released when the payment settles or its deadline passes. See [Cancelling an Order](./trading.md#cancelling-an-order).
 
 ---
 
@@ -109,11 +114,11 @@ Yes. You can cancel any of your open orders at any time before they are filled, 
 
 ### What is a smart contract on XChain?
 
-A smart contract is a small program, written in JavaScript, that lives permanently on the blockchain and can be called by anyone. Like every other XChain action, contracts run on Bitcoin, Litecoin, or Dogecoin, there is no separate "contract chain" to set up. Once deployed, a contract can hold tokens, change its own state, issue and transfer tokens, place orders on the exchange, and respond to calls from users. Contracts run inside a sandbox that limits how much computation they can do per call (so they cannot run forever), and every operation costs a small amount of XCHAIN as gas.
+A smart contract is a small program, written in JavaScript, that lives permanently on the blockchain and can be called by anyone. Contracts are open on mainnet at the January 1 launch and run on Bitcoin, Litecoin, or Dogecoin, with no separate "contract chain" to set up. Once deployed, a contract can hold tokens, change its own state, issue and transfer tokens, place same-chain orders on the exchange, and respond to calls from users. Contracts run inside a sandbox that limits how much computation they can do per call, and every operation costs a small amount of XCHAIN as gas. Aggregate contract work is also limited per block; a call refused with `invalid: BLOCK_LIMIT` did not run and should be rebuilt for a later block. New requests to call a contract on another chain are refused wherever the work-limit rule is active. New binding polls are refused wherever the work-limit rule is active. That includes mainnet and testnet at their release heights and regtest from genesis. Previously accepted requests still receive a result or expire. A binding poll that was already open still finalizes, but its contract callback does not run. Advisory polls remain available.
 
 ### Can my smart contract call an AI or an external website?
 
-Yes, when the contract runs on Bitcoin. Only requests from Bitcoin contracts are answered. The responsible validators fetch independently, agree on and sign the answer, and the hub mirror delivers it to the callback at its signed effective time. Dogecoin records the answer on-chain, never Bitcoin. HTTPS fetches require exact byte agreement, while prompts to an approved AI model use a judge model to decide semantic equivalence. A request from a Litecoin or Dogecoin contract is accepted on mainnet or testnet but expires unanswered; its optional request fee returns and its spent gas does not. The ATTEST v3/v4 relay wire format is not in use. See the [AI-Powered Smart Contracts](./use-cases.md#ai-powered-smart-contracts) use case for examples.
+Yes, when the contract runs on Bitcoin. The responsible validators fetch independently, agree on and sign the answer, and the hub mirror delivers it to the callback at its signed effective time. Dogecoin records the answer on-chain, never Bitcoin. HTTPS fetches require exact byte agreement, while prompts to an approved AI model use a judge model to decide semantic equivalence. At and after the contract-request-refusal height, a request from a Litecoin or Dogecoin contract is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. The ATTEST v3/v4 relay wire format is not in use. See the [AI-Powered Smart Contracts](./use-cases.md#ai-powered-smart-contracts) use case for examples.
 
 ### What is the difference between contract staking and validator staking?
 

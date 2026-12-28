@@ -192,6 +192,7 @@ and owner rows are checked before any `CONTROLLER` or `ACTION_CLASS` row.
 | `invalid: issued by another address` | both | `ISSUE` v6 | `SOURCE` is not the token's current owner (the standard `ISSUE` owner gate). |
 | `invalid: TICK (ownership escrowed)` | both | `ISSUE` v6 | The token's ownership record is escrowed in an open `ORDER`, `SWAP` or `DISPENSER` offer (`GIVE_OWNERSHIP=1`). This also refuses starting an unbind; close the offer first. |
 | `invalid: TICK (unknown)` | both | `ISSUE` v6 | `TICK` names no existing token. |
+| `invalid: CONTROLLER (format)` | bind | both | `CONTROLLER` is not a storable unsigned 64-bit contract action index. |
 | `invalid: CONTROLLER (unknown)` | both | both | `CONTROLLER` is set but no contract has that `ACTION_INDEX`. |
 | `invalid: CONTROLLER (not active)` | both | both | The `CONTROLLER` contract exists but its status is not `valid`. |
 | `invalid: ACTION_CLASS (unknown)` | both | both | `ACTION_CLASS` (case-insensitive) is not one of `transfer`, `trade`, `burn`, `mint`, `stake`, `ownership`, `all`. |
@@ -720,6 +721,16 @@ string. See [DEPLOY](actions/deploy.md#contract-identity-manifest-meta-required-
 ---
 
 ## Gas
+
+A controller guard shares the block's ordinary contract-work allowance. If the remaining allowance
+cannot reserve 5,320,000 units for the action's largest possible synchronous subtree, the guarded
+action is refused before the guard VM starts with `invalid: BLOCK_LIMIT`; no guard state or
+emissions are applied. Build a new action and retry in a later block. See
+[EXECUTE: Per-block contract work](./actions/execute.md#per-block-contract-work).
+
+A controller contract must load within the 200,000 gas guard ceiling when it is bound. A contract
+that needs more is refused with `invalid: CONTROLLER (contract needs more than 200000 gas to load)`.
+The bind does not run the guard and costs no guard gas.
 
 Running the guard costs VM gas, billed to the action's `SOURCE` in `XCHAIN`. The metered fee
 is `fee = gasBilled × GAS_PRICE`, and what is actually charged depends on the chain:

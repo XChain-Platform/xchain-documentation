@@ -4,6 +4,12 @@
 # XChain Platform Action - VOTE
 Token-weighted governance polls in four version-discriminated phases: v0 (create a poll), v1 (cast a ballot), v2 (system-injected finalization), and v3 (set or clear a standing delegation). A poll is governed and decided by holders of one token (`TICK`), which is both the electorate and the weight basis. Weight is never read from the payload; it is always measured from on-chain holdings at the poll's effective close, so the result is a pure deterministic function of already-agreed state and needs no validator consensus round.
 
+New binding polls are refused wherever the work-limit rule is active. That includes mainnet and
+testnet at their release heights and regtest from genesis. A binding poll that was already open still
+finalizes, but its contract callback does not run. Advisory polls remain available. Leave
+`CALLBACK_CONTRACT` and the other callback fields empty when creating one. Voting, delegation,
+tallying, and finalization without a contract callback remain available.
+
 ## PARAMS
 | Name               | Type    | Description                                                                                          |
 | ------------------ | ------- | ---------------------------------------------------------------------------------------------------- |
@@ -184,7 +190,7 @@ stateDiagram-v2
 ```
 
 ## Binding polls
-A poll is *binding* when its v0 sets `CALLBACK_CONTRACT`: finalization then calls a contract method with the result, turning a decided poll into an on-chain effect (treasury release, parameter change, contract state update). An advisory poll just freezes its tally.
+A poll is *binding* when its v0 sets `CALLBACK_CONTRACT`. Before the work-limit rule activates, finalization calls a contract method with the result, turning a decided poll into an on-chain effect (treasury release, parameter change, contract state update). Once the rule is active, new binding polls are refused. A binding poll already open at activation still freezes its tally and settles its deposit and gas escrow, but is marked complete without running or scheduling its callback. An advisory poll just freezes its tally.
 
 - **When it fires.** At v2, after the tally is frozen and the deposit settled, the callback fires if `CALLBACK_ON` permits the outcome: `pass` only on a `finalized` win, `always` on `finalized` or `failed_quorum`. A poll that does not meet its gate under `pass` never calls the contract.
 - **Timelock.** A poll created with `CALLBACK_DELAY_BLOCKS > 0` defers the firing: the v2 stamps a due block (`finalize block + delay`) and the per-block sweep injects the callback EXECUTE there, reconstructing the frozen result from the terminal poll row. Everything else about finalization (tally freeze, deposit settlement, escrow release) still happens at the v2. The delay is the holders' and guardians' reaction window between a hostile pass and value moving; a callback contract can use it to honor a veto armed in the interim.
@@ -215,7 +221,7 @@ A deployed contract can take part in governance as itself, not just react to it,
 1. A holder broadcasts VOTE v0; the indexer stores the poll definition in `polls` keyed by the v0 `action_index`, escrowing any `DEPOSIT` and `GAS_ESCROW`.
 2. Holders broadcast VOTE v1 ballots while `cast_block <= END_BLOCK`; each valid ballot is stored in `votes` as an append-only set (the voter's latest set is their standing ballot; earlier sets stay recorded for reorg safety). Optional VOTE v3 delegations are recorded in `vote_delegations`.
 3. The per-block sweep detects polls at their effective close (time trigger, or an early-decide crossing) and synthesizes VOTE v2.
-4. v2 computes the tally from the `votes` ledger and on-chain holdings at the close block (weight mode, delegation, and gates all applied at read time), writes one `poll_results` row per option, freezes the summary on the `polls` row, releases any deposit, and (for a binding poll whose `CALLBACK_ON` gate is met) injects the callback EXECUTE.
+4. v2 computes the tally from the `votes` ledger and on-chain holdings at the close block (weight mode, delegation, and gates all applied at read time), writes one `poll_results` row per option, freezes the summary on the `polls` row, and releases any deposit. Below the work-limit rule it injects the callback EXECUTE for a binding poll whose `CALLBACK_ON` gate is met; at or above the rule it completes an already-open binding poll without that callback.
 
 ```mermaid
 sequenceDiagram
@@ -246,7 +252,7 @@ sequenceDiagram
 - Allocates a new `action_index` (the synthetic event is replay-deterministic and rollback-correct).
 - Writes one `poll_results` row per option (`total_weight`, `voter_count`) and freezes the `polls` summary (`poll_status`, `winning_option`, `total_weight`, `total_voters`, `quorum_met`, `min_voters_met`, `fail_reason`, `decided_early`, `effective_close_block`, `finalized_action_index`, `resolved_block`).
 - Releases any creation deposit and gas escrow (see Deposit and callback flow).
-- For a binding poll whose `CALLBACK_ON` gate is met, injects the callback EXECUTE and records its `action_index` in `callback_execute_action_index`.
+- Below the work-limit rule, injects the callback EXECUTE for a binding poll whose `CALLBACK_ON` gate is met and records its `action_index` in `callback_execute_action_index`. At or above the rule, an already-open binding poll is instead completed with a suppressed-callback marker and no contract execution.
 
 ## Effects on v3 (delegate)
 - Appends a `vote_delegations` event row (a null delegate marks a clear). Nothing is mutated in place; resolution happens at each poll's close.

@@ -89,7 +89,7 @@ The platform defines 38 named ACTIONs; 37 ACTION types are decoded from the wire
 
 | ACTION | What it does |
 |---|---|
-| `XBRIDGE` | Move a token between chains by lock-and-mint / burn-and-release against a protocol-owned escrow. v0/v1 lock and burn XCHAIN; v3/v4 generalize the same lifecycle to any bridgeable token; v2/v5 are system-injected settle legs, never user-broadcast. Gated by `XCHAIN_BRIDGE_ACTIVATION` (v0-v2) and `TOKEN_BRIDGE_ACTIVATION` (v3-v5). See [Cross-Chain Bridge](../protocol/xchain-bridge.md) and [Token Bridge](../protocol/token-bridge.md). |
+| `XBRIDGE` | Move a token between chains by lock-and-mint / burn-and-release against a protocol-owned escrow. v0/v1 lock and burn XCHAIN; v3/v4 generalize the same lifecycle to any bridgeable token; v2/v5 are system-injected settle legs, never user-broadcast. New transfers to another chain are closed on mainnet and testnet from release 1.0.13 on. Tokens that are already on another chain can be sent back. Gated by `XCHAIN_BRIDGE_ACTIVATION` (v0-v2) and `TOKEN_BRIDGE_ACTIVATION` (v3-v5). See [Cross-Chain Bridge](../protocol/xchain-bridge.md) and [Token Bridge](../protocol/token-bridge.md). |
 
 ### Data
 
@@ -115,7 +115,7 @@ This section contains 2 entries: `PRICE` (user-submittable) and `ATTEST` (includ
 | ACTION | What it does |
 |---|---|
 | `PRICE` | Publish oracle price data on-chain. v0 carries validator-aggregated COIN/FIAT snapshots; v1 carries user-defined TOKEN/FIAT oracles. Used by FIAT dispensers and any application that needs verifiable price feeds. |
-| `ATTEST` | External-data attestation lifecycle. **Not SDK-invocable.** Only Bitcoin contract requests are answered. Litecoin and Dogecoin contract requests are accepted on mainnet and testnet but expire unanswered; the request fee returns and spent gas does not. Answer records land on Dogecoin, never Bitcoin. v0 is the request, v1 is the response wire, v2 is expiry, v3/v4 preserve an unused relay wire reference, and v5/v6 are the Dogecoin answer batches. See [ATTEST](../protocol/actions/attest.md). |
+| `ATTEST` | External-data attestation lifecycle. **Not SDK-invocable.** At and after the contract-request-refusal height, only Bitcoin contracts can create requests. A Litecoin or Dogecoin contract request is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. Bitcoin contract answer records land on Dogecoin, never Bitcoin. v0 is the request, v1 is the response wire, v2 is expiry, v3/v4 preserve an unused relay wire reference, and v5/v6 are the Dogecoin answer batches. See [ATTEST](../protocol/actions/attest.md). |
 
 ### Hub Staking (capability staking is BTC-only; contract-targeted staking runs on all chains)
 

@@ -19,8 +19,8 @@ test('the VM allocation-meter gate row is generated from the registry', function
     const gate = generator.collectVmAllocationMeterGate();
     assert.deepStrictEqual(gate, {
         key: 'vm_allocation_meter_activation.VM_ALLOCATION_METER_ACTIVATION',
-        mainnet: { BTC: 982200, LTC: 3238700, DOGE: 6519700 },
-        testnet: { BTC: 168720, LTC: 5175540, DOGE: 68215100 },
+        mainnet: { BTC: 982272, LTC: 3238988, DOGE: 6520420 },
+        testnet: { BTC: 169121, LTC: 5206175, DOGE: 68219171 },
         regtest: 0,
     });
     const section = generator.generate().split('## VM allocation-meter height gate')[1].split('\n## ')[0];
@@ -34,7 +34,7 @@ test('the VM allocation-meter gate row is generated from the registry', function
     assert.match(section, /past the first 500 in one contract source \| 16 for each/);
     assert.match(section, /`globalThis\['__gas'\]` is `undefined`/);
     assert.match(section, /1 for each 4 characters, each joined part counting as 8 more/);
-    assert.match(section, /VM_ALLOCATION_METER_ACTIVATION` \| BTC `982200`<br>LTC `3238700`<br>DOGE `6519700` \| BTC `168720`<br>LTC `5175540`<br>DOGE `68215100` \| `0` \|/);
+    assert.match(section, /VM_ALLOCATION_METER_ACTIVATION` \| BTC `982272`<br>LTC `3238988`<br>DOGE `6520420` \| BTC `169121`<br>LTC `5206175`<br>DOGE `68219171` \| `0` \|/);
 });
 
 test('the VM allocation-meter section prices the work of built-in steps and makes the wall clock a host fault', function () {
@@ -57,8 +57,8 @@ test('the SDK pages name the calls that warn of the source price', function () {
 
 test('the contract pages publish the armed v1.0.13 heights and median gas change', function () {
     const read = (page) => fs.readFileSync(path.join(__dirname, '..', page), 'utf8');
-    const heights = 'BTC mainnet 982200, LTC mainnet 3238700, DOGE mainnet 6519700, '
-        + 'BTC testnet 168720, LTC testnet 5175540 and DOGE testnet 68215100';
+    const heights = 'BTC mainnet 982272, LTC mainnet 3238988, DOGE mainnet 6520420, '
+        + 'BTC testnet 169121, LTC testnet 5206175 and DOGE testnet 68219171';
     const activation = read('protocol/protocol-activation.md');
     for (const gate of ['RETURN_OVERSIZE_ACTIVATION', 'MATH_EXACT_ARITH_ACTIVATION']) {
         const start = activation.indexOf(`\`${gate}\``);
@@ -66,8 +66,8 @@ test('the contract pages publish the armed v1.0.13 heights and median gas change
         assert.ok(activation.slice(start, start + 1200).includes(heights), `${gate} omits the public heights`);
     }
     const contracts = read('concepts/smart-contracts.md');
-    assert.match(contracts, /mainnet at BTC 982200, LTC 3238700 and DOGE 6519700/);
-    assert.match(contracts, /testnet at BTC 168720, LTC 5175540 and DOGE 68215100/);
+    assert.match(contracts, /mainnet at BTC 982272, LTC 3238988 and DOGE 6520420/);
+    assert.match(contracts, /testnet at BTC 169121, LTC 5206175 and DOGE 68219171/);
     assert.ok(contracts.includes('contract calls cost about 1.5 times more gas at the median'));
 });
 

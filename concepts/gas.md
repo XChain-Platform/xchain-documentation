@@ -36,8 +36,8 @@ with `feequoteexact` near the expected mining height and rebuild the fee output 
 Inside a native-paid `BATCH`, only the native output for the `EXECUTE` sub-command's 0.01 XCHAIN base fee
 is credited to the call, which buys 1,052 gas under the current tolerance arithmetic even when the
 transaction carries a larger fee. Send any larger contract call as a standalone `EXECUTE`. The rule
-applies to native payment on BTC, LTC, and DOGE from mainnet block 0, and on testnet from BTC 168980,
-LTC 5176000, and DOGE 68218100. BTC calls paid from an XCHAIN balance are not subject to this cap.
+applies to native payment on BTC, LTC, and DOGE from mainnet block 0, and on testnet from BTC 169381,
+LTC 5206635, and DOGE 68222171. BTC calls paid from an XCHAIN balance are not subject to this cap.
 
 The fee destination address is the per-network `ADDRESS.FEE_DESTINATION` value from the bundled coin registry (pinned per coin and network). On testnet and regtest it can be redirected at runtime with the `XCHAIN_FEE_DESTINATION_<COIN>_<NETWORK>` environment variable (e.g. `XCHAIN_FEE_DESTINATION_DOGE_TESTNET`); on mainnet the override is ignored with a warning, because fee acceptance is consensus-relevant and must not depend on operator environment. If the registry value were the unset placeholder, native-coin fee detection would be disabled and the indexer would fall back to XCHAIN-balance deduction on BTC (and reject fee-bearing actions on LTC/DOGE).
 
@@ -66,7 +66,7 @@ The fee destination address is the per-network `ADDRESS.FEE_DESTINATION` value f
 | **SWEEP per item** (`SWEEP_PER_ITEM`) | 100/item | 0.001/item | One item is one swept balance, one closed order/swap/dispenser escrow, or one transferred ownership. Same gate as the base |
 | **CALLBACK base** (`CALLBACK_BASE`) | 5,000 | 0.05 | Flat, charged once per CALLBACK, same dust-threshold reasoning and same gate as `SWEEP_BASE` |
 | **CALLBACK per recipient** (`CALLBACK_PER_RECIPIENT`) | 100/recipient | 0.001/recipient | AIRDROP/DIVIDEND per-recipient parity. Same gate as the base |
-| **XBRIDGE lock/burn** (`XBRIDGE_BASE`) | 5,000 | 0.05 | Flat, charged once per user-broadcast lock (v0, v3) or burn (v1, v4), whatever the amount. Sized at `SWEEP_BASE` so the smallest bridge action on LTC/DOGE still buys a native-coin fee output above the dust threshold. The system-injected settle legs (v2, v5) pay nothing. Applies only from the chain's `XCHAIN_BRIDGE_ACTIVATION` (v0 to v2) or `TOKEN_BRIDGE_ACTIVATION` (v3 to v5) height; see [XBRIDGE](../protocol/actions/xbridge.md) |
+| **XBRIDGE lock/burn** (`XBRIDGE_BASE`) | 5,000 | 0.05 | Flat, charged once per user-broadcast lock (v0, v3) or burn (v1, v4), whatever the amount. Sized at `SWEEP_BASE` so the smallest bridge action on LTC/DOGE still buys a native-coin fee output above the dust threshold. The system-injected settle legs (v2, v5) pay nothing. Applies only from the chain's `XCHAIN_BRIDGE_ACTIVATION` (v0 to v2) or `TOKEN_BRIDGE_ACTIVATION` (v3 to v5) height; see [XBRIDGE](../protocol/actions/xbridge.md). New locks are closed on mainnet and testnet from release 1.0.13 on |
 | **LIST share** (`LIST_SHARE`) | 100,000 | 1.0 | Flat, charged once per LIST SHARE (`VERSION 2`); on par with ISSUE. Applies only from the chain's `LIST_SHARE_ACTIVATION` height; see [LIST](../protocol/actions/list.md#rules) |
 | **LIST shared-edit base** (`LIST_SHARED_EDIT_BASE`) | 5,000 | 0.05 | Flat, charged once per edit of a shared list: a format 1 add or remove edit, or a format 5 SET META from `LIST_META_ACTIVATION`. Sized at `SWEEP_BASE` so the smallest shared edit still buys a native-coin fee output above the dust threshold on LTC/DOGE. Creating a list, editing a local list and TRANSFER (`VERSION 3`) pay nothing. Same gate as `LIST_SHARE` |
 | **LIST shared-edit per item** (`LIST_SHARED_EDIT_PER_ITEM`) | 100/item | 0.001/item | Per item a format 1 edit of a shared list actually adds or removes; format 5 pays no per-item fee. Same gate as `LIST_SHARE` |
@@ -99,12 +99,28 @@ String concatenation, template literals, spread and gated destructuring-rest ope
 
 ### Hard Caps (Primary Spam Deterrent)
 
-- Max 50 emitted actions per execution
+- Max 50 emitted actions per VM run and 100 accepted emission attempts per transaction
+- Per-block ordinary contract work: BTC 100,000,000, LTC 25,000,000, DOGE 10,000,000 work units
+- Work charged per top-level run: 60,000 + settled billed gas + 40,000 per accepted emission attempt
+- Emitted VOTE options and selections add 3,000 units each. An emitted ORDER adds 60 units per
+  candidate or fill read. Its first settled fill is covered by the emission base; each additional
+  settled fill adds 15,000 units
+- A contract payment adds 6,600 units for every dispenser that could serve it. User payments have no such limit
 - Max 10,000 state keys per contract
 - Max 64KB state value per key
 - 30-second wall-clock safety-net timeout per execution (see [Execution Termination](#execution-termination); the gas ceiling is the primary limit and halts normal contracts in well under 1 second). Where [allocations are charged](../protocol/flag-days.md#vm-allocation-meter-height-gate) it is 120 seconds and a host fault, never a result
 - 8MB memory limit per isolate (512MB where [allocations are charged](../protocol/flag-days.md#vm-allocation-meter-height-gate), with prices set so that gas runs out first)
 - Max 64KB contract code size
+
+A contract must load within 250,000 gas when it is published. A contract being bound as a token or
+address controller must load within the controller ceiling of 200,000 gas.
+
+The block-work limit is separate from per-call gas. Ordinary admission keeps 5,320,000 units free
+for a call's largest possible synchronous subtree. An `EXECUTE` method or controller guard is
+refused before its contract code starts when that reservation does not fit. For a `DEPLOY`, the
+load and manifest VM probes run before constructor admission; `invalid: BLOCK_LIMIT` prevents the
+constructor run, so no usable contract is published; only a record of the refused deployment is kept. See
+[EXECUTE](../protocol/actions/execute.md#per-block-contract-work) for payment and retry behavior.
 
 When `STATE_KEY_STORABLE_ACTIVATION` is active (testnet at the arm listed in [Flag-Day Values](../protocol/flag-days.md), regtest from genesis, and mainnet from genesis), `state.set()` also refuses keys longer than 256 UTF-16 units or containing a code point above U+FFFF; `state.delete()` is unchanged.
 
