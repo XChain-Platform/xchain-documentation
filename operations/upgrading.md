@@ -9,13 +9,19 @@ Upgrading an XChain node is one command:
 xchain-node update all
 ```
 
-This moves the node to the latest published release: the `xchain-node` CLI itself first, then every XChain service you have installed, across every chain and every network, in the correct order. There is no checklist to follow and nothing to back up first: services resume from where they left off.
+Before the first update, run `git config core.fileMode false` once inside the `xchain-node` folder, without `--global`. Otherwise `update all` may stop and say that `src/index.js` has local changes. Set `XCHAIN_NODE_DATA_DIR` as well, because the command stops without it, to the folder that holds your node's data ([which folder that is](../getting-started/quickstart-node-operator.md#common-management-commands)).
+
+On mainnet, set `HUB_SEED_URLS` first too, unless the node is a mainnet validator ([where to set it](../getting-started/quickstart-node-operator.md#step-2-run-the-installer)). Without it the update stops at the first mainnet indexer: that indexer and every service after it are not updated. Mainnet indexers that follow this node's own hub may have been stopped before that. They stay stopped, and `xchain-node start` refuses them too: set `HUB_SEED_URLS`, then run `update all` again, which starts them.
+
+If the `xchain-node` command says "Permission denied" after you went back to v1.0.13 or after an update that failed, run `chmod +x src/index.js` inside the `xchain-node` folder. Linking the command again does not help.
+
+This moves the node to the latest published release: the `xchain-node` CLI itself first, then every XChain service you have installed, across every chain and every network, in the correct order. There is nothing to back up first: services resume from where they left off.
 
 What makes this safe:
 
 - **"Latest" means a release, never a branch tip.** A release names an exact, signed set of component versions (see [Releases](./releases.md)). `update all` resolves the newest one and pins every service to the commit that release recorded. If the release cannot be looked up (offline, rate-limited), the update stops with nothing changed rather than guessing.
 - **The CLI updates itself first.** The CLI carries the release manifest, so it moves to the target release before anything else: it fetches the tag, verifies the tag's signature against the release key shipped in the repo, checks it out, installs its dependencies and re-runs the command with the new code. A CLI with local edits to tracked files is refused, with the files named, so nothing of yours is overwritten.
-- **The hub is updated first, then everything that depends on it.** `update all` covers the hub, the sync client, the explorer and the per-chain services, in that order. A service whose new version requires a newer hub is refused before anything is torn down, so a partial upgrade cannot leave mismatched versions running.
+- **The hub is updated first, then everything that depends on it.** `update all` covers the hub, the sync client, the explorer and the per-chain services, in that order. A service whose new version requires a newer hub is refused before anything is torn down, so a partial upgrade cannot leave mismatched versions running. When the hub being replaced cannot get the node's settings agreed with the other hubs, the update goes on with a warning. If the new hub still does not accept them, the update says so at the end and its exit status is 1. Settings that the hub rejects as invalid still stop the update.
 - **Only installed services are touched.** `update all` expands to every service, chain and network and skips anything that is not installed on this machine. A coin daemon that already runs the pinned version is left running rather than restarted.
 - **Services resume automatically.** The decoder, indexer, and UTXO tracker pick up from the last processed block after a restart. A routine update loses no data.
 
@@ -132,6 +138,8 @@ To return to a previous release, update to it by name. Moving backward is suppor
 ```bash
 xchain-node update all v0.15.1
 ```
+
+Do not take a node back to `xchain-node` v1.0.13 if it has a mainnet hub with no validator set-up. That version of the tool rebuilds the hub without the settings it needs, so the hub does not start. Its key and data are kept, and `xchain-node update xchain-hub v1.0.14` repairs it. The tool may refuse that command and leave the hub as it is. In that case, clear up what the message names, then run the command again.
 
 If a database ends up in a bad state, restore it from a bootstrap snapshot rather than repairing it by hand. Every indexer computes identical data from the chain, so a bootstrap is always a valid restore point:
 
