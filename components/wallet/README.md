@@ -27,7 +27,7 @@ The wallet exposes all 32 current user-encodable ACTION types, a built-in DEX su
 - **Sign-screen safety rails**: plain-English action decoder shows `to` / `amount` / `asset` as the user typed them, even if the encoder fabricates output; per-action expectation summaries; explicit user confirmation
 - **Onboarding and recovery**: create / import / Counterwallet-migrate / dry-run-restore / discover-used-addresses gap-limit scan; view-private-key + export-WIF gated by a "Before you continue" warning in an unlocked session (no password re-entry; a locked wallet must be unlocked first)
 - **Lock / unlock / auto-lock**: Argon2id-derived session key cached in `chrome.storage.session` together with a signing-capable copy of the password (extension), an OS-keychain-encrypted file plus an in-memory copy (desktop when a keychain backend is available), or memory only (web and desktop without a keychain); foreground auto-lock, background auto-lock backstops in the extension and desktop, a manual lock action, and OS keychain auto-unlock on desktop
-- **i18n + a11y**: string registry under `packages/core/src/i18n`; static a11y audit gate (button label / img alt / input label / textarea label / div-onclick role+tabIndex) blocks regressions in CI; WCAG 2.2 AA target for the external audit
+- **i18n + a11y**: string registry under `packages/core/src/i18n`; static a11y audit gate (button label / img alt / input label / textarea label / div-onclick role+tabIndex) blocks regressions in CI; the accessibility target is WCAG 2.2 AA
 - **Reproducible builds**: Level-2 reproducibility of the pre-signing Linux desktop bundle: digest-pinned base image, frozen lockfile, `SOURCE_DATE_EPOCH` from `git log`, `RELEASE_HASHES.txt` SHA-256 manifest, and a 19-rule static repro-build audit
 - **URI scheme handling**: mobile registers handlers for `bitcoin:`, `dogecoin:`, `litecoin:`, and `xchain:` URIs; desktop declares all four and makes itself the default handler for `xchain:` (the coin schemes only after an opt-in); the web shell registers `web+xchain:` and attempts `xchain:` where the browser allows it; the extension declares `web+xchain:` in its manifest, but no shipped build acts on it, since the extension ships only for Chromium browsers, which ignore that key (it is kept for a future Firefox port)
 - **Automatic Donation System (ADS)**: opt-out micro-donation appended to each submitted action; consent captured at onboarding; configurable per chain in Settings; invisible in normal use with no extra line on sign screens
@@ -40,7 +40,7 @@ The wallet exposes all 32 current user-encodable ACTION types, a built-in DEX su
 |---|---|
 | [Architecture](architecture.md) | Repo layout, package boundaries, state flow, four-shell model, core/web/extension/desktop/mobile seams |
 | [Keys & Signing](keys-signing.md) | BIP39 + passphrase, HD derivation, vault encryption, software / Trezor / Ledger / Remote signers, multisig coordination |
-| [Security & Threat Model](security.md) | Protected assets, in-scope and out-of-scope threats, sign-screen safety rails, audit posture |
+| [Security & Threat Model](security.md) | Protected assets, in-scope and out-of-scope threats, sign-screen safety rails, security posture |
 | [UX Surfaces](ux.md) | Onboarding, lock/unlock, balances, history, send/receive, sign screens, contacts, QR scanner, command palette, settings |
 | [UI Style Guide](ui-style-guide.md) | Contributor rules for page layout, responsive control sizing, vertical rhythm, templates, and shared UI components |
 | [Features](features.md) | Token issuance, DEX, messaging, dispensers, contracts, staking, multisig, cross-chain: surface-by-surface |
@@ -160,7 +160,7 @@ Every package under `packages/` ships at the **same version**. The private `test
 
 ## Status
 
-Pre-v1.0 (`0.343.0`). All four implementation phases, Phase 1 (framework), Phase 2 (issuance + hardware), Phase 3 (DEX + messaging), and Phase 4 (contracts + staking + cross-chain + multisig), are closed. The autonomous portion of the §56.3 pre-launch track is also closed; three user-driven items remain before v1.0.0 GA: external security audit, external accessibility audit, and Chrome Web Store approval. Audit-readiness packets ship with the repo.
+Current version: `1.0.1`. All four implementation phases, Phase 1 (framework), Phase 2 (issuance + hardware), Phase 3 (DEX + messaging), and Phase 4 (contracts + staking + cross-chain + multisig), are closed. The Chrome Web Store listing is live.
 
 ## Scripts
 
