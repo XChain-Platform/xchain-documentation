@@ -128,13 +128,13 @@ These checks make encoder tampering blocking rather than merely visible. They al
 
 The other limits are explicit: a bare `MULTISIGN` carrier is recognized by output shape without an independent content-byte check, carrier output value is not independently predicted on chunk lanes, and wallet-owned change outputs are accepted. The confirmation screen's total debit and exact fee display remain important review data for those cases.
 
-## Audit posture
+## Security and accessibility posture
 
-The wallet is pre-v1.0 GA at `0.343.0`. External security and accessibility audits, plus Chrome Web Store submission, remain user-driven release items before v1.0.0 GA. Audit-readiness material ships in the wallet repository.
+The current wallet version is `1.0.1`.
 
-The security audit scope includes vault and KDF code, unlocked-session secrets, software and hardware signers, the single-encode confirmation checks, dApp permissions and approvals, and shell trust boundaries. The accessibility target is WCAG 2.2 AA across keyboard, screen-reader, contrast, motion, forced-colors, touch-target, zoom, and reflow behavior.
+Security-sensitive surfaces include vault and KDF code, unlocked-session secrets, software and hardware signers, the single-encode confirmation checks, dApp permissions and approvals, and shell trust boundaries. The accessibility target is WCAG 2.2 AA across keyboard, screen-reader, contrast, motion, forced-colors, touch-target, zoom, and reflow behavior.
 
-Static gates run on every commit and protect against regressions in both surfaces between audits:
+Static gates run on every commit and protect both surfaces against regressions:
 
 - `packages/core/scripts/a11y-audit.js`: mechanical checks for button names, image alternatives, input labels, textarea labels, and keyboard semantics on clickable `div` elements
 - `packages/core/scripts/extension-manifest-audit.js`: 18 MV3 manifest, version, CSP, icon, permission, content-script, and web-accessible-resource rules

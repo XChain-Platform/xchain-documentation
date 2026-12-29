@@ -103,7 +103,7 @@ The renderer holds the live hardware signer instances (`renderer/signerBridge.js
 - **Signature-verified** before swap; the updater refuses to install an artifact whose signature doesn't match the publisher key
 - Surfaced to the user as an in-app prompt rather than auto-applied; the user accepts or postpones
 
-Signature verification is the security-critical part. The audit-readiness packet calls it out specifically: "verify auto-updater verifies signature before swap" is one of the three desktop-shell asks for the external audit.
+Mac: if the window disappears after Restart to Update, quit XChain Wallet and the update finishes.
 
 ## Packaging
 
@@ -115,7 +115,7 @@ Signature verification is the security-critical part. The audit-readiness packet
 | Windows | `.exe` installer (Authenticode-signed) |
 | Linux | `.AppImage` (xz-compressed, deterministic) |
 
-The pre-signing artifact (Linux only at v1.0.0) is **Level-2 reproducible** (see [Reproducible Builds](reproducible-builds.md). Independent verifiers can rebuild from source and produce the same `linux-unpacked/` content the maintainer signs.
+The pre-signing Linux artifact is **Level-2 reproducible** (see [Reproducible Builds](reproducible-builds.md)). Independent verifiers can rebuild from source and produce the same `linux-unpacked/` content the maintainer signs.
 
 ## Configuration knobs
 

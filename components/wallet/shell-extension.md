@@ -190,7 +190,7 @@ The [privacy policy](privacy/privacy-policy.md) is the public-facing policy host
 - Absence of Google API integration
 - CWS-mandated single-purpose + limited-use disclosures
 
-CWS submission is one of the three remaining user-driven items before v1.0.0 GA.
+The Chrome Web Store listing is live.
 
 ## Test runbook
 

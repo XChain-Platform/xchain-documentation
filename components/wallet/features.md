@@ -202,10 +202,10 @@ For users who keep keys on an offline device:
 
 ## Internationalization & accessibility
 
-- **i18n**: string registry under `core/src/i18n/`; English ships at v1.0.0 GA. Locale picker in Settings → Display.
+- **i18n**: string registry under `core/src/i18n/`; English ships by default. Locale picker in Settings → Display.
 - **Static a11y audit**: five-rule mechanical scan (button label / img alt / input label / textarea label / div-onclick role+tabIndex) over every shared route + UI primitive. CI fails on regression.
 - **Reduced motion**: `prefers-reduced-motion: reduce` flips `AnimatedQrFrames.jsx` from auto-advance to manual stepping with prev / next buttons; cadence label flips from "3 fps" to "manual".
-- **WCAG 2.2 AA**: target for the external accessibility audit. Audit-readiness packet ships with the repo.
+- **WCAG 2.2 AA**: accessibility target across keyboard, screen-reader, contrast, motion, forced-colors, touch-target, zoom, and reflow behavior.
 
 ## Reproducible builds
 
