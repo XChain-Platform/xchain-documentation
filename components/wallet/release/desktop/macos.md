@@ -26,6 +26,8 @@ macOS artifacts are signed with a Developer ID certificate and notarized by Appl
 
 Update checks run against the wallet's `stable` release channel, pulled from the maintainer-controlled update feed. See [Build & Release](../../build-release.md) for how the update flow works across every shell.
 
+Mac: if the window disappears after Restart to Update, quit XChain Wallet and the update finishes.
+
 ## Verifying a download
 
 See [Verify a release](../verify-release.md) for the full recipe: importing the release key, checking the published SHA-256 manifest, and verifying the GPG signature over it. macOS artifacts are not part of the reproducible-build coverage (see [Reproducible Builds](../../reproducible-builds.md)); hash and signature verification is the available integrity guarantee for this platform.

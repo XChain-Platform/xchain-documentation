@@ -90,7 +90,6 @@ These are the remaining limits visible in the current implementation.
 | Two-step data transactions on the bridge | Closed; the P2SH and P2WSH carrier scripts and the Taproot reveal are checked against the approval before signing |
 | Hardware-wallet transport coverage | Web and desktop support Ledger and Trezor; the MV3 extension supports Ledger only; mobile WebViews support neither transport |
 | Reproducible-build publication | Deterministic build procedures cover Linux desktop, extension, and web; per-release extension and web manifests, other desktop operating systems, and iOS archive reproducibility remain limited as described in [Reproducible Builds](reproducible-builds.md) |
-| External security review | Pending, required before a general-availability mainnet release |
 | Reservation coverage | Open for separate web tabs, dApp bridge approvals, native-coin spends, and multi-token spends; eligible extension and desktop confirmation flows share a host |
 
 ## Watch apps

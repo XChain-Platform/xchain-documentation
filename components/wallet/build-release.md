@@ -140,7 +140,7 @@ The repository carries:
 - Privacy-policy URL verification, manifest audits, remote-code audits, and post-publish store verification
 - A publish log that records the version, zip hash, item, operator, and submission date
 
-The wallet README lists Chrome Web Store completion, the external security audit, and the external accessibility audit as the three user-driven items before v1.0.0 GA.
+The Chrome Web Store listing is live.
 
 ## Release artifact list
 
@@ -163,18 +163,9 @@ The production artifact contract is `tools/release/expected-artifacts.txt`. The 
 
 The publisher routes hosted web, extension, desktop, and APK artifacts under `https://downloads.xchain.io/wallet/`, with signed manifests under `RELEASE_HASHES/`. The `.aab` is explicitly excluded from the download host because it is the bundle submitted to Play. Store package delivery follows the corresponding store runbook. See [Reproducible Builds](reproducible-builds.md) for which published outputs can be rebuilt byte for byte.
 
-## Pre-launch readiness gates
+## Reproducible release coverage
 
-Before tagging `v1.0.0` GA:
-
-| Gate | Status in the wallet source |
-|---|---|
-| All four implementation phases | Complete |
-| Autonomous portion of the pre-launch track | Complete |
-| External security audit | Pending |
-| External accessibility audit | Pending |
-| Chrome Web Store completion | Pending in the README; the publish log records a main-item upload, and the shipped-lane declaration remains `NOT-SHIPPED` |
-| Reproducible release coverage | Implemented for web and extension bundles and for the hosted Linux `.AppImage` and `.deb` on x64 and arm64; no byte-for-byte claim is made for signed macOS or Windows artifacts, iOS exports, or Snap packages |
+Reproducible release coverage is implemented for web and extension bundles and for the hosted Linux `.AppImage` and `.deb` on x64 and arm64. No byte-for-byte claim is made for signed macOS or Windows artifacts, iOS exports, or Snap packages.
 
 ## Release notes
 

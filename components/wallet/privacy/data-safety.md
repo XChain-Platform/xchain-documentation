@@ -61,4 +61,3 @@ Balance and history queries do send wallet addresses and the device's IP address
 - Data is encrypted in transit (TLS enforced at the platform level).
 - Users can request data deletion: not applicable, but the app can erase its own storage from within Settings, and uninstalling removes it all.
 - The app follows the Play Families policy: not applicable, not targeted at children.
-- Independent security review: not yet published.
