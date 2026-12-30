@@ -197,7 +197,7 @@ Ask the wallet to approve one site request. The link is `xchain:request?v=1&req=
 | `return` | Conditional | Browser return URL. At least one of `return` and `callback` is required. |
 | `callback` | Conditional | Server callback URL. At least one of `return` and `callback` is required. |
 | `state` | No | Opaque state returned with the answer so the site can correlate the request. |
-| `exp` | Yes | Expiration time, at most 10 minutes ahead. The wallet rechecks it when the approval page appears. |
+| `exp` | Yes | Expiration time in Unix epoch milliseconds, at most 10 minutes ahead. The wallet rechecks it when the approval page appears. |
 | `app` | No | Object containing `{name}` for secondary display text. It is never identity. |
 | `browser` | No | One of `chrome`, `firefox`, `edge`, `safari`, or `samsung`. It is only an iOS return hint and never identity. |
 
@@ -207,9 +207,30 @@ Sites publish the request wrapped as `https://wallet.xchain.io/link/?uri=<percen
 
 #### Examples
 
+The decoded login request below uses an illustrative clock of `1800000000000` Unix epoch milliseconds and expires five minutes later. Generate a fresh random 128-bit ID (22 unpadded base64url characters), nonce, and expiry for each real request.
+
+```json
+{
+  "v": 1,
+  "id": "AAAAAAAAAAAAAAAAAAAAAA",
+  "method": "login",
+  "params": {
+    "appId": "app.example.com",
+    "nonce": "sample-login-nonce"
+  },
+  "return": "https://app.example.com/wallet-return",
+  "state": "e7b4c2a9",
+  "exp": 1800000300000,
+  "app": {
+    "name": "Example App"
+  },
+  "browser": "safari"
+}
+```
+
 | URI | Meaning |
 | :--- | :--- |
-| `xchain:request?v=1&req=eyJ2IjoxLCJpZCI6IjRmNmEzZDJjMWIwZTQ5NzhhNWM2ZDdlOGY5MDEyMzQ1IiwibWV0aG9kIjoibG9naW4iLCJwYXJhbXMiOnsic2NvcGUiOiJhY2NvdW50In0sInJldHVybiI6Imh0dHBzOi8vYXBwLmV4YW1wbGUuY29tL3dhbGxldC1yZXR1cm4iLCJzdGF0ZSI6ImU3YjRjMmE5IiwiZXhwIjoxNzk1MzIxODAwLCJhcHAiOnsibmFtZSI6IkV4YW1wbGUgQXBwIn0sImJyb3dzZXIiOiJzYWZhcmkifQ` | Request login approval for Example App and return the answer to its HTTPS browser return URL. |
+| `xchain:request?v=1&req=eyJ2IjoxLCJpZCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUEiLCJtZXRob2QiOiJsb2dpbiIsInBhcmFtcyI6eyJhcHBJZCI6ImFwcC5leGFtcGxlLmNvbSIsIm5vbmNlIjoic2FtcGxlLWxvZ2luLW5vbmNlIn0sInJldHVybiI6Imh0dHBzOi8vYXBwLmV4YW1wbGUuY29tL3dhbGxldC1yZXR1cm4iLCJzdGF0ZSI6ImU3YjRjMmE5IiwiZXhwIjoxODAwMDAwMzAwMDAwLCJhcHAiOnsibmFtZSI6IkV4YW1wbGUgQXBwIn0sImJyb3dzZXIiOiJzYWZhcmkifQ` | Request login approval for Example App and return the answer to its HTTPS browser return URL. |
 
 ## Compatibility
 
