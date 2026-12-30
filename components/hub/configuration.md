@@ -24,7 +24,9 @@ Keyless remains supported (single-host regtest, a hub reachable only on a
 private network or behind an authenticating proxy), but it has to be a stated
 choice rather than the result of a forgotten variable. `xchain-node` sets the
 declaration automatically when it deploys a hub with no key in the host
-environment, except on mainnet, where the refusal stands.
+environment, except on mainnet. A mainnet hub with no validator set-up gets a
+generated key instead, stored in `config/hub.local`; any other mainnet hub keeps
+refusing until `HUB_API_KEY` is set.
 
 Always set a strong, random `HUB_API_KEY` in production. Generate one with:
 
@@ -187,7 +189,7 @@ Validator mode is activated when `P2P_VALIDATOR_ADDR` is set. All P2P-dependent 
 | `P2P_WS_PING_INTERVAL` | No | `30000` | Interval (ms) for WebSocket ping/pong keepalive (dead-connection detection) |
 | `P2P_MAX_CONNECTIONS_PER_IP` | No | `3` | Maximum simultaneous inbound connections from a single IP (anti-DoS). Increase for co-located federations where multiple validators share one IP. |
 | `HUB_P2P_FEED_ENABLED` | No | `true` | Whether this hub also answers the mirror feed on its P2P port, so an indexer can mirror hub state and report what landed on its chain without reaching the private API port. The surface provides snapshot and subscription reads, `gethubs`, and the existing indexer push methods. Read requests accept `HUB_FEED_API_KEY` or the bulk `HUB_API_KEY`; pushes still require their bulk or reorg key. Set to `false` to keep the port to validator gossip alone. The feed is refused outright when neither feed key is configured, because its reads would otherwise be unauthenticated. |
-| `HUB_CAPABILITY_CONFIG` | No | None | Path to the capability config JSON (see below). Required for capability qualification + self-tests. |
+| `HUB_CAPABILITY_CONFIG` | On mainnet | None | Path to the capability config JSON (see below). A mainnet hub refuses to start without it, validator or not. On other networks it is required only for capability qualification and self-tests. |
 
 #### Hub discovery and peer catch-up
 
@@ -241,6 +243,11 @@ and **hot-reloads** on file change. It supplies two things:
   "oracle_publish": { "doge_address": "D...", "doge_wallet": "/data/.dogecoin/wallet.dat" }
 }
 ```
+
+On mainnet the hub refuses to start without this file, even when it is not a validator.
+For a hub with no validator set-up, `xchain-node` writes `config/hub-capabilities/capabilities.json`
+with every duty off and mounts it. To use a file of your own, set `HUB_CAPABILITY_CONFIG` to its
+host path before the install; it is copied at each deploy of the hub.
 
 `xchain-node validator init` generates a starter file and `xchain-node install`
 mounts it into the hub container automatically. See OPERATIONS.md → Validator Mode.
