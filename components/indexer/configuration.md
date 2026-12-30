@@ -111,7 +111,7 @@ A BTC indexer with no DOGE wiring **defers every block** from the first epoch cl
 
 ### Capability snapshot proof trust pin
 
-The capability snapshot proof is unarmed until the train cut; when armed, these variables pin its validator trust set.
+These variables pin the validator trust set of the capability snapshot proof. A Litecoin or Dogecoin mainnet indexer refuses to start without a valid pin. `xchain-node` supplies the mainnet pin; if you set any one of the three names yourself, it supplies none of them.
 
 | Variable | Description | Default |
 |---|---|---|

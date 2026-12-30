@@ -30,11 +30,31 @@ Install the CLI globally so the `xchain-node` command is available from anywhere
 npm link
 ```
 
+If Node came from Ubuntu's packages or another system package source, npm refuses this with `EACCES`; run `sudo npm link` then.
+
 ---
 
 ## Step 2: Run the Installer
 
-The installer sets up Docker containers for all XChain services. Specify the chain and network you want to run:
+The installer sets up Docker containers for all XChain services.
+
+**Before a mainnet install,** give the indexer the addresses it cannot work without:
+
+- `HUB_SEED_URLS` is needed on every mainnet chain, unless the node is a mainnet validator. It is the address of a hub that holds the complete mainnet records. Some records, such as token rules and transfers between chains, are signed only by validators, and the hub of a plain node does not hold them. An indexer without them would give wrong results or stop, so `xchain-node` refuses to install or start it. There is no public address for this yet; you need one from an operator who runs such a hub, and `HUB_FEED_API_KEY` if that hub asks for a key.
+- `DOGE_INDEXER_API_URL` is needed for Bitcoin, on testnet too, because the Bitcoin indexer reads Dogecoin. On testnet use `https://explorer.xchain.io/TDOGE/api/`.
+
+Put them in the file `config/<chain>-<network>` inside the `xchain-node` directory, and create the folder and the file if they do not exist yet. For Bitcoin mainnet that is `config/bitcoin-mainnet`:
+
+```bash
+HUB_SEED_URLS=https://hub.example.com
+DOGE_INDEXER_API_URL=https://explorer.xchain.io/DOGE/api/
+```
+
+The coin node, decoder, encoder and UTXO tracker need neither address on mainnet, so you can install those by name first and let the chain download run.
+
+The first install asks you to choose a root password for the MariaDB database it sets up. For an install without a terminal, set `XCHAIN_NODE_DB_ROOT_PASSWORD` instead.
+
+Specify the chain and network you want to run:
 
 ```bash
 # Install everything for Bitcoin mainnet
@@ -48,6 +68,8 @@ xchain-node install all bitcoin regtest
 ```
 
 With no version named, `install` resolves the latest published release and pins every service to the exact commits that release recorded. Name one (`xchain-node install v0.25.0 all bitcoin mainnet`) to install that release instead.
+
+If an install stops, correct what the message names and run the same command again. That also repairs a mainnet hub that an earlier version created without the settings it needs to start.
 
 The installer:
 - Verifies Docker is accessible and creates runtime directories
@@ -85,6 +107,8 @@ xchain-node ps
 # Interactive terminal UI: shows all services with live status
 xchain-node -i
 ```
+
+Docker shows `xchain-hub` as `unhealthy` while the hub cannot read a Bitcoin indexer. That is normal on a node without Bitcoin and until the Bitcoin indexer answers; the hub keeps running, and the state clears by itself.
 
 The interactive TUI (`-i` flag) gives you a multi-pane view of all installed containers, their status, and log tails. Use it to quickly see which services are running and spot any that have crashed.
 
@@ -185,6 +209,8 @@ xchain-node shell xchain-indexer bitcoin mainnet
 # Update the CLI and everything you have installed (all services, all chains, all networks) to the latest release
 xchain-node update all
 ```
+
+Before the first `update all`, set `XCHAIN_NODE_DATA_DIR` in the `.env` file of xchain-node to the full path of the folder that holds your node's data, which is `data` inside the `xchain-node` directory unless you moved it, because `update all` stops without it. Installed with `npm link`, `xchain-node` reads `.env` only from the directory you are in, so run it from the `xchain-node` directory then. Installed through a link to `xchain-node.sh`, it always reads the `.env` file in the `xchain-node` directory.
 
 Every command takes the same `service` / `chain` / `network` arguments in any order, and `all` works at every position, so you can manage the whole node with one command or drill down to a single service on a single network. Run `xchain-node --help` (or `xchain-node <command> --help`) for the full option list, or see the [xchain-node CLI Manual](../components/node/operations.md).
 

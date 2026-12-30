@@ -82,6 +82,8 @@ Arguments: `install [ref] [service] [chain] [network]`
 
 The installer automatically ensures `xchain-hub` is installed first, since other services depend on it for configuration.
 
+A mainnet install needs `HUB_SEED_URLS`, and a Bitcoin install on mainnet or testnet needs `DOGE_INDEXER_API_URL`; see [the node operator quickstart](../getting-started/quickstart-node-operator.md#step-2-run-the-installer). If an install stops, correct what the message names and run the same command again.
+
 ---
 
 ## Starting Services

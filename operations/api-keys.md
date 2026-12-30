@@ -20,7 +20,7 @@ The one deliberate exception to pure fail-open: methods that would be dangerous 
 | Service | Key variable | Behavior when unset |
 |---|---|---|
 | xchain-encoder | `API_KEY` | Open access to all JSON-RPC methods; startup NOTICE printed |
-| xchain-hub | `HUB_API_KEY` (plus `HUB_REORG_API_KEY` tier) | Refuses to boot in every mode (standalone and validator) unless `HUB_ALLOW_UNAUTHENTICATED=true` is set explicitly; when declared, write methods and WebSocket subscriptions are unauthenticated and a startup WARNING is printed. `xchain-node` sets the declaration for a keyless non-mainnet deploy; on mainnet the refusal stands |
+| xchain-hub | `HUB_API_KEY` (plus `HUB_REORG_API_KEY` tier) | Refuses to boot in every mode (standalone and validator) unless `HUB_ALLOW_UNAUTHENTICATED=true` is set explicitly; when declared, write methods and WebSocket subscriptions are unauthenticated and a startup WARNING is printed. `xchain-node` sets the declaration for a keyless non-mainnet deploy. On mainnet it generates a key for a hub with no validator set-up, and the refusal stands for any other hub |
 | xchain-indexer | `INDEXER_API_KEY` | Write and federation-read methods are REJECTED (fail closed) unless `INDEXER_ALLOW_UNAUTHENTICATED=true`; startup WARNING printed either way |
 | xchain-sync | `SYNC_API_KEY` | REST/WS API unauthenticated and `/halt/clear` disabled; startup WARNING printed |
 | xchain-utxo-tracker | `UTXO_TRACKER_API_KEY` | Admin methods (bootstrap snapshot/restore, raw key scans) fail closed; read-only UTXO/balance queries stay open; startup WARNING printed |
