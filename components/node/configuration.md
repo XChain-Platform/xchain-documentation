@@ -286,8 +286,8 @@ These env vars override where xchain-node stores its filesystem state on the hos
 
 | Variable | Default | What goes here |
 |---|---|---|
-| `XCHAIN_NODE_DATA_DIR` | `<repo>/data` | Per-coin/network/module persistent state. Includes bootstrap output `.tar.gz` archives for utxo-tracker / decoder / indexer. **Tens to hundreds of GB at scale**: point at a large volume. |
-| `XCHAIN_NODE_TMP_DIR` | `<repo>/tmp` | Bootstrap inner work archives (`data.tar.gz`, `data.sha256`) and module-update clones. **Tens of GB during bootstrap operations**: point at the same large volume as `XCHAIN_NODE_DATA_DIR`. |
+| `XCHAIN_NODE_DATA_DIR` | `<repo>/data` | Per-coin/network/module persistent state. Includes bootstrap output `.tar.gz` archives for utxo-tracker / decoder / indexer. **Hundreds of GB to several TB on mainnet**: point at a large volume (see [Disk Space](../../operations/deployment.md#disk-space)). |
+| `XCHAIN_NODE_TMP_DIR` | `<repo>/tmp` | Bootstrap inner work archives (`data.tar.gz`, `data.sha256`) and module-update clones. **Tens to hundreds of GB during bootstrap operations**: point at the same large volume as `XCHAIN_NODE_DATA_DIR`. |
 | `XCHAIN_NODE_MODULES_DIR` | `<repo>/modules` | Git clones of every sibling xchain-* repo. 1–3 GB total. |
 | `XCHAIN_NODE_CRYPTO_NODES_DIR` | `<repo>/crypto_nodes` | Downloaded Bitcoin/Doge/Litecoin tarballs + extracted binaries. 100–500 MB per coin. |
 | `XCHAIN_NODE_CONFIG_DIR` | `<repo>/config` | Generated per-service `.env` files. Small. |
@@ -321,7 +321,7 @@ export XCHAIN_NODE_MODULES_DIR=/misc/xchain-node-modules
 export XCHAIN_NODE_CRYPTO_NODES_DIR=/misc/xchain-node-crypto_nodes
 ```
 
-Without these overrides the small `/` partition fills the moment a bootstrap is created (inner work archive + outer archive together can exceed 70 GB for BTC mainnet).
+Without these overrides the small `/` partition fills the moment a bootstrap is created (inner work archive + outer archive together can reach hundreds of GB for BTC mainnet, estimated as of December 2026, and grow with the chain).
 
 ## Internal Constants
 
