@@ -23,15 +23,30 @@ docker info
 
 ### Disk Space
 
-Blockchain data can be substantial. Budget accordingly before starting a mainnet sync:
+Blockchain data is large and keeps growing. Budget accordingly before starting a mainnet sync. The figures below are in GB, as of December 2026. Chain sizes come from public block explorer statistics. Node indexes, chain state and tracker databases were measured on running mainnet nodes. Rows marked "estimate" are rough allowances.
 
-| Chain | Approx. blockchain size (mainnet, as of 2026) |
+| Part | Bitcoin (BTC) | Litecoin (LTC) | Dogecoin (DOGE) |
+|---|---|---|---|
+| Blockchain | 794 | 243 | 184 |
+| Coin node indexes, undo data and chain state | 202 | 66 | 58 |
+| UTXO tracker database | 100 | 96 | 98 |
+| Decoder and indexer databases (estimate) | 20 | 5 | 5 |
+| Room to unpack the tracker archive, about three times its download size (estimate) | 550 | 130 | 85 |
+| System, Docker images and logs (estimate) | 40 | 40 | 40 |
+| **Total for this chain alone** | **about 1,700** | **about 580** | **about 470** |
+
+The unpacking room is used only while a bootstrap archive is restored: the download, a checked copy and the file inside it exist at the same time. It assumes that one archive is restored at a time.
+
+Free disk to plan for, with room for growth:
+
+| Deployment | Disk |
 |---|---|
-| Bitcoin (BTC) | ~700 GB |
-| Litecoin (LTC) | ~100 GB |
-| Dogecoin (DOGE) | ~100 GB |
+| Bitcoin alone | 2 TB at least, 3 TB recommended |
+| Litecoin alone, or Dogecoin alone | 1 TB |
+| Litecoin and Dogecoin | 2 TB (the peak of about 930 GB leaves too little room on 1 TB) |
+| All three | 3 TB at least (about 2.5 TB used at the peak), 4 TB recommended |
 
-Add headroom for the indexer and decoder databases. A full BTC + LTC + DOGE mainnet deployment should have at least 1.5 TB of free disk space. For regtest, a few gigabytes is sufficient.
+For regtest, a few gigabytes is sufficient.
 
 ### Network Ports
 
@@ -128,7 +143,7 @@ Minimum recommended resources for the full three-chain stack:
 |---|---|
 | CPU | 8+ cores |
 | RAM | 32 GB |
-| Disk | 2 TB+ NVMe SSD |
+| Disk | 3 TB at least, 4 TB recommended, NVMe SSD (see [Disk Space](#disk-space)) |
 | Network | 100 Mbps sustained (during initial sync) |
 
 ### Single-Chain Deployment
@@ -139,7 +154,7 @@ If only one chain is needed, install only that chain:
 xchain-node install all litecoin mainnet
 ```
 
-This reduces resource requirements proportionally. A single-chain LTC or DOGE deployment can run comfortably on a 4-core, 8 GB RAM machine with 250 GB of disk.
+This reduces resource requirements proportionally. A single-chain LTC or DOGE deployment can run comfortably on a 4-core, 8 GB RAM machine with 1 TB of disk (see [Disk Space](#disk-space)).
 
 ### Memory on a multi-chain host
 
