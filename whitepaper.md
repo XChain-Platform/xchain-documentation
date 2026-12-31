@@ -23,9 +23,9 @@ Every XChain operation is a short command inside a normal transaction. The host 
 
 Smart contracts are written in JavaScript. They cannot change balances directly. They can only issue the same commands that a user can send, and those commands pass the same checks.
 
-Some tasks need information from outside a single chain. Examples are prices, web data and transfers between chains. A group of validators signs that information. Five official root validators do this today, and four of five must sign. This is trust in a known group, and this paper says where it applies.
+Some tasks need information from outside a single chain. Examples are prices, web data and transfers between chains. A group of validators signs that information. Five official root validators do this today. For most of it, four of five must sign. This is trust in a known group, and this paper says where it applies.
 
-XCHAIN is the main utility token of XChain Platform. Ordinary fees can always be paid in the coin of the chain, so nobody has to get XCHAIN first. Its maximum supply is 100,000,000, and that maximum is locked. There was no sale and no ICO. There is no allocation for team, founders or advisors.
+XCHAIN is the main utility token of XChain Platform. Ordinary fees can be paid in the coin of the chain, so nobody has to get XCHAIN first. Its maximum supply is 100,000,000, and that maximum is locked. There was no sale and no ICO. There is no allocation for team, founders or advisors.
 
 ---
 
@@ -47,7 +47,7 @@ Three principles shape the system.
 
 **Determinism.** The same input always gives the same result. The rules use no random numbers and no local clock. This is what makes results checkable: anyone with the same data and the same rules can repeat the calculation.
 
-**A fixed set of actions.** Every change passes through one of 38 named commands, called **actions**. This also holds for changes started by a contract. XChain gives up some freedom here. In return, there is one known list of ways in which a balance can change.
+**A fixed set of actions.** Every change starts with one of 38 named commands, called **actions**. This also holds for changes started by a contract. XChain gives up some freedom here. In return, there is one known list of ways in which a balance can change.
 
 ### 1.3 Scope and limits
 
@@ -358,17 +358,17 @@ If you pay for a call in coin, your payment buys a gas budget. If the call needs
 
 Some functions are not open to contracts yet. Contracts cannot read prices, and they cannot start airdrops, dividends, callbacks or sweeps. These functions are coming soon. Users can already send all four actions themselves.
 
-### 7.4 Guards: rules checked at settlement
+### 7.4 Guards: rules a token brings along
 
 A token owner can place a contract in front of the token. This contract is called a **guard**. The protocol asks the guard before a transfer, trade, mint, burn, stake or change of ownership takes effect. The guard either allows it or refuses. If the guard fails for any reason, the answer is no.
 
 There is no second marketplace with other rules, because every trade on XChain settles in the same ledger. Examples of such rules are:
 
-- a share of each sale for the artist
-- a token that only approved addresses may hold
+- a share for the artist when the token is sold for another token
+- a token that can be sent only to approved addresses
 - a daily spending limit on your own address
 
-For a sale, the guard is asked when the offer is created. It can set fixed shares of the price. They are stored with the offer and paid when the trade settles.
+For a sale, the guard is asked when the offer is created, not again when somebody buys. For an order or a swap paid in tokens, it can set fixed shares of the price. They are stored with the offer and paid when the trade settles. Dispensers and sales for coin pay no shares, but a guard can refuse them.
 
 A guard has narrow powers. It can stop an action, but it cannot move a user's tokens on its own. A token owner or address owner can remove a guard. A waiting period may apply, and it is set when the guard is placed. A guard costs gas, up to 200,000 per run.
 
@@ -402,7 +402,7 @@ An AI answer can be wrong even when the validators agree. Their agreement shows 
 
 ### 8.3 How many validators answer
 
-The contract chooses one, three or five validators. With one, that single validator's answer counts. With three or five, several must agree, which costs more and offers more protection. The page on [ATTEST](./protocol/actions/attest.md) lists sizes, deadlines and fees.
+The contract chooses one, three or five validators. With one, that single validator's answer counts. With three or five, that many must sign the same answer, which costs more and offers more protection. The page on [ATTEST](./protocol/actions/attest.md) lists sizes, deadlines and fees.
 
 ### 8.4 Payments by software agents
 
@@ -462,33 +462,33 @@ Five official root validators run the network today. Each has 25,000 XCHAIN at s
 
 ### 10.2 How they agree
 
-A decision needs signatures that stand for more than two thirds of the total stake. With five equal stakes, this means **four of five must sign**. Three signatures represent 75,000 XCHAIN, which is 60 percent and not enough. Four represent 100,000, or 80 percent.
+A decision needs signatures that stand for more than two thirds of the total stake. With five equal stakes, this means **four of five must sign**. Three signatures represent 75,000 XCHAIN, which is 60 percent and not enough. Four represent 100,000, or 80 percent. Answers to contracts are the exception: there, only the one, three or five validators that the contract chose must sign (section 8.3).
 
 One validator proposes a result. The others check it and vote in two rounds. If the proposer does not respond, the next one takes over. This method is known as Byzantine fault tolerance: it works even if a minority fails or lies.
 
-A validator that is isolated from the others cannot finalize alone. If fewer than four can be reached, work that needs a new signature or a fresh price waits. Balances do not change because of this.
+If fewer than four can be reached, work that needs four signatures or a fresh price waits. Balances do not change because of this.
 
-Every signed record names the network it belongs to. Each indexer checks the signatures itself. A copy with false signatures is rejected.
+Each indexer checks the signatures itself. A copy with false signatures is rejected.
 
 ### 10.3 Prices
 
 The validators publish prices for Bitcoin, Litecoin and Dogecoin in twelve currencies, and for XCHAIN in US dollars. A price round runs about every ten minutes. The rounds of an hour are then recorded together on Dogecoin.
 
-Each validator collects prices from several sources. The network takes the **median**, which is the middle value. A single wrong report therefore has little effect. A published price can move by at most 25 percent per round, and by at most 10 percent for XCHAIN.
+Each validator collects prices from several sources. The network takes the **median**, which is the middle value. A single wrong report therefore has little effect. A published coin price can move by at most 25 percent per round.
 
-These prices serve two purposes. They convert protocol fees into coin, and dispensers use them for prices in dollars or other currencies. The XCHAIN value among them is used only for calculating fees. It starts at a fixed value. Once enough XCHAIN has been traded on XChain itself, it follows those trades, with limits on how fast it can move.
+These prices serve two purposes. They convert protocol fees into coin, and dispensers use them for prices in dollars or other currencies. The XCHAIN value among them is used only for calculating fees. It starts at a fixed value in bitcoin. Once enough XCHAIN has been traded on XChain itself, it follows those trades, with limits on how fast it can move.
 
 Anyone can also publish a price for a token without being a validator. Such a price takes effect after 24 hours. Users of that price trust the person who publishes it.
 
 ### 10.4 Checkpoints on Dogecoin
 
-A **checkpoint** is a signed summary of the ledgers at a certain block. The validators create one every six Bitcoin blocks and record it on Dogecoin. The record carries the fingerprints of all three chains and at least the required signatures.
+A **checkpoint** is a signed summary of the ledgers at a certain block. The validators create one every six Bitcoin blocks and regularly record one on Dogecoin. The record carries the fingerprints of all three chains and at least the required signatures.
 
 Once recorded, a checkpoint cannot be quietly replaced. It gives others a fixed point for checking data later. Section 14 explains how.
 
 ### 10.5 Changing settings
 
-Validators can vote on certain operating settings of their network. A vote runs for seven days. At least half of the validators must take part, and two thirds of all validators must agree. One vote can change a value only within fixed bounds. A rejected proposal cannot return for 14 days.
+Validators can vote on settings of the web and AI services, and on suspending a validator. A vote runs for seven days. At least half of the validators must take part, and two thirds of all validators must agree. A rejected proposal cannot return for 14 days.
 
 The core rules are not open to such votes. This includes fees, token rules and the maximum supply of XCHAIN. A change to the core rules needs a new software release. It takes effect at a block height that is set in advance. The [upgrade notice policy](./protocol/upgrade-notice-policy.md) describes how changes are announced.
 
@@ -535,7 +535,7 @@ XChain combines rules that anyone can check with tasks that rest on trust. This 
 | The result of a betting market | The person who opened it |
 | Settings of a token | Its owner, unless the setting is locked |
 
-**Trust in the validators.** The validators form a known group. If four of the five acted together against the rules, they could confirm false prices, answers or transfers between chains. They could not spend tokens from a user's address, because every such action needs the user's own signature. A validator that signs conflicting statements loses its stake, and all signatures are public. This does not remove the need for trust.
+**Trust in the validators.** The validators form a known group. If four of the five acted together against the rules, they could confirm false prices or transfers between chains. For an answer to a contract, the validators that the contract chose are enough. Validators could not spend tokens from a user's address, because every such action needs the user's own signature. A validator that signs conflicting statements loses its stake, and all signatures are public. This does not remove the need for trust.
 
 **Trust in the software.** The [source code](https://github.com/XChain-Platform) is public. Its rules can be read, tested and compared with the results. All participants must run compatible versions. Otherwise their results would differ, and the fingerprints in section 5.4 would show it.
 
@@ -555,7 +555,7 @@ XChain charges a fee for actions that store data for a long time or cause much w
 
 Fees are measured in gas and converted into XCHAIN. One XCHAIN equals 100,000 gas. Creating a token costs 1 XCHAIN. Appendix A lists the most important fees.
 
-You pay with the coin you already have. You never have to get XCHAIN for ordinary actions. There are two ways to pay:
+You pay with the coin you already have. You never have to get XCHAIN for ordinary actions. One exception today: on Bitcoin, using a token with a guard (section 7.4) needs 2 XCHAIN in your balance for the guard's gas. There are two ways to pay:
 
 - **In coin.** This works on every chain: bitcoin on Bitcoin, litecoin on Litecoin, dogecoin on Dogecoin. The amount is converted with the validators' prices. The payment may be up to 5 percent below the calculated amount. If you pay more, the excess is not returned. The payment goes to the protocol address.
 - **From an XCHAIN balance.** This works on Bitcoin today, on the other chains it is coming soon. The fee is taken from the sender's balance. Until then, an action on the other chains needs the payment in coin.
@@ -610,7 +610,7 @@ XCP and XDP are the tokens of Counterparty and Dogeparty. These two older system
 
 **The validator rewards.** The 5,000,000 XCHAIN for rewards are kept apart from the treasury. They are planned to last for more than five years.
 
-**Names from earlier systems.** Token names from Counterparty and Dogeparty were carried over at the start. Their owners kept the names, but no balances were copied. The records were taken at Bitcoin block 980,200 and Dogecoin block 6,498,500. Every indexer checks these files against fixed fingerprints. If they do not match, it stops.
+**Names from earlier systems.** Token names from Counterparty and Dogeparty were carried over at the start. Their owners kept the names, except six that are reserved for other chains. No balances were copied. The records were taken at Bitcoin block 980,200 and Dogecoin block 6,498,500. Every indexer checks these files against fixed fingerprints. If they do not match, it stops.
 
 The page on the [XCHAIN genesis](./operations/xchain-genesis.md) documents the start.
 
@@ -626,7 +626,7 @@ You do not have to take a balance on faith. There are several ways to check, and
 
 A light client must know which validators to trust. It can receive this list from its user, or start from a checkpoint recorded on Dogecoin. It then follows later changes on its own. The method reduces trust in the explorer. It still relies on the validators. Proofs work for balances, single actions, locked amounts and contract data. The [light client guide](./components/sdk/light-client.md) shows the use.
 
-**Run a node.** A node repeats every calculation from the chain data. This is the strongest check. Running your own mainnet node is coming soon. The software for this already exists. The sync program copies the ledger to another machine. It recalculates the fingerprints of each block and compares them with a second source. If something does not match, it stops. The [sync](./components/sync/architecture.md) page explains how it works.
+**Run a node.** A node repeats every calculation from the chain data. This is the strongest check. Running your own mainnet node is coming soon. The software for this already exists. The sync program copies the ledger to another machine. It recalculates the fingerprints of each block and can compare them with a second source. If something does not match, it stops. The [sync](./components/sync/architecture.md) page explains how it works.
 
 ---
 
@@ -666,7 +666,7 @@ Every opened function is listed in the documentation. Rule changes appear in the
 
 XChain adds tokens, trading, polls, betting and contracts to Bitcoin, Litecoin and Dogecoin without changing these chains. Each action is part of an ordinary transaction. A fixed set of rules determines its effect, and these rules can be checked.
 
-Some tasks cannot be solved by one chain alone. For them, XChain relies on a known group of validators with stakes and public signatures. Four of five must agree. This paper names that trust openly, so that users can judge it for themselves.
+Some tasks cannot be solved by one chain alone. For them, XChain relies on a known group of validators with stakes and public signatures. For most tasks, four of five must agree. This paper names that trust openly, so that users can judge it for themselves.
 
 ---
 

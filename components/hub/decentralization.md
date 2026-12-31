@@ -13,7 +13,7 @@ xchain-hub has evolved from a centralized config oracle into a fully decentraliz
 
 Five official root validators run the network today. Each has 25,000 XCHAIN at stake, which makes 125,000 in total.
 
-A decision needs signatures that stand for more than two thirds of the total stake. With five equal stakes, **four of five must sign**. Three signatures stand for 75,000 XCHAIN, which is 60 percent and not enough. Four stand for 100,000, or 80 percent. If fewer than four can be reached, work that needs a new signature waits, and an action that pays its fee in coin is refused while no current price is available. Balances do not change because of this. The exact rule is under [Quorum](#quorum), and what it means for users is in the [security model](../../concepts/security-model.md#trust-in-the-validators).
+A decision needs signatures that stand for more than two thirds of the total stake. With five equal stakes, **four of five must sign**. Three signatures stand for 75,000 XCHAIN, which is 60 percent and not enough. Four stand for 100,000, or 80 percent. Answers to contracts are the exception: there, only the one, three or five validators that the contract chose must sign (see [ATTEST](../../protocol/actions/attest.md)). If fewer than four can be reached, work that needs four signatures waits, and an action that pays its fee in coin is refused while no current price is available. Balances do not change because of this. The exact rule is under [Quorum](#quorum), and what it means for users is in the [security model](../../concepts/security-model.md#trust-in-the-validators).
 
 ## Motivation
 
@@ -90,7 +90,7 @@ All staking operations (STAKE, UNSTAKE, DELEGATE, COLLECT) are standard XChain a
 | **Cross-chain coordination** | `cross_chain`-capable validator attestation with per-chain-pair PBFT |
 | **External attestation** | Bitcoin contract requests only; the deterministic responsible set fetches from `http_get` or `llm`, PBFT-finalizes a signed answer and effective time, the hub mirror delivers the callback, and Dogecoin records the answer in v5/v6, never Bitcoin. At and after the contract-request-refusal height, a Litecoin or Dogecoin contract request is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. |
 | **Full-node verification** | `full_node`-capable validators answer chain-derived possession challenges (the `scriptPubKey` of a seed-selected output in a buried block) run by `FullNodeChallengeRound`; passing validators get a NODEPROOF verdict, and the full-node reward tranche it qualifies them for ships inert and is not minted today (see [Rewards, and what is not live yet](../../getting-started/running-a-validator.md#rewards-and-what-is-not-live-yet)) |
-| **Governance** | Off-chain PBFT voting with 7-day period, 2/3+ approval |
+| **Governance** | Off-chain PBFT voting with 7-day period, 2/3+ approval, on settings of the web and AI services and on suspending a validator. The hub refuses votes on minimum stakes and on the two slashing thresholds. |
 
 ### Transport auth follows on-chain key rotation
 

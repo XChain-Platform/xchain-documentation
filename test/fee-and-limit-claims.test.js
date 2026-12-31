@@ -350,6 +350,14 @@ test('the fee pages lead with the coin the reader already has and name the refus
     }
 });
 
+test('the fee pages name the XCHAIN balance that a guard needs on Bitcoin', { skip: sibling('xchain-indexer', [path.join(INDEXER, 'coins/BTC.js')]).skip }, () => {
+    const src = fs.readFileSync(path.join(INDEXER, 'coins/BTC.js'), 'utf8');
+    const read = (key) => Number(scheduleValue(src, key, 'xchain-indexer/src/coins/BTC.js'));
+    const need = `needs ${Math.round(read('VM_GUARD_GAS_CEILING') * read('GAS_PRICE') * 1e8) / 1e8} XCHAIN in your balance for the guard's gas`;
+    for (const rel of ['whitepaper.md', 'concepts/gas.md', 'user-guide/creating-tokens.md', 'user-guide/faq.md'])
+        assert.ok(readDoc(rel).includes(need), `${rel} does not say that a guard ${need}`);
+});
+
 test('the fee pages say contract gas paid in XCHAIN is burned whatever the preference', () => {
     assert.match(readDoc('whitepaper.md'), /the fee for a contract call paid from an XCHAIN balance is always burned/);
     assert.match(readDoc('concepts/gas.md'), /gas for `EXECUTE` and `DEPLOY` is the exception: paid from an XCHAIN balance, it is burned today/);

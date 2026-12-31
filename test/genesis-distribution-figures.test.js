@@ -169,6 +169,9 @@ describe('§13.3 agrees with the genesis runbook', () => {
         assert.equal(paperBTC,  num(rb.match(/BTC mainnet block ([\d,]+)/)[1]));
         assert.equal(paperDOGE, num(rb.match(/DOGE mainnet block ([\d,]+)/)[1]));
 
+        assert.match(names, /except six that are reserved for other chains\./);
+        assert.match(rb, /Six names are left out because they are reserved for other chains: BASE, DASH, HBAR, HOOD, HYPE and NEAR\./);
+
         // The "this is live" banner names the height genesis actually
         // activated at; a snapshot pin that disagreed with it would be a
         // re-cut nobody performed.

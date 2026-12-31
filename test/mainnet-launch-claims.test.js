@@ -95,6 +95,10 @@ test('the pages describe the validators that run today', () => {
     }
     for (const rel of ['whitepaper.md', 'components/hub/decentralization.md'])
         assert.match(read(rel), /25,000 XCHAIN at stake, which makes 125,000 in total/, rel);
+    // Answers to contracts need only the validators the contract chose.
+    assert.match(read('whitepaper.md'), /only the one, three or five validators that the contract chose must sign/);
+    for (const rel of ['components/hub/decentralization.md', 'concepts/security-model.md'])
+        assert.match(read(rel), /only the one, three or five validators that the contract chose must sign/, rel);
     // The rule is three times the signed stake above twice the total.
     const signs = (count) => 3 * count > 2 * constants.MAINNET_LAUNCH_VALIDATOR_PUBKEYS.length;
     assert.equal(signs(3), false);

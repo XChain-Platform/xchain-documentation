@@ -3,7 +3,7 @@
 
 # Gas and Fees
 
-XChain uses a unified gas-based fee system. All protocol fees are expressed in **gas units**, converted to XCHAIN via a single GAS_PRICE parameter, and paid in one of two ways. You pay with the coin you already have; you never have to get XCHAIN for ordinary actions.
+XChain uses a unified gas-based fee system. All protocol fees are expressed in **gas units**, converted to XCHAIN via a single GAS_PRICE parameter, and paid in one of two ways. You pay with the coin you already have; you never have to get XCHAIN for ordinary actions. One exception today: on Bitcoin, using a token with a guard needs 2 XCHAIN in your balance for the guard's gas (see [Controller-Bound Tokens](../protocol/controller-bound-tokens.md#gas)).
 
 - **In the native coin.** This works on every chain: BTC, LTC or DOGE, via oracle price conversion.
 - **From an XCHAIN balance.** This works on Bitcoin today, on the other chains it is coming soon. The [token bridge](./token-bridge.md) gives XCHAIN a shadow balance on LTC and DOGE, but it does not pay fees there yet. Until then, an action that owes a fee on LTC or DOGE is refused if it carries no coin payment.

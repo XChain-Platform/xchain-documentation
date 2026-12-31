@@ -59,14 +59,14 @@ The purpose is to prevent naive keyword scanning of the blockchain for XChain da
 
 ## Trust in the Validators
 
-Prices, answers from outside the chain and signed records between chains are supplied by the validator network, so they rest on the honesty of a stake-weighted quorum. Five official root validators run the network today with equal stakes, and four of five must sign. This is a federated trust model, not a trustless one.
+Prices, answers from outside the chain and signed records between chains are supplied by the validator network, so they rest on the honesty of the validators. Five official root validators run the network today with equal stakes. For most of this work, four of five must sign. Answers to contracts are the exception: there, only the one, three or five validators that the contract chose must sign. This is a federated trust model, not a trustless one.
 
 Two mechanisms make it expensive to capture:
 
 - **Stake-weighted quorum.** An attacker must out-stake the honest validators. Cheap extra identities do not help.
 - **Slashing for conflicting signatures.** A validator that signs two conflicting statements in the same round loses its entire capability bond. Anyone can submit the proof.
 
-If four of the five acted together against the rules, they could confirm false prices, answers or transfers between chains. They could not spend tokens from a user's address, because every such action needs the user's own signature on the host chain. The hub holds no user funds.
+If four of the five acted together against the rules, they could confirm false prices or transfers between chains. For an answer to a contract, the validators that the contract chose are enough. Validators could not spend tokens from a user's address, because every such action needs the user's own signature on the host chain. The hub holds no user funds.
 
 A [light client](../components/sdk/light-client.md) narrows this trust:
 
@@ -88,7 +88,7 @@ What remains is trust in the stake-weighted validators, plus Dogecoin's proof-of
 | Configuration trustworthiness | Hub validator network (PBFT consensus, stake-weighted quorum agreement at/above `STAKE_WEIGHTED_QUORUM_ACTIVATION`, legacy `max(2f+1, ceil((N+1)/2))` count below it) |
 | Prices, outside answers and cross-chain coordination | Hub validator network (PBFT consensus, cross-chain attestation) |
 | Sybil resistance for that coordination | Stake-weighted quorum + bonded equivocation slashing |
-| Token and account policy (royalties, compliance) | [Controller guards](../protocol/controller-bound-tokens.md) checked at settlement, fail-closed |
+| Token and account policy (royalties, compliance) | [Controller guards](../protocol/controller-bound-tokens.md) checked before the action takes effect, for a sale when the offer is created, fail-closed; shares of the proceeds only for an `ORDER` or `SWAP` paid in tokens |
 | Network transport security | TLS + Helmet + CORS + circuit breakers + rate limits |
 | SQL safety | Parameterized queries + table whitelisting |
 

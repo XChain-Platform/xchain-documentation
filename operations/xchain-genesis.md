@@ -67,7 +67,8 @@ genesis action:
 | `MINT_START_BLOCK` | `999999999` | Far-future sentinel: the token exists but is un-mintable until the operator lowers this |
 
 The same genesis pass replays the Counterparty (BTC) and Dogeparty (DOGE) **asset-name
-ownership** snapshots onto the XChain ledger: name reservations only, no balances. Genesis is
+ownership** snapshots onto the XChain ledger: name reservations only, no balances. Six names are left
+out because they are reserved for other chains: BASE, DASH, HBAR, HOOD, HYPE and NEAR. Genesis is
 pinned per network in the coin registry (`src/coins/BTC.js` / `DOGE.js`): BTC mainnet block
 980,200, DOGE mainnet block 6,498,500, each with a `ledgerHash` (bundled CSV manifest) and
 `dumpHash` (bundled state dump) that every indexer verifies. The dumps ship inside the Docker

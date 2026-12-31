@@ -71,9 +71,12 @@ test('hub operations keep heartbeat, ping, and quorum behavior distinct', () => 
     'dead-connection detection must use the 30 second ping interval');
   assert.match(operations, /heartbeat broadcast runs every 15 seconds.*`P2P_HEARTBEAT_INTERVAL`/s,
     'the 15 second heartbeat must be documented separately');
-  for (const [name, prose] of [['operations', operations], ['overview', overview], ['whitepaper', paper]]) {
+  for (const [name, prose] of [['operations', operations], ['overview', overview], ['whitepaper', paper]])
     assert.doesNotMatch(prose, /no peers connected[^\n]*direct execution/i,
       `${name} must not turn peer loss into a consensus bypass`);
+  assert.match(paper, /If fewer than four can be reached, work that needs four signatures or a fresh price waits\./,
+    'the whitepaper must say that work stops without the quorum');
+  for (const [name, prose] of [['operations', operations], ['overview', overview]]) {
     assert.match(prose, /isolated[^\n]*(?:cannot|does not)[^\n]*finalize alone/i,
       `${name} must preserve quorum for an isolated federation member`);
   }

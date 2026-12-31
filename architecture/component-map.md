@@ -223,7 +223,7 @@ Key technical details:
 - Decentralized price oracle: validators fetch from CoinGecko, Kraken and Coinbase (CoinMarketCap optional, requires API key), aggregate via trimmed median (discard top/bottom 15%), finalize via PBFT.
 - Cross-chain attestation engine with per-chain-pair validator subsets and confirmation thresholds (BTC: 6, LTC: 12, DOGE: 60; env-tunable via `XCHAIN_CONFIRMATIONS_<COIN>`).
 - SWAP lifecycle tracking: initiated → attested → executed → settled.
-- Off-chain governance: 7-day voting period, 2/3+ approval, 50% quorum, parameter change bounds enforcement.
+- Off-chain governance on settings of the web and AI services and on suspending a validator: 7-day voting period, 2/3+ approval, 50% quorum, change bounds for plain numbers.
 - Reward tracking and slash detection for oracle participants.
 - Ed25519 validator identity for P2P message signing.
 - Explorer and SDK poll the hub every 60 seconds to refresh their config caches.
