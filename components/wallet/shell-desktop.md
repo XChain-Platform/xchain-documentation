@@ -40,6 +40,8 @@ Keys never cross the IPC boundary into the renderer. Even if the renderer is com
 
 Notification delivery has no dedicated module file; the OS adapter (`electron.Notification`) is injected inline by `main/index.js` into the shared `runtime.js` lifecycle. There is no side-panel in the desktop shell; side-panels are a browser-extension API (`chrome.sidePanel`) not available in Electron.
 
+Recovery records for Taproot uploads that are not finished are kept in `envelope-recovery.json` in the app's user-data directory. They survive a restart and are erased when the wallet is reset.
+
 ## Preload
 
 `preload.js` runs in an isolated context and uses `contextBridge.exposeInMainWorld` to expose a single function (`xchainWalletBridge.sendMessage(message)`) to the renderer. The renderer cannot reach Electron internals, Node.js APIs, or the filesystem; it can only pass typed messages to the main process and receive typed responses.
@@ -103,7 +105,7 @@ The renderer holds the live hardware signer instances (`renderer/signerBridge.js
 - **Signature-verified** before swap; the updater refuses to install an artifact whose signature doesn't match the publisher key
 - Surfaced to the user as an in-app prompt rather than auto-applied; the user accepts or postpones
 
-Mac: if the window disappears after Restart to Update, quit XChain Wallet and the update finishes.
+Mac: when you update from 1.0.1 or older, the window may disappear after Restart to Update. Quit XChain Wallet once and the update finishes.
 
 ## Packaging
 
