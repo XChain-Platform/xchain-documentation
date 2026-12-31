@@ -172,7 +172,7 @@ Native mobile declarations use their platform lock and build files rather than `
 | iOS deployment target | `16` |
 | Vendored Argon2 reference implementation | tag `20190702`, commit `62358ba2123abd17fccf2a108a301d4b52c01a7c` |
 
-Internal workspace links use `workspace:*`; the shipped private workspaces are versioned `1.0.1`. The committed lockfile resolves those links to their sibling workspace directories.
+Internal workspace links use `workspace:*`; the shipped private workspaces are versioned `1.0.3`. The committed lockfile resolves those links to their sibling workspace directories.
 
 ---
 
