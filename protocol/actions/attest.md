@@ -6,7 +6,7 @@ This action covers the external-data attestation lifecycle. A request is v0 (VM-
 
 At and after the contract-request-refusal height, only Bitcoin contracts can create attestation requests. A request emitted by a Litecoin or Dogecoin contract is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. Versions 3 and 4 retain the proposed cross-chain relay wire format for reference, but the relay is not in use.
 
-`llm` requests are not answered on mainnet yet, because the mainnet validators have no `llm` provider set up: such a request is accepted, expires and returns its request fee but not its gas, while `http_get` requests for Bitcoin contracts are expected to be answered; none has run on mainnet yet.
+Contracts on Bitcoin can ask for web data and AI answers. Contracts on Litecoin and Dogecoin can in a future release.
 
 ## PARAMS
 | Name                   | Type    | Description                                                                                     |

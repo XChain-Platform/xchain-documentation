@@ -93,7 +93,7 @@ XChain actions involved: ISSUE, SEND, CALLBACK (for revocation).
 
 Issue a governance token, distribute it to eligible participants, and run decisions with the VOTE action. A holder opens a poll by naming the governance token (which is both the electorate and the weight basis), the options, the block the poll closes on, and optional gates such as a quorum and a minimum number of voters. Holders then cast ballots. When the poll closes, the protocol measures each voter's weight from their on-chain holdings and tallies and finalizes the poll automatically, so nobody has to be trusted to count.
 
-How weight is measured is your choice at poll creation: one vote per token held, one vote per address regardless of holdings, quadratic weighting to flatten large holders, or time-weighted holdings so a balance bought the day before the close does not carry a full vote. A holder can also delegate their voting weight to another address with a standing delegation. A poll can be made *binding*, meaning finalization calls a smart contract method with the result and the decision takes effect on-chain rather than needing someone to act on it. The token can be set up so that it cannot be sold or transferred to unregistered addresses, ensuring only eligible voters participate. See the [VOTE action spec](../protocol/actions/vote.md) for the full parameter set.
+How weight is measured is your choice at poll creation: one vote per token held, one vote per address regardless of holdings, quadratic weighting to flatten large holders, or time-weighted holdings so a balance bought the day before the close does not carry a full vote. A holder can also delegate their voting weight to another address with a standing delegation. A poll can be made *binding*, meaning finalization calls a smart contract method with the result and the decision takes effect on-chain rather than needing someone to act on it. Polls that call a contract become available in a future release. The token can be set up so that it cannot be sold or transferred to unregistered addresses, ensuring only eligible voters participate. See the [VOTE action spec](../protocol/actions/vote.md) for the full parameter set.
 
 XChain actions involved: ISSUE (to create the governance token), LIST (for eligible voters), AIRDROP or SEND (to distribute it), VOTE (to create the poll, cast ballots, and delegate weight).
 
@@ -245,19 +245,19 @@ XChain has a built-in smart contract layer that runs on top of every supported c
 
 ### Programmable Tokens
 
-A smart contract on XChain can do what a person with a wallet can do: issue tokens, transfer balances, place orders, set up dispensers, send messages; but on a schedule or under conditions that you define in code.
+A smart contract on XChain can do what a person with a wallet can do: issue tokens, transfer balances, place orders, set up dispensers, send messages; but on a schedule or under conditions that you define in code. Contracts can send airdrops, dividends, callbacks and sweeps in a future release.
 
 - **Scheduled token vesting**: tokens unlock for a recipient as blocks pass, but remain in the contract until the beneficiary sends an EXECUTE call to `claim`. Nothing is paid out automatically when a date or block height is reached.
 - **Automated market makers**: liquidity pools that price tokens continuously based on supply and demand, going beyond the fixed-price model of orders and dispensers.
 - **Multi-condition escrow**: funds released only when several conditions are all met (time elapsed, multiple parties have approved, an outside event has occurred).
-- **On-chain governance**: token-weighted voting where the result of the vote is executed by the contract itself, with no human in the middle.
+- **On-chain governance**: token-weighted voting where the result of the vote is executed by the contract itself, with no human in the middle. This becomes available in a future release.
 - **Cross-chain automation**: contracts that coordinate actions across the chains XChain runs on simultaneously. This becomes available in a future release.
 
 XChain actions involved: DEPLOY (to publish a contract), EXECUTE (to call a method on it), DEPOSIT and WITHDRAW (to move tokens in and out of the contract's custody), BATCH (to group multiple actions into one transaction; they execute in order and are *not* atomic, so if a later action fails the earlier ones still apply), and SLEEP (a contract can put its own token to sleep, pausing trading on the token for a defined window or indefinitely).
 
 ### AI-Powered Smart Contracts
 
-A smart contract on Bitcoin can ask a question of the outside world, including a large language model, and receive a verified answer through its callback. At and after the contract-request-refusal height, a request from a Litecoin or Dogecoin contract is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. The Bitcoin contract answer is recorded on Dogecoin, never Bitcoin. The ATTEST v3/v4 relay wire format is not in use.
+Contracts on Bitcoin can ask for web data and AI answers. Contracts on Litecoin and Dogecoin can in a future release. A contract asks a question of the outside world, including a large language model, and receives a verified answer through its callback. At and after the contract-request-refusal height, a request from a Litecoin or Dogecoin contract is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. The Bitcoin contract answer is recorded on Dogecoin, never Bitcoin. The ATTEST v3/v4 relay wire format is not in use.
 
 Here's how it works in plain terms. A Bitcoin contract calls a built-in function with a question: "what is the price of gold right now?", or "is this Twitter post in violation of community guidelines?", or simply "summarize this article in one sentence". The validator network independently looks up the answer, compares the results, and sends the agreed answer through the hub mirror to the callback. A Dogecoin batch records it on-chain.
 
@@ -291,7 +291,7 @@ This is a general-purpose primitive. It is not just for validating the network; 
 - **Security bonds for services.** A service operator stakes tokens as a deposit; users get paid out of that bond if the service misbehaves or goes offline.
 - **Validator-like services on top of XChain.** A contract can run its own internal validator set (for, say, a sidechain bridge, a relay service, or a federated oracle) backed by stake on any chain.
 - **Reputation games.** Communities stake tokens against their own predictions, votes, or moderation decisions, with reputation calibrated by what gets slashed and what gets rewarded.
-- **Conditional escrow with teeth.** Two parties stake tokens against a deal; an arbitrator (or an [AI judge](#ai-powered-smart-contracts)) decides if the deal was kept and slashes accordingly.
+- **Conditional escrow with teeth.** Two parties stake tokens against a deal; an arbitrator (or, on Bitcoin, an [AI judge](#ai-powered-smart-contracts)) decides if the deal was kept and slashes accordingly.
 - **DAO membership locks.** Members stake tokens to participate in a DAO; the DAO's contract slashes them for spam or rule-breaking, with the rules defined entirely in code.
 
 At deploy time, the contract author decides two things: how long a staker must wait after asking to withdraw (the cooldown period) and where slashed tokens are sent. Both are locked permanently when the contract is published. Neither the author nor anyone else can change them later. Stakers can therefore audit the rules before locking anything up.

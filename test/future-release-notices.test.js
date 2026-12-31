@@ -12,7 +12,8 @@
  *
  * Trading between chains, becoming a validator and running a mainnet node
  * open in a future release. Each main page on one of these subjects says so
- * directly under its title, and the mixed pages say it in their text.
+ * directly under its title, and the mixed pages say it in their text. The
+ * contract functions that open later are named next to each claim about them.
  *
  ********************************************************************/
 
@@ -124,5 +125,111 @@ test('the validator guides do not say that anybody can join mainnet', () => {
     for (const rel of ['operations/run-a-validator.md', 'getting-started/quickstart-validator.md']) {
         const text = read(rel).replace(/\s+/g, ' ');
         assert.doesNotMatch(text, /nobody has to approve you|mainnet follows the same steps/i, rel);
+    }
+});
+
+const CONTRACT_WEB_REST = 'Contracts on Litecoin and Dogecoin can in a future release.';
+const CONTRACT_WEB = `Contracts on Bitcoin can ask for web data and AI answers. ${CONTRACT_WEB_REST}`;
+const CONTRACT_PRICES = 'Contracts can read prices in a future release.';
+const CONTRACT_POLLS = 'Polls that call a contract become available in a future release.';
+const CONTRACT_BULK = 'Contracts can send airdrops, dividends, callbacks and sweeps in a future release.';
+const CONTRACT_CALLS = 'Cross-chain contract calls become available in a future release.';
+
+const CONTRACT_PAGES = {
+    'README.md': [CONTRACT_WEB],
+    'whitepaper.md': [CONTRACT_WEB, CONTRACT_PRICES, CONTRACT_POLLS, CONTRACT_BULK],
+    'ai-agents/README.md': [CONTRACT_WEB],
+    'architecture/data-pipeline.md': [CONTRACT_PRICES],
+    'components/contracts/README.md': [CONTRACT_WEB],
+    'components/indexer/architecture.md': [CONTRACT_PRICES, CONTRACT_BULK, CONTRACT_CALLS],
+    'components/vm/README.md': [CONTRACT_WEB, CONTRACT_BULK],
+    'components/vm/configuration.md': [CONTRACT_PRICES],
+    'concepts/scope-and-non-goals.md': [CONTRACT_WEB],
+    'concepts/smart-contracts.md': [CONTRACT_WEB, CONTRACT_PRICES, CONTRACT_POLLS, CONTRACT_BULK],
+    'developer-guide/smart-contract-development.md': [CONTRACT_WEB, CONTRACT_PRICES],
+    'developer-guide/solidity-to-xchain.md': [CONTRACT_WEB],
+    'getting-started/overview.md': [CONTRACT_WEB],
+    'getting-started/what-is-xchain.md': [CONTRACT_WEB],
+    'protocol/actions/attest.md': [CONTRACT_WEB],
+    'protocol/providers/llm.md': [CONTRACT_WEB],
+    'user-guide/faq.md': [CONTRACT_WEB_REST],
+    'user-guide/use-cases.md': [CONTRACT_WEB, CONTRACT_POLLS, CONTRACT_BULK],
+};
+
+for (const [rel, sentences] of Object.entries(CONTRACT_PAGES)) {
+    test(`${rel} says which contract functions open in a future release`, () => {
+        const text = read(rel).replace(/\s+/g, ' ');
+        for (const sentence of sentences) {
+            assert.ok(text.includes(sentence), `${rel} no longer says: ${sentence}`);
+        }
+    });
+}
+
+test('the contract overview and the white paper open with the contract functions that come later', () => {
+    for (const rel of ['concepts/smart-contracts.md', 'whitepaper.md']) {
+        const notice = topNotice(read(rel));
+        for (const sentence of [CONTRACT_WEB, CONTRACT_PRICES, CONTRACT_POLLS, CONTRACT_BULK]) {
+            assert.ok(notice.includes(sentence), `${rel} has no notice under its title saying: ${sentence}`);
+        }
+    }
+});
+
+// A line that makes one of these claims has to carry the future release beside it.
+const CLAIM_LINES = [
+    ['user-guide/use-cases.md', /poll can be made \*binding\*/],
+    ['user-guide/use-cases.md', /result of the vote is executed by the contract/],
+    ['concepts/smart-contracts.md', /\*\*Governance \(DAOs\)\*\*/],
+    ['concepts/smart-contracts.md', /\*\*Cross-chain orchestration\*\*/],
+    ['architecture/data-pipeline.md', /consults the mirror for fee validation/],
+    ['architecture/platform-map.json', /A contract on one chain calls a contract on another/],
+    ['architecture/platform-map-app.html', /A contract on one chain calls a contract on another/],
+    ['components/indexer/architecture.md', /This lets validateNativeCoinFee/],
+    ['components/vm/README.md', /emittable action types/],
+    ['components/vm/configuration.md', /mainnet contracts receive consensus seconds/],
+    ['components/contracts/README.md', /^\| `treasury` \|/],
+    ['components/contracts/README.md', /^\| `stableVault` \|/],
+    ['components/contracts/README.md', /^\| `priceBet` \|/],
+    ['components/contracts/README.md', /^\| `priceBetTimed` \|/],
+    ['developer-guide/smart-contract-development.md', /^The templates are escrow/],
+    ['developer-guide/solidity-to-xchain.md', /^- Templates: 14 audited/],
+    ['developer-guide/solidity-to-xchain.md', /`xchain\.oracle\.getPrice\(coinPair\)`/],
+    ['developer-guide/solidity-to-xchain.md', /^\| cross-chain call \|/],
+];
+
+test('claims about later contract functions carry the future release on the same line', () => {
+    for (const [rel, claim] of CLAIM_LINES) {
+        const lines = read(rel).split('\n').filter((line) => claim.test(line));
+        assert.ok(lines.length > 0, `${rel} has no line matching ${claim}`);
+        for (const line of lines) {
+            assert.match(line, /in a future release/i, `${rel}: ${claim} stands without its future release`);
+        }
+    }
+});
+
+function markdownPages(directory = ROOT) {
+    return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+        if (['.git', 'node_modules', 'test', 'tmp', 'CHANGELOG.md'].includes(entry.name)) return [];
+        const absolute = path.join(directory, entry.name);
+        if (entry.isDirectory()) return markdownPages(absolute);
+        return entry.name.endsWith('.md') ? [path.relative(ROOT, absolute)] : [];
+    });
+}
+
+test('no page brings back an old claim about contract functions', () => {
+    const pages = markdownPages();
+    assert.ok(pages.length > 100, `only ${pages.length} pages were read`);
+    for (const rel of pages) {
+        const text = read(rel).replace(/\s+/g, ' ');
+        for (const stale of [
+            /`llm` requests are not answered on mainnet/i,
+            /no `llm` provider set up/i,
+            /none has run on mainnet yet/i,
+            /web data and AI answers on mainnet in a future release/i,
+            /validator-attested, built in/i,
+            /audited, deploy-ready templates/i,
+            /MINTs, ORDERs, and any other ACTION/i,
+        ]) {
+            assert.doesNotMatch(text, stale, rel);
+        }
     }
 });

@@ -106,19 +106,19 @@ build step and nothing to install (contracts stay single-file and import-free).
 | `uint` math / SafeMath | `xchain.math.add/subtract/multiply/divide/compare/gt/gte/lt/lte/eq/...` | bignumber, no overflow; banned `Math.*` is rejected at deploy, a decimal literal is only a **warning** |
 | `transfer` / `send` value | `xchain.emit.send({ ... })` | emits a SEND; applied after return |
 | external call (returns a value) | `xchain.emit.execute({ contractIndex, method, params, gasLimit })` | **async, no return value**; respond via a callback method |
-| cross-chain call | `xchain.emit.crossExecute({ targetChain, contractIndex, method, params, gasLimit, callbackMethod, callbackParams, deadlineBlocks })` | a signed message, no token transfer; target must export `crossCallable`; `gasLimit` is required, must be an integer from 5,000 to 200,000, and is pre-paid with no refund of unused gas |
+| cross-chain call | `xchain.emit.crossExecute({ targetChain, contractIndex, method, params, gasLimit, callbackMethod, callbackParams, deadlineBlocks })` | available in a future release; a signed message, no token transfer; target must export `crossCallable`; `gasLimit` is required, must be an integer from 5,000 to 200,000, and is pre-paid with no refund of unused gas |
 | `modifier onlyOwner` | a guard helper from `patterns/` | check `getSourceAddress()` against stored owner |
 | `Ownable` / `AccessControl` | `patterns/` access control | OZ-equivalent, audited |
 | `Pausable` | `patterns/` pausable (or token-level `SLEEP`) | |
 | `ReentrancyGuard` | usually unnecessary | snapshot semantics; still keep state-before-emit discipline |
 | `view` / `pure` | a method that only reads | just do not write state or emit |
-| oracle price feed (Chainlink) | `xchain.oracle.getPrice(coinPair)` | validator-attested, built in |
+| oracle price feed (Chainlink) | `xchain.oracle.getPrice(coinPair)` | validator-attested; available in a future release |
 | external data / API | `xchain.attestation.request(providerId, payload, callbackMethod, callbackParams, opts)` | Bitcoin contracts only; `http_get` and `llm` providers; answer recorded on Dogecoin |
 | `payable receive()` | (none) | `DEPOSIT` |
 | `selfdestruct` / `delegatecall` | (none) | not in the model |
 | gas limit | Top-level EXECUTE has no gas-limit wire field; emitted calls carry `gasLimit` | native EXECUTE uses its paid-output budget from `EXECUTE_NATIVE_METERED_GAS_ACTIVATION`; XCHAIN-balance settlement remains metered |
 
-At and after the contract-request-refusal height, only Bitcoin contracts can create attestation requests. A Litecoin or Dogecoin contract request is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. Bitcoin contract answers are recorded on Dogecoin, never Bitcoin, and the v3/v4 relay wire format is not in use.
+Contracts on Bitcoin can ask for web data and AI answers. Contracts on Litecoin and Dogecoin can in a future release. At and after the contract-request-refusal height, only Bitcoin contracts can create attestation requests. A Litecoin or Dogecoin contract request is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. Bitcoin contract answers are recorded on Dogecoin, never Bitcoin, and the v3/v4 relay wire format is not in use.
 
 The `patterns/` column maps to the pattern library in `xchain-contracts/patterns/`,
 which ships an [OpenZeppelin alias table](https://github.com/XChain-Platform/xchain-contracts/blob/master/patterns/README.md#coming-from-openzeppelin)
@@ -272,7 +272,7 @@ sent to a single-tick contract are not recoverable by that template.
 ## Where to go next
 
 - Full contract authoring guide: [smart-contract-development.md](./smart-contract-development.md).
-- Templates: 14 audited, forkable contracts in `xchain-contracts/`. The custody and finance set is `escrow`, `escrowDelivery`, `vesting`, `crowdsale`, `amm`, `stableVault`, `treasury`; the auction set is `englishAuction` and `dutchAuction`; the oracle-consuming set is `priceBet`, `priceBetTimed`, `urlOracle`, and `counterpartyBridge` for burn-to-mint asset migration; plus `cardDispenser` for randomized inventory draws.
+- Templates: 14 audited, forkable contracts in `xchain-contracts/`. The custody and finance set is `escrow`, `escrowDelivery`, `vesting`, `crowdsale`, `amm`, `stableVault`, `treasury`; the auction set is `englishAuction` and `dutchAuction`; the oracle-consuming set is `priceBet`, `priceBetTimed`, `urlOracle`, and `counterpartyBridge` for burn-to-mint asset migration; plus `cardDispenser` for randomized inventory draws. `treasury`, `stableVault`, `priceBet` and `priceBetTimed`: available in a future release.
 - Building blocks + OpenZeppelin aliases: `xchain-contracts/patterns/`.
 - Typed gateway (editor autocomplete): `xchain-vm/src/gateway.d.ts`.
 - The full gateway API and gas schedule: the developer guide on docs.xchain.io.
