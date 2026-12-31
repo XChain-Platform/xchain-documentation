@@ -11,15 +11,15 @@ XChain's security properties come from several sources: the underlying blockchai
 
 **Atomic block transactions**: All database writes for a single block are committed in a single database transaction. Either the entire block is applied, or none of it is. A crash mid-block leaves the database in its pre-block state, ready to re-process cleanly.
 
-**Sanity checks after every block**: After processing each block, the indexer verifies that total supply equals net ledger credits minus debits for every active token. A mismatch is treated as a fatal invariant violation, processing halts and the block is rolled back. No inconsistent state is ever persisted.
+**Sanity checks after every block**: After processing each block, the indexer verifies that total supply equals net ledger credits minus debits, plus escrows, for every active token. A mismatch is treated as a fatal invariant violation, processing halts and the block is rolled back. No inconsistent state is ever persisted.
 
 **Reorg handling**: When the decoder detects a chain reorganization (the canonical chain tip has changed), it records the fork point and signals the indexer. The indexer rolls back all affected data across every relevant table atomically, recalculates state from the fork block, and re-indexes forward. The UTXO tracker maintains a per-chain, per-network undo window (mainnet and regtest: BTC 12 / LTC 120 / DOGE 120 blocks; testnet: BTC 120 / LTC 5000 / DOGE 120 blocks) for the same purpose.
 
 ## Protocol Safety
 
-**Balance validation**: Every transfer validates that the sender's available balance (total balance minus escrows) is sufficient before any state change. There is no optimistic execution, validation and execution are atomic.
+**Balance validation**: Every transfer validates that the sender's available balance (credits minus debits) is sufficient before any state change. There is no optimistic execution, validation and execution are atomic.
 
-**Escrow accounting**: Tokens locked in orders, dispensers, or swap offers are tracked in escrow entries, not as floating balances. The available balance formula accounts for escrows explicitly. Double-spending an escrowed balance is not possible.
+**Escrow accounting**: Tokens locked in orders, dispensers, or swap offers are tracked in escrow entries, not as floating balances. Locking tokens debits them from the available balance when the escrow entry is written. Double-spending an escrowed balance is not possible.
 
 **COINPay security model**: When trading tokens for native coin (BTC/LTC/DOGE), the COINPAY action is an explicit ACTION; the payment is identified by referencing the ORDER_MATCH's ACTION_INDEX, not by scanning bare outputs. This eliminates ambiguity. Payment spoofing is not a concern: anyone can pay on behalf of the buyer (the tokens always go to the buyer's GET_ADDRESS). Late payment risk exists: if a COINPAY confirms after the obligation expires, the native coin reaches the seller but no tokens are released; the buyer loses their coin. This is an inherent risk of native UTXO-chain payments and is mitigated by prominent expiration warnings in the SDK and explorer. Reorg handling follows the standard pattern: COINPAY records are rolled back and re-indexed with all other tables.
 

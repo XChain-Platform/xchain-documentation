@@ -463,7 +463,7 @@ If a block consistently takes longer than `BLOCK_PROCESS_TIMEOUT` (default 5 min
 ### Data inconsistency
 
 **Sanity check failures**
-A sanity check failure means token supply does not match the sum of credits minus debits. This indicates a bug in the indexer's ledger logic. The affected block is rolled back automatically. Report the block number and error details.
+A sanity check failure means token supply does not match the sum of credits minus debits, plus escrows. This indicates a bug in the indexer's ledger logic. The affected block is rolled back automatically. Report the block number and error details.
 
 ### Connection issues
 

@@ -185,7 +185,7 @@ XChain keeps its books like an accountant. Every movement appears as an entry, a
 - a **debit** removes tokens from an address
 - an **escrow** locks tokens until an open matter is settled
 
-An address holds the sum of its credits minus the sum of its debits. What it can spend is that amount minus everything in escrow. The rules check the spendable amount before any transfer or trade.
+What an address can spend is the sum of its credits minus the sum of its debits. Locking tokens takes them off that amount and counts them as escrow instead. The rules check the spendable amount before any transfer or trade.
 
 ### 5.2 Escrow
 
@@ -214,7 +214,7 @@ Pictures and descriptions can be stored on chain as files. They can also sit els
 
 ### 5.4 Checks after every block
 
-Each block is applied completely or not at all. After each block, the indexer checks every token that the block touched. Its supply must equal all credits minus all debits. If that is not the case, the indexer stops and saves nothing.
+Each block is applied completely or not at all. After each block, the indexer checks every token that the block touched. Its supply must equal all credits minus all debits, plus everything in escrow. If that is not the case, the indexer stops and saves nothing.
 
 The indexer also calculates checksums for the block. A **hash** is a short fingerprint of data. If one entry changes, the fingerprint changes. Three such fingerprints cover the ledger, the actions and the contracts. Each one includes the fingerprint of the block before it. A difference in the past therefore shows in every later block. A fourth fingerprint covers entries whose status can change later, such as a stake that ends.
 
@@ -466,7 +466,7 @@ A decision needs signatures that stand for more than two thirds of the total sta
 
 One validator proposes a result. The others check it and vote in two rounds. If the proposer does not respond, the next one takes over. This method is known as Byzantine fault tolerance: it works even if a minority fails or lies.
 
-If fewer than four can be reached, work that needs four signatures or a fresh price waits. Balances do not change because of this.
+If fewer than four can be reached, work that needs four signatures waits. An action that pays its fee in coin is refused while no current price is available. Balances do not change because of this.
 
 Each indexer checks the signatures itself. A copy with false signatures is rejected.
 

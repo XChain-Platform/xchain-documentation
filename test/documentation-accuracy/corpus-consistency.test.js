@@ -74,8 +74,12 @@ test('hub operations keep heartbeat, ping, and quorum behavior distinct', () => 
   for (const [name, prose] of [['operations', operations], ['overview', overview], ['whitepaper', paper]])
     assert.doesNotMatch(prose, /no peers connected[^\n]*direct execution/i,
       `${name} must not turn peer loss into a consensus bypass`);
-  assert.match(paper, /If fewer than four can be reached, work that needs four signatures or a fresh price waits\./,
+  assert.match(paper, /If fewer than four can be reached, work that needs four signatures waits\./,
     'the whitepaper must say that work stops without the quorum');
+  assert.match(paper, /An action that pays its fee in coin is refused while no current price is available\./,
+    'the whitepaper must say that a coin fee is refused, not delayed, without a current price');
+  assert.doesNotMatch(paper, /fresh price waits/i,
+    'the whitepaper must not say that work waits for a price');
   for (const [name, prose] of [['operations', operations], ['overview', overview]]) {
     assert.match(prose, /isolated[^\n]*(?:cannot|does not)[^\n]*finalize alone/i,
       `${name} must preserve quorum for an isolated federation member`);
