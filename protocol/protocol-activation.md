@@ -620,7 +620,7 @@ SEND, PRICE), zero dispensers, zero stakes, zero validators, zero attestations a
 **The rule.** A gate whose rule touches only action types, tables or artifacts that do not exist in
 that history cannot change any verdict a from-genesis replay reaches, so arming it at `0` is
 state-neutral: no coordinated flag day, no arming window, no straggler to halt. Every such mainnet
-gate is now live from genesis. Only `MAINNET_LAUNCH_ACTIVATION` remains waiting for the mainnet
+gate is now live from genesis. Only `MAINNET_LAUNCH_ACTIVATION` waited for the mainnet
 launch instant under the [notice policy](./upgrade-notice-policy.md).
 
 **What the arm covers, and what it deliberately leaves.** Every registry gate and activation map that

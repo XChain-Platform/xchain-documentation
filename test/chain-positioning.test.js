@@ -15,8 +15,8 @@
  * WHY. XChain is a token platform for ANY blockchain. Adding a UTXO chain is a
  * configuration change (see concepts/blockchains.md), and account-model chains are a
  * public roadmap item (whitepaper §16, concepts/scope-and-non-goals.md).
- * Bitcoin, Litecoin, and Dogecoin are where testnet and regtest are live today,
- * not what the platform is. Mainnet remains launch-gated for user actions.
+ * Bitcoin, Litecoin, and Dogecoin are where it is live today, not what the
+ * platform is.
  *
  * The failure mode this guard exists for is quiet and one-directional. Every
  * page that introduces the platform reaches for the concrete roster because it
