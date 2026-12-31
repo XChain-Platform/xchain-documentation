@@ -354,7 +354,8 @@ test('the fee pages name the XCHAIN balance that a guard needs on Bitcoin', { sk
     const src = fs.readFileSync(path.join(INDEXER, 'coins/BTC.js'), 'utf8');
     const read = (key) => Number(scheduleValue(src, key, 'xchain-indexer/src/coins/BTC.js'));
     const need = `needs ${Math.round(read('VM_GUARD_GAS_CEILING') * read('GAS_PRICE') * 1e8) / 1e8} XCHAIN in your balance for the guard's gas`;
-    for (const rel of ['whitepaper.md', 'concepts/gas.md', 'user-guide/creating-tokens.md', 'user-guide/faq.md'])
+    for (const rel of ['whitepaper.md', 'concepts/gas.md', 'components/explorer/api.md', 'components/sdk/encoder.md', 'components/sdk/explorer.md',
+        'user-guide/creating-tokens.md', 'user-guide/faq.md', 'user-guide/betting.md'])
         assert.ok(readDoc(rel).includes(need), `${rel} does not say that a guard ${need}`);
 });
 

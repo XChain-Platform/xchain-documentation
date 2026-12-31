@@ -182,7 +182,10 @@ represents a dry-run gas estimate plus the indexer's fixed safety margin, bounde
 base and protocol ceiling. The encoder uses that value for the native fee output; it does not add a
 gas-budget field to the EXECUTE wire data.
 
-You pay with the coin you already have; you never have to get XCHAIN for ordinary actions. Paying from
+You pay with the coin you already have; you never have to get XCHAIN for ordinary actions.
+One exception today: on Bitcoin, using a token with a guard needs 2 XCHAIN in your balance for the guard's gas
+(see [Controller-Bound Tokens](../../protocol/controller-bound-tokens.md#gas)).
+Paying from
 an XCHAIN balance works on Bitcoin today and is coming soon on the other chains. Until then, an action
 that owes a fee on LTC or DOGE is refused without the coin payment.
 
