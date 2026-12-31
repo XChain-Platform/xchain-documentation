@@ -167,9 +167,9 @@ Transferring ownership is done through an update to the token, changing the regi
 
 ## Fees
 
-Creating a token costs a protocol fee. The fee is *priced* in **XCHAIN**, the platform's gas token, but on every chain you can *pay* it in that chain's own coin: bitcoin, litecoin, or dogecoin. The network's price oracle converts the amount at the moment you act, so you do not have to acquire XCHAIN before you can create a token.
+Creating a token costs a protocol fee. **You pay with the coin you already have; you never have to get XCHAIN for ordinary actions.** The fee is *priced* in **XCHAIN**, the platform's gas token, but on every chain you *pay* it in that chain's own coin: bitcoin, litecoin, or dogecoin. The network's price oracle converts the amount at the moment you act.
 
-On **Litecoin and Dogecoin, paying in the native coin is the only option**: an action submitted without a native-coin fee output is rejected. On **Bitcoin** you may instead have the fee deducted from an XCHAIN balance, if you hold one and prefer that.
+If you hold XCHAIN and prefer that, you can have the fee deducted from your XCHAIN balance. This works on **Bitcoin** today and is coming soon on the other chains. Until then, an action on **Litecoin or Dogecoin** without a native-coin fee output is rejected.
 
 Either way you also need a small amount of the underlying coin to cover the ordinary miner transaction fee, exactly as you would for any transaction on that chain. See [Gas and Fees](../concepts/gas.md) for the full schedule.
 

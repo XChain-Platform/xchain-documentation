@@ -70,3 +70,9 @@ test('platform-map copies carry the same qualified status', () => {
     assert.match(json.meta.description, /testnets and regtest while mainnet remains pre-launch/i);
     assert.match(html, /testnets and regtest while mainnet remains pre-launch/i);
 });
+
+test('the overview lists only what is still to come', () => {
+    const nearTerm = read('getting-started/overview.md').split('\n').find((l) => l.startsWith('Near term:')) || '';
+    assert.match(nearTerm, /protocol freeze/);
+    assert.doesNotMatch(nearTerm, /public site|documentation|light-client/);
+});

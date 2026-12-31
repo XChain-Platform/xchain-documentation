@@ -540,3 +540,12 @@ test('the bridge page describes credits as quorum-signed and proven against the 
             `${rel} again presents the earlier hub-trusted model or checkpoint check as current`);
     }
 });
+
+test('no page says the key to locked content follows every transfer or a sale', () => {
+    const advanced = readDoc('developer-guide/advanced-token-features.md');
+    const intro = readDoc('getting-started/what-is-xchain.md');
+    assert.doesNotMatch(advanced, /re-encrypted to each new holder on every transfer/);
+    assert.doesNotMatch(intro, /\(or sold on the DEX\), the symmetric key/);
+    assert.match(advanced, /through a trade, a dispenser, an airdrop or a dividend gets no key with it/);
+    assert.match(intro, /buyer on the DEX gets no key with the token/);
+});

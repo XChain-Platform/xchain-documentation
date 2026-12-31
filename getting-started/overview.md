@@ -64,11 +64,11 @@ XChain is open source (AGPL-3.0) with a commercial license available for proprie
 - **Opening later.** Becoming a validator on mainnet opens after people are running their own nodes. Please do not stake XCHAIN to become a validator until then.
 - **14 components** spanning the full stack: node manager, encoder, decoder, indexer, explorer, hub, UTXO tracker, VM, replication, SDK, multi-platform wallet, contract template library, regtest tooling, and end-to-end tests, plus a complete protocol specification.
 - **A full developer SDK** (the full operation set, contract deploy/execute, cross-chain calls, light-client proof verification, live streaming, transaction building) with the wallet as a reference client.
-- **AGPL-3.0 licensed**, with a commercial license available for proprietary use; the source repositories flip public at launch.
+- **AGPL-3.0 licensed**, with a commercial license available for proprietary use; the source repositories are public.
 
 ## Where it's going
 
-Near term: protocol freeze, public site and API documentation, the public release of the source repositories, and the coordinated mainnet activation of the staking and light-client features (the wallet is already wired in as the light client's first consumer on testnet and regtest). The XCHAIN bridge (XBRIDGE) runs on testnet and regtest and is armed on mainnet from BTC height 950000, LTC height 3120000 and DOGE height 6240000; every credit has to agree with the origin chain's validator-signed checkpoint. New transfers to another chain are closed on mainnet and testnet from release 1.0.13 on. Tokens that are already on another chain can be sent back. Beyond: breadth across the UTXO family (each new chain is additive), deeper economic phases for the attestation framework, and (longer term) research toward account-model chains without reintroducing bridge risk.
+Near term: protocol freeze, cross-chain swaps, new transfers to another chain and cross-chain contract calls on mainnet, running your own mainnet node, and after that becoming a validator on mainnet. The XCHAIN bridge (XBRIDGE) runs on testnet and regtest and is armed on mainnet from BTC height 950000, LTC height 3120000 and DOGE height 6240000; every credit has to agree with the origin chain's validator-signed checkpoint. New transfers to another chain are closed on mainnet and testnet from release 1.0.13 on. Tokens that are already on another chain can be sent back. Beyond: breadth across the UTXO family (each new chain is additive), deeper economic phases for the attestation framework, and (longer term) research toward account-model chains without reintroducing bridge risk.
 
 ---
 

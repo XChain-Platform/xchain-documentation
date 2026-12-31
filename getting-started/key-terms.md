@@ -161,7 +161,7 @@ These five wire-decoded ACTIONs are not exposed in the SDK. ANCHOR, ATTEST, and 
 
 **ROLLCALL**: A validator liveness roll call published on Dogecoin. Validators sign a message bound to a Bitcoin epoch block's ledger hash, proving they were live after that block existed. Any party may publish signatures, and the present set is the union of every valid ROLLCALL for the epoch. A validator absent for two consecutive rolled epochs is evicted by deactivating its stake, which is refunded after cooldown and never burned.
 
-**SLASH**: A permissionless ACTION that burns an equivocating validator's entire capability bond. Anyone who catches a validator signing two conflicting values for the same consensus slot can submit the two signed messages as a SLASH proof. If the proof is valid, the offender's stake is burned in place; the submitter receives a governance-configured bounty from the burned amount.
+**SLASH**: A permissionless ACTION that burns an equivocating validator's entire capability bond. Anyone who catches a validator signing two conflicting values for the same consensus slot can submit the two signed messages as a SLASH proof. If the proof is valid, the offender's stake is burned in place; the submitter receives a capped bounty from the burned amount.
 
 XCALL is a related but separate case: it is mirror-injected rather than one of the five wire-decoded ACTIONs above.
 

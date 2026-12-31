@@ -145,8 +145,8 @@ Run these stages in order, using only sources pinned for prelaunch admission:
 
 1. GAS issues 50,000,000 XCHAIN into GAS, 15,000,000 to the treasury, and 5,000,000 to
    `config['ADDRESS']['REWARD']`.
-2. The treasury sends 5,000 XCHAIN to each validator stake address. Each validator stakes its
-   5,000 XCHAIN bond, waits the six-block activation delay, and confirms that federation
+2. The treasury sends 25,000 XCHAIN to each of the five validator stake addresses. Each validator
+   stakes its 25,000 XCHAIN bond, waits the six-block activation delay, and confirms that federation
    checkpoints and oracle prices flow. Once the first mainnet anchor has landed, add
    `anchor:no-recent-anchor` and `evaluator:rail:latestAnchor` to `XCHAIN_MONITOR_ARM` in the
    mainnet evaluator's unit env and restart that unit, so a stale anchor pages from then

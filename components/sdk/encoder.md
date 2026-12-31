@@ -181,8 +181,12 @@ For a top-level `EXECUTE` under `EXECUTE_NATIVE_METERED_GAS_ACTIVATION`, that qu
 represents a dry-run gas estimate plus the indexer's fixed safety margin, bounded by the execution
 base and protocol ceiling. The encoder uses that value for the native fee output; it does not add a
 gas-budget field to the EXECUTE wire data.
-On LTC and DOGE, where the native coin is the only way to pay, a `BATCH` is quoted from one
-in-order dry-run of its exact wire: each sub-command is priced against the state the earlier ones
+
+You pay with the coin you already have; you never have to get XCHAIN for ordinary actions. Paying from
+an XCHAIN balance works on Bitcoin today and is coming soon on the other chains. Until then, an action
+that owes a fee on LTC or DOGE is refused without the coin payment.
+
+On LTC and DOGE, a `BATCH` is quoted from one in-order dry-run of its exact wire: each sub-command is priced against the state the earlier ones
 leave, an `EXECUTE` sub-command the way a lone `EXECUTE` is, and `requiredFeeSats` clears the
 batch's in-order acceptance floor (`minAcceptable`). On BTC a native `BATCH` quote stays refused.
 

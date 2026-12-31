@@ -195,13 +195,13 @@ oracle_fee = FEE x (oracle_price x GIVE_ESCROW) / validator_coin_price
 
 ## Staking gate for `oracle_publish`
 
-PRICE v0 publishers are auto-qualified by the capability model. No special "Tier 3 STAKE" exists. A pubkey gets the `oracle_publish` capability iff its aggregate active stake ≥ `min_stake[oracle_publish]` (governance-configurable). Same model applies to the `price` capability used by signers; a single pubkey can hold both capabilities simultaneously.
+PRICE v0 publishers are auto-qualified by the capability model. No special "Tier 3 STAKE" exists. A pubkey gets the `oracle_publish` capability iff its aggregate active stake ≥ `min_stake[oracle_publish]` (fixed in the release). Same model applies to the `price` capability used by signers; a single pubkey can hold both capabilities simultaneously.
 
 | Property         | Value                                                  |
 | ---------------- | ------------------------------------------------------ |
 | Capability       | `oracle_publish`                                       |
 | Role             | Broadcasts PRICE v0 batches of finalized rounds on-chain |
-| Stake gate       | `SUM(amount)` across the pubkey's active stake rows ≥ `min_stake[oracle_publish]` (governance default; see hub `ProviderRegistry` / capability config) |
+| Stake gate       | `SUM(amount)` across the pubkey's active stake rows ≥ `min_stake[oracle_publish]` (fixed in the release; see the hub capability config) |
 | Chain            | STAKE happens on BTC; PRICE v0 can be published on any chain (DOGE recommended for fees) |
 | Overlap          | Allowed: same pubkey may hold both `price` and `oracle_publish`. No oracle round reward is minted today (see [COLLECT → Reward Population Path](./collect.md#reward-population-path)); the claimable reward tied to `oracle_publish` is the ANCHOR publisher reward (`anchor_bundle`) |
 | Cooldown         | Configurable, default 1000 blocks                      |

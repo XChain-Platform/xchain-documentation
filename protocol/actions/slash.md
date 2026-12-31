@@ -47,12 +47,12 @@ flowchart TD
     C4 -->|"no"| Invalid
     C4 -->|"yes"| C5{"5. First valid proof for this<br>(OFFENDER_PUBKEY, CAPABILITY)?"}
     C5 -->|"no, later proof"| NoOp["No-op"]
-    C5 -->|"yes"| Effect["Entire capability bond burned,<br>submitter receives capped bounty,<br>remainder routed to governance treasury"]
+    C5 -->|"yes"| Effect["Entire capability bond burned,<br>submitter receives capped bounty,<br>remainder burned while no treasury address is set"]
 ```
 
 ### Effect
 - The offender's entire capability bond (active `stakes` plus cooldown-locked `unstakes`) is burned in place; each reduction is logged so a chain reorg restores the pre-slash amounts exactly.
-- The submitter receives a capped bounty and the remainder is routed to a governance treasury (both governance-configured; until set, the burn pays no bounty and routes nothing, making it a pure burn).
+- The submitter receives a bounty of 5% of the bond, at least 50 and at most 1,000 XCHAIN, and never more than the bond. The remainder is burned as long as no treasury address is set, and none is set today. The bounty and the treasury address are fixed in the release.
 - A `capability_slash_events` audit row records the burn, the proven `EQUIV_KEY`, and the bounty/treasury split.
 - **Permanent disqualification.** A slashed signing key is barred from the effective validator set globally and permanently, across every capability (not just the one it was slashed in), and not only until its current bond burns to zero: any future re-stake or re-delegation of the same key never re-qualifies. The exclusion is block-gated (it applies only at and after the slash's block, so historical re-derivation is byte-identical) and reorg-safe (a reorg that orphans the slash restores eligibility).
 

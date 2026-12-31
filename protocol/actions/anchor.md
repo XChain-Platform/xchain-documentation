@@ -549,7 +549,7 @@ fetches the off-chain body, so a form-2 verdict depends only on the chain bytes.
   `SNAPSHOT_BLOCK`; and `price` for each non-empty signature-array price round's
   `reference_block` and each object-form batch proof's `btc_block_height`.
   Completeness is checked before a hub co-signs. The rows are included because historical
-  `min_stake` governance values are not on-chain, so archiving them makes signature
+  `min_stake` values are not on-chain, so archiving them makes signature
   re-verification self-contained during recovery. Recovery additionally cross-checks archived
   pubkeys against on-chain BTC stakes (a fabricated snapshot row cannot survive, staking is
   on-chain), so the chain remains the root of trust.

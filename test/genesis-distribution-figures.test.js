@@ -209,7 +209,7 @@ describe('§13.3 agrees with the genesis runbook', () => {
         const gate = section(runbook, '## Gate 5: Prelaunch sequence');
         const stages = [
             'GAS issues 50,000,000 XCHAIN',
-            'treasury sends 5,000 XCHAIN to each validator',
+            'treasury sends 25,000 XCHAIN to each of the five validator stake addresses',
             'GAS bridges 10,000,000 XCHAIN',
             'GAS issues the mint terms',
             'GAS multi-sends 40,000,000 XCHAIN',

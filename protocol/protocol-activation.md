@@ -136,7 +136,8 @@ validators could return a different status and a different `gasUsed` for the sam
 an operator's config file could fork the fleet. The bound mints no activation constant of its
 own: it rides the binary-alloc metering instant already in this cohort, pinned AT the fleet's
 documented default so nothing a default-configured node ever executed changes outcome across
-the boundary. Tightening the value later is a different change and would need a flag day of its
+the boundary. Where the [allocation-meter gate](flag-days.md#vm-allocation-meter-height-gate) is
+active, as on mainnet today, a 120-second net replaces it. Tightening the value later is a different change and would need a flag day of its
 own. Enforcement detail is on
 [VM Configuration](../components/vm/configuration.md#resource-limits); the constant lives in
 `xchain-vm/src/consensus-wall-clock.js`, and its activation predicate `isConsensusWallClockActive` is

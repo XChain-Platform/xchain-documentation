@@ -90,7 +90,7 @@
       "type": "library",
       "group": "index",
       "tech": "Node.js, isolated-vm",
-      "description": "Deterministic smart-contract engine: sandboxed V8 isolates, host-side gas metering, 30s CPU / 8MB memory / call depth 4 limits, hardened sandbox (constructor neutering, RegExp removal). Emits actions (XCALL, ATTEST) back to the indexer."
+      "description": "Deterministic smart-contract engine: sandboxed V8 isolates, host-side gas metering, 120s wall clock / 512MB memory / call depth 4 limits, hardened sandbox (constructor neutering, RegExp removal). Emits actions (XCALL, ATTEST) back to the indexer."
     },
     {
       "id": "hub",

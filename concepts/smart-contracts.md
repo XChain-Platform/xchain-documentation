@@ -315,8 +315,8 @@ Every contract execution is bounded by hard limits:
 | Resource | Default Limit |
 |---|---|
 | Gas ceiling | 1,000,000 per execution |
-| Memory | 8 MB per isolate (512 MB while the [allocation-meter gate](../protocol/flag-days.md#vm-allocation-meter-height-gate) is active) |
-| Wall-clock timeout | 30 seconds (safety net only) |
+| Memory | 512 MB per isolate (8 MB where the [allocation-meter gate](../protocol/flag-days.md#vm-allocation-meter-height-gate) is not active) |
+| Wall-clock timeout | 120 seconds, safety net only (30 seconds where that gate is not active) |
 | Emitted actions | 50 per execution |
 | State keys | 10,000 per contract |
 | State key size | 1 KB per key |

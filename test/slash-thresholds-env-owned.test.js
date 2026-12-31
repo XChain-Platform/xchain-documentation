@@ -62,3 +62,25 @@ test('validator guide says both thresholds are env-owned and their proposals are
         /For either\s+variable, the hub refuses a governance proposal that attempts to change its\s+value\./
     );
 });
+
+const readDoc = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+
+test('the pages do not offer slashing thresholds or capability minimums to a vote', () => {
+    for (const rel of ['components/hub/api.md', 'components/hub/decentralization.md', 'components/indexer/actions.md',
+        'components/indexer/database.md', 'components/sdk/actions.md', 'getting-started/what-is-xchain.md',
+        'protocol/actions/price.md', 'protocol/actions/stake.md', 'protocol/actions/anchor.md']) {
+        const lines = readDoc(rel).split('\n').filter((l) => /min_stake\[|minimum stake|Governance-configured minimum/.test(l));
+        for (const line of lines)
+            assert.doesNotMatch(line, /governance[- ](?:configur|tunable|default|`min_stake)/i, `${rel}: ${line.trim()}`);
+    }
+    assert.match(readDoc('protocol/actions/stake.md'), /The minimums are fixed in the release/);
+});
+
+test('the pages say the rest of a slashed bond is burned', () => {
+    for (const rel of ['protocol/actions/slash.md']) {
+        const text = readDoc(rel);
+        assert.match(text, /remainder is burned as long as no treasury address is set/, rel);
+        assert.doesNotMatch(text, /remainder (?:to|is routed to a|routed to) (?:governance )?treasury|routing the remainder to treasury/, rel);
+    }
+    assert.match(readDoc('protocol/actions/slash.md'), /5% of the bond, at least 50 and at most 1,000 XCHAIN/);
+});

@@ -76,7 +76,7 @@ The protocol uses a capability model: a v1/v2 stake auto-qualifies for every cap
 | `attestation`    | Off-chain data fetch and attest     | 1,000 XCHAIN      |
 | `full_node`      | Verified full-node tier (entrance stake; also requires passing periodic NODEPROOF possession challenges) | 2,000 XCHAIN |
 
-A 5,000 XCHAIN stake qualifies for all five capabilities. A 500 XCHAIN stake qualifies only for `oracle_publish`. Minimums are governance-tunable.
+A 5,000 XCHAIN stake qualifies for all five capabilities. A 500 XCHAIN stake qualifies only for `oracle_publish`. The minimums are fixed in the release, and the hub refuses a proposal to change them by vote.
 
 Capability qualification is not the whole stake requirement for `attestation`. At and above `STAKE_WEIGHTED_QUORUM_ACTIVATION`, each provider also has a governance-set `min_stake_xchain` floor: by default 10,000 XCHAIN for `http_get` and 25,000 XCHAIN for `llm`. The floor is checked against the staking source's aggregate `attestation` stake, not each delegated key, when the responsible set is selected. A source below the floor keeps the capability but receives no requests for that provider. One 25,000 XCHAIN stake therefore clears every capability and every default provider floor. See [ATTEST: Responsible-set selection](./attest.md#responsible-set-selection) and [Attestation Providers](../providers/README.md).
 
