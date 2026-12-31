@@ -61,6 +61,8 @@ This example allows anyone to open a dispenser on this address
 - `1` = `FEE` is destroyed, lowering supply
 - `2` = `FEE` to donated to protocol development (default)
 
+The gas for `EXECUTE` and `DEPLOY` does not follow this setting: paid from an XCHAIN balance, it is destroyed today whatever the preference.
+
 A community-development option (`3`) has been discussed but is NOT accepted by
 consensus at this time: the indexer's valid set is `{0, 1, 2}`
 (`xchain-indexer/src/actions/address.js` `validValues`), so a `3` indexes

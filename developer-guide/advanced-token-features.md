@@ -374,7 +374,7 @@ Escrowed tokens from open orders, swaps, and dispensers are credited to the dest
 
 ## Token-Gated Encrypted Files
 
-Publish a file (or a whole pack of files) directly to the blockchain, encrypted such that only holders of a specific token can decrypt it. The decryption key is automatically re-encrypted to each new holder on every transfer, so a buyer of the token receives the unlock as part of the same transaction. No download server, no key escrow service, no off-chain infrastructure.
+Publish a file (or a whole pack of files) directly to the blockchain, encrypted such that only holders of a specific token can decrypt it. In a direct send, the decryption key is re-encrypted to the new holder and travels in the same transaction. Whoever receives the token through a trade, a dispenser, an airdrop or a dividend gets no key with it and needs it in a later direct send. No download server, no key escrow service, no off-chain infrastructure.
 
 This composes three primitives: the FILE action (carries the encrypted bytes plus three new gating fields), the MESSAGE v2 action in ECIES mode (carries the encrypted key handoff), and the BATCH action (carries the two in one transaction). The SDK exposes a `gatedFile` helper for the encryption side.
 

@@ -3,7 +3,10 @@
 
 # Gas and Fees
 
-XChain uses a unified gas-based fee system. All protocol fees are expressed in **gas units**, converted to XCHAIN via a single GAS_PRICE parameter, and paid in either native coin (BTC/LTC/DOGE) via oracle price conversion or XCHAIN balance deduction (BTC only for now; the [token bridge](./token-bridge.md) gives XCHAIN a shadow balance on LTC and DOGE, but fee payment by debiting it is a later milestone, not live yet).
+XChain uses a unified gas-based fee system. All protocol fees are expressed in **gas units**, converted to XCHAIN via a single GAS_PRICE parameter, and paid in one of two ways. You pay with the coin you already have; you never have to get XCHAIN for ordinary actions. One exception today: on Bitcoin, using a token with a guard needs 2 XCHAIN in your balance for the guard's gas (see [Controller-Bound Tokens](../protocol/controller-bound-tokens.md#gas)).
+
+- **In the native coin.** This works on every chain: BTC, LTC or DOGE, via oracle price conversion.
+- **From an XCHAIN balance.** This works on Bitcoin today, on the other chains it is coming soon. The [token bridge](./token-bridge.md) gives XCHAIN a shadow balance on LTC and DOGE, but it does not pay fees there yet. Until then, an action that owes a fee on LTC or DOGE is refused if it carries no coin payment.
 
 ## Fee Conversion Paths
 
@@ -13,13 +16,13 @@ flowchart LR
     GC["gas cost"] --> GP["GAS_PRICE"] --> XA["XCHAIN amount"] --> XU["XCHAIN/USD oracle"] --> USD["USD"] --> UC["USD/coin oracle"] --> NC["native coin"]
 ```
 
-**XCHAIN balance payment (BTC only for now):**
+**XCHAIN balance payment (BTC only for now, coming soon on LTC and DOGE):**
 ```mermaid
 flowchart LR
     GC2["gas cost"] --> GP2["GAS_PRICE"] --> XA2["XCHAIN amount"] --> DB["debit from user's<br>XCHAIN balance"]
 ```
 
-On BTC, the indexer uses implicit detection: if the transaction includes a native coin output to the fee destination address, it's validated as native coin payment against the oracle. If there is no fee output, the indexer debits XCHAIN from the user's balance. On LTC/DOGE, native coin payment is the only option; a missing fee output means the action is rejected. Both rules are about how a fee is paid, not about whether one is owed: payment mode is resolved only when the computed fee is greater than zero. An action whose fee works out to nothing (a betting market created wholly inside the duration-fee free window, for instance) needs no fee output on any chain.
+On BTC, the indexer uses implicit detection: if the transaction includes a native coin output to the fee destination address, it's validated as native coin payment against the oracle. If there is no fee output, the indexer debits XCHAIN from the user's balance. On LTC/DOGE, the fee is paid in the native coin today, and a missing fee output means the action is rejected. Paying from an XCHAIN balance is coming soon there. Both rules are about how a fee is paid, not about whether one is owed: payment mode is resolved only when the computed fee is greater than zero. An action whose fee works out to nothing (a betting market created wholly inside the duration-fee free window, for instance) needs no fee output on any chain.
 
 Top-level `EXECUTE` has a native-payment exception under
 `EXECUTE_NATIVE_METERED_GAS_ACTIVATION`. Before the gate, its native output pays only the
@@ -108,8 +111,8 @@ String concatenation, template literals, spread and gated destructuring-rest ope
 - A contract payment adds 6,600 units for every dispenser that could serve it. User payments have no such limit
 - Max 10,000 state keys per contract
 - Max 64KB state value per key
-- 30-second wall-clock safety-net timeout per execution (see [Execution Termination](#execution-termination); the gas ceiling is the primary limit and halts normal contracts in well under 1 second). Where [allocations are charged](../protocol/flag-days.md#vm-allocation-meter-height-gate) it is 120 seconds and a host fault, never a result
-- 8MB memory limit per isolate (512MB where [allocations are charged](../protocol/flag-days.md#vm-allocation-meter-height-gate), with prices set so that gas runs out first)
+- 120-second wall-clock safety-net timeout per execution (see [Execution Termination](#execution-termination); the gas ceiling is the primary limit and halts normal contracts in well under 1 second). It is a host fault, never a result. Where [allocations are not charged](../protocol/flag-days.md#vm-allocation-meter-height-gate) it is 30 seconds
+- 512MB memory limit per isolate, with prices set so that gas runs out first (8MB where [allocations are not charged](../protocol/flag-days.md#vm-allocation-meter-height-gate))
 - Max 64KB contract code size
 
 A contract must load within 250,000 gas when it is published. A contract being bound as a token or
@@ -130,11 +133,9 @@ Contract execution is bounded by two independent mechanisms operating at differe
 
 1. **Gas exhaustion (primary).** AST-injected charges cover control flow, calls and selected size-dependent operations, and host operations such as state reads/writes, oracle reads and action emissions charge the same VM gas tracker. `isolated-vm` supplies the sandbox, memory limit and wall-clock timeout; it does not meter instructions. When a contract's gas budget is depleted, execution halts immediately. This is the enforced limit that governs the common case: a normally-behaving contract terminates here, typically in well under 1 second of wall-clock time. Gas is the spam and resource-abuse deterrent, see the Hard Caps and fee schedule above.
 
-2. **Wall-clock timeout (secondary safety net).** A 30-second wall-clock limit backstops gas metering. It only fires when the gas ceiling fails to terminate execution in real time, for example, a contract engineered to maximize wall-clock time per unit of gas (calling host operations that are cheap in gas terms but slow in wall-clock terms). Under normal operation this limit is never reached; it exists solely to guarantee an execution cannot run unbounded if gas accounting is somehow outpaced.
+2. **Wall-clock timeout (secondary safety net).** A wall-clock limit backstops gas metering: 120 seconds where allocations are charged, as on mainnet today, and 30 seconds elsewhere. It only fires when the gas ceiling fails to terminate execution in real time, for example, a contract engineered to maximize wall-clock time per unit of gas (calling host operations that are cheap in gas terms but slow in wall-clock terms). Under normal operation this limit is never reached; it exists solely to guarantee an execution cannot run unbounded if gas accounting is somehow outpaced.
 
-The 30-second value is deliberately generous so that legitimate contracts are never killed prematurely on slower hardware (e.g. regtest machines), leaving the gas ceiling to enforce the practical limit.
-
-**Pathological case:** because the safety net is set to 30 seconds, a contract specially crafted to burn wall-clock time cheaply relative to gas can hold a single indexer worker process busy for up to 30 seconds per `EXECUTE`. The gas ceiling makes this expensive to attempt at scale, but operators should be aware that the wall-clock backstop (not 100ms) is the true upper bound on a single execution's duration.
+The value is deliberately generous so that legitimate contracts are never killed prematurely on slower hardware (e.g. regtest machines), leaving the gas ceiling to enforce the practical limit.
 
 Where [allocations are charged](../protocol/flag-days.md#vm-allocation-meter-height-gate), native steps are charged for the work they do, so the slowest program known spends the full gas ceiling in under 3 seconds of an ordinary x86-64 core. A run that still reaches the wall clock there, set at 120 seconds, stores no result: the indexer stops at the block and tries it again.
 
@@ -164,7 +165,7 @@ Inline deployment gas is `VM_DEPLOY_BASE + decoded_source_bytes * VM_DEPLOY_PER_
 
 ## Fee Collection and Distribution
 
-Fees can be paid two ways. **Native-coin fees** (BTC/LTC/DOGE) are collected at the per-chain **fee destination address**. **XCHAIN-balance fees** are routed by the ADDRESS action's `FEE_PREFERENCE` field:
+Fees can be paid two ways. **Native-coin fees** (BTC/LTC/DOGE) are collected at the per-chain **fee destination address**. **XCHAIN-balance fees** are routed by the ADDRESS action's `FEE_PREFERENCE` field. The gas for `EXECUTE` and `DEPLOY` is the exception: paid from an XCHAIN balance, it is burned today whatever the preference. For all other fees:
 
 | Bucket | `FEE_PREFERENCE` | Purpose |
 |---|---|---|
@@ -176,15 +177,15 @@ The accepted set is `{0, 1, 2}`, following the indexer's `validValues` for the f
 
 ## The XCHAIN Token
 
-XCHAIN is a standard XChain token issued via ISSUE on the **BTC chain only**; it is never natively issued on LTC or DOGE, and the ticker is reserved (case-folded) on all chains to prevent unauthorized issuance. The [token bridge](./token-bridge.md) gives XCHAIN a real, provably-backed **shadow balance** on LTC and DOGE (lock on BTC into a protocol-owned escrow, mint a matching amount on the other chain), so XCHAIN can be held and spent there today, but supply, the mint cap and the price reference all still live on BTC alone; a foreign chain's supply is a shadow of the BTC escrow, never a second, independent mint, and XCHAIN-balance fee payment on LTC/DOGE (as opposed to native-coin fee payment, which works everywhere) is a later milestone. See [Cross-Chain Bridge](../protocol/xchain-bridge.md) for the full mechanism.
+XCHAIN is a standard XChain token issued via ISSUE on the **BTC chain only**; it is never natively issued on LTC or DOGE, and the ticker is reserved (case-folded) on all chains to prevent unauthorized issuance. The [token bridge](./token-bridge.md) gives XCHAIN a real, provably-backed **shadow balance** on LTC and DOGE (lock on BTC into a protocol-owned escrow, mint a matching amount on the other chain), so XCHAIN can be held and spent there today, but supply, the mint cap and the price reference all still live on BTC alone; a foreign chain's supply is a shadow of the BTC escrow, never a second, independent mint, and XCHAIN-balance fee payment on LTC/DOGE (as opposed to native-coin fee payment, which works everywhere) is coming soon. See [Cross-Chain Bridge](../protocol/xchain-bridge.md) for the full mechanism.
 
-**Genesis cap, zero pre-mint.** XCHAIN starts with `MAX_SUPPLY` set to 100,000,000 (8 decimals), but the genesis `ISSUE` carries no `MINT_SUPPLY`, so supply starts at zero. The cap limits supply outstanding at one time. Genesis sets no supply locks: until they are set, burns reopen room that public `MINT`s can refill, and the GAS owner can change the cap or issue `MINT_SUPPLY`. The launch plan becomes permanent only after `LOCK_MAX_SUPPLY` freezes the cap, `LOCK_MINT_SUPPLY` closes owner issuance, and `LOCK_MINT` closes public minting after the open-mint allocation is exhausted. Once all three locks are visible on the token record, fee burns can only lower supply. The genesis allocation itself is in the [white paper](../whitepaper.md#133-genesis-and-fair-launch).
+**Genesis cap, zero pre-mint.** XCHAIN starts with `MAX_SUPPLY` set to 100,000,000 (8 decimals), but the genesis `ISSUE` carries no `MINT_SUPPLY`, so supply starts at zero. The cap limits supply outstanding at one time, and `LOCK_MAX_SUPPLY` has frozen it since December 31, 2026 (Bitcoin block 982,482). Genesis sets no supply locks: until the two mint locks are set, burns reopen room that public `MINT`s can refill, and the GAS owner can issue `MINT_SUPPLY`. The public mint ends when all 29,000,000 are taken, or at Bitcoin block 991,131. The launch plan becomes permanent only after `LOCK_MINT_SUPPLY` closes owner issuance and `LOCK_MINT` closes public minting when the public mint ends. Once all three locks are visible on the token record, fee burns can only lower supply. The genesis allocation itself is in the [white paper](../whitepaper.md#133-genesis-and-fair-launch).
 
-**Validator rewards** are paid from a dedicated, pre-funded **reward pool address**. Never by minting. The pool is seeded by the operator after the mint window opens (Step 2 of the [XCHAIN Genesis](../operations/xchain-genesis.md) runbook, since supply is zero at genesis) and topped up manually over time. When the pool cannot cover a pending reward, the `COLLECT` is rejected and the reward stays claimable until the pool is replenished (see [COLLECT](../protocol/actions/collect.md)).
+**Validator rewards** are paid from a dedicated, pre-funded **reward pool address**. Never by minting. The pool was seeded by the operator before launch (Gate 5 of the [XCHAIN Genesis](../operations/xchain-genesis.md) runbook, since supply is zero at genesis) and is topped up manually over time. When the pool cannot cover a pending reward, the `COLLECT` is rejected and the reward stays claimable until the pool is replenished (see [COLLECT](../protocol/actions/collect.md)).
 
 XCHAIN's value is driven by:
 - **Staking demand**: validators must stake XCHAIN to qualify for capabilities, from 500 for `oracle_publish` up to 5,000 for `cross_chain` (see [capability stake floors](../getting-started/running-a-validator.md#capabilities-and-their-stake-floors))
-- **Planned locked supply**: the launch plan closes both minting paths and freezes the cap with the three locks above; rewards are paid from a finite pool, and the burn bucket is deflationary after those locks are set
+- **Planned locked supply**: the cap is frozen, and the launch plan closes both minting paths with the two mint locks above; rewards are paid from a finite pool, and the burn bucket is deflationary after those locks are set
 
 ## Oracle Price Validation
 
@@ -192,10 +193,10 @@ When a user pays a fee in native coin, the indexer validates the payment against
 
 1. Calculate expected native coin amount: `gas × GAS_PRICE → XCHAIN → USD → native coin`
 2. Check the transaction output to the fee destination address
-3. Validate the paid amount is within the tolerance band (95%-110%)
+3. Check that the paid amount is at least 95% of the expected amount. Less is refused; anything paid above the expected amount is accepted and not returned
 4. Record the fee with the oracle round reference
 
-The tolerance band accounts for price movement between transaction creation and confirmation.
+The 5% margin accounts for price movement between transaction creation and confirmation.
 
 > **Operator note (price source):** This validation reads `price_snapshots` / `oracle_prices` from
 > the configured hub DB (`HUB_DB_HOST` / `HUB_DB_NAME`), or, when those are unset, from the indexer's
@@ -265,7 +266,7 @@ explorer (the indexer itself is not internet-facing):
   estimate details are not a protocol contract; clients size the output from `requiredFeeSats`.
   Because the mined block decides how much gas that output buys, clients should take this exact quote
   near the expected mining height and discard it after a price change.
-  On LTC/DOGE, where the native coin is the only fee lane, a `BATCH` is quoted from one in-order
+  On LTC/DOGE, where a fee is paid in the native coin today, a `BATCH` is quoted from one in-order
   dry-run of its exact wire. Each sub-command is priced against the state left by earlier ones,
   and `requiredFeeSats` clears the batch's in-order `minAcceptable`. An `EXECUTE` sub-command is
   allowed only from `EXECUTE_NATIVE_METERED_GAS_ACTIVATION`, but at execution it still receives only
@@ -295,9 +296,10 @@ chokepoint and warns the user that a native-coin fee is forfeited if the transac
 > reasons a fee estimator could never see (insufficient balance, taken ticker, ...). `DEPLOY` gets
 > a static fee but no verdict; native top-level `EXECUTE` uses the gated pricing described above.
 > `XEXEC` gets neither. `BATCH` gets an in-order native quote on LTC/DOGE but remains refused on BTC.
-> On LTC/DOGE the native output is the ONLY way to pay a protocol fee (no XCHAIN fee lane), so
-> "not quotable" there means "not payable": that is why DEPLOY and pre-gate EXECUTE are priced
-> statically rather than refused. An LTC/DOGE `BATCH` may contain `EXECUTE` only from
+> You pay a protocol fee with the coin you already have. Paying from an XCHAIN balance works on BTC
+> today and is coming soon on LTC and DOGE. Until then, an action there that owes a fee is refused
+> without the native output, so "not quotable" there means "not payable": that is why DEPLOY and
+> pre-gate EXECUTE are priced statically rather than refused. An LTC/DOGE `BATCH` may contain `EXECUTE` only from
 > `EXECUTE_NATIVE_METERED_GAS_ACTIVATION`; a forbidden sub-command refuses the quote and is named
 > in `deniedSubAction`.
 

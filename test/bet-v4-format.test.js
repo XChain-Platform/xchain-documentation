@@ -80,24 +80,31 @@ test('the user guide states where BET list editing is active, matching the index
     assert.match(section, /\(\.\.\/protocol\/protocol-activation\.md\)/);
 });
 
-// Format 4 edits a market's list references, so no summary page may call a market wholly immutable.
-test('the whitepaper and wallet features page name format 4 instead of calling markets immutable', () => {
-    const bullet = read('whitepaper.md').split('\n').find((l) => l.startsWith('- **BET**'));
-    assert.ok(bullet, 'the whitepaper BET bullet is missing');
-    assert.doesNotMatch(bullet, /Markets are immutable from creation/);
-    assert.match(bullet, /v4 lets the creator change an open market's allow\/block list references/);
-    assert.match(bullet, /only its allow\/block list references can change, through v4/);
+// Format 4 edits a market's list references, so no page may call a market wholly immutable.
+test('the BET page and wallet features page name format 4 and no page calls markets immutable', () => {
+    const paper = read('whitepaper.md');
+    const start = paper.indexOf('### 6.9 Betting');
+    const end = paper.indexOf('### 6.10 ');
+    assert.ok(start !== -1 && end > start, 'the whitepaper betting section moved');
+    assert.match(paper.slice(start, end), /- \*\*BET\*\* opens a betting market/);
+    assert.doesNotMatch(paper.slice(start, end), /immutable|(?:terms|market)[^.]*(?:never|cannot) (?:be )?change/i);
+    const bet = read('protocol/actions/bet.md');
+    assert.doesNotMatch(bet, /Markets are immutable from creation/);
+    assert.match(bet, /Only its allow and block list references can be edited, using Version `4`/);
+    assert.match(read('user-guide/betting.md'), /While a market is open, its oracle can replace or remove its allow and block list references/);
     const features = read('components/wallet/features.md');
     assert.doesNotMatch(features, /Markets are immutable once created/);
     assert.match(features, /Edit\s+lists/);
 });
 
-test('the whitepaper BET status note matches the indexer gate row', { skip: indexer.skip }, () => {
+test('the activation page BET status note matches the indexer gate row', { skip: indexer.skip }, () => {
     const gates = fs.readFileSync(path.join(indexer.root, 'src/protocol_changes/gates_4.js'), 'utf8');
     const row = gates.match(/addGate\('bet_feed_list_edit_activation\.BET_FEED_LIST_EDIT_ACTIVATION', 'height', \{([^}]*)\}\)/);
     assert.ok(row, 'indexer gates_4.js no longer registers the BET list-edit gate');
-    const drift = 'BET_FEED_LIST_EDIT_ACTIVATION moved: update the BET status note in whitepaper.md, then this test';
+    const drift = 'BET_FEED_LIST_EDIT_ACTIVATION moved: update the BET status note in protocol/protocol-activation.md, then this test';
     assert.match(row[1], /(?:^|\s)mainnet:\s*0,/, drift);
-    const bullet = read('whitepaper.md').split('\n').find((l) => l.startsWith('- **BET**'));
-    assert.match(bullet, /\*\(v4 is gated by `BET_FEED_LIST_EDIT_ACTIVATION`: live from genesis on mainnet and regtest, and active on the BTC, LTC and DOGE testnets from each chain's own height\)\*/);
+    const note = read('protocol/protocol-activation.md').split(/\n\s*\n/).find((block) => block.startsWith('`BET_FEED_LIST_EDIT_ACTIVATION` is'));
+    assert.ok(note, 'protocol-activation.md no longer has its BET_FEED_LIST_EDIT_ACTIVATION paragraph');
+    assert.match(note.replace(/\s+/g, ' '),
+        /armed on testnet at each chain's own height and is live from genesis on mainnet, while regtest exercises the gated path from genesis/);
 });

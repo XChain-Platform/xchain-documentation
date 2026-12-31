@@ -1961,14 +1961,21 @@ default; an exhausted limit returns `429 RATE_LIMITED` with `Retry-After`. If
 `EXPLORER_INDEXER_API_KEY` is not configured, it returns `503 INDEXER_API_KEY_NOT_CONFIGURED` without
 calling the indexer. Clients should depend on `requiredFeeSats`, not any auxiliary estimate or margin
 field.
-On LTC and DOGE, where the native coin is the only way to pay, a `BATCH` is quoted from one
-in-order dry-run of its exact wire: each sub-command is priced against the state the earlier ones
+
+You pay with the coin you already have; you never have to get XCHAIN for ordinary actions.
+One exception today: on Bitcoin, using a token with a guard needs 2 XCHAIN in your balance for the guard's gas
+(see [Controller-Bound Tokens](../../protocol/controller-bound-tokens.md#gas)).
+Paying from
+an XCHAIN balance works on Bitcoin today and is coming soon on the other chains. Until then, an action
+that owes a fee on LTC or DOGE is refused without the coin payment.
+
+On LTC and DOGE, a `BATCH` is quoted from one in-order dry-run of its exact wire: each sub-command is priced against the state the earlier ones
 leave, an `EXECUTE` sub-command the way a lone `EXECUTE` is, and `requiredFeeSats` clears the
 batch's in-order acceptance floor (`minAcceptable`). On BTC a native `BATCH` quote stays refused.
 
 `preflight` answers "would the indexer accept this action?" independently of native-fee support, returning `{ supported, valid, status, error, guardInert, feeExempt, denied, xchainFee, feeMode, feeTick, feeTokenBalance, feeAffordable, blockIndex, blockTime }`. `xchainFee` is the protocol fee the action would owe as an XCHAIN-denominated decimal string, taken from the same dry-run that produced the verdict, so a confirm screen can disclose the fee without a second call to `feequote` (it is `null` when the run staged no fee record, and absent when no verdict was produced). Sizing a native-coin fee output still needs `feequote`, which prices that fee against the oracle.
 
-The dry-run settles that fee the way `feeMode` says the real transaction will, because the two modes give different answers: `xchain` debits the payer's XCHAIN balance (so a payer who cannot cover the fee is told `invalid` here, before signing anything), while `native` pays a coin output to the fee destination and never touches that balance. Omit `feeMode` to get the chain's own default, which is `native` on LTC/DOGE (they have no XCHAIN fee lane) and the XCHAIN debit on BTC. `feeTokenBalance` reports the payer's balance of `feeTick` at the quoted height, and `feeAffordable` says whether it covers `xchainFee`; `feeAffordable` is `null` in native mode, since that balance is not what pays.
+The dry-run settles that fee the way `feeMode` says the real transaction will, because the two modes give different answers: `xchain` debits the payer's XCHAIN balance (so a payer who cannot cover the fee is told `invalid` here, before signing anything), while `native` pays a coin output to the fee destination and never touches that balance. Omit `feeMode` to get the chain's own default, which is `native` on LTC/DOGE (paying from an XCHAIN balance is coming soon there) and the XCHAIN debit on BTC. `feeTokenBalance` reports the payer's balance of `feeTick` at the quoted height, and `feeAffordable` says whether it covers `xchainFee`; `feeAffordable` is `null` in native mode, since that balance is not what pays.
 
 A `BATCH` of non-VM sub-commands is pre-flighted too, and answers an extra `subCommands` array: one verdict per sub-command, in list order, each `{ position, action, status, refused }`. Read that rather than the batch-level `valid`, because sub-commands are not atomic, so a batch can be accepted while individual commands in it are not. A batch carrying a VM-reaching sub-command is still refused outright, naming it in `deniedSubAction`. Batches with Mode B dispensers also answer `oracleFeesOwed`, the total oracle usage fee owed per oracle address; it is disclosed so a composer can size the outputs, not judged.
 

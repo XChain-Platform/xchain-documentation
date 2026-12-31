@@ -319,6 +319,19 @@ test('XCHAIN supply pages describe closure as dependent on all three locks', () 
     }
 });
 
+test('the token pages name the locks the indexer has, and no others', { skip: skipNoIndexer }, () => {
+    const list = /fieldList\['LOCK'\]\s*=\s*\[([^\]]*)\]/.exec(readSrc('actions/issue.js'));
+    assert.ok(list, 'issue.js no longer declares the lock list');
+    const locks = list[1].match(/LOCK_\w+/g).sort();
+    const tokens = fs.readFileSync(path.join(DOC_ROOT, 'concepts', 'tokens.md'), 'utf8').split('\n');
+    const named = tokens.filter((l) => /^- (?:Supply locks: )?`LOCK_/.test(l)).join('\n').match(/LOCK_\w+/g);
+    assert.deepEqual([...new Set(named)].sort(), locks, 'concepts/tokens.md lists other locks than the indexer');
+    assert.ok(tokens.some((l) => l.startsWith("There is no lock for a token's allow list or block list, for a controller binding, or against transferring ownership")),
+        'concepts/tokens.md no longer names what cannot be locked');
+    const paper = fs.readFileSync(path.join(DOC_ROOT, 'whitepaper.md'), 'utf8');
+    assert.match(paper, /Not every setting can be locked: address lists, a guard contract \(section 7\.4\) and the transfer of ownership have no lock\./);
+});
+
 test('the source facts the implicit edit restrictions rest on still hold', { skip: skipNoIndexer }, () => {
     const issue = readSrc('actions/issue.js');
     const tokenInfo = readSrc('db/issues/token_info.js');

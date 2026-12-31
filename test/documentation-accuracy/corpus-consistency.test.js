@@ -71,9 +71,16 @@ test('hub operations keep heartbeat, ping, and quorum behavior distinct', () => 
     'dead-connection detection must use the 30 second ping interval');
   assert.match(operations, /heartbeat broadcast runs every 15 seconds.*`P2P_HEARTBEAT_INTERVAL`/s,
     'the 15 second heartbeat must be documented separately');
-  for (const [name, prose] of [['operations', operations], ['overview', overview], ['whitepaper', paper]]) {
+  for (const [name, prose] of [['operations', operations], ['overview', overview], ['whitepaper', paper]])
     assert.doesNotMatch(prose, /no peers connected[^\n]*direct execution/i,
       `${name} must not turn peer loss into a consensus bypass`);
+  assert.match(paper, /If fewer than four can be reached, work that needs four signatures waits\./,
+    'the whitepaper must say that work stops without the quorum');
+  assert.match(paper, /An action that pays its fee in coin is refused while no current price is available\./,
+    'the whitepaper must say that a coin fee is refused, not delayed, without a current price');
+  assert.doesNotMatch(paper, /fresh price waits/i,
+    'the whitepaper must not say that work waits for a price');
+  for (const [name, prose] of [['operations', operations], ['overview', overview]]) {
     assert.match(prose, /isolated[^\n]*(?:cannot|does not)[^\n]*finalize alone/i,
       `${name} must preserve quorum for an isolated federation member`);
   }
@@ -89,10 +96,10 @@ test('hub configuration marks the removed model override as inert', () => {
     'the compiled judge fallback must match the provider spec');
 });
 
-test('whitepaper keeps full-node reward activation on the flag-day release path', () => {
-  const paper = read('whitepaper.md');
-  const paragraph = paper.match(/^\*\*Verified-node reward tier\.\*\*.*$/m);
-  assert.ok(paragraph, 'whitepaper must retain the verified-node reward tier paragraph');
+test('nodeproof.md keeps full-node reward activation on the flag-day release path', () => {
+  const page = read('protocol/actions/nodeproof.md');
+  const paragraph = page.match(/^\*\*No network pays the full-node tier today\.\*\*.*$/m);
+  assert.ok(paragraph, 'nodeproof.md must retain the full-node reward tier paragraph');
   assert.doesNotMatch(paragraph[0], /governance turns it on/i,
     'a governance vote is not the activation lever');
   assert.match(paragraph[0], /not a governance-tunable setting/i,

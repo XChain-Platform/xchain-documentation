@@ -11,15 +11,15 @@ XChain's security properties come from several sources: the underlying blockchai
 
 **Atomic block transactions**: All database writes for a single block are committed in a single database transaction. Either the entire block is applied, or none of it is. A crash mid-block leaves the database in its pre-block state, ready to re-process cleanly.
 
-**Sanity checks after every block**: After processing each block, the indexer verifies that total supply equals net ledger credits minus debits for every active token. A mismatch is treated as a fatal invariant violation, processing halts and the block is rolled back. No inconsistent state is ever persisted.
+**Sanity checks after every block**: After processing each block, the indexer verifies that total supply equals net ledger credits minus debits, plus escrows, for every active token. A mismatch is treated as a fatal invariant violation, processing halts and the block is rolled back. No inconsistent state is ever persisted.
 
 **Reorg handling**: When the decoder detects a chain reorganization (the canonical chain tip has changed), it records the fork point and signals the indexer. The indexer rolls back all affected data across every relevant table atomically, recalculates state from the fork block, and re-indexes forward. The UTXO tracker maintains a per-chain, per-network undo window (mainnet and regtest: BTC 12 / LTC 120 / DOGE 120 blocks; testnet: BTC 120 / LTC 5000 / DOGE 120 blocks) for the same purpose.
 
 ## Protocol Safety
 
-**Balance validation**: Every transfer validates that the sender's available balance (total balance minus escrows) is sufficient before any state change. There is no optimistic execution, validation and execution are atomic.
+**Balance validation**: Every transfer validates that the sender's available balance (credits minus debits) is sufficient before any state change. There is no optimistic execution, validation and execution are atomic.
 
-**Escrow accounting**: Tokens locked in orders, dispensers, or swap offers are tracked in escrow entries, not as floating balances. The available balance formula accounts for escrows explicitly. Double-spending an escrowed balance is not possible.
+**Escrow accounting**: Tokens locked in orders, dispensers, or swap offers are tracked in escrow entries, not as floating balances. Locking tokens debits them from the available balance when the escrow entry is written. Double-spending an escrowed balance is not possible.
 
 **COINPay security model**: When trading tokens for native coin (BTC/LTC/DOGE), the COINPAY action is an explicit ACTION; the payment is identified by referencing the ORDER_MATCH's ACTION_INDEX, not by scanning bare outputs. This eliminates ambiguity. Payment spoofing is not a concern: anyone can pay on behalf of the buyer (the tokens always go to the buyer's GET_ADDRESS). Late payment risk exists: if a COINPAY confirms after the obligation expires, the native coin reaches the seller but no tokens are released; the buyer loses their coin. This is an inherent risk of native UTXO-chain payments and is mitigated by prominent expiration warnings in the SDK and explorer. Reorg handling follows the standard pattern: COINPAY records are rolled back and re-indexed with all other tables.
 
@@ -57,6 +57,26 @@ The AES-128-CTR applied to ACTION payloads before embedding in transactions is *
 
 The purpose is to prevent naive keyword scanning of the blockchain for XChain data, not to provide confidentiality. All XChain ACTION data should be treated as fully public. If confidential communication is needed, the `MESSAGE` ACTION supports ECDH key exchange and AES encryption at the application level, where keys are managed by the communicating parties; but even that provides message confidentiality, not metadata confidentiality.
 
+## Trust in the Validators
+
+Prices, answers from outside the chain and signed records between chains are supplied by the validator network, so they rest on the honesty of the validators. Five official root validators run the network today with equal stakes. For most of this work, four of five must sign. Answers to contracts are the exception: there, only the one, three or five validators that the contract chose must sign. This is a federated trust model, not a trustless one.
+
+Two mechanisms make it expensive to capture:
+
+- **Stake-weighted quorum.** An attacker must out-stake the honest validators. Cheap extra identities do not help.
+- **Slashing for conflicting signatures.** A validator that signs two conflicting statements in the same round loses its entire capability bond. Anyone can submit the proof.
+
+If four of the five acted together against the rules, they could confirm false prices or transfers between chains. For an answer to a contract, the validators that the contract chose are enough. Validators could not spend tokens from a user's address, because every such action needs the user's own signature on the host chain. The hub holds no user funds.
+
+A [light client](../components/sdk/light-client.md) narrows this trust:
+
+- The validators sign checkpoints. Each one commits a Sparse Merkle state root (current balances and the validator stake set) and a content root per block.
+- The explorer serves inclusion proofs. The SDK checks a balance or an action proof locally, against a checkpoint whose signatures it has checked itself. It never relies on the server's own verdict.
+- A client can start from a checkpoint recorded on Dogecoin and buried under its proof-of-work. It then follows the validator set forward by itself, because each checkpoint commits the stakes of the next signers.
+- Locked-balance and contract-state proofs ship with the same path but are a separately staged commitment: its escrow leaf and its contract-state sub-root are both armed on regtest, the three testnets and mainnet.
+
+What remains is trust in the stake-weighted validators, plus Dogecoin's proof-of-work for the starting point. A light client does not verify XChain through the host chain's proof-of-work alone. Only a node that repeats every calculation does without the validators for balances on one chain.
+
 ## Trust Model Summary
 
 | Property | Provided by |
@@ -66,8 +86,10 @@ The purpose is to prevent naive keyword scanning of the blockchain for XChain da
 | Balance integrity | Double-entry ledger + block-level verification |
 | Independent verification | Running a full node: testnet and regtest today, mainnet coming soon |
 | Configuration trustworthiness | Hub validator network (PBFT consensus, stake-weighted quorum agreement at/above `STAKE_WEIGHTED_QUORUM_ACTIVATION`, legacy `max(2f+1, ceil((N+1)/2))` count below it) |
-| Cross-chain swap coordination | Hub validator network (PBFT consensus, cross-chain attestation) |
-| Network transport security | TLS + Helmet + CORS |
+| Prices, outside answers and cross-chain coordination | Hub validator network (PBFT consensus, cross-chain attestation) |
+| Sybil resistance for that coordination | Stake-weighted quorum + bonded equivocation slashing |
+| Token and account policy (royalties, compliance) | [Controller guards](../protocol/controller-bound-tokens.md) checked before the action takes effect, for a sale when the offer is created, fail-closed; shares of the proceeds only for an `ORDER` or `SWAP` paid in tokens |
+| Network transport security | TLS + Helmet + CORS + circuit breakers + rate limits |
 | SQL safety | Parameterized queries + table whitelisting |
 
 ---

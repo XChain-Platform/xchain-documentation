@@ -315,7 +315,8 @@ binding `trade` alongside `transfer`; and a controller's own guard emissions are
 its own guard, keyed on controller identity rather than token identity (see
 [Reentrancy and determinism](./controller-bound-tokens.md#reentrancy-and-determinism)).
 
-**The split itself covers `ORDER` and `SWAP` sales only.** A `DISPENSER` sale runs the guard
+**The split itself covers `ORDER` and `SWAP` sales paid in tokens only.** A sale for coin pays no
+split, though the guard can refuse it at create. A `DISPENSER` sale runs the guard
 at create as a *veto* and takes no cut: legs returned there are still validated (a malformed
 or over-cap set denies the listing) and a valid set is then discarded, and no split is
 applied at dispense (see
