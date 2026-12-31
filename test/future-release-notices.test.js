@@ -10,10 +10,11 @@
  *
  **********************************************************************
  *
- * Trading between chains, becoming a validator and running a mainnet node
- * open in a future release. Each main page on one of these subjects says so
- * directly under its title, and the mixed pages say it in their text. The
- * contract functions that open later are named next to each claim about them.
+ * Trading between chains and running a mainnet node are coming soon. Becoming
+ * a validator opens after people are running their own nodes. Each main page on
+ * one of these subjects says so directly under its title, and the mixed pages
+ * say it in their text. The contract functions that open later are named next to
+ * each claim about them.
  *
  ********************************************************************/
 
@@ -28,17 +29,13 @@ const ROOT = process.env.XCHAIN_DOCS_ROOT || path.join(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 const CROSS_CHAIN = 'Cross-chain swaps, new transfers to another chain and cross-chain contract calls '
-    + 'are not open yet. They become available in a future release.';
+    + 'are coming soon. They open on mainnet once they are rock solid.';
 const BRIDGE_RETURN = 'Returning a bridged token to its home chain stays open.';
-const VALIDATOR = 'Becoming a validator on mainnet is not open yet. '
-    + 'It becomes available in a future release. '
+const VALIDATOR = 'Becoming a validator on mainnet opens after people are running their own nodes. '
     + 'Please do not stake XCHAIN to become a validator until then.';
-const NODE = 'Running your own mainnet node is not open yet. '
-    + 'It becomes available in a future release.';
+const NODE = 'Running your own mainnet node is coming soon.';
 
-const VALIDATOR_SHORT = 'On mainnet, becoming a validator is not open yet. '
-    + 'It becomes available in a future release. '
-    + 'Please do not stake XCHAIN to become a validator until then. Contract staking is open.';
+const VALIDATOR_SHORT = `${VALIDATOR} Contract staking is open.`;
 
 const NOTICE_PAGES = {
     'user-guide/cross-chain.md': [CROSS_CHAIN],
@@ -97,7 +94,7 @@ function topNotice(text) {
 }
 
 for (const [rel, sentences] of Object.entries(NOTICE_PAGES)) {
-    test(`${rel} opens with its future-release notice`, () => {
+    test(`${rel} opens with its notice about what opens next`, () => {
         const notice = topNotice(read(rel));
         for (const sentence of sentences) {
             assert.ok(notice.includes(sentence), `${rel} has no notice under its title saying: ${sentence}`);
@@ -106,7 +103,7 @@ for (const [rel, sentences] of Object.entries(NOTICE_PAGES)) {
 }
 
 for (const [rel, sentences] of Object.entries(TEXT_PAGES)) {
-    test(`${rel} says what opens in a future release`, () => {
+    test(`${rel} says what opens next`, () => {
         const text = read(rel).replace(/\s+/g, ' ');
         for (const sentence of sentences) {
             assert.ok(text.includes(sentence), `${rel} no longer says: ${sentence}`);
@@ -115,7 +112,7 @@ for (const [rel, sentences] of Object.entries(TEXT_PAGES)) {
 }
 
 for (const rel of VALIDATOR_NOTE_PAGES) {
-    test(`${rel} notes that mainnet validators open in a future release`, () => {
+    test(`${rel} notes when mainnet validators open`, () => {
         const blocks = read(rel).split(/\n\s*\n/);
         assert.ok(blocks.includes(`> **Note:** ${VALIDATOR_SHORT}`), `${rel} has no note saying: ${VALIDATOR_SHORT}`);
     });
@@ -128,12 +125,12 @@ test('the validator guides do not say that anybody can join mainnet', () => {
     }
 });
 
-const CONTRACT_WEB_REST = 'Contracts on Litecoin and Dogecoin can in a future release.';
+const CONTRACT_WEB_REST = 'Contracts on Litecoin and Dogecoin follow soon.';
 const CONTRACT_WEB = `Contracts on Bitcoin can ask for web data and AI answers. ${CONTRACT_WEB_REST}`;
-const CONTRACT_PRICES = 'Contracts can read prices in a future release.';
-const CONTRACT_POLLS = 'Polls that call a contract become available in a future release.';
-const CONTRACT_BULK = 'Contracts can send airdrops, dividends, callbacks and sweeps in a future release.';
-const CONTRACT_CALLS = 'Cross-chain contract calls become available in a future release.';
+const CONTRACT_PRICES = 'Reading prices from a contract is coming soon.';
+const CONTRACT_POLLS = 'Polls that call a contract are coming soon.';
+const CONTRACT_BULK = 'Airdrops, dividends, callbacks and sweeps from a contract are coming soon.';
+const CONTRACT_CALLS = 'Cross-chain contract calls are coming soon.';
 
 const CONTRACT_PAGES = {
     'README.md': [CONTRACT_WEB],
@@ -157,7 +154,7 @@ const CONTRACT_PAGES = {
 };
 
 for (const [rel, sentences] of Object.entries(CONTRACT_PAGES)) {
-    test(`${rel} says which contract functions open in a future release`, () => {
+    test(`${rel} says which contract functions are coming soon`, () => {
         const text = read(rel).replace(/\s+/g, ' ');
         for (const sentence of sentences) {
             assert.ok(text.includes(sentence), `${rel} no longer says: ${sentence}`);
@@ -174,7 +171,7 @@ test('the contract overview and the white paper open with the contract functions
     }
 });
 
-// A line that makes one of these claims has to carry the future release beside it.
+// A line that makes one of these claims has to say coming soon beside it.
 const CLAIM_LINES = [
     ['user-guide/use-cases.md', /poll can be made \*binding\*/],
     ['user-guide/use-cases.md', /result of the vote is executed by the contract/],
@@ -196,12 +193,12 @@ const CLAIM_LINES = [
     ['developer-guide/solidity-to-xchain.md', /^\| cross-chain call \|/],
 ];
 
-test('claims about later contract functions carry the future release on the same line', () => {
+test('claims about later contract functions say coming soon on the same line', () => {
     for (const [rel, claim] of CLAIM_LINES) {
         const lines = read(rel).split('\n').filter((line) => claim.test(line));
         assert.ok(lines.length > 0, `${rel} has no line matching ${claim}`);
         for (const line of lines) {
-            assert.match(line, /in a future release/i, `${rel}: ${claim} stands without its future release`);
+            assert.match(line, /coming soon/i, `${rel}: ${claim} stands without its coming soon`);
         }
     }
 });
@@ -224,7 +221,9 @@ test('no page brings back an old claim about contract functions', () => {
             /`llm` requests are not answered on mainnet/i,
             /no `llm` provider set up/i,
             /none has run on mainnet yet/i,
-            /web data and AI answers on mainnet in a future release/i,
+            /web data and AI answers on mainnet (?:in a future release|(?:are |is )?coming soon)/i,
+            /(?:in|with) a future release/i,
+            /becoming a validator(?: on mainnet)? is coming soon/i,
             /validator-attested, built in/i,
             /audited, deploy-ready templates/i,
             /MINTs, ORDERs, and any other ACTION/i,

@@ -77,7 +77,7 @@ const LLM_MAINNET_NOTE_PAGES = [
 ];
 
 const LLM_MAINNET_NOTE = 'Contracts on Bitcoin can ask for web data and AI answers. '
-    + 'Contracts on Litecoin and Dogecoin can in a future release.';
+    + 'Contracts on Litecoin and Dogecoin follow soon.';
 
 test('llm feature pages say which contracts can ask for web data and AI answers', () => {
     for (const relative of LLM_MAINNET_NOTE_PAGES) {

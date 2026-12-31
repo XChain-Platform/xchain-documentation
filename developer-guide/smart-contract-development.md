@@ -14,7 +14,7 @@ is active. That includes mainnet and testnet at their release heights and regtes
 Previously accepted requests still receive a result or expire. A binding poll that was already open
 still finalizes, but its contract callback does not run. Same-chain contract calls, supported
 same-chain emissions, and advisory polls remain available. Cross-chain orders and swaps are not open
-on mainnet. Contracts can read prices in a future release.
+on mainnet. Reading prices from a contract is coming soon.
 
 The launch release also limits aggregate contract work per block. Admission keeps 5,320,000 work
 units free for each call's largest possible synchronous subtree. If an ordinary call is recorded as
@@ -35,7 +35,7 @@ A contract payment adds 6,600 units for every dispenser that could serve it. Use
 
 You don't have to start from a blank file. The `xchain-contracts` library ships 14 audited templates and 5 reusable patterns (access control, pausable, safe-transfer, input validation, state machines). The flow is **scaffold → customize → lint → deploy**.
 
-The templates are escrow, vesting, crowdsale, amm, treasury, cardDispenser, urlOracle, priceBet, priceBetTimed, stableVault, escrowDelivery, englishAuction, dutchAuction, and counterpartyBridge. Each ships with a walkthrough README, a test suite that runs the real contract through the XChain VM, and an explicit "attacks we considered" section. Start with escrow: it explains the custody model the rest build on. The treasury, priceBet, priceBetTimed and stableVault templates: available in a future release.
+The templates are escrow, vesting, crowdsale, amm, treasury, cardDispenser, urlOracle, priceBet, priceBetTimed, stableVault, escrowDelivery, englishAuction, dutchAuction, and counterpartyBridge. Each ships with a walkthrough README, a test suite that runs the real contract through the XChain VM, and an explicit "attacks we considered" section. Start with escrow: it explains the custody model the rest build on. The treasury, priceBet, priceBetTimed and stableVault templates: coming soon.
 
 From the command line:
 
@@ -498,7 +498,7 @@ Two providers ship in the initial release. Governance can add more over time.
 | `http_get` | Fetches an HTTPS URL and returns the response body | URL string | Exact byte-equality across validators |
 | `llm` | Sends a prompt to an approved language model | JSON `{prompt, max_tokens?, temperature?, system?}` | Judge-model semantic equivalence |
 
-Contracts on Bitcoin can ask for web data and AI answers. Contracts on Litecoin and Dogecoin can in a future release.
+Contracts on Bitcoin can ask for web data and AI answers. Contracts on Litecoin and Dogecoin follow soon.
 
 For `llm` payload fields, approved models, and provider-specific limits, see [`protocol/providers/llm.md`](../protocol/providers/llm.md). For the full protocol-level lifecycle, see [`protocol/actions/attest.md`](../protocol/actions/attest.md).
 

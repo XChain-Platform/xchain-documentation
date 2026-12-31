@@ -3,7 +3,7 @@
 
 # XChain Platform: Cross-Chain DEX
 
-> **Note:** Cross-chain swaps, new transfers to another chain and cross-chain contract calls are not open yet. They become available in a future release.
+> **Note:** Cross-chain swaps, new transfers to another chain and cross-chain contract calls are coming soon. They open on mainnet once they are rock solid.
 
 This document describes how the XChain DEX settles trades **across chains**; a token on one
 chain (e.g. BTC) traded for a token on another (e.g. LTC), with each side settling on its own

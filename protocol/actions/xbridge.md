@@ -3,7 +3,7 @@
 
 # XChain Platform Action - XBRIDGE
 
-> **Note:** Cross-chain swaps, new transfers to another chain and cross-chain contract calls are not open yet. They become available in a future release. Returning a bridged token to its home chain stays open.
+> **Note:** Cross-chain swaps, new transfers to another chain and cross-chain contract calls are coming soon. They open on mainnet once they are rock solid. Returning a bridged token to its home chain stays open.
 
 This action moves a token between chains by lock-and-mint / burn-and-release against a protocol-owned escrow, never by minting on two ledgers independently. Version `0` locks XCHAIN on BTC for a destination chain; version `1` burns XCHAIN on a destination chain to release it back on BTC; version `2` is the system-injected settle leg that applies a finalized transfer, on either side, and is never user-broadcast. Versions `3`, `4` and `5` generalize the same three-step lifecycle to any bridgeable token, naming the bridged copy under its origin chain's root (`BTC.PEPECASH`, `DOGE.FUFU`). See [Cross-Chain Bridge](../xchain-bridge.md) for XCHAIN's own bridge and [Token Bridge](../token-bridge.md) for the general framework, rooted naming, and the issuer opt-in.
 

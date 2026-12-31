@@ -3,7 +3,7 @@
 
 # XChain Node: CLI Manual
 
-> **Note:** Running your own mainnet node is not open yet. It becomes available in a future release.
+> **Note:** Running your own mainnet node is coming soon.
 
 The complete reference for the `xchain-node` command line: every command, its arguments, and its options. This is the same information as `xchain-node --help` and `xchain-node <command> --help`, expanded with context.
 
@@ -220,7 +220,7 @@ Verifies the SHA-256 hash before extraction. Aborts cleanly on hash mismatch.
 
 ## Validator Setup
 
-The `validator` command onboards a node into the XChain federation. Becoming a validator on mainnet is not open yet. It becomes available in a future release. Please do not stake XCHAIN to become a validator until then. `init` and `status` are offline operations: they write only to the local config directory and never contact Docker or MariaDB, so they can be run before any stack is installed (the Docker precheck is intentionally skipped for them). `stake` talks to the public explorer and encoder for the network. The end-to-end walkthrough is [Run a Validator](../../operations/run-a-validator.md).
+The `validator` command onboards a node into the XChain federation. Becoming a validator on mainnet opens after people are running their own nodes. Please do not stake XCHAIN to become a validator until then. `init` and `status` are offline operations: they write only to the local config directory and never contact Docker or MariaDB, so they can be run before any stack is installed (the Docker precheck is intentionally skipped for them). `stake` talks to the public explorer and encoder for the network. The end-to-end walkthrough is [Run a Validator](../../operations/run-a-validator.md).
 
 ### `validator init`
 

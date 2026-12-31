@@ -25,11 +25,11 @@ No. Before the mainnet launch instant in [Flag-Day Values](../protocol/flag-days
 
 ### Is XChain decentralized?
 
-Token operations on XChain are fully decentralized; they are recorded on the underlying blockchain and processed by the rules of the protocol, with no company or individual able to alter the results. The software is open source, and an XChain node independently verifies every token balance and transaction. Running your own mainnet node is not open yet. It becomes available in a future release. The XChain Hub is a decentralized validator network operating via PBFT consensus, providing configuration, pricing, and cross-chain coordination without a central point of control.
+Token operations on XChain are fully decentralized; they are recorded on the underlying blockchain and processed by the rules of the protocol, with no company or individual able to alter the results. The software is open source, and an XChain node independently verifies every token balance and transaction. Running your own mainnet node is coming soon. The XChain Hub is a decentralized validator network operating via PBFT consensus, providing configuration, pricing, and cross-chain coordination without a central point of control.
 
 ### Do I need to run my own node to use XChain?
 
-No. You can use public explorer instances to view token balances, transaction history, and market data without running anything yourself. For sending transactions, you can use any compatible wallet or application. A node of your own is for reading and checking: you verify everything yourself and do not rely on any external service. Running your own mainnet node is not open yet. It becomes available in a future release. Running your own node gives you first-party data that you can trust completely, independent of any third party.
+No. You can use public explorer instances to view token balances, transaction history, and market data without running anything yourself. For sending transactions, you can use any compatible wallet or application. A node of your own is for reading and checking: you verify everything yourself and do not rely on any external service. Running your own mainnet node is coming soon. Running your own node gives you first-party data that you can trust completely, independent of any third party.
 
 ---
 
@@ -93,7 +93,7 @@ A dispenser is a token vending machine. You set it up with a token, a price, and
 
 ### Can I trade tokens across different blockchains?
 
-Not yet. Cross-chain swaps, new transfers to another chain and cross-chain contract calls are not open yet. They become available in a future release.
+Not yet. Cross-chain swaps, new transfers to another chain and cross-chain contract calls are coming soon. They open on mainnet once they are rock solid.
 New offers are closed on testnet too from its release heights. Developers can try them on their own
 regtest chain. Same-chain trading remains available.
 When the feature opens, the SWAP action will allow a token on
@@ -118,11 +118,11 @@ A smart contract is a small program, written in JavaScript, that lives permanent
 
 ### Can my smart contract call an AI or an external website?
 
-Yes, when the contract runs on Bitcoin. Contracts on Litecoin and Dogecoin can in a future release. The responsible validators fetch independently, agree on and sign the answer, and the hub mirror delivers it to the callback at its signed effective time. Dogecoin records the answer on-chain, never Bitcoin. HTTPS fetches require exact byte agreement, while prompts to an approved AI model use a judge model to decide semantic equivalence. At and after the contract-request-refusal height, a request from a Litecoin or Dogecoin contract is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. The ATTEST v3/v4 relay wire format is not in use. See the [AI-Powered Smart Contracts](./use-cases.md#ai-powered-smart-contracts) use case for examples.
+Yes, when the contract runs on Bitcoin. Contracts on Litecoin and Dogecoin follow soon. The responsible validators fetch independently, agree on and sign the answer, and the hub mirror delivers it to the callback at its signed effective time. Dogecoin records the answer on-chain, never Bitcoin. HTTPS fetches require exact byte agreement, while prompts to an approved AI model use a judge model to decide semantic equivalence. At and after the contract-request-refusal height, a request from a Litecoin or Dogecoin contract is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. The ATTEST v3/v4 relay wire format is not in use. See the [AI-Powered Smart Contracts](./use-cases.md#ai-powered-smart-contracts) use case for examples.
 
 ### What is the difference between contract staking and validator staking?
 
-XChain has two separate staking systems, and they do not share any state. Validator staking is for people who want to help run the network: specifically the XChain Hub, which handles pricing, cross-chain coordination, and outside-world questions like the AI calls described above. Validators stake XCHAIN (the platform's gas token) and earn rewards for participating; the staking rules are set at the protocol level. Becoming a validator on mainnet is not open yet. It becomes available in a future release. Please do not stake XCHAIN to become a validator until then. Contract staking is much more general: any smart contract can declare itself stakeable when it is deployed, and anyone can lock up any token on any chain against that contract. The contract's own code decides what staking unlocks (access, voting weight, a share of rewards, whatever the author built) and when stakes should be slashed for misbehavior. Both systems use the same wire-level actions (STAKE, UNSTAKE, DELEGATE) at different version numbers, but the balances and rules never mix.
+XChain has two separate staking systems, and they do not share any state. Validator staking is for people who want to help run the network: specifically the XChain Hub, which handles pricing, cross-chain coordination, and outside-world questions like the AI calls described above. Validators stake XCHAIN (the platform's gas token) and earn rewards for participating; the staking rules are set at the protocol level. Becoming a validator on mainnet opens after people are running their own nodes. Please do not stake XCHAIN to become a validator until then. Contract staking is much more general: any smart contract can declare itself stakeable when it is deployed, and anyone can lock up any token on any chain against that contract. The contract's own code decides what staking unlocks (access, voting weight, a share of rewards, whatever the author built) and when stakes should be slashed for misbehavior. Both systems use the same wire-level actions (STAKE, UNSTAKE, DELEGATE) at different version numbers, but the balances and rules never mix.
 
 ### Can my contract take tokens away from a staker?
 
@@ -142,7 +142,7 @@ Blockchain reorganizations ("reorgs") happen occasionally; a chain of blocks get
 
 ### Can I verify token balances and history myself?
 
-Yes, and this is one of XChain's core design goals. Because the platform's rules are deterministic, anyone who processes the same blockchain data will arrive at exactly the same state. A full XChain node of your own independently derives every token balance and transaction record from the raw blockchain. Running your own mainnet node is not open yet. It becomes available in a future release. You do not have to trust any explorer, any API, or any company. Your node and a node on the other side of the world will agree on every balance and every history, because they both follow the same rules against the same blockchain data.
+Yes, and this is one of XChain's core design goals. Because the platform's rules are deterministic, anyone who processes the same blockchain data will arrive at exactly the same state. A full XChain node of your own independently derives every token balance and transaction record from the raw blockchain. Running your own mainnet node is coming soon. You do not have to trust any explorer, any API, or any company. Your node and a node on the other side of the world will agree on every balance and every history, because they both follow the same rules against the same blockchain data.
 
 ### What happens to my tokens if XChain services go offline?
 

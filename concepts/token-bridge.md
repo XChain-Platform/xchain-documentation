@@ -3,7 +3,7 @@
 
 # Token Bridge
 
-> **Note:** Cross-chain swaps, new transfers to another chain and cross-chain contract calls are not open yet. They become available in a future release. Returning a bridged token to its home chain stays open.
+> **Note:** Cross-chain swaps, new transfers to another chain and cross-chain contract calls are coming soon. They open on mainnet once they are rock solid. Returning a bridged token to its home chain stays open.
 
 XChain runs on three chains, but a token is only ever issued on one of them. The token bridge
 lets an issuer give their token a real, provably-backed presence on the others without splitting

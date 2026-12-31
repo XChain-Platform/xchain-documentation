@@ -3,7 +3,7 @@
 
 # XChain Platform Action - XCALL
 
-> **Note:** Cross-chain swaps, new transfers to another chain and cross-chain contract calls are not open yet. They become available in a future release.
+> **Note:** Cross-chain swaps, new transfers to another chain and cross-chain contract calls are coming soon. They open on mainnet once they are rock solid.
 
 This action lets a smart contract on one chain call a method on a contract deployed on another chain, then receive the outcome through a callback. The relay between chains is performed by the validator federation with no per-call on-chain transaction. See [Cross-Chain Contract Calls](../cross-chain-calls.md) for the full architecture, trust model, and latency.
 

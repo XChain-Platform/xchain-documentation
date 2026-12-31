@@ -629,7 +629,7 @@
     {
       "id": "f4",
       "name": "Cross-chain call (XCALL)",
-      "description": "Available in a future release. A contract on one chain calls a contract on another via VM emission and the hub federation.",
+      "description": "Coming soon. A contract on one chain calls a contract on another via VM emission and the hub federation.",
       "steps": [
         {
           "n": 1,

@@ -3,7 +3,7 @@
 
 # XChain Node: Architecture
 
-> **Note:** Running your own mainnet node is not open yet. It becomes available in a future release.
+> **Note:** Running your own mainnet node is coming soon.
 
 ## Position in the Data Pipeline
 

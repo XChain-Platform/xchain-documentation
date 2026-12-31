@@ -3,7 +3,7 @@
 
 # XChain Platform Action - ORDER
 
-> **Note:** Cross-chain swaps, new transfers to another chain and cross-chain contract calls are not open yet. They become available in a future release. Orders on a single chain work today.
+> **Note:** Cross-chain swaps, new transfers to another chain and cross-chain contract calls are coming soon. They open on mainnet once they are rock solid. Orders on a single chain work today.
 
 This action creates a order to sell an item on the Decentralized Exchange (DEX).
 
