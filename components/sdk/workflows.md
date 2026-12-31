@@ -97,6 +97,8 @@ await sdk.cancelOrder(wif, orderActionIndex);
 
 ## stakeAndDelegate
 
+> **Note:** On mainnet, becoming a validator is not open yet. It becomes available in a future release. Please do not stake XCHAIN to become a validator until then. Contract staking is open.
+
 Stake XCHAIN tokens and delegate a signing key in one flow (capability staking; BTC-only):
 
 ```js

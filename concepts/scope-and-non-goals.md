@@ -24,7 +24,9 @@ Bitcoin-family blockchains:
 - **Tokens** with rich issuance rules: supply caps, decimals, mint windows, allow/block
   lists, permanent locks, force-recall, and pause (see [Tokens](./tokens.md)).
 - **A native DEX**: on-chain order book with native-coin settlement, fixed-price dispensers,
-  and trustless cross-chain swaps (see [Cross-Chain](./cross-chain.md)).
+  and trustless cross-chain swaps (see [Cross-Chain](./cross-chain.md)). Cross-chain swaps,
+  new transfers to another chain and cross-chain contract calls are not open yet. They become
+  available in a future release.
 - **Moving a token between supported chains** with [XBRIDGE](../protocol/actions/xbridge.md):
   the balance is locked in a protocol escrow address nobody holds a key for (or burned on the
   way back) and the same amount is credited on the destination as a copy named after its home
@@ -39,8 +41,9 @@ Bitcoin-family blockchains:
   [Smart Contracts](./smart-contracts.md)).
 - **Data and messaging**: on-chain files, messages, oracle/price feeds, and token-gated
   encrypted content.
-- **Permissionless, independent verification**: anyone can run a full node and recompute the
-  entire state from the blockchain (see [Security Model](./security-model.md)).
+- **Permissionless, independent verification**: a full node recomputes the entire state from
+  the blockchain (see [Security Model](./security-model.md)). Running your own mainnet node is
+  not open yet. It becomes available in a future release.
 
 Everything in scope shares one property: it can be expressed as deterministic rules applied to
 data embedded in standard coin transactions, secured by the host chain's existing consensus.

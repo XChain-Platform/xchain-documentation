@@ -3,6 +3,8 @@
 
 # XChain Platform: Cross-Chain DEX
 
+> **Note:** Cross-chain swaps, new transfers to another chain and cross-chain contract calls are not open yet. They become available in a future release.
+
 This document describes how the XChain DEX settles trades **across chains**; a token on one
 chain (e.g. BTC) traded for a token on another (e.g. LTC), with each side settling on its own
 chain. Same-chain (local) order/swap matching is unchanged; see [`ORDER`](./actions/order.md)

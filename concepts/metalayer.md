@@ -74,7 +74,7 @@ sequenceDiagram
 
 **Chain-agnostic**: The same ACTION vocabulary works on Bitcoin, Litecoin, and Dogecoin today. Adding another Bitcoin-compatible chain is a configuration change, not a protocol change.
 
-**Permissionless verification**: Anyone can run an XChain node, replay the entire blockchain from genesis, and arrive at exactly the same state as every other node. There is no privileged indexer, no trusted oracle for token balances, and no central authority for token operations.
+**Permissionless verification**: An XChain node replays the entire blockchain from genesis and arrives at exactly the same state as every other node. Running your own mainnet node is not open yet. It becomes available in a future release. There is no privileged indexer, no trusted oracle for token balances, and no central authority for token operations.
 
 **Familiar transactions**: XChain transactions are valid coin transactions. They work with standard wallets, standard block explorers, and standard coin infrastructure. No special tooling is required to broadcast or store them.
 

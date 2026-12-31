@@ -3,13 +3,15 @@
 
 # Operations
 
+> **Note:** Running your own mainnet node is not open yet. It becomes available in a future release. Becoming a validator on mainnet is not open yet. It becomes available in a future release. Please do not stake XCHAIN to become a validator until then.
+
 This section covers everything needed to deploy, configure, monitor, and maintain an XChain Platform node. Intended for node operators and infrastructure engineers responsible for running the platform in production or development environments.
 
 | Document | Description |
 |---|---|
 | [Deployment](./deployment.md) | How to deploy the full platform stack from scratch |
 | [xchain-node CLI Manual](../components/node/operations.md) | Every xchain-node command, option, and parameter |
-| [Run a Validator](./run-a-validator.md) | From an empty machine to a staked, peered validator: keys, funding, stake, start, verify |
+| [Run a Validator](./run-a-validator.md) | From an empty machine to a staked, peered testnet validator: keys, funding, stake, start, verify |
 | [XCHAIN Genesis](./xchain-genesis.md) | One-time fixed-supply XCHAIN issuance and validator reward-pool funding |
 | [Docker](./docker.md) | Docker Compose configuration and container management |
 | [Configuration](./configuration.md) | All configuration options across each service |
