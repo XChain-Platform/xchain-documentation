@@ -125,8 +125,7 @@ test('the validator guides do not say that anybody can join mainnet', () => {
     }
 });
 
-const CONTRACT_WEB_REST = 'Contracts on Litecoin and Dogecoin follow soon.';
-const CONTRACT_WEB = `Contracts on Bitcoin can ask for web data and AI answers. ${CONTRACT_WEB_REST}`;
+const CONTRACT_WEB = 'For now, only contracts on Bitcoin can ask for web data and AI answers.';
 const CONTRACT_PRICES = 'Reading prices from a contract is coming soon.';
 const CONTRACT_POLLS = 'Polls that call a contract are coming soon.';
 const CONTRACT_BULK = 'Airdrops, dividends, callbacks and sweeps from a contract are coming soon.';
@@ -149,7 +148,7 @@ const CONTRACT_PAGES = {
     'getting-started/what-is-xchain.md': [CONTRACT_WEB],
     'protocol/actions/attest.md': [CONTRACT_WEB],
     'protocol/providers/llm.md': [CONTRACT_WEB],
-    'user-guide/faq.md': [CONTRACT_WEB_REST],
+    'user-guide/faq.md': [CONTRACT_WEB],
     'user-guide/use-cases.md': [CONTRACT_WEB, CONTRACT_POLLS, CONTRACT_BULK],
 };
 
@@ -224,6 +223,7 @@ test('no page brings back an old claim about contract functions', () => {
             /web data and AI answers on mainnet (?:in a future release|(?:are |is )?coming soon)/i,
             /(?:in|with) a future release/i,
             /becoming a validator(?: on mainnet)? is coming soon/i,
+            /contracts on Litecoin and Dogecoin (?:can|follow)\b/i,
             /validator-attested, built in/i,
             /audited, deploy-ready templates/i,
             /MINTs, ORDERs, and any other ACTION/i,

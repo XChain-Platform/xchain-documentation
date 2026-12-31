@@ -38,8 +38,8 @@ Bitcoin-family blockchains:
   testnet from release 1.0.13 on. Tokens that are already on another chain can be sent back.
 - **A smart-contract VM** that orchestrates the protocol's validated ACTIONs, can reach the
   outside world through validator-attested HTTPS/AI calls, and can be staked against (see
-  [Smart Contracts](./smart-contracts.md)). Contracts on Bitcoin can ask for web data and AI
-  answers. Contracts on Litecoin and Dogecoin follow soon.
+  [Smart Contracts](./smart-contracts.md)). For now, only contracts on Bitcoin can ask for web
+  data and AI answers.
 - **Data and messaging**: on-chain files, messages, oracle/price feeds, and token-gated
   encrypted content.
 - **Permissionless, independent verification**: a full node recomputes the entire state from

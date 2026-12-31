@@ -6,7 +6,7 @@ This action covers the external-data attestation lifecycle. A request is v0 (VM-
 
 At and after the contract-request-refusal height, only Bitcoin contracts can create attestation requests. A request emitted by a Litecoin or Dogecoin contract is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. Versions 3 and 4 retain the proposed cross-chain relay wire format for reference, but the relay is not in use.
 
-Contracts on Bitcoin can ask for web data and AI answers. Contracts on Litecoin and Dogecoin follow soon.
+For now, only contracts on Bitcoin can ask for web data and AI answers.
 
 ## PARAMS
 | Name                   | Type    | Description                                                                                     |

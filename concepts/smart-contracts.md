@@ -3,7 +3,7 @@
 
 # Smart Contracts
 
-> **Note:** Contracts on Bitcoin can ask for web data and AI answers. Contracts on Litecoin and Dogecoin follow soon. Reading prices from a contract is coming soon. Polls that call a contract are coming soon. Airdrops, dividends, callbacks and sweeps from a contract are coming soon.
+> **Note:** For now, only contracts on Bitcoin can ask for web data and AI answers. Reading prices from a contract is coming soon. Polls that call a contract are coming soon. Airdrops, dividends, callbacks and sweeps from a contract are coming soon.
 
 ## Overview
 
@@ -334,7 +334,7 @@ Where the [allocation-meter gate](../protocol/flag-days.md#vm-allocation-meter-h
 
 ## Asking the Outside World: The Attestation Framework
 
-Most smart contract platforms can only see data already on-chain. A Bitcoin XChain contract can ask the outside world a question: an HTTPS endpoint, an AI prompt, anything a governance-approved provider knows how to answer; and receive a verified answer through its callback. Contracts on Litecoin and Dogecoin follow soon. At and after the contract-request-refusal height, a request from a Litecoin or Dogecoin contract is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. Bitcoin contract answer records land on Dogecoin, never Bitcoin. The ATTEST v3/v4 relay wire format is retained for reference but is not in use.
+Most smart contract platforms can only see data already on-chain. A Bitcoin XChain contract can ask the outside world a question: an HTTPS endpoint, an AI prompt, anything a governance-approved provider knows how to answer; and receive a verified answer through its callback. For now, only contracts on Bitcoin can ask for web data and AI answers. At and after the contract-request-refusal height, a request from a Litecoin or Dogecoin contract is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. Bitcoin contract answer records land on Dogecoin, never Bitcoin. The ATTEST v3/v4 relay wire format is retained for reference but is not in use.
 
 This is built on two ideas. First, the contract doesn't talk to the outside world directly, the **validator network** does it on the contract's behalf. Second, no single validator's answer is trusted by itself; multiple validators fetch the answer independently and the network agrees on the result before it's written to the chain. The result is that the answer is reproducible (anyone replaying the chain arrives at the same outcome) even though the underlying fetch isn't.
 
