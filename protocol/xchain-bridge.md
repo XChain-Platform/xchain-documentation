@@ -3,6 +3,8 @@
 
 # XChain Platform: Cross-Chain Bridge
 
+> **Note:** Cross-chain swaps, new transfers to another chain and cross-chain contract calls are not open yet. They become available in a future release. Returning a bridged token to its home chain stays open.
+
 This document describes how XCHAIN, the platform's own fee token, moves between the chains
 XChain runs on. XCHAIN is issued, minted, capped and priced on **BTC only**: one supply means
 one price, and it keeps a Dogecoin XCHAIN, a Litecoin XCHAIN and a Bitcoin XCHAIN from drifting

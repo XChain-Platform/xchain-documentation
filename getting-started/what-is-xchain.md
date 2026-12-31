@@ -5,7 +5,7 @@
 
 ## The Short Version
 
-XChain is a token protocol that runs on top of existing blockchains. It is chain-agnostic by design and available today on the Bitcoin, Litecoin, and Dogecoin testnets and regtest, with more chains to come; mainnet user actions open at the launch instant published in [Flag-Day Values](../protocol/flag-days.md). Adding another UTXO chain is a configuration change, not a rebuild. XChain lets you create and manage digital assets (tokens), trade them on a built-in exchange, swap them across chains, run smart contracts that can call out to AI models and the web, publish encrypted files only your token holders can read, stake any token against any contract on any chain, store files, send messages, and much more, all without leaving the security of the underlying blockchain.
+XChain is a token protocol that runs on top of existing blockchains. It is chain-agnostic by design and available today on the Bitcoin, Litecoin, and Dogecoin testnets and regtest, with more chains to come; mainnet user actions open at the launch instant published in [Flag-Day Values](../protocol/flag-days.md). Adding another UTXO chain is a configuration change, not a rebuild. XChain lets you create and manage digital assets (tokens), trade them on a built-in exchange, swap them across chains, run smart contracts that can call out to AI models and the web, publish encrypted files only your token holders can read, stake any token against any contract on any chain, store files, send messages, and much more, all without leaving the security of the underlying blockchain. Cross-chain swaps, new transfers to another chain and cross-chain contract calls are not open yet. They become available in a future release.
 
 If you've heard of other token protocols like Counterparty, Ordinals, or Colored Coins, XChain is in that tradition: it uses an existing blockchain network as its foundation (today Bitcoin, Litecoin, or Dogecoin), and adds a richer layer of functionality on top of it.
 
@@ -90,6 +90,8 @@ Smart contracts on XChain are deterministic and reorg-safe: if the blockchain re
 
 ### Stake and Validate
 
+Becoming a validator on mainnet is not open yet. It becomes available in a future release. Please do not stake XCHAIN to become a validator until then.
+
 XChain supports **staking** for hub validation. Validators stake XCHAIN tokens to participate in the oracle and cross-chain coordination layer:
 
 - **STAKE** locks XCHAIN tokens against a signing pubkey. Aggregate active stake per pubkey auto-qualifies it for each of five independent capabilities (`price`, `cross_chain`, `oracle_publish`, `attestation`, `full_node`) per governance-configurable `min_stake[capability]`. Same action covers new stakes (VERSION 1) and top-ups of an existing pubkey (VERSION 2).
@@ -141,7 +143,7 @@ Most smart contract platforms can only reason about data already on-chain. On XC
 
 ### Open, Permissionless, Deployable
 
-The XChain platform is open source software. Anyone can run their own XChain node, index their own copy of the blockchain, and operate their own API. There's no central company or server that must be online for XChain to function. Institutions and developers can run private deployments on testnet or isolated regtest networks. A deployment with custom gas parameters must ship its own coin bundle and is a separate network; a node on a public XChain network cannot override those consensus-critical values locally.
+The XChain platform is open source software, built so that anyone can run an XChain node, index their own copy of the blockchain, and operate their own API. Running your own mainnet node is not open yet. It becomes available in a future release. Testnet and regtest nodes can be installed today. There's no central company or server that must be online for XChain to function. Institutions and developers can run private deployments on testnet or isolated regtest networks. A deployment with custom gas parameters must ship its own coin bundle and is a separate network; a node on a public XChain network cannot override those consensus-critical values locally.
 
 ---
 
@@ -204,7 +206,7 @@ If you want to understand the protocol more deeply, start with the [Core Concept
 
 If you want to start building, go to the [Developer Quickstart](./quickstart-developer.md), you can create your first token in about 5 minutes.
 
-If you want to run the full platform yourself, see the [Node Operator Quickstart](./quickstart-node-operator.md).
+If you want to run the full platform yourself on testnet or regtest, see the [Node Operator Quickstart](./quickstart-node-operator.md). Running your own mainnet node is not open yet. It becomes available in a future release.
 
 If you need to look up specific terms, the [Key Terms](./key-terms.md) glossary covers the full XChain vocabulary.
 

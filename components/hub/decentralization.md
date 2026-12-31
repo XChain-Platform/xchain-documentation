@@ -3,6 +3,8 @@
 
 # Hub Decentralization
 
+> **Note:** Becoming a validator on mainnet is not open yet. It becomes available in a future release. Please do not stake XCHAIN to become a validator until then.
+
 ## Overview
 
 xchain-hub has evolved from a centralized config oracle into a fully decentralized validator network across nine implementation phases. Phases 0–5 shipped in 2026-04 under the hub's legacy pre-train version stream (legacy hub v1.0.0 → v2.0.0, not comparable to platform release versions); Phase 6 (capability model + external attestation framework, 2026-05), Phase 7 (federation key rotation + quorum hardening, 2026-06), and Phase 8 (full-node verified tier: `full_node` capability, `FullNodeChallengeRound`, NODEPROOF verdicts, 2026-06) are all complete.

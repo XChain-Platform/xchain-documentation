@@ -2,6 +2,9 @@
 <!-- Copyright © 2025–2026 Dankest, LLC -->
 
 # XChain Platform Action - ORDER
+
+> **Note:** Cross-chain swaps, new transfers to another chain and cross-chain contract calls are not open yet. They become available in a future release. Orders on a single chain work today.
+
 This action creates a order to sell an item on the Decentralized Exchange (DEX).
 
 ## PARAMS

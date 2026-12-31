@@ -3,6 +3,8 @@
 
 # Cross-Chain Swap
 
+> **Note:** Cross-chain swaps, new transfers to another chain and cross-chain contract calls are not open yet. They become available in a future release.
+
 The SWAP action lets you trade a token on one chain for a token on a different chain (for example, `RAREPEPE` on Bitcoin for `LTCTOKEN` on Litecoin) without a centralized exchange. The xchain-hub coordinates matching across chains.
 
 **January 1 mainnet status:** Cross-chain orders and swaps are not open on mainnet yet. New

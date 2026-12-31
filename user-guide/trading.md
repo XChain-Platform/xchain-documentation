@@ -5,7 +5,7 @@
 
 XChain has a decentralized exchange (DEX) built directly into the protocol. There is no company running it, no sign-up required, and no central server that can go down. All trading happens through blockchain transactions, your tokens never leave your control until a trade completes.
 
-This guide covers the two main ways to trade on XChain: the **order book** and **dispensers**.
+This guide covers the two main ways to trade on XChain: the **order book** and **dispensers**. Both work today on a single chain. Cross-chain swaps, new transfers to another chain and cross-chain contract calls are not open yet. They become available in a future release.
 
 ---
 

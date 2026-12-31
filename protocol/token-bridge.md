@@ -3,6 +3,8 @@
 
 # XChain Platform: Token Bridge
 
+> **Note:** Cross-chain swaps, new transfers to another chain and cross-chain contract calls are not open yet. They become available in a future release. Returning a bridged token to its home chain stays open.
+
 The [Cross-Chain Bridge](./xchain-bridge.md) gives XCHAIN, the platform's own fee token, a
 shadow balance on every chain it runs on. This document describes the same mechanism opened up
 to any issuer's token: one supply on its origin chain, provably backed one for one in a

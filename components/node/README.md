@@ -3,6 +3,8 @@
 
 # XChain Platform Node
 
+> **Note:** Running your own mainnet node is not open yet. It becomes available in a future release. You can install a testnet or regtest node today, and you need no node to use XChain.
+
 ## What is xchain-node
 
 xchain-node is the CLI management and orchestration tool for the XChain Platform. It installs, configures, and manages all XChain services (and the underlying coin nodes (bitcoind, litecoind, dogecoind)) as Docker containers. Operators interact with the platform primarily through xchain-node rather than managing individual containers directly.

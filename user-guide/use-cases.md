@@ -156,6 +156,8 @@ XChain actions involved: ISSUE, DISPENSER.
 
 ### Cross-Chain Arbitrage and Exchange
 
+Cross-chain swaps, new transfers to another chain and cross-chain contract calls are not open yet. They become available in a future release.
+
 Trade tokens between the chains XChain runs on, today Bitcoin, Litecoin, and Dogecoin, using the SWAP action. This enables arbitrage between the same token type on different chains, or the exchange of value across chains for users who want to move their holdings from one blockchain ecosystem to another.
 
 XChain actions involved: SWAP.
@@ -249,7 +251,7 @@ A smart contract on XChain can do what a person with a wallet can do: issue toke
 - **Automated market makers**: liquidity pools that price tokens continuously based on supply and demand, going beyond the fixed-price model of orders and dispensers.
 - **Multi-condition escrow**: funds released only when several conditions are all met (time elapsed, multiple parties have approved, an outside event has occurred).
 - **On-chain governance**: token-weighted voting where the result of the vote is executed by the contract itself, with no human in the middle.
-- **Cross-chain automation**: contracts that coordinate actions across the chains XChain runs on simultaneously.
+- **Cross-chain automation**: contracts that coordinate actions across the chains XChain runs on simultaneously. This becomes available in a future release.
 
 XChain actions involved: DEPLOY (to publish a contract), EXECUTE (to call a method on it), DEPOSIT and WITHDRAW (to move tokens in and out of the contract's custody), BATCH (to group multiple actions into one transaction; they execute in order and are *not* atomic, so if a later action fails the earlier ones still apply), and SLEEP (a contract can put its own token to sleep, pausing trading on the token for a defined window or indefinitely).
 

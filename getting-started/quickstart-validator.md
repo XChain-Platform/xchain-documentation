@@ -3,9 +3,11 @@
 
 # Validator Quickstart
 
-Five steps from an empty machine to a validator that is staked, connected,
-and working. Nobody has to approve you: you stake, and the network starts
-counting you automatically.
+> **Note:** Becoming a validator on mainnet is not open yet. It becomes available in a future release. Please do not stake XCHAIN to become a validator until then. The steps on this page are for testnet, which is open.
+
+Five steps from an empty machine to a testnet validator that is staked,
+connected, and working. On testnet you stake, and the network starts counting
+you automatically.
 
 This is the testnet path, and on testnet everything is free: the XCHAIN you
 stake is minted from a faucet token, and the coins that pay fees come from
@@ -31,8 +33,8 @@ small:
 | Web attestations (`http_get` provider) | 10,000 | Nothing extra |
 | AI attestations (`llm` provider, Claude) | 25,000 | The Claude CLI installed and signed in |
 
-There is no application and no registration: any stake that clears a bar
-qualifies for that level automatically.
+On testnet there is no application and no registration: any stake that clears a
+bar qualifies for that level automatically.
 
 Full-node proof is the exception for now. That level ships inert (reward share
 zero, no initial verifier set) and cannot be earned on any network until it is

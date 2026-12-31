@@ -141,6 +141,8 @@ flowchart TD
 
 Capability assignment is governed entirely by stake amount; a validator with sufficient aggregate stake against its pubkey qualifies for every capability whose `min_stake` it meets. Self-tests are local to each hub and gate participation, not the federation-wide quorum count.
 
+> **Note:** On mainnet, becoming a validator is not open yet. It becomes available in a future release. Please do not stake XCHAIN to become a validator until then. Contract staking is open.
+
 User TOKEN/FIAT oracles (PRICE v1) follow a similar flow but skip the PBFT signature requirement; any address can publish, and the hub enforces a 24-hour lock window on subsequent updates to prevent dispenser front-running.
 
 ### Step 7b: WebSocket Pushes Real-Time Events

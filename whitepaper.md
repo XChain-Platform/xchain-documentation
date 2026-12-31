@@ -3,6 +3,8 @@
 
 # XChain Platform White Paper
 
+> **Note:** This paper describes the full design. Cross-chain swaps, new transfers to another chain and cross-chain contract calls are not open yet. They become available in a future release. Becoming a validator on mainnet is not open yet. It becomes available in a future release. Please do not stake XCHAIN to become a validator until then. Running your own mainnet node is not open yet. It becomes available in a future release.
+
 **A Chain-Agnostic Token, Exchange, and Smart-Contract Metalayer**
 
 **Authors:** Jeremy Johnson & Javier Varona Zavatti, Co-Founders, Dankest, LLC · **Version 1.4**

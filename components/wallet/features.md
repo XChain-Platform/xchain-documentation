@@ -134,7 +134,7 @@ xchain-vm runs JavaScript contracts in sandboxed V8 isolates with deterministic 
 
 ## BTC staking + delegation
 
-Validator (capability) staking is Bitcoin-only and stakes XCHAIN, not BTC. Contract-targeted staking runs on every chain through `ContractStakeForm.jsx`.
+Validator (capability) staking is Bitcoin-only and stakes XCHAIN, not BTC. Becoming a validator on mainnet is not open yet. It becomes available in a future release. Please do not stake XCHAIN to become a validator until then. Contract-targeted staking runs on every chain through `ContractStakeForm.jsx`.
 
 - **Stake**: `StakeForm.jsx`. STAKE v1 (new stake) or v2 (top-up of a pubkey this address already staked): an XCHAIN amount plus a 64-hex Ed25519 signing pubkey. There is no lock period; the pubkey qualifies for each capability automatically once its total stake reaches that capability's minimum.
 - **Unstake**: `StakingActionForm.jsx`. UNSTAKE for one signing pubkey, in full or as a partial amount. The XCHAIN returns to the staking address after a cooldown measured in blocks (default 1000).

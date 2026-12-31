@@ -3,6 +3,8 @@
 
 # Cross-Chain Functionality
 
+> **Note:** Cross-chain swaps, new transfers to another chain and cross-chain contract calls are not open yet. They become available in a future release.
+
 XChain runs independently on each supported blockchain. Bitcoin, Litecoin, and Dogecoin, the three chains it runs on today, each have their own full pipeline; their own decoder, indexer, and state database. Tokens on Bitcoin are not the same assets as tokens on Litecoin, even if they share a ticker. The chains are parallel, independent ledgers.
 
 **January 1 mainnet status:** Cross-chain orders and swaps are not open on mainnet yet. New requests
