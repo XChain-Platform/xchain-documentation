@@ -130,7 +130,7 @@ sequenceDiagram
 
 ## Staking Actions
 
-> **Note:** On mainnet, becoming a validator is not open yet. It becomes available in a future release. Please do not stake XCHAIN to become a validator until then. Contract staking is open.
+> **Note:** Becoming a validator on mainnet opens after people are running their own nodes. Please do not stake XCHAIN to become a validator until then. Contract staking is open.
 
 Two staking systems share the same four action names. **Capability staking** (STAKE v1/v2, UNSTAKE v0, DELEGATE v0/v2, COLLECT) is **BTC-only**; it secures the platform validator set. **Contract-targeted staking** (STAKE v3, UNSTAKE v1, DELEGATE v1/v3) **works on any chain** (BTC, LTC, DOGE), it's a developer primitive used by stakeable smart contracts. Capability-staking actions are BTC-only and use a **6-block activation/deactivation delay**; contract-targeted staking actions use a **per-chain delay** calibrated for ~60 minutes of reorg protection (6 blocks on BTC, 24 on LTC, 60 on DOGE), measured in blocks of the broadcasting chain. See the action specifications for details.
 

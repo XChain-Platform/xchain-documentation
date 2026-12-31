@@ -1,6 +1,6 @@
 # Cross-Chain Contract Calls
 
-> **Note:** Cross-chain swaps, new transfers to another chain and cross-chain contract calls are not open yet. They become available in a future release.
+> **Note:** Cross-chain swaps, new transfers to another chain and cross-chain contract calls are coming soon. They open on mainnet once they are rock solid.
 
 New requests to call a contract on another chain are refused wherever the work-limit rule is active.
 That includes mainnet and testnet at their release heights and regtest from genesis. Previously

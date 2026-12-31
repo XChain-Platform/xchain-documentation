@@ -3,7 +3,7 @@
 
 # Validator Quickstart
 
-> **Note:** Becoming a validator on mainnet is not open yet. It becomes available in a future release. Please do not stake XCHAIN to become a validator until then. The steps on this page are for testnet, which is open.
+> **Note:** Becoming a validator on mainnet opens after people are running their own nodes. Please do not stake XCHAIN to become a validator until then. The steps on this page are for testnet, which is open.
 
 Five steps from an empty machine to a testnet validator that is staked,
 connected, and working. On testnet you stake, and the network starts counting

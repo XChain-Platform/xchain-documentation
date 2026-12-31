@@ -3,7 +3,7 @@
 
 # Running a Validator
 
-> **Note:** Becoming a validator on mainnet is not open yet. It becomes available in a future release. Please do not stake XCHAIN to become a validator until then. Testnet is open.
+> **Note:** Becoming a validator on mainnet opens after people are running their own nodes. Please do not stake XCHAIN to become a validator until then. Testnet is open.
 
 A validator is an XChain hub with a staked on-chain identity. It signs the work the network needs done: publishing prices, attesting to outside facts, matching cross-chain actions.
 

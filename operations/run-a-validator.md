@@ -3,7 +3,7 @@
 
 # Run a Validator
 
-> **Note:** Becoming a validator on mainnet is not open yet. It becomes available in a future release. Please do not stake XCHAIN to become a validator until then. The steps on this page are for testnet, which is open.
+> **Note:** Becoming a validator on mainnet opens after people are running their own nodes. Please do not stake XCHAIN to become a validator until then. The steps on this page are for testnet, which is open.
 
 How to stand up an XChain validator on **testnet**, from an empty machine to a
 node that is staked, peered with the network, and publishing. Once mainnet opens
@@ -320,7 +320,7 @@ ceiling can re-drive the wait but never credits an unproven transfer. Apply
 this rule to every origin and destination pair in any two-stack deployment,
 not only to BTC and DOGE.
 
-For a cross-chain trade between Bitcoin testnet and Litecoin testnet, see [Testnet Cross-Chain Pair](./testnet-cross-chain-pair.md). Cross-chain swaps, new transfers to another chain and cross-chain contract calls are not open yet. They become available in a future release.
+For a cross-chain trade between Bitcoin testnet and Litecoin testnet, see [Testnet Cross-Chain Pair](./testnet-cross-chain-pair.md). Cross-chain swaps, new transfers to another chain and cross-chain contract calls are coming soon. They open on mainnet once they are rock solid.
 
 ## Step 6: decide your capabilities
 
@@ -453,7 +453,7 @@ running. See [Upgrading](./upgrading.md) for the full picture.
 
 ## Mainnet differences
 
-Becoming a validator on mainnet is not open yet. It becomes available in a future release. Please do not stake XCHAIN to become a validator until then.
+Becoming a validator on mainnet opens after people are running their own nodes. Please do not stake XCHAIN to become a validator until then.
 This list is for reference.
 
 - `--network mainnet`, P2P port **10001**.

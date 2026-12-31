@@ -3,7 +3,7 @@
 
 # Smart Contracts
 
-> **Note:** Contracts on Bitcoin can ask for web data and AI answers. Contracts on Litecoin and Dogecoin can in a future release. Contracts can read prices in a future release. Polls that call a contract become available in a future release. Contracts can send airdrops, dividends, callbacks and sweeps in a future release.
+> **Note:** For now, only contracts on Bitcoin can ask for web data and AI answers. Reading prices from a contract is coming soon. Polls that call a contract are coming soon. Airdrops, dividends, callbacks and sweeps from a contract are coming soon.
 
 ## Overview
 
@@ -255,7 +255,7 @@ the exact `subtract`: `a >= b` is `isAtLeastExact(xchain, a, b)` and `a <= b` is
 | `xchain.oracle.getPriceAtRound(coinPair, round)` | 100 | Historical price or null |
 | `xchain.oracle.getSnapshotAge()` | 0 | Age of the latest finalized snapshot (number). The unit depends on the snapshot-age seconds flag day (`ORACLE_SNAPSHOT_AGE_SECONDS_ACTIVATION`): consensus seconds at and after it, whole blocks before it. The gate is armed on BTC testnet at height 156230, LTC testnet at height 4912984, DOGE testnet at height 67989993, and from genesis on regtest. Mainnet is armed from genesis, so mainnet values are consensus seconds. `Number.MAX_SAFE_INTEGER` when no snapshot exists |
 
-Contracts can read prices in a future release.
+Reading prices from a contract is coming soon.
 
 ### Cross-Chain (100 gas each)
 | Method | Returns |
@@ -334,7 +334,7 @@ Where the [allocation-meter gate](../protocol/flag-days.md#vm-allocation-meter-h
 
 ## Asking the Outside World: The Attestation Framework
 
-Most smart contract platforms can only see data already on-chain. A Bitcoin XChain contract can ask the outside world a question: an HTTPS endpoint, an AI prompt, anything a governance-approved provider knows how to answer; and receive a verified answer through its callback. Contracts on Litecoin and Dogecoin can in a future release. At and after the contract-request-refusal height, a request from a Litecoin or Dogecoin contract is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. Bitcoin contract answer records land on Dogecoin, never Bitcoin. The ATTEST v3/v4 relay wire format is retained for reference but is not in use.
+Most smart contract platforms can only see data already on-chain. A Bitcoin XChain contract can ask the outside world a question: an HTTPS endpoint, an AI prompt, anything a governance-approved provider knows how to answer; and receive a verified answer through its callback. For now, only contracts on Bitcoin can ask for web data and AI answers. At and after the contract-request-refusal height, a request from a Litecoin or Dogecoin contract is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. Bitcoin contract answer records land on Dogecoin, never Bitcoin. The ATTEST v3/v4 relay wire format is retained for reference but is not in use.
 
 This is built on two ideas. First, the contract doesn't talk to the outside world directly, the **validator network** does it on the contract's behalf. Second, no single validator's answer is trusted by itself; multiple validators fetch the answer independently and the network agrees on the result before it's written to the chain. The result is that the answer is reproducible (anyone replaying the chain arrives at the same outcome) even though the underlying fetch isn't.
 
@@ -550,8 +550,8 @@ Deployed contracts are **immutable** in API version 1. There is no mechanism to 
 - **Token vesting**: Unlock tokens on a schedule based on block height; the beneficiary claims the vested amount with an EXECUTE call
 - **Automated market makers**: Continuous-pricing liquidity pools using constant-product formulas
 - **Multi-condition escrow**: Release funds when multiple conditions are met
-- **Governance (DAOs)**: Token-weighted voting with on-chain proposals. Polls that call a contract become available in a future release.
-- **Cross-chain orchestration**: Combined with the hub, contracts can coordinate actions across chains. This becomes available in a future release.
+- **Governance (DAOs)**: Token-weighted voting with on-chain proposals. Polls that call a contract are coming soon.
+- **Cross-chain orchestration**: Combined with the hub, contracts can coordinate actions across chains. This is coming soon.
 
 **Reaching the outside world**, for contracts on Bitcoin (via [the Attestation Framework](#asking-the-outside-world-the-attestation-framework)):
 - **AI-judged contests, ranking, and moderation**: submit prompts to an approved language model and act on the verdict

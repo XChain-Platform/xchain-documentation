@@ -25,8 +25,8 @@ Bitcoin-family blockchains:
   lists, permanent locks, force-recall, and pause (see [Tokens](./tokens.md)).
 - **A native DEX**: on-chain order book with native-coin settlement, fixed-price dispensers,
   and trustless cross-chain swaps (see [Cross-Chain](./cross-chain.md)). Cross-chain swaps,
-  new transfers to another chain and cross-chain contract calls are not open yet. They become
-  available in a future release.
+  new transfers to another chain and cross-chain contract calls are coming soon. They open on
+  mainnet once they are rock solid.
 - **Moving a token between supported chains** with [XBRIDGE](../protocol/actions/xbridge.md):
   the balance is locked in a protocol escrow address nobody holds a key for (or burned on the
   way back) and the same amount is credited on the destination as a copy named after its home
@@ -38,13 +38,13 @@ Bitcoin-family blockchains:
   testnet from release 1.0.13 on. Tokens that are already on another chain can be sent back.
 - **A smart-contract VM** that orchestrates the protocol's validated ACTIONs, can reach the
   outside world through validator-attested HTTPS/AI calls, and can be staked against (see
-  [Smart Contracts](./smart-contracts.md)). Contracts on Bitcoin can ask for web data and AI
-  answers. Contracts on Litecoin and Dogecoin can in a future release.
+  [Smart Contracts](./smart-contracts.md)). For now, only contracts on Bitcoin can ask for web
+  data and AI answers.
 - **Data and messaging**: on-chain files, messages, oracle/price feeds, and token-gated
   encrypted content.
 - **Permissionless, independent verification**: a full node recomputes the entire state from
   the blockchain (see [Security Model](./security-model.md)). Running your own mainnet node is
-  not open yet. It becomes available in a future release.
+  coming soon.
 
 Everything in scope shares one property: it can be expressed as deterministic rules applied to
 data embedded in standard coin transactions, secured by the host chain's existing consensus.

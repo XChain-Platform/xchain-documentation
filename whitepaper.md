@@ -3,7 +3,7 @@
 
 # XChain Platform White Paper
 
-> **Note:** This paper describes the full design. Cross-chain swaps, new transfers to another chain and cross-chain contract calls are not open yet. They become available in a future release. Becoming a validator on mainnet is not open yet. It becomes available in a future release. Please do not stake XCHAIN to become a validator until then. Running your own mainnet node is not open yet. It becomes available in a future release. Contracts on Bitcoin can ask for web data and AI answers. Contracts on Litecoin and Dogecoin can in a future release. Contracts can read prices in a future release. Polls that call a contract become available in a future release. Contracts can send airdrops, dividends, callbacks and sweeps in a future release.
+> **Note:** This paper describes the full design. Cross-chain swaps, new transfers to another chain and cross-chain contract calls are coming soon. They open on mainnet once they are rock solid. Becoming a validator on mainnet opens after people are running their own nodes. Please do not stake XCHAIN to become a validator until then. Running your own mainnet node is coming soon. For now, only contracts on Bitcoin can ask for web data and AI answers. Reading prices from a contract is coming soon. Polls that call a contract are coming soon. Airdrops, dividends, callbacks and sweeps from a contract are coming soon.
 
 **A Chain-Agnostic Token, Exchange, and Smart-Contract Metalayer**
 

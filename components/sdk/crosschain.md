@@ -3,7 +3,7 @@
 
 # XChain Platform SDK: Cross-Chain Helpers
 
-> **Note:** Cross-chain swaps, new transfers to another chain and cross-chain contract calls are not open yet. They become available in a future release.
+> **Note:** Cross-chain swaps, new transfers to another chain and cross-chain contract calls are coming soon. They open on mainnet once they are rock solid.
 
 The `CrossChainHelper` class coordinates actions across multiple SDK instances connected to different blockchains (Bitcoin, Litecoin, and Dogecoin today).
 

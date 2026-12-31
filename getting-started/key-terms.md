@@ -109,7 +109,7 @@ A reference glossary of XChain terminology, organized by category.
 
 **ORDER**: An ACTION that places a sell order on the built-in DEX. Specifies the token being sold, the price, and the quantity. Buyers fill orders by sending payment.
 
-**SWAP**: An ACTION that enables escrowed cross-chain token exchanges, trading a token on one blockchain for a token on another, with each side escrowed on its own chain and no custodian. Each chain settles its own leg against a validator-signed match, so a cross-chain swap is not atomic in the single-chain sense (see [Residual risk](../user-guide/cross-chain.md#residual-risk)). Cross-chain swaps, new transfers to another chain and cross-chain contract calls are not open yet. They become available in a future release.
+**SWAP**: An ACTION that enables escrowed cross-chain token exchanges, trading a token on one blockchain for a token on another, with each side escrowed on its own chain and no custodian. Each chain settles its own leg against a validator-signed match, so a cross-chain swap is not atomic in the single-chain sense (see [Residual risk](../user-guide/cross-chain.md#residual-risk)). Cross-chain swaps, new transfers to another chain and cross-chain contract calls are coming soon. They open on mainnet once they are rock solid.
 
 ---
 

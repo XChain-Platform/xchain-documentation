@@ -5,7 +5,7 @@
 
 The `llm` provider lets a Bitcoin contract delegate a prompt to a governance-approved large language model. It is a thin specialization of the External Attestation Framework: payloads are JSON envelopes, consensus uses a judge-model strategy, and the chosen model is recorded in the response's `META` field. The signed answer reaches the Bitcoin callback through the hub mirror at its effective time and is recorded on Dogecoin, never Bitcoin. At and after the contract-request-refusal height, a Litecoin or Dogecoin contract request is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. The v3/v4 relay wire format is not in use.
 
-Contracts on Bitcoin can ask for web data and AI answers. Contracts on Litecoin and Dogecoin can in a future release.
+For now, only contracts on Bitcoin can ask for web data and AI answers.
 
 For the framework itself see [`actions/attest.md`](../actions/attest.md) (its request, response and expire lifecycle is v0=request, v1=response, v2=expire).
 

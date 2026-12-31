@@ -3,7 +3,7 @@
 
 # Deployment
 
-> **Note:** Running your own mainnet node is not open yet. It becomes available in a future release. You can install a testnet or regtest node today, and you need no node to use XChain.
+> **Note:** Running your own mainnet node is coming soon. You can install a testnet or regtest node today, and you need no node to use XChain.
 
 This guide covers deploying the XChain Platform from scratch, from a single-chain regtest setup to a full multi-chain mainnet installation.
 

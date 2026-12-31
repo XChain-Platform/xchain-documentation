@@ -3,7 +3,7 @@
 
 # XChain Platform Action - STAKE
 
-> **Note:** Becoming a validator on mainnet is not open yet. It becomes available in a future release. Please do not stake XCHAIN to become a validator until then. Staking tokens on a contract (version `3`) is separate and not affected.
+> **Note:** Becoming a validator on mainnet opens after people are running their own nodes. Please do not stake XCHAIN to become a validator until then. Staking tokens on a contract (version `3`) is separate and not affected.
 
 This action stakes tokens for validator participation, supporting both protocol capability staking (XCHAIN-only, v1/v2) and contract-targeted staking against any stakeable smart contract (v3, any token).
 

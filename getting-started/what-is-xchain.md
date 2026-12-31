@@ -5,7 +5,7 @@
 
 ## The Short Version
 
-XChain is a token protocol that runs on top of existing blockchains. It is chain-agnostic by design and available today on the Bitcoin, Litecoin, and Dogecoin testnets and regtest, with more chains to come; mainnet user actions open at the launch instant published in [Flag-Day Values](../protocol/flag-days.md). Adding another UTXO chain is a configuration change, not a rebuild. XChain lets you create and manage digital assets (tokens), trade them on a built-in exchange, swap them across chains, run smart contracts that can call out to AI models and the web, publish encrypted files only your token holders can read, stake any token against any contract on any chain, store files, send messages, and much more, all without leaving the security of the underlying blockchain. Cross-chain swaps, new transfers to another chain and cross-chain contract calls are not open yet. They become available in a future release.
+XChain is a token protocol that runs on top of existing blockchains. It is chain-agnostic by design and available today on the Bitcoin, Litecoin, and Dogecoin testnets and regtest, with more chains to come; mainnet user actions open at the launch instant published in [Flag-Day Values](../protocol/flag-days.md). Adding another UTXO chain is a configuration change, not a rebuild. XChain lets you create and manage digital assets (tokens), trade them on a built-in exchange, swap them across chains, run smart contracts that can call out to AI models and the web, publish encrypted files only your token holders can read, stake any token against any contract on any chain, store files, send messages, and much more, all without leaving the security of the underlying blockchain. Cross-chain swaps, new transfers to another chain and cross-chain contract calls are coming soon. They open on mainnet once they are rock solid.
 
 If you've heard of other token protocols like Counterparty, Ordinals, or Colored Coins, XChain is in that tradition: it uses an existing blockchain network as its foundation (today Bitcoin, Litecoin, or Dogecoin), and adds a richer layer of functionality on top of it.
 
@@ -84,13 +84,13 @@ XChain includes a built-in **virtual machine** that brings smart contract capabi
 
 Smart contracts on XChain are deterministic and reorg-safe: if the blockchain reorganizes, contract state rolls back automatically. There are no separate validators or consensus; the same indexer that processes token transfers also executes contract code.
 
-**Bitcoin contracts can also reach the outside world.** Contracts on Litecoin and Dogecoin can in a future release. The responsible validators independently fetch an HTTPS resource or approved AI model result, agree on and sign the canonical answer, and the hub mirror delivers it to the callback at its signed effective time. Dogecoin records the answer, never Bitcoin. At and after the contract-request-refusal height, a request from a Litecoin or Dogecoin contract is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. The v3/v4 relay wire format is not in use. See [AI-Powered Smart Contracts](../user-guide/use-cases.md#ai-powered-smart-contracts).
+**Bitcoin contracts can also reach the outside world.** For now, only contracts on Bitcoin can ask for web data and AI answers. The responsible validators independently fetch an HTTPS resource or approved AI model result, agree on and sign the canonical answer, and the hub mirror delivers it to the callback at its signed effective time. Dogecoin records the answer, never Bitcoin. At and after the contract-request-refusal height, a request from a Litecoin or Dogecoin contract is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. The v3/v4 relay wire format is not in use. See [AI-Powered Smart Contracts](../user-guide/use-cases.md#ai-powered-smart-contracts).
 
 **Contracts can be staked against.** When a contract is deployed, the author can declare it stakeable, anyone can then lock any token on any chain against the contract, and the contract's own code decides what staking unlocks and when to slash. See [Native Multi-Chain Staking](../user-guide/use-cases.md#native-multi-chain-staking).
 
 ### Stake and Validate
 
-Becoming a validator on mainnet is not open yet. It becomes available in a future release. Please do not stake XCHAIN to become a validator until then.
+Becoming a validator on mainnet opens after people are running their own nodes. Please do not stake XCHAIN to become a validator until then.
 
 XChain supports **staking** for hub validation. Validators stake XCHAIN tokens to participate in the oracle and cross-chain coordination layer:
 
@@ -139,11 +139,11 @@ XChain runs natively on every supported chain simultaneously, which today means 
 
 ### AI-Callable Smart Contracts
 
-Most smart contract platforms can only reason about data already on-chain. Contracts on Bitcoin can ask for web data and AI answers. Contracts on Litecoin and Dogecoin can in a future release. The responsible validators fetch independently, agree on and sign the canonical result, and the hub mirror delivers it to the Bitcoin callback at the signed effective time. Dogecoin records the answer so it remains auditable and replayable, never Bitcoin. At and after the contract-request-refusal height, a Litecoin or Dogecoin contract request is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height.
+Most smart contract platforms can only reason about data already on-chain. For now, only contracts on Bitcoin can ask for web data and AI answers. The responsible validators fetch independently, agree on and sign the canonical result, and the hub mirror delivers it to the Bitcoin callback at the signed effective time. Dogecoin records the answer so it remains auditable and replayable, never Bitcoin. At and after the contract-request-refusal height, a Litecoin or Dogecoin contract request is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height.
 
 ### Open, Permissionless, Deployable
 
-The XChain platform is open source software, built so that anyone can run an XChain node, index their own copy of the blockchain, and operate their own API. Running your own mainnet node is not open yet. It becomes available in a future release. Testnet and regtest nodes can be installed today. There's no central company or server that must be online for XChain to function. Institutions and developers can run private deployments on testnet or isolated regtest networks. A deployment with custom gas parameters must ship its own coin bundle and is a separate network; a node on a public XChain network cannot override those consensus-critical values locally.
+The XChain platform is open source software, built so that anyone can run an XChain node, index their own copy of the blockchain, and operate their own API. Running your own mainnet node is coming soon. Testnet and regtest nodes can be installed today. There's no central company or server that must be online for XChain to function. Institutions and developers can run private deployments on testnet or isolated regtest networks. A deployment with custom gas parameters must ship its own coin bundle and is a separate network; a node on a public XChain network cannot override those consensus-critical values locally.
 
 ---
 
@@ -206,7 +206,7 @@ If you want to understand the protocol more deeply, start with the [Core Concept
 
 If you want to start building, go to the [Developer Quickstart](./quickstart-developer.md), you can create your first token in about 5 minutes.
 
-If you want to run the full platform yourself on testnet or regtest, see the [Node Operator Quickstart](./quickstart-node-operator.md). Running your own mainnet node is not open yet. It becomes available in a future release.
+If you want to run the full platform yourself on testnet or regtest, see the [Node Operator Quickstart](./quickstart-node-operator.md). Running your own mainnet node is coming soon.
 
 If you need to look up specific terms, the [Key Terms](./key-terms.md) glossary covers the full XChain vocabulary.
 

@@ -3,7 +3,7 @@
 
 # Operations
 
-> **Note:** Running your own mainnet node is not open yet. It becomes available in a future release. Becoming a validator on mainnet is not open yet. It becomes available in a future release. Please do not stake XCHAIN to become a validator until then.
+> **Note:** Running your own mainnet node is coming soon. Becoming a validator on mainnet opens after people are running their own nodes. Please do not stake XCHAIN to become a validator until then.
 
 This section covers everything needed to deploy, configure, monitor, and maintain an XChain Platform node. Intended for node operators and infrastructure engineers responsible for running the platform in production or development environments.
 

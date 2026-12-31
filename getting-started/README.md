@@ -9,7 +9,7 @@ This section is the entry point for everyone new to XChain, whether you want to 
 |---|---|
 | [What is XChain?](./what-is-xchain.md) | Non-technical platform introduction |
 | [Developer Quickstart](./quickstart-developer.md) | SDK install → first token in 5 minutes |
-| [Node Operator Quickstart](./quickstart-node-operator.md) | Install and run the full platform stack on testnet or regtest; mainnet nodes come in a future release |
+| [Node Operator Quickstart](./quickstart-node-operator.md) | Install and run the full platform stack on testnet or regtest; mainnet nodes are coming soon |
 | [Validator Quickstart](./quickstart-validator.md) | Five steps to a staked, running validator on testnet |
 | [Running a Validator](./running-a-validator.md) | The two validator tiers, stake floors, and rewards |
 | [Key Terms](./key-terms.md) | Glossary of XChain terminology |
@@ -20,9 +20,9 @@ This section is the entry point for everyone new to XChain, whether you want to 
 
 **"I want to build something with XChain"** → [Developer Quickstart](./quickstart-developer.md)
 
-**"I want to run an XChain node"** → [Node Operator Quickstart](./quickstart-node-operator.md), then keep the [xchain-node CLI Manual](../components/node/operations.md) handy. Running your own mainnet node is not open yet. It becomes available in a future release.
+**"I want to run an XChain node"** → [Node Operator Quickstart](./quickstart-node-operator.md), then keep the [xchain-node CLI Manual](../components/node/operations.md) handy. Running your own mainnet node is coming soon.
 
-**"I want to be a validator"** → [Validator Quickstart](./quickstart-validator.md) for the five setup steps, or [Running a Validator](./running-a-validator.md) for the two tiers and how rewards work. Becoming a validator on mainnet is not open yet. It becomes available in a future release. Please do not stake XCHAIN to become a validator until then.
+**"I want to be a validator"** → [Validator Quickstart](./quickstart-validator.md) for the five setup steps, or [Running a Validator](./running-a-validator.md) for the two tiers and how rewards work. Becoming a validator on mainnet opens after people are running their own nodes. Please do not stake XCHAIN to become a validator until then.
 
 **"I want to understand the protocol deeply"** → [Core Concepts](../concepts/) → [Architecture](../architecture/) → [Protocol Spec](../protocol/)
 

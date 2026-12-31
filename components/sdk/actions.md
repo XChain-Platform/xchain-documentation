@@ -1050,7 +1050,7 @@ See also: [`../actions/sleep.md`](../../protocol/actions/sleep.md)
 
 ### SWAP
 
-> **Note:** Cross-chain swaps, new transfers to another chain and cross-chain contract calls are not open yet. They become available in a future release.
+> **Note:** Cross-chain swaps, new transfers to another chain and cross-chain contract calls are coming soon. They open on mainnet once they are rock solid.
 
 Fulfill an open ORDER by providing the requested side of the exchange.
 
@@ -1455,7 +1455,7 @@ All `*_ACTION_INDEX` fields (`BROADCAST_ACTION_INDEX`, `DISPENSER_ACTION_INDEX`,
 
 ## STAKE
 
-> **Note:** Becoming a validator on mainnet is not open yet. It becomes available in a future release. Please do not stake XCHAIN to become a validator until then.
+> **Note:** Becoming a validator on mainnet opens after people are running their own nodes. Please do not stake XCHAIN to become a validator until then.
 
 Stake tokens. Two flavors with different chain reach:
 
