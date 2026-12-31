@@ -223,7 +223,7 @@ In regtest, all services point to `Regtest` network databases (`XChain_BTC_Regte
 
 ## Determinism
 
-The indexer's output is fully determined by its inputs and its code. Those inputs are the Decoder DB and the local Hub DB mirror, the read-only copy of the cross-chain tables described in [Database Design](database-design.md); block processing consults the mirror for fee validation, FIAT dispenser settlement, and VM oracle queries. There is no randomness, no external API calls during block processing (the mirror is a local SQL read, not a hub round-trip), and no dependency on wall-clock time beyond block heights. This means:
+The indexer's output is fully determined by its inputs and its code. Those inputs are the Decoder DB and the local Hub DB mirror, the read-only copy of the cross-chain tables described in [Database Design](database-design.md); block processing consults the mirror for fee validation and FIAT dispenser settlement. Contracts can read prices in a future release. There is no randomness, no external API calls during block processing (the mirror is a local SQL read, not a hub round-trip), and no dependency on wall-clock time beyond block heights. This means:
 
 - **Replay**: destroy the Indexer DB, run the indexer from block 0 against the existing Decoder DB and an equivalent Hub DB mirror, and the result is bit-for-bit identical.
 - **Verification**: multiple independent indexer instances reading the same Decoder DB and the same hub-mirrored rows will converge to the same state.

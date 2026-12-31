@@ -38,7 +38,8 @@ Bitcoin-family blockchains:
   testnet from release 1.0.13 on. Tokens that are already on another chain can be sent back.
 - **A smart-contract VM** that orchestrates the protocol's validated ACTIONs, can reach the
   outside world through validator-attested HTTPS/AI calls, and can be staked against (see
-  [Smart Contracts](./smart-contracts.md)).
+  [Smart Contracts](./smart-contracts.md)). Contracts on Bitcoin can ask for web data and AI
+  answers. Contracts on Litecoin and Dogecoin can in a future release.
 - **Data and messaging**: on-chain files, messages, oracle/price feeds, and token-gated
   encrypted content.
 - **Permissionless, independent verification**: a full node recomputes the entire state from
@@ -191,7 +192,7 @@ availability depends on where it is hosted; it is not part of the verifiable on-
 | Tokens secured directly by Bitcoin-family proof-of-work | Confidential balances or private transfers |
 | A transparent, auditable, fully-replayable asset ledger | Sub-second / real-time settlement |
 | A native DEX and trustless cross-chain swaps among BTC/LTC/DOGE | Deep synchronous DeFi composability (EVM-style) |
-| Contracts that react to real-world data or AI judgments | Interop with Ethereum/Solana assets and liquidity |
+| Contracts on Bitcoin that react to real-world data or AI judgments | Interop with Ethereum/Solana assets and liquidity |
 | Self-hostable, permissionless, independently verifiable infrastructure | Account-model (EVM / Solidity) smart contracts |
 
 The shortest summary: **XChain is a transparent, multi-chain token layer secured by the base

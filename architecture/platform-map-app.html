@@ -348,7 +348,7 @@
     {
       "id": "f4",
       "name": "Cross-chain call (XCALL)",
-      "description": "A contract on one chain calls a contract on another via VM emission and the hub federation.",
+      "description": "Available in a future release. A contract on one chain calls a contract on another via VM emission and the hub federation.",
       "steps": [
         { "n": 1, "node": "vm", "edge": "r9", "action": "Source-chain contract calls xchain.emit.crossExecute(...), emitting XCALL v0 with a deterministic sha256 request_id." },
         { "n": 2, "node": "indexer", "edge": "r10", "action": "Source indexer records the cross-chain call and surfaces it to the hub." },
