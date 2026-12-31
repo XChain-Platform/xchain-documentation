@@ -18,9 +18,42 @@ Full lifecycle support for XChain tokens (and assets, sub-assets, numeric issuan
 ## Distribution surfaces
 
 - **Airdrop**: `AirdropForm.jsx`. Multi-recipient distribution with a parsed-recipients preview (`core/src/airdrop/parseRecipients.js`), paste or upload a CSV, the wallet shows you exactly what will go where before you sign. Pending-airdrop tracking (`core/src/flows/pendingAirdrops.js`) handles long-running multi-tx airdrops with resume on interruption.
+- **Large Send**: `LargeMultiSend.jsx`. Pays everyone on a CSV list, with a review of the people, amounts, transactions and network fee first. See [Large Send](#large-send).
 - **Dispenser**: `DispenserForm.jsx` to create, `DispensersList.jsx` to browse, `DispenserDetail.jsx` to buy / inspect / close. A dispenser sells token X for native coin at a fixed rate; the buyer sends the coin and the dispenser auto-distributes the token.
 - **Dispenser explorer**: `DispenserExplorer.jsx`. Cross-token discovery view, sortable by price, asset, escrow, or remaining supply.
 - **Dividend**: `DividendForm.jsx`. Distribute a payout proportional to a holder snapshot; reads the explorer for current balances and shows the per-recipient breakdown before sign.
+
+## Large Send
+
+Large Send pays everyone on a CSV list and splits a long list over several transactions. A send that was interrupted can be resumed.
+
+**Before a repeated payment.** When you start or resume a Large Send, the wallet compares it with the payments it has on record. If someone was paid already, may have been paid, or is waiting in another Large Send, the wallet asks before it sends anything more. It also asks for a new list, for example one you pay every month. You can then choose:
+
+- **Pay the Others** leaves these people out of this send and pays the rest.
+- **Unclear Too** pays the rest and the people whose payment is unclear.
+- **Pay Everyone** pays the whole list, including the people who were paid before. Use it for a monthly list. It is offered only while the new list has not sent anything.
+- **End Send** ends the send without paying anyone else.
+
+If nobody else is left to pay, **Finish Send** replaces **Pay the Others** and completes the send without paying these people again, and **Pay Unclear** replaces **Unclear Too**.
+
+**Who was paid.** When the wallet asks, and after you end a send, the page sorts the payments into groups. Open a group to see its people.
+
+| Group | Meaning |
+|---|---|
+| Sent by this send | This Large Send made the payment. |
+| Sent by another send | Another send from the same address made the payment. |
+| Waiting in another send | Another Large Send that is running will make the payment. It is not paid yet. |
+| Unclear | The wallet cannot tell whether the payment was made. Check in a block explorer before you pay again. |
+| Not paid yet | The wallet knows of no payment. |
+| Left out | You left the payment out of this send. |
+
+**End Send.** You can end a Large Send that is paused. It pays nobody else, and this cannot be undone. Payments already sent stay as they are, and the coins it set aside can be used again.
+
+**The people not paid yet.** After you end a send, open **Not paid yet** and choose **Copy List** or **Save List**. Do this before you leave the page, because the page of an ended send does not open again. You can start a new Large Send with the saved list. If you load the original file instead, the wallet shows who was already paid and lets you pay only the others.
+
+**Coins set aside.** Other transactions cannot use the coins an unfinished Large Send still needs until it finishes or you end it. Coin control marks these coins **Set Aside**, and you cannot select them.
+
+**What the wallet knows.** It knows the payments you sent from the same address on this device, with Large Send or with Send. It does not know about payments sent from another device, airdrops, or older sends that are no longer in the wallet's records. Finish a Large Send on the device where you started it.
 
 ## DEX surface
 
@@ -86,7 +119,7 @@ Pubkey lookup is automatic, the SDK queries the explorer for the recipient's mos
 
 ## Large files
 
-The Publish file, Attach artwork and Gated publish forms offer a multi-part upload method for a file too large for one transaction. The wallet splits the file into parts, each its own transaction, which the network reassembles byte-for-byte. A multi-part file is one manifest plus its parts. The review screen shows the number of parts and transactions and the total fee, and one approval covers the funding and all part transactions. Artwork is linked only after the last part confirms. The explorer serves the reassembled file, identical to the original, at `/{COIN}/api/file/<manifest action index>/raw`. See [Multi-part files](../../protocol/actions/file.md#multi-part-files-versions-1-and-2). A file can have up to 65,535 parts, and each part holds up to 389,920 bytes as a Taproot envelope part or 8,114 bytes as a Standard part, so the wallet can publish a file of up to about 25.5 GB with envelope parts or about 531 MB with Standard parts. Within those limits, the practical limit is the cost of the transactions. A gated file is limited to 64 MiB (67,108,864 bytes).
+The Publish file, Attach artwork and Gated publish forms offer a multi-part upload method for a file too large for one transaction. The wallet splits the file into parts, each its own transaction, which the network reassembles byte-for-byte. A multi-part file is one manifest plus its parts. The review screen shows the number of parts and transactions and the total fee, and one approval covers the funding and all part transactions. Artwork is linked only after the last part confirms. The explorer serves the reassembled file, identical to the original, at `/{COIN}/api/file/<manifest action index>/raw`. See [Multi-part files](../../protocol/actions/file.md#multi-part-files-versions-1-and-2). A file can have up to 65,535 parts, and each part holds up to 389,920 bytes as a Taproot envelope part or 8,114 bytes as a Standard part, so the wallet can publish a file of up to about 25.5 GB with envelope parts or about 531 MB with Standard parts. Within those limits, the practical limit is the cost of the transactions. A gated file is limited to 64 MiB (67,108,864 bytes). All three forms work in the web wallet, the Chrome extension and the desktop app, with every upload method they offer, Taproot upload and Standard.
 
 ## Smart contracts
 
@@ -195,7 +228,7 @@ For users who keep keys on an offline device:
 
 - Argon2id-derived session key cached in `chrome.storage.session` (extension), an OS-keychain-encrypted `session.bin` (desktop, when a keychain backend is available, else in memory), or in-memory only (web)
 - Foreground auto-lock with configurable timeout (default 15 minutes)
-- Background auto-lock on the extension (popup closed) and desktop (at launch, and with no window open), using the same timeout
+- Background auto-lock on the extension (popup closed) and desktop (at launch, and while the app is hidden or its windows are minimized), using the same timeout
 - Manual lock action accessible from the global menu and via keyboard shortcut
 - Browser-close drops the session-key namespace automatically
 - OS keychain auto-unlock on desktop is on by default wherever a keychain backend is available, bounded by the auto-lock window at launch; Lock clears it (see [Shell; Desktop](shell-desktop.md#os-keychain-auto-unlock))

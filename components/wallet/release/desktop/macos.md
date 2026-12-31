@@ -26,7 +26,7 @@ macOS artifacts are signed with a Developer ID certificate and notarized by Appl
 
 Update checks run against the wallet's `stable` release channel, pulled from the maintainer-controlled update feed. See [Build & Release](../../build-release.md) for how the update flow works across every shell.
 
-Mac: if the window disappears after Restart to Update, quit XChain Wallet and the update finishes.
+Mac: when you update from 1.0.1 or older, the window may disappear after Restart to Update. Quit XChain Wallet once and the update finishes.
 
 ## Verifying a download
 

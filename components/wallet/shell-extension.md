@@ -173,7 +173,7 @@ The approval window runs in the extension's origin (not the page's), so the page
 
 | Namespace | Contents |
 |---|---|
-| `chrome.storage.local` | The encrypted Vault blob; salt + Argon2id parameters; settings; cosigner-side multisig session state |
+| `chrome.storage.local` | The encrypted Vault blob; salt + Argon2id parameters; settings; cosigner-side multisig session state; recovery records for Taproot uploads that are not finished |
 | `chrome.storage.session` | The session master key (cleared on browser close) |
 
 Both are subject to Chrome's ~10 MB per-extension quota. The wallet's typical state (a wallet with 100s of addresses, 1000s of contacts, and active multisig sessions) fits well inside the quota; vault size is monitored as part of the smoke suite.
