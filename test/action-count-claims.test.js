@@ -142,8 +142,6 @@ const SCOPED = [
     why: 'history strip length, unrelated to the action set' },
   { file: 'components/explorer/websocket.md', claim: '1,000 actions', count: 1,
     why: 'a lag threshold measured in actions, not a set size' },
-  { file: 'whitepaper.md', claim: '1 ACTION', count: 1,
-    why: 'a false positive on the section number in "4.1 ACTION string format"' },
 ];
 
 // Two things matter in this regex. The thousands separator, because without it

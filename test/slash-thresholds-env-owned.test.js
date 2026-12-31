@@ -77,6 +77,8 @@ test('the pages do not offer slashing thresholds or capability minimums to a vot
 });
 
 test('the pages say the rest of a slashed bond is burned', () => {
+    assert.match(readDoc('whitepaper.md'), /The person who submits the proof receives a part as a bounty\. The rest is burned\./);
+    assert.doesNotMatch(readDoc('whitepaper.md'), /slashing thresholds are governance-controlled|minimums are governance-configurable|rest (?:goes )?to the treasury/i);
     for (const rel of ['protocol/actions/slash.md']) {
         const text = readDoc(rel);
         assert.match(text, /remainder is burned as long as no treasury address is set/, rel);

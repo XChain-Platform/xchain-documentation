@@ -89,10 +89,10 @@ test('hub configuration marks the removed model override as inert', () => {
     'the compiled judge fallback must match the provider spec');
 });
 
-test('whitepaper keeps full-node reward activation on the flag-day release path', () => {
-  const paper = read('whitepaper.md');
-  const paragraph = paper.match(/^\*\*Verified-node reward tier\.\*\*.*$/m);
-  assert.ok(paragraph, 'whitepaper must retain the verified-node reward tier paragraph');
+test('nodeproof.md keeps full-node reward activation on the flag-day release path', () => {
+  const page = read('protocol/actions/nodeproof.md');
+  const paragraph = page.match(/^\*\*No network pays the full-node tier today\.\*\*.*$/m);
+  assert.ok(paragraph, 'nodeproof.md must retain the full-node reward tier paragraph');
   assert.doesNotMatch(paragraph[0], /governance turns it on/i,
     'a governance vote is not the activation lever');
   assert.match(paragraph[0], /not a governance-tunable setting/i,

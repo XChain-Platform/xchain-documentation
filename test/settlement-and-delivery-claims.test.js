@@ -456,8 +456,6 @@ test('the XCHAIN-only bridge limit reads as today\'s state, not a property of XB
         ['getting-started/overview.md', /^\*\*Cross-chain, inside the protocol\.\*\*/],
         ['user-guide/cross-chain.md', /^\*\*What is live today\.\*\*/],
         ['getting-started/what-is-xchain.md', /^XChain moves tokens between its chains in the protocol itself\./],
-        ['whitepaper.md', /^XChain is a token-and-settlement \*\*metalayer\*\*/],
-        ['whitepaper.md', /^\*\*Inherited security\.\*\*/],
     ];
     for(const [rel, lead] of pages){
         const para = readDoc(rel).split('\n').find((l) => lead.test(l)) || '';
@@ -474,6 +472,16 @@ test('the XCHAIN-only bridge limit reads as today\'s state, not a property of XB
         assert.ok(!/not active on mainnet|runs on testnet only/.test(para),
             `${rel} again says the bridge is off on mainnet`);
     }
+});
+
+test('the whitepaper states what of XBRIDGE is open today, for any bridged token', () => {
+    const part = section(readDoc('whitepaper.md'), '### 9.2 Bridged tokens and the way home', 'whitepaper.md');
+    assert.match(part, /The copy carries the home chain in its name, such as `BTC\.EXAMPLE`\. XCHAIN keeps its own name\./,
+        'whitepaper.md §9.2 no longer says the bridge carries other tokens beside XCHAIN');
+    assert.doesNotMatch(part, /moves only the platform's own XCHAIN|The one exception is XCHAIN|only its own fee token|XCHAIN[- ]only/);
+    assert.match(part, /\*\*Returning a bridged token home is open\.\*\*/);
+    assert.match(part, /\*\*New transfers to another chain are closed on mainnet and testnet for now\.\*\* An attempt is refused, and the tokens stay with the sender\./);
+    assert.doesNotMatch(part, /not active on mainnet|runs on testnet only|bridge is off/);
 });
 
 test('the overview states XBRIDGE is armed on mainnet while its mainnet gates are armed', () => {
@@ -542,6 +550,10 @@ test('the bridge page describes credits as quorum-signed and proven against the 
 });
 
 test('no page says the key to locked content follows every transfer or a sale', () => {
+    const paper = readDoc('whitepaper.md');
+    assert.doesNotMatch(paper, /follows? the token (?:automatically )?on every transfer|(?:sold|sale|trade)[^.]*key (?:goes|travels|comes) with it/);
+    assert.match(paper, /When someone sends such a token directly, the protocol requires that the key goes with it\./);
+    assert.match(paper, /unless every pack gating that token sets a `GATE_MIN_AMOUNT` unlock threshold that the recipient stays below/);
     const advanced = readDoc('developer-guide/advanced-token-features.md');
     const intro = readDoc('getting-started/what-is-xchain.md');
     assert.doesNotMatch(advanced, /re-encrypted to each new holder on every transfer/);

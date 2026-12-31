@@ -311,6 +311,9 @@ test('a fee paid in coin has a lower bound and no upper bound',
     });
 
 test('the fee pages say an excess paid in coin is accepted and not returned', () => {
+    const paper = readDoc('whitepaper.md');
+    assert.match(paper, /The payment may be up to 5 percent below the calculated amount\. If you pay more, the excess is not returned\./);
+    assert.doesNotMatch(paper, /within (?:a 95-110%|the tolerance band)/);
     for (const rel of ['concepts/gas.md']) {
         const text = readDoc(rel);
         assert.match(text, /95% of the expected amount/, rel);
@@ -348,6 +351,7 @@ test('the fee pages lead with the coin the reader already has and name the refus
 });
 
 test('the fee pages say contract gas paid in XCHAIN is burned whatever the preference', () => {
+    assert.match(readDoc('whitepaper.md'), /the fee for a contract call paid from an XCHAIN balance is always burned/);
     assert.match(readDoc('concepts/gas.md'), /gas for `EXECUTE` and `DEPLOY` is the exception: paid from an XCHAIN balance, it is burned today/);
     assert.match(readDoc('protocol/actions/address.md'), /gas for `EXECUTE` and `DEPLOY` does not follow this setting/);
 });

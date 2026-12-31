@@ -80,7 +80,7 @@ See [`../components/indexer/`](../components/indexer/) for full documentation.
 | **Purpose** | Serves REST endpoints, JSON-RPC 2.0, and a web UI over the Indexer DB |
 | **Inputs** | Indexer MariaDB (direct SQL reads); Decoder MariaDB (raw transaction lookups); xchain-hub (config sync every 60s, plus the hub-mirror snapshot and live feed under `self_sync`) |
 | **Outputs** | HTTP responses (REST, JSON-RPC, HTML) |
-| **Storage** | A hub-mirror schema it owns (created and written under `"self_sync": true`); otherwise a read layer over indexed state |
+| **Storage** | MariaDB: a hub-mirror schema it owns (created and written under `"self_sync": true`); otherwise a read layer over indexed state |
 | **Communication** | Inbound HTTP from clients; outbound SQL to Indexer and Decoder DBs; DDL and row writes to its own hub-mirror DB; outbound JSON-RPC to xchain-hub |
 
 Key technical details:

@@ -9,6 +9,12 @@
 
 xchain-hub has evolved from a centralized config oracle into a fully decentralized validator network across nine implementation phases. Phases 0–5 shipped in 2026-04 under the hub's legacy pre-train version stream (legacy hub v1.0.0 → v2.0.0, not comparable to platform release versions); Phase 6 (capability model + external attestation framework, 2026-05), Phase 7 (federation key rotation + quorum hardening, 2026-06), and Phase 8 (full-node verified tier: `full_node` capability, `FullNodeChallengeRound`, NODEPROOF verdicts, 2026-06) are all complete.
 
+## Validators on Mainnet Today
+
+Five official root validators run the network today. Each has 25,000 XCHAIN at stake, which makes 125,000 in total.
+
+A decision needs signatures that stand for more than two thirds of the total stake. With five equal stakes, **four of five must sign**. Three signatures stand for 75,000 XCHAIN, which is 60 percent and not enough. Four stand for 100,000, or 80 percent. If fewer than four can be reached, work that needs a new signature waits, and an action that pays its fee in coin is refused while no current price is available. Balances do not change because of this. The exact rule is under [Quorum](#quorum), and what it means for users is in the [security model](../../concepts/security-model.md#trust-in-the-validators).
+
 ## Motivation
 
 ### Single point of failure
@@ -126,7 +132,7 @@ Each validator runs the full hub stack. Communication happens via WebSocket-base
 
 The rule is keyed on the round's BTC-anchored snapshot block and network, so every hub and every indexer flips on the same anchor.
 
-**At or above `STAKE_WEIGHTED_QUORUM_ACTIVATION`:** stake-weighted and source-deduplicated. Each voting validator's pubkey resolves to its stake source in the federation snapshot, each source counts at most once however many of its keys vote, and the summed stake must satisfy `3 x tally > 2 x S`, where `S` is the snapshot's total stake over distinct sources. Three equally weighted sources therefore need all three votes. See [`protocol/reference-impl/consensus/stake_weighted_quorum.js`](../../protocol/reference-impl/consensus/stake_weighted_quorum.js).
+**At or above `STAKE_WEIGHTED_QUORUM_ACTIVATION`:** stake-weighted and source-deduplicated. Each voting validator's pubkey resolves to its stake source in the federation snapshot, each source counts at most once however many of its keys vote, and the summed stake must satisfy `3 x tally > 2 x S`, where `S` is the snapshot's total stake over distinct sources. Three equally weighted sources therefore need all three votes, and five need four. See [`protocol/reference-impl/consensus/stake_weighted_quorum.js`](../../protocol/reference-impl/consensus/stake_weighted_quorum.js).
 
 **Below activation:** the legacy signer count `max(2f+1, ceil((N+1)/2))` where `f = floor((N-1)/3)`, tolerating `f` Byzantine validators out of `N` total. The simple-majority floor matters for small federations: bare `2f+1` degenerates to a quorum of 1 at N=3 (f=0), which would let a single validator finalize alone. With the floor, N=3 requires 2 votes and N=2 requires both.
 

@@ -57,6 +57,26 @@ The AES-128-CTR applied to ACTION payloads before embedding in transactions is *
 
 The purpose is to prevent naive keyword scanning of the blockchain for XChain data, not to provide confidentiality. All XChain ACTION data should be treated as fully public. If confidential communication is needed, the `MESSAGE` ACTION supports ECDH key exchange and AES encryption at the application level, where keys are managed by the communicating parties; but even that provides message confidentiality, not metadata confidentiality.
 
+## Trust in the Validators
+
+Prices, answers from outside the chain and signed records between chains are supplied by the validator network, so they rest on the honesty of a stake-weighted quorum. Five official root validators run the network today with equal stakes, and four of five must sign. This is a federated trust model, not a trustless one.
+
+Two mechanisms make it expensive to capture:
+
+- **Stake-weighted quorum.** An attacker must out-stake the honest validators. Cheap extra identities do not help.
+- **Slashing for conflicting signatures.** A validator that signs two conflicting statements in the same round loses its entire capability bond. Anyone can submit the proof.
+
+If four of the five acted together against the rules, they could confirm false prices, answers or transfers between chains. They could not spend tokens from a user's address, because every such action needs the user's own signature on the host chain. The hub holds no user funds.
+
+A [light client](../components/sdk/light-client.md) narrows this trust:
+
+- The validators sign checkpoints. Each one commits a Sparse Merkle state root (current balances and the validator stake set) and a content root per block.
+- The explorer serves inclusion proofs. The SDK checks a balance or an action proof locally, against a checkpoint whose signatures it has checked itself. It never relies on the server's own verdict.
+- A client can start from a checkpoint recorded on Dogecoin and buried under its proof-of-work. It then follows the validator set forward by itself, because each checkpoint commits the stakes of the next signers.
+- Locked-balance and contract-state proofs ship with the same path but are a separately staged commitment: its escrow leaf and its contract-state sub-root are both armed on regtest, the three testnets and mainnet.
+
+What remains is trust in the stake-weighted validators, plus Dogecoin's proof-of-work for the starting point. A light client does not verify XChain through the host chain's proof-of-work alone. Only a node that repeats every calculation does without the validators for balances on one chain.
+
 ## Trust Model Summary
 
 | Property | Provided by |
@@ -66,8 +86,10 @@ The purpose is to prevent naive keyword scanning of the blockchain for XChain da
 | Balance integrity | Double-entry ledger + block-level verification |
 | Independent verification | Running a full node: testnet and regtest today, mainnet coming soon |
 | Configuration trustworthiness | Hub validator network (PBFT consensus, stake-weighted quorum agreement at/above `STAKE_WEIGHTED_QUORUM_ACTIVATION`, legacy `max(2f+1, ceil((N+1)/2))` count below it) |
-| Cross-chain swap coordination | Hub validator network (PBFT consensus, cross-chain attestation) |
-| Network transport security | TLS + Helmet + CORS |
+| Prices, outside answers and cross-chain coordination | Hub validator network (PBFT consensus, cross-chain attestation) |
+| Sybil resistance for that coordination | Stake-weighted quorum + bonded equivocation slashing |
+| Token and account policy (royalties, compliance) | [Controller guards](../protocol/controller-bound-tokens.md) checked at settlement, fail-closed |
+| Network transport security | TLS + Helmet + CORS + circuit breakers + rate limits |
 | SQL safety | Parameterized queries + table whitelisting |
 
 ---

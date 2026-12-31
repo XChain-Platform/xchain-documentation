@@ -34,7 +34,10 @@
  *   5. The operator-issued 71,000,000 XCHAIN prelaunch allocation is explicit
  *      in the white paper, overview and Gate 5 runbook.
  *   6. The Gate 5 prelaunch stages remain in their required order.
- *   7. The retired placeholder, and the absolutes that only held while it
+ *   7. The seven airdrop groups add up to the airdrop leg, the overview and
+ *      runbook give the same amounts, and the treasury text says what the
+ *      treasury is for.
+ *   8. The retired placeholder, and the absolutes that only held while it
  *      stood, appear nowhere in the published set.
  *
  * Nothing here is typed as an expected constant except the two identities the
@@ -102,6 +105,10 @@ function allocationRows(md) {
     return rows;
 }
 
+// The cap as the allocation sentence states it.
+const statedCap = () => num(genesis.match(/The \*\*([\d,]+)\*\* XCHAIN are divided as follows/)[1]);
+const paragraph = (lead) => genesis.split('\n').find((l) => l.startsWith(lead)) || '';
+
 describe('white paper §13.3 genesis figures', () => {
 
     test('the section states a cap and no longer defers it', () => {
@@ -115,7 +122,7 @@ describe('white paper §13.3 genesis figures', () => {
         const rows = allocationRows(genesis);
         assert.ok(rows.length >= 5, `expected the allocation legs, parsed ${rows.length} rows`);
 
-        const cap = num(genesis.match(/\*\*([\d,]+)\*\* units/)[1]);
+        const cap = statedCap();
         const allocated = rows.reduce((t, r) => t + r.amount, 0);
         assert.equal(allocated, cap,
             `allocations sum to ${allocated}, cap is ${cap}: ${rows.map((r) => `${r.name}=${r.amount}`).join(', ')}`);
@@ -127,7 +134,7 @@ describe('white paper §13.3 genesis figures', () => {
     });
 
     test('each leg\'s share matches its own amount', () => {
-        const cap = num(genesis.match(/\*\*([\d,]+)\*\* units/)[1]);
+        const cap = statedCap();
         for (const r of allocationRows(genesis)) {
             const derived = Math.round((r.amount / cap) * 1000) / 10;
             assert.equal(derived, r.share,
@@ -150,12 +157,14 @@ describe('§13.3 agrees with the genesis runbook', () => {
         const prose = num(flat(runbook).match(/`MAX_SUPPLY` of ([\d,]+)/)[1]);
         assert.equal(paper, table, 'white paper cap vs the pinned genesis ISSUE');
         assert.equal(prose, table, 'runbook prose cap vs its own pinned table');
-        assert.equal(num(genesis.match(/\*\*([\d,]+)\*\* units/)[1]), table, '§13.3 cap vs the pinned genesis ISSUE');
+        assert.equal(num(whitepaper.match(/^\| Maximum supply of XCHAIN \| ([\d,]+), locked \|$/m)[1]), table, 'Appendix B cap vs the pinned genesis ISSUE');
+        assert.equal(statedCap(), table, '§13.3 cap vs the pinned genesis ISSUE');
     });
 
     test('the snapshot pins are the same heights in both', () => {
-        const paperBTC  = num(genesis.match(/BTC block ([\d,]+)/)[1]);
-        const paperDOGE = num(genesis.match(/DOGE block ([\d,]+)/)[1]);
+        const names = paragraph('**Names from earlier systems.**');
+        const paperBTC  = num(names.match(/Bitcoin block ([\d,]+)/)[1]);
+        const paperDOGE = num(names.match(/Dogecoin block ([\d,]+)/)[1]);
         const rb = flat(runbook);
         assert.equal(paperBTC,  num(rb.match(/BTC mainnet block ([\d,]+)/)[1]));
         assert.equal(paperDOGE, num(rb.match(/DOGE mainnet block ([\d,]+)/)[1]));
@@ -168,13 +177,19 @@ describe('§13.3 agrees with the genesis runbook', () => {
 
     test('the open-mint terms are the same terms in both', () => {
         const perMint = /1,000 XCHAIN per (?:`MINT`|mint)/;
-        assert.match(genesis, perMint, '§13.3 states the per-mint quantity');
+        const mint = paragraph('**The public mint.**');
+        const row = genesis.split('\n').find((l) => l.startsWith('| Public mint |')) || '';
+        assert.match(row, /1,000 per mint and per address/, '§13.3 table states both mint limits');
+        assert.match(mint, /up to 1,000 XCHAIN, and each address can mint 1,000 in total/, '§13.3 states both mint limits');
         assert.match(flat(runbook), perMint, 'the runbook states the per-mint quantity');
         const perAddress = /1,000 XCHAIN per (?:mint and per address|`MINT`[^.]*per address)/;
-        assert.match(genesis, perAddress, '§13.3 states the 1,000 per-address cap');
         assert.match(flat(runbook), perAddress, 'the runbook states the 1,000 per-address cap');
-        assert.match(genesis, /MINT_STOP_BLOCK[^.]*8,640[^.]*60-day window/,
-            '§13.3 states the stop-height projection and 60-day window');
+        const total = num(row.split('|')[2]);
+        assert.match(mint, new RegExp(`ends when all ${total.toLocaleString('en-US')} are taken, or at Bitcoin block [\\d,]+\\.`));
+        const stop = mint.match(/or at Bitcoin block ([\d,]+)\./)[1];
+        assert.ok(whitepaper.includes(`| End of the public mint | All minted, or Bitcoin block ${stop} |`), 'Appendix B names another end of the mint');
+        for (const [label, prose] of [['runbook', runbook], ['overview', overview], ['gas.md', read(path.join(DOC_ROOT, 'concepts', 'gas.md'))]])
+            assert.match(flat(prose), new RegExp(`or at Bitcoin block ${stop}\\.`), `${label} names another end of the mint`);
         assert.match(flat(runbook), /`MINT_STOP_BLOCK=MINT_START_BLOCK\+8640`/,
             'the runbook states the stop-height projection');
         assert.match(flat(runbook), /8,640 blocks represents 60 days/,
@@ -183,8 +198,10 @@ describe('§13.3 agrees with the genesis runbook', () => {
 
     test('the operator-issued prelaunch allocation is explicit', () => {
         const issuedBeforeLaunch = /(?:Before launch, GAS issues 71,000,000 XCHAIN|GAS issues 71,000,000 XCHAIN before launch)/;
-        assert.match(flat(genesis), issuedBeforeLaunch,
-            '§13.3 must state that GAS issues 71,000,000 XCHAIN before launch');
+        const issued = allocationRows(genesis).filter((r) => !/^Public mint$/.test(r.name)).reduce((t, r) => t + r.amount, 0);
+        assert.equal(issued, 71000000, '§13.3 legs issued before launch');
+        assert.match(paragraph('**The public mint.**'), /between 71,000,000 and 100,000,000/, '§13.3 must state the supply issued before launch');
+        assert.match(whitepaper, /^\| Supply at launch \| 71,000,000 \|$/m, 'Appendix B must state the supply issued before launch');
         assert.match(flat(overview), issuedBeforeLaunch,
             'the overview must state that GAS issues 71,000,000 XCHAIN before launch');
 
@@ -227,17 +244,51 @@ describe('§13.3 agrees with the genesis runbook', () => {
     });
 });
 
+describe('who received the airdrops, and what the treasury is for', () => {
+
+    const groups = [...genesis.matchAll(/^\| ([^|]+) \| ([\d,]+) \|$/gm)].map((m) => ({ name: m[1], text: m[2], amount: num(m[2]) }));
+    const table = section(runbook, '## Who received the airdrops');
+    const amounts = (rows) => rows.map((g) => g.amount).sort((a, b) => b - a);
+
+    test('the seven groups add up to the airdrop leg and to the two issued legs', () => {
+        assert.equal(groups.length, 7, '§13.3 lists seven groups');
+        const minters = groups.filter((g) => /BTNS GAS minters/.test(g.name));
+        assert.equal(minters.length, 1, 'one group is the BTNS GAS minters');
+        const total = groups.reduce((t, g) => t + g.amount, 0);
+        assert.equal(total, allocationRows(genesis).find((r) => r.name === 'Airdrop').amount);
+        const gate = flat(section(runbook, '## Gate 5: Prelaunch sequence'));
+        assert.equal(minters[0].amount, num(gate.match(/GAS issues ([\d,]+) XCHAIN more for the BTNS/)[1]));
+        assert.equal(total - minters[0].amount, num(gate.match(/GAS issues ([\d,]+) XCHAIN/)[1]));
+    });
+
+    test('the runbook and the overview give the same amounts', () => {
+        const listed = [...table.matchAll(/^\| ([^|]+) \| ([\d,]+) \| [^|]+ \|$/gm)].map((m) => ({ name: m[1], amount: num(m[2]) }));
+        assert.deepEqual(listed, groups.map(({ name, amount }) => ({ name, amount })), 'the runbook lists other groups than §13.3');
+        assert.deepEqual(amounts(listed), amounts(groups));
+        for (const g of groups)
+            assert.ok(flat(overview).includes(g.text), `the overview does not give ${g.text} for: ${g.name}`);
+    });
+
+    test('the treasury text says what it is for and that later validators bring their own stake', () => {
+        assert.match(paragraph('**The treasury.**'),
+            /The treasury runs and supports XChain Platform\. At launch, 125,000 XCHAIN from it were staked for the five official root validators\. Anyone who runs a validator later gets and stakes their own XCHAIN\./);
+        assert.match(genesis, /^\| Treasury \| 15,000,000 \| 15% \| Runs and supports XChain Platform \|$/m);
+    });
+});
+
 describe('the published set carries no superseded absolutes', () => {
 
     // Each phrase was accurate only while §13.3 deferred the figures. With the
-    // holder airdrop and treasury and reward-pool legs published, any
+    // airdrop, treasury and reward-pool legs published, any
     // page still carrying one contradicts the token page next to it.
     const retired = [
         { re: /announced separately/i,               why: 'the genesis-figures deferral is retired' },
         { re: /created only through public [Mm]ints/, why: 'only the open-mint leg is publicly minted' },
         { re: /no operator allocation/i,             why: 'treasury and reward-pool legs are published in §13.3' },
-        { re: /no community airdrop/i,               why: 'the Counterparty/Dogeparty holder airdrop is published in §13.3' },
-        { re: /no treasury or market allocation/i,   why: 'the treasury leg is published in §13.3' }
+        { re: /no community airdrop/i,               why: 'the community airdrop is published in §13.3' },
+        { re: /no treasury or market allocation/i,   why: 'the treasury leg is published in §13.3' },
+        { re: /holder airdrop|holder allocation is/i, why: 'the airdrop went to seven groups, not only to holders' },
+        { re: /Funds validator stakes/i,             why: 'validators bring their own stake' }
     ];
 
     for (const { re, why } of retired) {

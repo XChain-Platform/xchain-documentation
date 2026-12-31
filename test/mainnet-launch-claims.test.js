@@ -71,6 +71,41 @@ test('platform-map copies carry the same qualified status', () => {
     assert.match(html, /testnets and regtest while mainnet remains pre-launch/i);
 });
 
+test('supply pages say the cap is locked and the two mint locks are still open', () => {
+    for (const rel of ['getting-started/overview.md', 'concepts/gas.md', 'operations/xchain-genesis.md']) {
+        const text = read(rel).replace(/\s+/g, ' ');
+        assert.match(text, /`LOCK_MAX_SUPPLY` has frozen (?:it|the cap) since December 31, 2026/, rel);
+        assert.match(text, /`LOCK_MINT_SUPPLY` closes owner issuance/, rel);
+        assert.doesNotMatch(text, /still editable|can change the cap|sets all three terminal locks/, rel);
+    }
+    const paper = read('whitepaper.md');
+    assert.match(paper, /`LOCK_MAX_SUPPLY` was set on December 31, 2026, in Bitcoin block 982,482\./);
+    assert.match(paper, /`LOCK_MINT` ends public minting\. `LOCK_MINT_SUPPLY` ends issuance by the owner\. Both are planned/);
+    for (const rel of ['concepts/gas.md', 'operations/xchain-genesis.md'])
+        assert.match(read(rel).replace(/\s+/g, ' '), /Bitcoin block 982,482/, rel);
+});
+
+test('the pages describe the validators that run today', () => {
+    for (const rel of ['whitepaper.md', 'components/hub/decentralization.md', 'concepts/security-model.md']) {
+        const text = read(rel);
+        assert.match(text, /[Ff]ive official root validators run the network today/, rel);
+        assert.match(text, /four of five must sign/, rel);
+        assert.doesNotMatch(text, /\b(?:one|two|three|five|all) of (?:the )?five must sign/i, rel);
+        assert.doesNotMatch(text, /independent operators with no single operator/, rel);
+    }
+    for (const rel of ['whitepaper.md', 'components/hub/decentralization.md'])
+        assert.match(read(rel), /25,000 XCHAIN at stake, which makes 125,000 in total/, rel);
+    // The rule is three times the signed stake above twice the total.
+    const signs = (count) => 3 * count > 2 * constants.MAINNET_LAUNCH_VALIDATOR_PUBKEYS.length;
+    assert.equal(signs(3), false);
+    assert.equal(signs(4), true);
+});
+
+test('the activation page says the archive fold is live from genesis on mainnet', () => {
+    assert.match(read('protocol/protocol-activation.md').replace(/\s+/g, ' '), /The fold gate is live from genesis on mainnet/);
+    assert.equal(constants.ANCHOR_FOLD_ACTIVATION.mainnet, 0);
+});
+
 test('the overview lists only what is still to come', () => {
     const nearTerm = read('getting-started/overview.md').split('\n').find((l) => l.startsWith('Near term:')) || '';
     assert.match(nearTerm, /protocol freeze/);
