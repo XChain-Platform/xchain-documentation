@@ -111,6 +111,13 @@ for (const [rel, sentences] of Object.entries(TEXT_PAGES)) {
     });
 }
 
+test('the user guide index says that returning a bridged token is open', () => {
+    const line = read('user-guide/README.md').split('\n').find((row) => row.includes('](./cross-chain.md)'));
+    assert.ok(line, 'user-guide/README.md has no line for the cross-chain page');
+    assert.ok(line.includes('returning a bridged token to its home chain is open'),
+        'the cross-chain line of user-guide/README.md does not name the open return');
+});
+
 for (const rel of VALIDATOR_NOTE_PAGES) {
     test(`${rel} notes when mainnet validators open`, () => {
         const blocks = read(rel).split(/\n\s*\n/);
