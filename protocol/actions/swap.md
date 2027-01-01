@@ -2,6 +2,9 @@
 <!-- Copyright © 2025–2026 Dankest, LLC -->
 
 # XChain Platform Action - SWAP
+
+> **Note:** Cross-chain swaps, new transfers to another chain and cross-chain contract calls are coming soon. They open on mainnet once they are rock solid. Swaps between tokens on the same chain work today.
+
 This action allows for swapping tokens across XChain platform supported blockchains.
 
 ## PARAMS

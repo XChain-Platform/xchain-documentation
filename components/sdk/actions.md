@@ -1050,6 +1050,8 @@ See also: [`../actions/sleep.md`](../../protocol/actions/sleep.md)
 
 ### SWAP
 
+> **Note:** Cross-chain swaps, new transfers to another chain and cross-chain contract calls are coming soon. They open on mainnet once they are rock solid.
+
 Fulfill an open ORDER by providing the requested side of the exchange.
 
 **Format Versions:** v0 (create swap / accept an order), v1 (cancel), v2 (edit)
@@ -1453,9 +1455,11 @@ All `*_ACTION_INDEX` fields (`BROADCAST_ACTION_INDEX`, `DISPENSER_ACTION_INDEX`,
 
 ## STAKE
 
+> **Note:** Becoming a validator on mainnet opens after people are running their own nodes. Please do not stake XCHAIN to become a validator until then.
+
 Stake tokens. Two flavors with different chain reach:
 
-- **v1 / v2, capability staking.** BTC-only. XCHAIN-only. Per-pubkey aggregate active stake auto-qualifies the pubkey for each of five independent capabilities (`price`, `cross_chain`, `oracle_publish`, `attestation`, `full_node`) per governance-configurable `min_stake[capability]`.
+- **v1 / v2, capability staking.** BTC-only. XCHAIN-only. Per-pubkey aggregate active stake auto-qualifies the pubkey for each of five independent capabilities (`price`, `cross_chain`, `oracle_publish`, `attestation`, `full_node`) per the `min_stake[capability]` fixed in the release.
 - **v3:** contract-targeted staking.** Works on any chain (BTC, LTC, DOGE). Any token. Targets a specific stakeable contract deployed via [DEPLOY](../../protocol/actions/deploy.md) v1.
 
 See [protocol/actions/stake.md](../../protocol/actions/stake.md).

@@ -12,7 +12,7 @@ This section is for application developers building on top of the XChain Platfor
 | [Build a Stakeable Contract](./build-a-stakeable-contract.md) | Deploy a smart contract that anyone can stake tokens against on Bitcoin, Litecoin, or Dogecoin |
 | [Query the Explorer](./query-the-explorer.md) | Use the REST and JSON-RPC APIs to read balances, actions, and token data |
 | [API Reference](./api-reference.md) | Complete REST and JSON-RPC reference for the Explorer, Encoder, and Hub APIs |
-| [Cross-Chain Swap](./cross-chain-swap.md) | Create and complete a cross-chain token swap between supported blockchains |
+| [Cross-Chain Swap](./cross-chain-swap.md) | Create and complete a cross-chain token swap on your own regtest chain; swaps between chains on the public networks are coming soon |
 | [Messaging](./messaging.md) | Send and receive encrypted or plaintext messages between addresses with the SDK |
 | [Advanced Token Features](./advanced-token-features.md) | Locking, callbacks, dividends, airdrops, and other advanced token operations |
 | [Batch Operations](./batch-operations.md) | Combine multiple ACTION commands into a single transaction with BATCH |

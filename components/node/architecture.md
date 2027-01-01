@@ -3,6 +3,8 @@
 
 # XChain Node: Architecture
 
+> **Note:** Running your own mainnet node is coming soon.
+
 ## Position in the Data Pipeline
 
 xchain-node sits above all other XChain services. It does not participate in the data pipeline at runtime, instead, it provisions and manages the containers that form the pipeline:

@@ -3,9 +3,17 @@
 
 # Hub Decentralization
 
+> **Note:** Becoming a validator on mainnet opens after people are running their own nodes. Please do not stake XCHAIN to become a validator until then.
+
 ## Overview
 
 xchain-hub has evolved from a centralized config oracle into a fully decentralized validator network across nine implementation phases. Phases 0–5 shipped in 2026-04 under the hub's legacy pre-train version stream (legacy hub v1.0.0 → v2.0.0, not comparable to platform release versions); Phase 6 (capability model + external attestation framework, 2026-05), Phase 7 (federation key rotation + quorum hardening, 2026-06), and Phase 8 (full-node verified tier: `full_node` capability, `FullNodeChallengeRound`, NODEPROOF verdicts, 2026-06) are all complete.
+
+## Validators on Mainnet Today
+
+Five official root validators run the network today. Each has 25,000 XCHAIN at stake, which makes 125,000 in total.
+
+A decision needs signatures that stand for more than two thirds of the total stake. With five equal stakes, **four of five must sign**. Three signatures stand for 75,000 XCHAIN, which is 60 percent and not enough. Four stand for 100,000, or 80 percent. Answers to contracts are the exception: there, only the one, three or five validators that the contract chose must sign (see [ATTEST](../../protocol/actions/attest.md)). If fewer than four can be reached, work that needs four signatures waits, and an action that pays its fee in coin is refused while no current price is available. Balances do not change because of this. The exact rule is under [Quorum](#quorum), and what it means for users is in the [security model](../../concepts/security-model.md#trust-in-the-validators).
 
 ## Motivation
 
@@ -33,7 +41,7 @@ The validator network uses a **capability model** rather than fixed tiers. A val
 | `attestation` | Fetch external attestation requests via registered providers (`http_get`, `llm`) and PBFT-finalize the response | AttestationRound, AttestationConsensus |
 | `full_node` | Pass the chain-derived possession challenges run by `FullNodeChallengeRound` (answer: the `scriptPubKey` of a seed-selected output in a buried block); passing qualifies a validator for the full-node reward tier, which ships inert and is not minted today | FullNodeChallengeRound |
 
-A single pubkey can hold any combination of capabilities, there is no overlap restriction. `min_stake[capability]` is governance-configurable; defaults are set by hub config. The historical model where the cross-chain tier required 5× the oracle stake is preserved by appropriate `min_stake` defaults but the protocol does not enforce a hierarchy.
+A single pubkey can hold any combination of capabilities, there is no overlap restriction. `min_stake[capability]` is fixed in the release, and the hub refuses a proposal to change it by vote. The historical model where the cross-chain tier required 5× the oracle stake is preserved by appropriate `min_stake` defaults but the protocol does not enforce a hierarchy.
 
 ### `price`: Price Oracles
 
@@ -82,7 +90,7 @@ All staking operations (STAKE, UNSTAKE, DELEGATE, COLLECT) are standard XChain a
 | **Cross-chain coordination** | `cross_chain`-capable validator attestation with per-chain-pair PBFT |
 | **External attestation** | Bitcoin contract requests only; the deterministic responsible set fetches from `http_get` or `llm`, PBFT-finalizes a signed answer and effective time, the hub mirror delivers the callback, and Dogecoin records the answer in v5/v6, never Bitcoin. At and after the contract-request-refusal height, a Litecoin or Dogecoin contract request is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. |
 | **Full-node verification** | `full_node`-capable validators answer chain-derived possession challenges (the `scriptPubKey` of a seed-selected output in a buried block) run by `FullNodeChallengeRound`; passing validators get a NODEPROOF verdict, and the full-node reward tranche it qualifies them for ships inert and is not minted today (see [Rewards, and what is not live yet](../../getting-started/running-a-validator.md#rewards-and-what-is-not-live-yet)) |
-| **Governance** | Off-chain PBFT voting with 7-day period, 2/3+ approval |
+| **Governance** | Off-chain PBFT voting with 7-day period, 2/3+ approval, on settings of the web and AI services and on suspending a validator. The hub refuses votes on minimum stakes and on the two slashing thresholds. |
 
 ### Transport auth follows on-chain key rotation
 
@@ -124,7 +132,7 @@ Each validator runs the full hub stack. Communication happens via WebSocket-base
 
 The rule is keyed on the round's BTC-anchored snapshot block and network, so every hub and every indexer flips on the same anchor.
 
-**At or above `STAKE_WEIGHTED_QUORUM_ACTIVATION`:** stake-weighted and source-deduplicated. Each voting validator's pubkey resolves to its stake source in the federation snapshot, each source counts at most once however many of its keys vote, and the summed stake must satisfy `3 x tally > 2 x S`, where `S` is the snapshot's total stake over distinct sources. Three equally weighted sources therefore need all three votes. See [`protocol/reference-impl/consensus/stake_weighted_quorum.js`](../../protocol/reference-impl/consensus/stake_weighted_quorum.js).
+**At or above `STAKE_WEIGHTED_QUORUM_ACTIVATION`:** stake-weighted and source-deduplicated. Each voting validator's pubkey resolves to its stake source in the federation snapshot, each source counts at most once however many of its keys vote, and the summed stake must satisfy `3 x tally > 2 x S`, where `S` is the snapshot's total stake over distinct sources. Three equally weighted sources therefore need all three votes, and five need four. See [`protocol/reference-impl/consensus/stake_weighted_quorum.js`](../../protocol/reference-impl/consensus/stake_weighted_quorum.js).
 
 **Below activation:** the legacy signer count `max(2f+1, ceil((N+1)/2))` where `f = floor((N-1)/3)`, tolerating `f` Byzantine validators out of `N` total. The simple-majority floor matters for small federations: bare `2f+1` degenerates to a quorum of 1 at N=3 (f=0), which would let a single validator finalize alone. With the floor, N=3 requires 2 votes and N=2 requires both.
 

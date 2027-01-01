@@ -122,13 +122,16 @@ test('XCALL pages refuse only new requests and drain accepted requests', () => {
         'protocol/cross-chain-calls.md',
         'user-guide/cross-chain.md',
         'user-guide/faq.md',
-        'whitepaper.md',
     ]) {
         const text = read(rel);
         assert.match(text, /new\s+requests\s+to\s+call\s+a\s+contract\s+on\s+another\s+chain\s+are\s+refused/i, rel);
         assert.match(text, /mainnet\s+and\s+testnet\s+at\s+their\s+release\s+heights\s+and\s+regtest\s+from\s+genesis/i, rel);
         assert.match(text, /previously\s+accepted\s+requests\s+still\s+receive\s+a\s+result\s+or\s+expire/i, rel);
     }
+    const paper = read('whitepaper.md');
+    const bullet = paper.split('\n').find((line) => line.startsWith('- **XCALL**')) || '';
+    assert.match(bullet, /New requests to call a contract on another chain are refused for now\./);
+    assert.match(paper, /### 9\.4 Contract calls between chains\n\n[^\n]*coming soon\. New requests are refused today\./);
 });
 
 test('binding-poll pages refuse new polls and suppress legacy callbacks', () => {
@@ -190,7 +193,6 @@ test('attestation pages separate request admission from Dogecoin answer records'
         'protocol/x402-payments.md',
         'user-guide/faq.md',
         'user-guide/use-cases.md',
-        'whitepaper.md',
     ]) {
         const text = read(rel);
         assert.match(text, /invalid: ATTEST contract requests are unavailable on this chain/, rel);
@@ -198,6 +200,9 @@ test('attestation pages separate request admission from Dogecoin answer records'
             /(?:(?:record|land)[\s\S]{0,80}Dogecoin|Dogecoin[\s\S]{0,80}(?:record|land))[\s\S]{0,80}never[\s\S]{0,40}Bitcoin/i,
             `${rel}: Dogecoin answer record, not Bitcoin`);
     }
+    const paper = read('whitepaper.md');
+    assert.match(paper, /A request from a contract on Litecoin or Dogecoin is refused at once\./);
+    assert.match(paper, /The signed answers are later recorded on Dogecoin, never on Bitcoin\./);
 });
 
 test('the documentation corpus contains none of the reviewed stale availability claims', () => {

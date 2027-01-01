@@ -15,19 +15,13 @@ Every token movement on the XChain Platform is recorded in a double-entry accoun
 
 ## Balance Formula
 
-An address's **total balance** for a token is:
+An address's **available balance** for a token (usable for new operations) is:
 
 ```
-total_balance = SUM(credits) - SUM(debits)
+available_balance = SUM(credits) - SUM(debits)
 ```
 
-An address's **available balance** (usable for new operations) is:
-
-```
-available_balance = total_balance - SUM(active_escrows)
-```
-
-Available balance is what the validation layer checks before allowing any transfer or trade.
+Locking tokens debits them from the address and records the same amount as an escrow, so escrow is not subtracted again. Available balance is what the validation layer checks before allowing any transfer or trade.
 
 ## Every Operation Creates Matching Entries
 
@@ -50,7 +44,7 @@ No operation touches a balance without a ledger entry. Examples:
 After every block is processed, the indexer runs a sanity check for every token that was active in that block:
 
 ```
-token_supply == SUM(all credits) - SUM(all debits)
+token_supply == SUM(all credits) - SUM(all debits) + SUM(all escrows)
 ```
 
 If this equation does not balance, there is a bug, tokens have been created or destroyed without a corresponding ledger entry. The indexer treats this as a fatal error, logs it, and halts processing. The block is rolled back. No inconsistent state is ever written to the database.
@@ -77,7 +71,7 @@ Smart contracts participate in the ledger through **derived addresses** in the f
 - The standard `balances` table tracks contract token holdings via the derived address. There is no separate custody table.
 - Contract token movements appear in the **ledger hash** (via standard credits/debits), while contract-specific state and executions appear in the **contract hash**
 
-This means contracts are first-class participants in the double-entry ledger. The sanity check (`token_supply == SUM(credits) - SUM(debits)`) covers contract movements automatically.
+This means contracts are first-class participants in the double-entry ledger. The sanity check (`token_supply == SUM(credits) - SUM(debits) + SUM(escrows)`) covers contract movements automatically.
 
 ## Detailed Implementation
 

@@ -4,6 +4,8 @@
 # XChain Platform Action - PRICE
 This action publishes oracle price data on-chain. PRICE has two versions. Version 0 is the validator batch: one transaction per publishing window (split at the boundary where the window straddles an oracle flag day; see Straddle Rule) carries the full body of every PBFT-finalized COIN/FIAT round in that window under a single quorum signature set. The rounds are produced by validators qualifying for the `price` capability, and the batch is broadcast on-chain by a validator qualifying for the `oracle_publish` capability (both capabilities are auto-qualified by aggregate stake amount per the capability model; see [STAKE](stake.md)). Version 1 is permissionless: any address may operate a user-run TOKEN/FIAT price oracle, no stake required. Any other version value is recorded `invalid: VERSION (unknown)`.
 
+> **Note:** Becoming a validator on mainnet opens after people are running their own nodes. Please do not stake XCHAIN to become a validator until then. Contract staking is open.
+
 ## PARAMS
 
 ### Version 1: User Oracle TOKEN/FIAT Price
@@ -193,13 +195,13 @@ oracle_fee = FEE x (oracle_price x GIVE_ESCROW) / validator_coin_price
 
 ## Staking gate for `oracle_publish`
 
-PRICE v0 publishers are auto-qualified by the capability model. No special "Tier 3 STAKE" exists. A pubkey gets the `oracle_publish` capability iff its aggregate active stake ≥ `min_stake[oracle_publish]` (governance-configurable). Same model applies to the `price` capability used by signers; a single pubkey can hold both capabilities simultaneously.
+PRICE v0 publishers are auto-qualified by the capability model. No special "Tier 3 STAKE" exists. A pubkey gets the `oracle_publish` capability iff its aggregate active stake ≥ `min_stake[oracle_publish]` (fixed in the release). Same model applies to the `price` capability used by signers; a single pubkey can hold both capabilities simultaneously.
 
 | Property         | Value                                                  |
 | ---------------- | ------------------------------------------------------ |
 | Capability       | `oracle_publish`                                       |
 | Role             | Broadcasts PRICE v0 batches of finalized rounds on-chain |
-| Stake gate       | `SUM(amount)` across the pubkey's active stake rows ≥ `min_stake[oracle_publish]` (governance default; see hub `ProviderRegistry` / capability config) |
+| Stake gate       | `SUM(amount)` across the pubkey's active stake rows ≥ `min_stake[oracle_publish]` (fixed in the release; see the hub capability config) |
 | Chain            | STAKE happens on BTC; PRICE v0 can be published on any chain (DOGE recommended for fees) |
 | Overlap          | Allowed: same pubkey may hold both `price` and `oracle_publish`. No oracle round reward is minted today (see [COLLECT → Reward Population Path](./collect.md#reward-population-path)); the claimable reward tied to `oracle_publish` is the ANCHOR publisher reward (`anchor_bundle`) |
 | Cooldown         | Configurable, default 1000 blocks                      |

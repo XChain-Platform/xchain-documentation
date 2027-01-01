@@ -3,6 +3,8 @@
 
 # Cross-Chain Trading on XChain
 
+> **Note:** Cross-chain swaps, new transfers to another chain and cross-chain contract calls are coming soon. They open on mainnet once they are rock solid.
+
 XChain runs on every supported chain simultaneously, today Bitcoin, Litecoin, and Dogecoin; but these are separate blockchains. A token created on Bitcoin exists on Bitcoin. A token created on Litecoin exists on Litecoin. Normally, trading between them would require a bridge, a centralized exchange, or a complex multi-step process involving trust in a third party.
 
 XChain solves this with **SWAP**; a cross-chain exchange that lets you trade tokens on one blockchain for tokens on another, without any intermediary holding your assets. To move a token you already hold onto another chain without trading it, XChain also has a native bridge, covered in [Moving a Token to Another Chain](#moving-a-token-to-another-chain-xbridge).
@@ -139,7 +141,7 @@ SWAP and ORDER exchange one token for a different token with a counterparty. The
 
 In the wallet, **Move across chains** performs the move, and **Bridge settings** is where an issuer opts a token in.
 
-**What is live today.** The closure above applies to new transfers. Apart from it, XCHAIN can be bridged between Bitcoin and Litecoin or Dogecoin on testnet and regtest, and is armed on mainnet from BTC height 950000, LTC height 3120000 and DOGE height 6240000. On Bitcoin and Dogecoin those heights sit below the XChain genesis block (BTC 980200, DOGE 6498500), so `XCHAIN_BRIDGE_ACTIVATION` is active there from genesis. Bridging other tokens through the issuer opt-in is active on regtest, armed on testnet behind `TOKEN_BRIDGE_ACTIVATION`, switching on for each testnet chain at that chain's own height, and armed on mainnet from the block after each chain's XChain genesis block. [Flag-Day Values](../protocol/flag-days.md) lists where each activation stands.
+**What is live today.** New transfers to another chain are not open yet; they are coming soon. Apart from that closure, XCHAIN can be bridged between Bitcoin and Litecoin or Dogecoin on testnet and regtest, and is armed on mainnet from BTC height 950000, LTC height 3120000 and DOGE height 6240000. On Bitcoin and Dogecoin those heights sit below the XChain genesis block (BTC 980200, DOGE 6498500), so `XCHAIN_BRIDGE_ACTIVATION` is active there from genesis. Bridging other tokens through the issuer opt-in is active on regtest, armed on testnet behind `TOKEN_BRIDGE_ACTIVATION`, switching on for each testnet chain at that chain's own height, and armed on mainnet from the block after each chain's XChain genesis block. [Flag-Day Values](../protocol/flag-days.md) lists where each activation stands.
 
 **What it trusts.** The destination verifies the `cross_chain` federation's signature and proves the origin lock or burn against the origin chain's quorum-signed ANCHOR checkpoint before applying a credit. A record the checkpoint does not support is refused. This replaces the earlier hub-trusted mint, but is not trustless: it assumes the transfer-record quorum and checkpoint quorum did not both lie.
 

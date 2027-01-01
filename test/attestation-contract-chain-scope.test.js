@@ -38,7 +38,6 @@ const SCOPE_PAGES = [
     'protocol/providers/llm.md',
     'user-guide/faq.md',
     'user-guide/use-cases.md',
-    'whitepaper.md',
 ];
 
 test('attestation feature pages state the Bitcoin-only service boundary', () => {
@@ -55,8 +54,21 @@ test('attestation feature pages state the Bitcoin-only service boundary', () => 
     }
 });
 
+// The white paper states the same boundary in plain words, without the wire strings.
+test('the white paper states the Bitcoin-only service boundary in plain words', () => {
+    const paper = read('whitepaper.md');
+    const start = paper.indexOf('## 8. ');
+    const end = paper.indexOf('\n## 9. ');
+    assert.ok(start !== -1 && end > start, 'white paper section 8 or 9 moved');
+    const section = paper.slice(start, end);
+    assert.match(section, /only contracts on Bitcoin can ask for web data and AI answers/);
+    assert.match(section, /A request from a contract on Litecoin or Dogecoin is refused at once\./);
+    assert.match(section, /recorded on Dogecoin, never on Bitcoin/);
+    assert.doesNotMatch(paper, /ATTEST[^\n]*(?:v[34]\b|versions? [34]\b)|relayed to (?:BTC|Bitcoin)/i);
+});
+
 test('active cross-chain attestation relay claims stay out of published pages', () => {
-    const corpus = SCOPE_PAGES.map(read).join('\n');
+    const corpus = [...SCOPE_PAGES, 'whitepaper.md'].map(read).join('\n');
     for (const stale of [
         /v3\/v4 relay a request emitted on LTC or DOGE/i,
         /carries an LTC- or DOGE-emitted request to BTC/i,
@@ -76,9 +88,9 @@ const LLM_MAINNET_NOTE_PAGES = [
     'protocol/providers/llm.md',
 ];
 
-const LLM_MAINNET_NOTE = '`llm` requests are not answered on mainnet yet, because the mainnet validators have no `llm` provider set up: such a request is accepted, expires and returns its request fee but not its gas, while `http_get` requests for Bitcoin contracts are expected to be answered; none has run on mainnet yet.';
+const LLM_MAINNET_NOTE = 'For now, only contracts on Bitcoin can ask for web data and AI answers.';
 
-test('llm feature pages say mainnet does not answer llm requests yet', () => {
+test('llm feature pages say which contracts can ask for web data and AI answers', () => {
     for (const relative of LLM_MAINNET_NOTE_PAGES) {
         const notes = read(relative).split('\n').filter((line) => line === LLM_MAINNET_NOTE);
         assert.equal(notes.length, 1, `${relative}: mainnet llm note on one line of its own`);

@@ -297,3 +297,70 @@ test('the unified free-listing window every fee page quotes matches the coin con
                 `${rel} does not state the ${days}-day free listing window the indexer enforces`);
         }
     });
+
+const NATIVE_FEE = path.join(INDEXER, 'utility/native_fee.js');
+const VM = path.resolve(ROOT, '../xchain-vm/src');
+const VM_LIMITS = [path.join(VM, 'metering/allocation_costs.js'), path.join(VM, 'consensus-wall-clock.js')];
+
+test('a fee paid in coin has a lower bound and no upper bound',
+    { skip: sibling('xchain-indexer', [NATIVE_FEE]).skip }, () => {
+        const src = fs.readFileSync(NATIVE_FEE, 'utf8');
+        assert.match(src, /bclt\(available, band\.minAcceptable\)/, 'the lower bound is no longer checked');
+        assert.doesNotMatch(src, /bc(?:gt|gte|lt|lte)\([^)]*maxAcceptable/,
+            'an upper bound is checked now; the pages say an excess is accepted');
+    });
+
+test('the fee pages say an excess paid in coin is accepted and not returned', () => {
+    const paper = readDoc('whitepaper.md');
+    assert.match(paper, /The payment may be up to 5 percent below the calculated amount\. If you pay more, the excess is not returned\./);
+    assert.doesNotMatch(paper, /within (?:a 95-110%|the tolerance band)/);
+    for (const rel of ['concepts/gas.md']) {
+        const text = readDoc(rel);
+        assert.match(text, /95% of the expected amount/, rel);
+        assert.match(text, /above the expected amount is accepted and not returned/, rel);
+        assert.doesNotMatch(text, /within (?:a 95-110%|the tolerance band)/, rel);
+    }
+    assert.doesNotMatch(readDoc('protocol/taproot-envelope.md'), /outside the tolerance band/);
+});
+
+test('the contract limits on the pages are the ones the VM applies where allocations are charged',
+    { skip: sibling('xchain-vm', VM_LIMITS).skip }, () => {
+        const heap = /ALLOCATION_HEAP_LIMIT_MB = (\d+);/.exec(fs.readFileSync(VM_LIMITS[0], 'utf8'));
+        const wall = /HOST_FAULT_WALL_MS = (\d+);/.exec(fs.readFileSync(VM_LIMITS[1], 'utf8'));
+        assert.ok(heap && wall, 'the VM limit declarations changed shape, re-point these regexes');
+        const seconds = Number(wall[1]) / 1000;
+        for (const rel of ['architecture/platform-map.json', 'architecture/platform-map-app.html'])
+            assert.ok(readDoc(rel).includes(`${seconds}s wall clock / ${heap[1]}MB memory`), rel);
+        assert.ok(readDoc('concepts/smart-contracts.md').includes(`| Memory | ${heap[1]} MB per isolate`));
+        assert.ok(readDoc('concepts/smart-contracts.md').includes(`| Wall-clock timeout | ${seconds} seconds`));
+        assert.ok(readDoc('concepts/gas.md').includes(`- ${heap[1]}MB memory limit per isolate`));
+        assert.ok(readDoc('concepts/gas.md').includes(`- ${seconds}-second wall-clock`));
+        assert.ok(readDoc('components/vm/configuration.md').includes(`| Memory | ${heap[1]} MB per isolate`));
+        assert.ok(readDoc('components/vm/configuration.md').includes(`| Wall-clock time | ${seconds} seconds`));
+    });
+
+test('the fee pages lead with the coin the reader already has and name the refusal without it', () => {
+    for (const rel of ['concepts/gas.md', 'components/explorer/api.md', 'components/sdk/encoder.md', 'components/sdk/explorer.md',
+        'user-guide/creating-tokens.md', 'user-guide/faq.md', 'user-guide/betting.md']) {
+        const text = readDoc(rel).replace(/\s+/g, ' ');
+        assert.match(text, /You pay with the coin you already have; you never have to get XCHAIN for ordinary actions\./, rel);
+        assert.match(text, /Bitcoin\*{0,2} today(?:,| and is) (?:(?:on the other chains )?(?:it is )?coming soon)/, rel);
+        assert.match(text, /Until then, an action (?:that owes a fee )?on \*{0,2}(?:LTC|Litecoin) or (?:DOGE|Dogecoin)\*{0,2} (?:that owes a fee )?(?:is refused (?:if it carries no|without the) coin payment|without (?:the coin payment|a native-coin fee output) is (?:refused|rejected))|Until then, on \*\*Litecoin or Dogecoin\*\* an action that owes a fee is rejected if it carries no native-coin fee output/, rel);
+        assert.doesNotMatch(text, /native coin is the only (?:way|option|fee lane)|the ONLY way to pay/, rel);
+    }
+});
+
+test('the fee pages name the XCHAIN balance that a guard needs on Bitcoin', { skip: sibling('xchain-indexer', [path.join(INDEXER, 'coins/BTC.js')]).skip }, () => {
+    const src = fs.readFileSync(path.join(INDEXER, 'coins/BTC.js'), 'utf8');
+    const read = (key) => Number(scheduleValue(src, key, 'xchain-indexer/src/coins/BTC.js'));
+    const need = `needs ${Math.round(read('VM_GUARD_GAS_CEILING') * read('GAS_PRICE') * 1e8) / 1e8} XCHAIN in your balance for the guard's gas`;
+    for (const rel of ['whitepaper.md', 'concepts/gas.md', 'components/explorer/api.md', 'components/sdk/encoder.md', 'components/sdk/explorer.md',
+        'user-guide/creating-tokens.md', 'user-guide/faq.md', 'user-guide/betting.md'])
+        assert.ok(readDoc(rel).includes(need), `${rel} does not say that a guard ${need}`);
+});
+
+test('the fee pages say contract gas paid in XCHAIN is burned whatever the preference', () => {
+    assert.match(readDoc('whitepaper.md'), /the fee for a contract call paid from an XCHAIN balance is always burned/);
+    assert.match(readDoc('concepts/gas.md'), /gas for `EXECUTE` and `DEPLOY` is the exception: paid from an XCHAIN balance, it is burned today/);
+    assert.match(readDoc('protocol/actions/address.md'), /gas for `EXECUTE` and `DEPLOY` does not follow this setting/);
+});

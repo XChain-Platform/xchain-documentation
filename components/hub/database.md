@@ -421,7 +421,7 @@ Off-chain governance proposals for modifying hub parameters. Proposals have a vo
 | `status` | `ENUM('voting','passed','failed','expired')` | Proposal status (default: `voting`) |
 | `voting_start` | `DATETIME NOT NULL` | Start of voting period |
 | `voting_end` | `DATETIME NOT NULL` | End of voting period |
-| `activation_block` | `BIGINT NULL DEFAULT NULL` | Block-anchored activation height for `CAPABILITY_<CAP>_MIN_STAKE` proposals; every hub resolves the threshold for block N as the latest `activation_block <= N`, keeping the capability validator set federation-deterministic. NULL for proposals predating this column or carrying no activation height. |
+| `activation_block` | `BIGINT NULL DEFAULT NULL` | Block-anchored activation height for `CAPABILITY_<CAP>_MIN_STAKE` proposals; every hub resolves the threshold for block N as the latest `activation_block <= N`, keeping the capability validator set federation-deterministic. The hub refuses these proposals today. NULL for proposals predating this column or carrying no activation height. |
 | `applied_at` | `DATETIME NULL` | When the change was applied (if passed) |
 | `created_at` | `DATETIME` | Record creation time |
 

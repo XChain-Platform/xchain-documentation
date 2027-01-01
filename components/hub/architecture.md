@@ -529,7 +529,7 @@ flowchart TD
 | Quorum | 50% of active validators |
 | Approval threshold | 2/3+ of validator set |
 | General param change bounds | Max +50% / −33% |
-| Slashing param change bounds | Max +25% / −20% |
+| Slashing param change bounds | Max +25% / −20%, not in use: the hub refuses every proposal on the two slashing thresholds |
 | Cooldown after rejection | 14 days before re-proposing same parameter |
 
 ## Reward and Slash System

@@ -323,6 +323,8 @@ console.log(tx.psbt); // PSBT hex
 
 ## Cross-Chain Swap
 
+Cross-chain swaps, new transfers to another chain and cross-chain contract calls are coming soon. They open on mainnet once they are rock solid.
+
 ```js
 const result = await sdk.swap({
     giveTick: 'BTC_TOKEN',
@@ -1422,6 +1424,8 @@ for (const send of result.sends) {
 ```
 
 ## Stake and Delegate
+
+> **Note:** Becoming a validator on mainnet opens after people are running their own nodes. Please do not stake XCHAIN to become a validator until then. Contract staking is open.
 
 Stake XCHAIN tokens and delegate a signing key (capability staking; BTC chain only):
 

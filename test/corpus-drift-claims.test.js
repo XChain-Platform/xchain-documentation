@@ -23,8 +23,8 @@
  *      assume a gap. A page that says "only after the funding transaction
  *      confirms" tells integrators to add a wait the protocol rules out.
  *
- *   2. Whitepaper Store column. The explorer writes its own hub-mirror schema
- *      under self_sync and sync writes replica databases. A "none" Store cell
+ *   2. Component map Storage rows. The explorer writes its own hub-mirror schema
+ *      under self_sync and sync writes replica databases. A "none" Storage cell
  *      leads an operator to provision a read-only user.
  *
  *   3. UTXO tracker undo window. Litecoin testnet defaults to 5000 blocks.
@@ -91,26 +91,28 @@ test('falsification: the confirmation-wait sentence is caught', () => {
 /* ---------------------------------------------------------------- claim 2 */
 
 function storeCell(markdown, service) {
-    const row = new RegExp(String.raw`^\|\s*\*\*${service}\*\*\s*\|[^|\n]*\|([^|\n]*)\|`, 'm').exec(markdown);
-    assert.ok(row, `whitepaper.md has no ${service} row in the service table`);
+    const block = markdown.split(/^### /m).find((part) => part.startsWith(`xchain-${service}\n`));
+    assert.ok(block, `component-map.md has no xchain-${service} section`);
+    const row = /^\|\s*\*\*Storage\*\*\s*\|([^|\n]*)\|/m.exec(block);
+    assert.ok(row, `component-map.md has no Storage row for xchain-${service}`);
     return row[1].trim();
 }
 
 function assertStoresNamed(markdown) {
     for (const service of ['explorer', 'sync']) {
         const cell = storeCell(markdown, service);
-        assert.notEqual(cell.toLowerCase(), 'none', `${service} writes MariaDB but its Store cell says none`);
+        assert.doesNotMatch(cell, /^none\b/i, `${service} writes MariaDB but its Store cell says none`);
         assert.match(cell, /MariaDB/, `${service} Store cell "${cell}" names no MariaDB store`);
     }
 }
 
-test('the whitepaper service table names the explorer and sync stores', () => {
-    assertStoresNamed(readDoc('whitepaper.md'));
+test('the component map names the explorer and sync stores', () => {
+    assertStoresNamed(readDoc('architecture/component-map.md'));
 });
 
 test('falsification: a "none" Store cell for sync is caught', () => {
-    const page = readDoc('whitepaper.md');
-    const stale = page.replace(/^(\|\s*\*\*sync\*\*\s*\|[^|\n]*\|)[^|\n]*\|/m, '$1 none |');
+    const page = readDoc('architecture/component-map.md');
+    const stale = page.replace(/(### xchain-sync\n[\s\S]*?\|\s*\*\*Storage\*\*\s*\|)[^|\n]*\|/, '$1 none |');
     assert.notEqual(stale, page, 'the sync row moved; re-point this falsification');
     assert.throws(() => assertStoresNamed(stale));
 });
@@ -137,16 +139,16 @@ test('falsification: the flat testnet window wording is caught', () => {
     assert.equal(offendingLines('| testnet | 120 | 120 | 120 |', FLAT_TESTNET).length, 1);
 });
 
-test('the litecoin testnet window the whitepaper publishes equals the tracker default',
+test('the litecoin testnet window the operations page publishes equals the tracker default',
     { skip: noTracker }, () => {
         const src = fs.readFileSync(
             path.join(sibling('xchain-utxo-tracker').root, 'src/chain/undo_blocks.js'), 'utf8');
         const m = /\bLTC_TESTNET:\s*(\d+)/.exec(src);
         assert.ok(m, 'undo_blocks.js declares no LTC_TESTNET window; re-point this regex');
-        const row = /^\|\s*utxo-tracker reorg undo window\s*\|([^|\n]*)\|/m.exec(readDoc('whitepaper.md'));
-        assert.ok(row, 'whitepaper.md has no utxo-tracker undo window row');
-        assert.match(row[1], new RegExp(String.raw`testnet[^;|]*\bLTC ${m[1]}\b`),
-            `the tracker's LTC testnet default is ${m[1]}, but the whitepaper reads "${row[1].trim()}"`);
+        const row = /^\| Network \| BTC \| LTC \| DOGE \|\n\|[-|]+\|\n(?:\|[^\n]*\n)*?\| testnet \| \d+ \| (\d+) \| \d+ \|/m
+            .exec(readDoc('components/utxo-tracker/operations.md'));
+        assert.ok(row, 'operations.md has no testnet row in its undo window table');
+        assert.equal(row[1], m[1], `the tracker's LTC testnet default is ${m[1]}, but operations.md reads ${row[1]}`);
     });
 
 /* ---------------------------------------------------------------- claim 4 */

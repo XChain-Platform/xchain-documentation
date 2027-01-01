@@ -3,6 +3,8 @@
 
 # Running a Validator
 
+> **Note:** Becoming a validator on mainnet opens after people are running their own nodes. Please do not stake XCHAIN to become a validator until then. Testnet is open.
+
 A validator is an XChain hub with a staked on-chain identity. It signs the work the network needs done: publishing prices, attesting to outside facts, matching cross-chain actions.
 
 There are two ways to run one, and the cheaper one is a first-class citizen rather than a lesser mode. This page explains both so you can pick deliberately.
@@ -43,13 +45,13 @@ Dogecoin read"](../operations/run-a-validator.md#step-5-give-the-hub-a-btc-index
 for how to point at the public explorer's read if you do not run a Dogecoin
 indexer of your own.
 
-Note what is *not* on that list: a coin node. The protocol assigns no tiers by decree. Capabilities qualify automatically when your total effective stake clears each capability's floor, and most capabilities never touch a coin node at all. `price` needs a price feed. `attestation` needs a reachable model provider. `cross_chain` verifies source actions against indexer APIs. `oracle_publish` needs a broadcast wallet.
+Note what is *not* on that list: a coin node. The protocol assigns no tiers by decree. On testnet, capabilities qualify automatically when your total effective stake clears each capability's floor, and most capabilities never touch a coin node at all. `price` needs a price feed. `attestation` needs a reachable model provider. `cross_chain` verifies source actions against indexer APIs. `oracle_publish` needs a broadcast wallet.
 
 Two capabilities require a coin node. `full_node` is named after it. `cross_chain` matches against the BTC indexer, but the hub's self-test for it requires `cross_chain.chains.BTC.rpc`, the same setting the hub reads as its BTC coin-node RPC for `full_node`. A validator without the BTC stack lists `cross_chain` under `DISABLED_CAPABILITIES` (see [Step 6](../operations/run-a-validator.md#step-6-decide-your-capabilities)).
 
 ## Capabilities and their stake floors
 
-Capabilities are not applied for. Any key whose total effective stake clears a floor qualifies for that capability automatically, so a single larger stake can qualify you for several at once.
+On testnet, capabilities are not applied for. Any key whose total effective stake clears a floor qualifies for that capability automatically, so a single larger stake can qualify you for several at once.
 
 | Capability | Minimum stake (XCHAIN) | What it does | Needs a coin node |
 |---|---|---|---|

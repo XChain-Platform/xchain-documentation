@@ -30,7 +30,7 @@ flowchart TD
 
 The indexer sits between the decoder and the explorer. It reads raw decoded transaction data from the Decoder database (read-only), processes each transaction through the appropriate ACTION handler, and writes the resulting state to the Indexer database. The explorer then reads from the Indexer database to serve API queries.
 
-The indexer also maintains a third connection to a local Hub DB containing cross-chain infrastructure data (the price, cross-chain settlement and federation-state tables listed in [Database Design](../../architecture/database-design.md)) synced from `xchain-hub`. This lets validateNativeCoinFee, FIAT dispenser settlement, and the VM's oracle gateway read price data without a hub round-trip during block processing.
+The indexer also maintains a third connection to a local Hub DB containing cross-chain infrastructure data (the price, cross-chain settlement and federation-state tables listed in [Database Design](../../architecture/database-design.md)) synced from `xchain-hub`. This lets validateNativeCoinFee and FIAT dispenser settlement read price data without a hub round-trip during block processing. Reading prices from a contract is coming soon.
 
 After processing each block, the indexer pushes its chain tip to xchain-hub (so the hub can anchor oracle rounds to BTC block heights) and pushes any validated PRICE actions to the hub's `PriceAggregator` for cross-chain deduplication and aggregation.
 
@@ -104,6 +104,8 @@ flowchart TD
         GATEWAY --> RESULT
     end
 ```
+
+Airdrops, dividends, callbacks and sweeps from a contract are coming soon. Cross-chain contract calls are coming soon.
 
 The indexer's `execute/index.js` handler bridges the VM and the database:
 1. Loads contract code and state from the DB

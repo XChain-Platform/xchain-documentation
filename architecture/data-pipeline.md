@@ -141,6 +141,8 @@ flowchart TD
 
 Capability assignment is governed entirely by stake amount; a validator with sufficient aggregate stake against its pubkey qualifies for every capability whose `min_stake` it meets. Self-tests are local to each hub and gate participation, not the federation-wide quorum count.
 
+> **Note:** Becoming a validator on mainnet opens after people are running their own nodes. Please do not stake XCHAIN to become a validator until then. Contract staking is open.
+
 User TOKEN/FIAT oracles (PRICE v1) follow a similar flow but skip the PBFT signature requirement; any address can publish, and the hub enforces a 24-hour lock window on subsequent updates to prevent dispenser front-running.
 
 ### Step 7b: WebSocket Pushes Real-Time Events
@@ -221,7 +223,7 @@ In regtest, all services point to `Regtest` network databases (`XChain_BTC_Regte
 
 ## Determinism
 
-The indexer's output is fully determined by its inputs and its code. Those inputs are the Decoder DB and the local Hub DB mirror, the read-only copy of the cross-chain tables described in [Database Design](database-design.md); block processing consults the mirror for fee validation, FIAT dispenser settlement, and VM oracle queries. There is no randomness, no external API calls during block processing (the mirror is a local SQL read, not a hub round-trip), and no dependency on wall-clock time beyond block heights. This means:
+The indexer's output is fully determined by its inputs and its code. Those inputs are the Decoder DB and the local Hub DB mirror, the read-only copy of the cross-chain tables described in [Database Design](database-design.md); block processing consults the mirror for fee validation and FIAT dispenser settlement. Reading prices from a contract is coming soon. There is no randomness, no external API calls during block processing (the mirror is a local SQL read, not a hub round-trip), and no dependency on wall-clock time beyond block heights. This means:
 
 - **Replay**: destroy the Indexer DB, run the indexer from block 0 against the existing Decoder DB and an equivalent Hub DB mirror, and the result is bit-for-bit identical.
 - **Verification**: multiple independent indexer instances reading the same Decoder DB and the same hub-mirrored rows will converge to the same state.

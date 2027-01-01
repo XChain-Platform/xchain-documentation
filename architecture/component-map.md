@@ -80,7 +80,7 @@ See [`../components/indexer/`](../components/indexer/) for full documentation.
 | **Purpose** | Serves REST endpoints, JSON-RPC 2.0, and a web UI over the Indexer DB |
 | **Inputs** | Indexer MariaDB (direct SQL reads); Decoder MariaDB (raw transaction lookups); xchain-hub (config sync every 60s, plus the hub-mirror snapshot and live feed under `self_sync`) |
 | **Outputs** | HTTP responses (REST, JSON-RPC, HTML) |
-| **Storage** | A hub-mirror schema it owns (created and written under `"self_sync": true`); otherwise a read layer over indexed state |
+| **Storage** | MariaDB: a hub-mirror schema it owns (created and written under `"self_sync": true`); otherwise a read layer over indexed state |
 | **Communication** | Inbound HTTP from clients; outbound SQL to Indexer and Decoder DBs; DDL and row writes to its own hub-mirror DB; outbound JSON-RPC to xchain-hub |
 
 Key technical details:
@@ -223,7 +223,7 @@ Key technical details:
 - Decentralized price oracle: validators fetch from CoinGecko, Kraken and Coinbase (CoinMarketCap optional, requires API key), aggregate via trimmed median (discard top/bottom 15%), finalize via PBFT.
 - Cross-chain attestation engine with per-chain-pair validator subsets and confirmation thresholds (BTC: 6, LTC: 12, DOGE: 60; env-tunable via `XCHAIN_CONFIRMATIONS_<COIN>`).
 - SWAP lifecycle tracking: initiated → attested → executed → settled.
-- Off-chain governance: 7-day voting period, 2/3+ approval, 50% quorum, parameter change bounds enforcement.
+- Off-chain governance on settings of the web and AI services and on suspending a validator: 7-day voting period, 2/3+ approval, 50% quorum, change bounds for plain numbers.
 - Reward tracking and slash detection for oracle participants.
 - Ed25519 validator identity for P2P message signing.
 - Explorer and SDK poll the hub every 60 seconds to refresh their config caches.

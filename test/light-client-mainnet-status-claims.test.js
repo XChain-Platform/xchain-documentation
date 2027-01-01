@@ -21,10 +21,10 @@
  *
  * WHAT IT CHECKS.
  *
- *   1. While both maps carry a mainnet height, the whitepaper and the scope page
- *      never call the base path pending a flag-day on mainnet, and never tie the
+ *   1. While both maps carry a mainnet height, the whitepaper, the security model
+ *      and the scope page never call the base path pending a flag-day on mainnet, and never tie the
  *      escrow and contract-state proofs to "the same gate" as that base path.
- *   2. Those same pages say the staged commitment's escrow leaf AND its
+ *   2. The security model and the scope page say the staged commitment's escrow leaf AND its
  *      contract-state sub-root are both armed on mainnet (the MR-61 arming), and
  *      never call the sub-root unarmed there, so a rewrite can understate neither.
  *
@@ -41,7 +41,7 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
 const CONSTANTS = require(path.join(ROOT, 'protocol', 'constants.js'));
-const PAGES = ['whitepaper.md', 'concepts/scope-and-non-goals.md'];
+const PAGES = ['concepts/security-model.md', 'concepts/scope-and-non-goals.md'];
 
 const STALE = [
     /pending a flag-day/i,
@@ -65,12 +65,16 @@ function armedOnMainnet(map) {
     return Object.entries(map || {}).some(([k, v]) => /mainnet/.test(k) && Number.isInteger(v) && v > 0);
 }
 
-function assertLightClientStatus(name, text) {
+function assertNotPending(name, text) {
     for (const re of STALE) {
         assert.doesNotMatch(text, re,
             `${name} still calls the light-client path pending on mainnet (${re}), but `
             + 'protocol/constants.js arms both of its maps there; fix the prose, not the constant');
     }
+}
+
+function assertLightClientStatus(name, text) {
+    assertNotPending(name, text);
     assert.match(text, STAGED_BOTH_ARMED,
         `${name} no longer says the staged commitment's escrow leaf and contract-state sub-root are both armed on mainnet`);
 }
@@ -84,6 +88,10 @@ test('the base light-client maps both carry a mainnet height', () => {
 
 test('prose states the light-client mainnet status the constants carry', () => {
     for (const rel of PAGES) assertLightClientStatus(rel, readDoc(rel));
+    const paper = readDoc('whitepaper.md');
+    assertNotPending('whitepaper.md', paper);
+    assert.match(paper, /Proofs work for balances, single actions, locked amounts and contract data\./,
+        'whitepaper.md no longer says which data a proof covers');
 });
 
 test('falsification: the pending-flag-day wording is caught', () => {
@@ -96,8 +104,8 @@ test('falsification: the pending-flag-day wording is caught', () => {
 });
 
 test('falsification: dropping the staged-commitment caveat is caught', () => {
-    const overclaim = readDoc('whitepaper.md').replace(/separately staged commitment/g, 'live commitment');
-    assert.notEqual(overclaim, readDoc('whitepaper.md'),
-        'the whitepaper caveat moved; re-point this falsification');
-    assert.throws(() => assertLightClientStatus('whitepaper', overclaim));
+    const page = readDoc('concepts/security-model.md');
+    const overclaim = page.replace(/separately staged commitment/g, 'live commitment');
+    assert.notEqual(overclaim, page, 'the security model caveat moved; re-point this falsification');
+    assert.throws(() => assertLightClientStatus('security model', overclaim));
 });

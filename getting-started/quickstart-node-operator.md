@@ -3,6 +3,8 @@
 
 # Node Operator Quickstart
 
+> **Note:** Running your own mainnet node is coming soon. You can install a testnet or regtest node today, and you need no node to use XChain.
+
 This guide walks you through installing and running the full XChain platform stack on your own machine. The whole thing is a handful of commands: clone the repo, `npm install`, `npm link`, then `xchain-node install` and `xchain-node start`. From then on, keeping the node current is a single `xchain-node update all`.
 
 ## Prerequisites
