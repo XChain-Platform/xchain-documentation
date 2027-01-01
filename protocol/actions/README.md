@@ -128,6 +128,20 @@ The same ACTION specifications apply across all chains. Chain-specific behavior 
 | [`LINK`](./link.md) | Links two actions by `ACTION_INDEX`, including cross-chain links |
 | [`LIST`](./list.md) | Creates a list of items (addresses, tickers) for use in other actions |
 
+## Short and Earlier Names
+
+A few other names are still read. The decoder rewrites each one to its full name before anything else happens:
+
+| Written as | Read as |
+|---|---|
+| `TRANSFER` | [`SEND`](./send.md) |
+| `ADDR` | [`ADDRESS`](./address.md) |
+| `DROP` | [`AIRDROP`](./airdrop.md) |
+| `CAST` | [`BROADCAST`](./broadcast.md) |
+| `MSG` | [`MESSAGE`](./message.md) |
+
+Inside a [`BATCH`](./batch.md), the same rewrite applies from the height given there.
+
 ## Specification Format
 
 Each ACTION specification follows a consistent structure:

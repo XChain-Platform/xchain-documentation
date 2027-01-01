@@ -47,7 +47,7 @@ test('the operator guides state every full-node reward precondition', () => {
     const guides = [
         ['operations/run-a-validator.md', '`full_node` is listed for completeness'],
         ['getting-started/running-a-validator.md', '**The full-node tranche is not active yet.**'],
-        ['whitepaper.md', '**Verified-node reward tier.**'],
+        ['protocol/actions/nodeproof.md', '**No network pays the full-node tier today.**'],
     ];
     for (const [rel, lead] of guides) {
         const text = fs.readFileSync(path.join(DOC_ROOT, rel), 'utf8');

@@ -98,7 +98,7 @@ Both lists reference named lists you define on-chain using the LIST action. You 
 
 Allow and block lists answer "who may hold this token." If your rules need to go further than a list of addresses, you can bind your token to a **controller**: a contract you deploy on-chain that gets the final say over specific kinds of action.
 
-Before a bound action settles, the network runs the controller's guard. The guard can let the action through, deny it outright, or, on a sale, attach a split that routes part of the seller's proceeds to addresses it names. That last one is how enforced royalties, marketplace fees and revenue share are expressed; there is no separate royalty setting.
+Before a bound action settles, the network runs the controller's guard. The guard can let the action through, deny it outright, or, on a sale, attach a split that routes part of the seller's proceeds to addresses it names. That last one is how enforced royalties, marketplace fees and revenue share are expressed; there is no separate royalty setting. The split covers orders and swaps paid in tokens. Dispensers and sales for coin pay no share, but a guard can refuse them. For a sale, the guard is asked when the offer is created, not again when somebody buys.
 
 You choose which kinds of action a controller gates:
 
@@ -167,9 +167,9 @@ Transferring ownership is done through an update to the token, changing the regi
 
 ## Fees
 
-Creating a token costs a protocol fee. The fee is *priced* in **XCHAIN**, the platform's gas token, but on every chain you can *pay* it in that chain's own coin: bitcoin, litecoin, or dogecoin. The network's price oracle converts the amount at the moment you act, so you do not have to acquire XCHAIN before you can create a token.
+Creating a token costs a protocol fee. **You pay with the coin you already have; you never have to get XCHAIN for ordinary actions.** One exception today: on Bitcoin, using a token with a guard needs 2 XCHAIN in your balance for the guard's gas (see [Controller-Bound Tokens](../protocol/controller-bound-tokens.md#gas)). The fee is *priced* in **XCHAIN**, the platform's gas token, but on every chain you *pay* it in that chain's own coin: bitcoin, litecoin, or dogecoin. The network's price oracle converts the amount at the moment you act.
 
-On **Litecoin and Dogecoin, paying in the native coin is the only option**: an action submitted without a native-coin fee output is rejected. On **Bitcoin** you may instead have the fee deducted from an XCHAIN balance, if you hold one and prefer that.
+If you hold XCHAIN and prefer that, you can have the fee deducted from your XCHAIN balance. This works on **Bitcoin** today and is coming soon on the other chains. Until then, an action on **Litecoin or Dogecoin** without a native-coin fee output is rejected.
 
 Either way you also need a small amount of the underlying coin to cover the ordinary miner transaction fee, exactly as you would for any transaction on that chain. See [Gas and Fees](../concepts/gas.md) for the full schedule.
 

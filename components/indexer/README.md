@@ -16,7 +16,7 @@ Every XChain ACTION; SEND, ISSUE, MINT, ORDER, DISPENSER, SWAP, ANCHOR, XCALL, S
 - **Atomic block processing**: every block is wrapped in a database transaction; failures roll back cleanly
 - **Block reorganization handling**: detects reorgs from the Decoder DB, rolls back affected data, and re-indexes
 - **Double-entry ledger**: all token movements recorded as credits, debits, and escrows
-- **Sanity checking**: after every block, verifies token supplies match the sum of credits minus debits
+- **Sanity checking**: after every block, verifies token supplies match the sum of credits minus debits, plus escrows
 - **DEX engine**: ORDER matching, SWAP matching, DISPENSER triggering with automatic expiration
 - **Staking**: capability staking (STAKE v1/v2, UNSTAKE v0, DELEGATE v0/v2, COLLECT) is BTC-only; contract-targeted staking (STAKE v3, UNSTAKE v1, DELEGATE v1/v3) works on any chain
 - **Virtual Machine**: DEPLOY, EXECUTE, DEPOSIT, WITHDRAW with isolated-vm sandbox and gas metering

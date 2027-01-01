@@ -5,7 +5,7 @@
 
 ## The Short Version
 
-XChain is a token protocol that runs on top of existing blockchains. It is chain-agnostic by design and available today on the Bitcoin, Litecoin, and Dogecoin testnets and regtest, with more chains to come; mainnet user actions open at the launch instant published in [Flag-Day Values](../protocol/flag-days.md). Adding another UTXO chain is a configuration change, not a rebuild. XChain lets you create and manage digital assets (tokens), trade them on a built-in exchange, swap them across chains, run smart contracts that can call out to AI models and the web, publish encrypted files only your token holders can read, stake any token against any contract on any chain, store files, send messages, and much more, all without leaving the security of the underlying blockchain.
+XChain is a token protocol that runs on top of existing blockchains. It is chain-agnostic by design and available today on the Bitcoin, Litecoin, and Dogecoin mainnets, testnets and regtest, with more chains to come; mainnet user actions have been open since the launch instant published in [Flag-Day Values](../protocol/flag-days.md). Adding another UTXO chain is a configuration change, not a rebuild. XChain lets you create and manage digital assets (tokens), trade them on a built-in exchange, swap them across chains, run smart contracts that can call out to AI models and the web, publish encrypted files only your token holders can read, stake any token against any contract on any chain, store files, send messages, and much more, all without leaving the security of the underlying blockchain. Cross-chain swaps, new transfers to another chain and cross-chain contract calls are coming soon. They open on mainnet once they are rock solid.
 
 If you've heard of other token protocols like Counterparty, Ordinals, or Colored Coins, XChain is in that tradition: it uses an existing blockchain network as its foundation (today Bitcoin, Litecoin, or Dogecoin), and adds a richer layer of functionality on top of it.
 
@@ -63,7 +63,7 @@ XChain can embed arbitrary data on the blockchain. The MESSAGE action stores a s
 
 ### Publish Cryptographically Secure, Token-Gated Files
 
-The FILE action also supports **token-gated cryptographic publishing**. A creator can publish a single file or a multi-file pack on-chain, encrypted such that only holders of a specific token can decrypt it. When the token is transferred (or sold on the DEX), the symmetric key is automatically re-encrypted to the new holder in the same transaction; they unlock entirely client-side, with no on-chain unlock action and no third-party key server. The encrypted bytes live permanently on the blockchain alongside everything else; the gating is enforced cryptographically, not by trusting a host. See [Token-Gated Content](../protocol/token-gated-content.md).
+The FILE action also supports **token-gated cryptographic publishing**. A creator can publish a single file or a multi-file pack on-chain, encrypted such that only holders of a specific token can decrypt it. When the token is sent directly, the symmetric key is re-encrypted to the new holder in the same transaction. A buyer on the DEX gets no key with the token and needs it in a later direct send. Holders unlock entirely client-side, with no on-chain unlock action and no third-party key server. The encrypted bytes live permanently on the blockchain alongside everything else; the gating is enforced cryptographically, not by trusting a host. See [Token-Gated Content](../protocol/token-gated-content.md).
 
 ### Advanced Control
 
@@ -84,15 +84,17 @@ XChain includes a built-in **virtual machine** that brings smart contract capabi
 
 Smart contracts on XChain are deterministic and reorg-safe: if the blockchain reorganizes, contract state rolls back automatically. There are no separate validators or consensus; the same indexer that processes token transfers also executes contract code.
 
-**Bitcoin contracts can also reach the outside world.** The responsible validators independently fetch an HTTPS resource or approved AI model result, agree on and sign the canonical answer, and the hub mirror delivers it to the callback at its signed effective time. Dogecoin records the answer, never Bitcoin. At and after the contract-request-refusal height, a request from a Litecoin or Dogecoin contract is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. The v3/v4 relay wire format is not in use. See [AI-Powered Smart Contracts](../user-guide/use-cases.md#ai-powered-smart-contracts).
+**Bitcoin contracts can also reach the outside world.** For now, only contracts on Bitcoin can ask for web data and AI answers. The responsible validators independently fetch an HTTPS resource or approved AI model result, agree on and sign the canonical answer, and the hub mirror delivers it to the callback at its signed effective time. Dogecoin records the answer, never Bitcoin. At and after the contract-request-refusal height, a request from a Litecoin or Dogecoin contract is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. The v3/v4 relay wire format is not in use. See [AI-Powered Smart Contracts](../user-guide/use-cases.md#ai-powered-smart-contracts).
 
 **Contracts can be staked against.** When a contract is deployed, the author can declare it stakeable, anyone can then lock any token on any chain against the contract, and the contract's own code decides what staking unlocks and when to slash. See [Native Multi-Chain Staking](../user-guide/use-cases.md#native-multi-chain-staking).
 
 ### Stake and Validate
 
+Becoming a validator on mainnet opens after people are running their own nodes. Please do not stake XCHAIN to become a validator until then.
+
 XChain supports **staking** for hub validation. Validators stake XCHAIN tokens to participate in the oracle and cross-chain coordination layer:
 
-- **STAKE** locks XCHAIN tokens against a signing pubkey. Aggregate active stake per pubkey auto-qualifies it for each of five independent capabilities (`price`, `cross_chain`, `oracle_publish`, `attestation`, `full_node`) per governance-configurable `min_stake[capability]`. Same action covers new stakes (VERSION 1) and top-ups of an existing pubkey (VERSION 2).
+- **STAKE** locks XCHAIN tokens against a signing pubkey. Aggregate active stake per pubkey auto-qualifies it for each of five independent capabilities (`price`, `cross_chain`, `oracle_publish`, `attestation`, `full_node`) per the `min_stake[capability]` fixed in the release. Same action covers new stakes (VERSION 1) and top-ups of an existing pubkey (VERSION 2).
 - **UNSTAKE** marks a pubkey's stake for withdrawal after the unbonding period
 - **DELEGATE** adds or rotates the signing key that signs for your stake, without moving or changing the staked amount
 - **COLLECT** gathers earned staking rewards
@@ -111,7 +113,7 @@ Five of the 38 ACTIONs are wire-decoded but not accessible through the SDK. ANCH
 - **ATTEST** carries a Bitcoin contract's request for outside-world data and the validator network's quorum-signed answer. The hub response mirror delivers the signed result and effective time, and the Bitcoin indexer applies it at the first block reaching that time. Dogecoin records the answer in v5/v6 batches, never Bitcoin. A system-synthesized expiry closes an accepted request whose deadline passes first. At and after the contract-request-refusal height, a Litecoin or Dogecoin contract request is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height. The v3/v4 relay wire format is not in use.
 - **NODEPROOF** is written by validators to record a quorum-signed verdict proving which validators correctly answered a periodic block-data possession challenge. It serves as on-chain evidence that those validators operate real coin full nodes rather than relying on mirrored databases.
 - **ROLLCALL** is a liveness roll call published on Dogecoin. Validators sign a message bound to a Bitcoin epoch block's ledger hash, which cannot be signed before that block is mined, so a signature proves the validator was actually running at the time. Any number of roll calls may land per epoch from anyone and the present set is their union, so no publisher can leave a rival out. The Bitcoin indexer closes each epoch and evicts a validator that has been absent for two consecutive epochs: its stake is deactivated and refunded after the normal cooldown, never burned, because being offline is not an offense.
-- **SLASH** is submitted by anyone who catches a validator signing two conflicting values for the same consensus slot (equivocation). When the proof is valid, the offending validator's entire capability bond is burned automatically. The submitter receives a governance-configured bounty.
+- **SLASH** is submitted by anyone who catches a validator signing two conflicting values for the same consensus slot (equivocation). When the proof is valid, the offending validator's entire capability bond is burned automatically. The submitter receives a capped bounty.
 
 XCALL, the platform's cross-chain contract call, works differently: it's emitted by the VM when a smart contract calls `emit.crossExecute(...)` to invoke a contract on a different chain, then mirror-injected into the destination chain's index by the validator federation rather than decoded from a wire transaction, so it is one of the 38 ACTIONs but not one of the 37 wire-decoded ACTIONs. The validator federation relays the call and delivers the result back through a callback on the originating chain; a system-synthesized version is written by the indexer if the deadline passes before a result arrives.
 
@@ -137,11 +139,11 @@ XChain runs natively on every supported chain simultaneously, which today means 
 
 ### AI-Callable Smart Contracts
 
-Most smart contract platforms can only reason about data already on-chain. On XChain, this outside-world answer service applies to Bitcoin contracts. The responsible validators fetch independently, agree on and sign the canonical result, and the hub mirror delivers it to the Bitcoin callback at the signed effective time. Dogecoin records the answer so it remains auditable and replayable, never Bitcoin. At and after the contract-request-refusal height, a Litecoin or Dogecoin contract request is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height.
+Most smart contract platforms can only reason about data already on-chain. For now, only contracts on Bitcoin can ask for web data and AI answers. The responsible validators fetch independently, agree on and sign the canonical result, and the hub mirror delivers it to the Bitcoin callback at the signed effective time. Dogecoin records the answer so it remains auditable and replayable, never Bitcoin. At and after the contract-request-refusal height, a Litecoin or Dogecoin contract request is refused immediately with `invalid: ATTEST contract requests are unavailable on this chain`. Accepted requests that later expired are historical behavior below that height.
 
 ### Open, Permissionless, Deployable
 
-The XChain platform is open source software. Anyone can run their own XChain node, index their own copy of the blockchain, and operate their own API. There's no central company or server that must be online for XChain to function. Institutions and developers can run private deployments on testnet or isolated regtest networks. A deployment with custom gas parameters must ship its own coin bundle and is a separate network; a node on a public XChain network cannot override those consensus-critical values locally.
+The XChain platform is open source software, built so that anyone can run an XChain node, index their own copy of the blockchain, and operate their own API. Running your own mainnet node is coming soon. Testnet and regtest nodes can be installed today. There's no central company or server that must be online for XChain to function. Institutions and developers can run private deployments on testnet or isolated regtest networks. A deployment with custom gas parameters must ship its own coin bundle and is a separate network; a node on a public XChain network cannot override those consensus-critical values locally.
 
 ---
 
@@ -204,7 +206,7 @@ If you want to understand the protocol more deeply, start with the [Core Concept
 
 If you want to start building, go to the [Developer Quickstart](./quickstart-developer.md), you can create your first token in about 5 minutes.
 
-If you want to run the full platform yourself, see the [Node Operator Quickstart](./quickstart-node-operator.md).
+If you want to run the full platform yourself on testnet or regtest, see the [Node Operator Quickstart](./quickstart-node-operator.md). Running your own mainnet node is coming soon.
 
 If you need to look up specific terms, the [Key Terms](./key-terms.md) glossary covers the full XChain vocabulary.
 

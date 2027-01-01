@@ -230,7 +230,7 @@
   "meta": {
     "name": "xchain-platform-architecture",
     "generated": "2026-08-04",
-    "description": "Component graph and end-to-end flows of the XChain Platform, a token protocol for any blockchain, available today on the Bitcoin, Litecoin, and Dogecoin testnets and regtest while mainnet remains pre-launch for user actions. Nodes are microservices, libraries, databases and external systems; edges are runtime dependencies; flows are ordered walks through the graph.",
+    "description": "Component graph and end-to-end flows of the XChain Platform, a token protocol for any blockchain, available today on the Bitcoin, Litecoin, and Dogecoin mainnets, testnets and regtest. Nodes are microservices, libraries, databases and external systems; edges are runtime dependencies; flows are ordered walks through the graph.",
     "source": "Maintained in the xchain-documentation repo (architecture/platform-map-app.html); topology mirrors the XChain Platform service repositories. Machine-readable copy: platform-map.json."
   },
   "nodes": [
@@ -244,7 +244,7 @@
     { "id": "decoderdb", "label": "Decoder DB", "type": "database", "group": "index", "tech": "MariaDB", "description": "XChain_{CHAIN}_{NETWORK}_Decoder: raw decoded XChain transactions plus mempool and transparency tables." },
     { "id": "indexer", "label": "xchain-indexer", "type": "service", "group": "index", "tech": "Node.js, MariaDB", "description": "Reads the decoder DB and applies ACTION semantics: double-entry ledger, XCHAIN gas fees, orders/swaps/dispensers, staking capabilities, attestation validation, system-injected expiries. Executes contracts through xchain-vm and follows decoder reorgs." },
     { "id": "indexerdb", "label": "Indexer DB", "type": "database", "group": "index", "tech": "MariaDB", "description": "Canonical protocol state: balances, tokens, orders, contracts, contract_state (append-only), staking, attestation and SPV tables." },
-    { "id": "vm", "label": "xchain-vm", "type": "library", "group": "index", "tech": "Node.js, isolated-vm", "description": "Deterministic smart-contract engine: sandboxed V8 isolates, host-side gas metering, 30s CPU / 8MB memory / call depth 4 limits, hardened sandbox (constructor neutering, RegExp removal). Emits actions (XCALL, ATTEST) back to the indexer." },
+    { "id": "vm", "label": "xchain-vm", "type": "library", "group": "index", "tech": "Node.js, isolated-vm", "description": "Deterministic smart-contract engine: sandboxed V8 isolates, host-side gas metering, 120s wall clock / 512MB memory / call depth 4 limits, hardened sandbox (constructor neutering, RegExp removal). Emits actions (XCALL, ATTEST) back to the indexer." },
     { "id": "hub", "label": "xchain-hub", "type": "service", "group": "hub", "tech": "Node.js, MariaDB", "description": "Config oracle and cross-chain coordinator. PBFT federation (stake-weighted source-deduped quorum at/above STAKE_WEIGHTED_QUORUM_ACTIVATION, majority-floored count max(2f+1, ceil((N+1)/2)) below it), five stake-qualified capabilities, price-oracle rounds, attestation engine (http_get / llm providers), reorg-retraction co-signing, governance/slash, and StateAnchorPublisher (ANCHOR v0/v3 bundles on DOGE)." },
     { "id": "hubdb", "label": "Hub DB", "type": "database", "group": "hub", "tech": "MariaDB", "description": "Hub state tables, one per file in src/sql/: configs, validators, consensus state, cross-chain calls, price_snapshots, oracle_prices, attestation stats." },
     { "id": "explorer", "label": "xchain-explorer", "type": "service", "group": "serve", "tech": "Node.js, Express, WS", "description": "Read-only REST + JSON-RPC + WebSocket API and web UI over indexer state (60+ endpoints, /{COIN} prefixed). Runs a hub-mirror sync for consensus tables, ABI introspection, and an optional sandboxed contract-simulation endpoint." },
@@ -348,7 +348,7 @@
     {
       "id": "f4",
       "name": "Cross-chain call (XCALL)",
-      "description": "A contract on one chain calls a contract on another via VM emission and the hub federation.",
+      "description": "Coming soon. A contract on one chain calls a contract on another via VM emission and the hub federation.",
       "steps": [
         { "n": 1, "node": "vm", "edge": "r9", "action": "Source-chain contract calls xchain.emit.crossExecute(...), emitting XCALL v0 with a deterministic sha256 request_id." },
         { "n": 2, "node": "indexer", "edge": "r10", "action": "Source indexer records the cross-chain call and surfaces it to the hub." },

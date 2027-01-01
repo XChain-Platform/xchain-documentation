@@ -14,7 +14,10 @@ the action outright.
 Because the indexer is the only settlement path on XChain, a controller makes a token's
 rules **unavoidable**. This is the enforced-royalty and enforced-compliance property that
 marketplace-goodwill royalties on other chains never achieved: there is no second venue
-where the rule can be sidestepped, because there is no second settlement path. The token
+where the rule can be sidestepped, because there is no second settlement path. A share of the
+proceeds has a limit: it is paid only for an `ORDER` or `SWAP` paid in tokens. Dispensers and
+sales for coin pay no share, and a guard that relies on one must refuse them (see
+[Proceeds split](#proceeds-split-royalty-fee-payout_legs)). The token
 stays natively held and natively tradeable through the built-in DEX rails; the controller
 only gates the actions that move, sell, mint, or burn it. For contract-custody legs, this
 claim applies from the [`CONTROLLER_CUSTODY_GUARD` flag day](./flag-days.md): before it,

@@ -119,6 +119,8 @@ sequenceDiagram
 
 With no seeded `GENESIS_VERIFIERS` and no verified nodes, no verdict can reach quorum, so the verified set is empty and the full-node tranche rolls back into the base tranche (see [COLLECT](./collect.md#reward-sources)). Behavior is identical to pre-feature. The mechanism activates as the operator seeds genesis verifiers and independent full nodes join and get verified, at which point verified nodes (not just genesis) can vouch for new joiners.
 
+**No network pays the full-node tier today.** Its reward share (`FULLNODE.REWARD_SHARE`) is a consensus parameter pinned at zero in the coin bundle, not a governance-tunable setting, and raising it alone pays nothing. Payments also require a consensus rail that mints oracle-round rewards and a seeded `FULLNODE.GENESIS_VERIFIERS` set. Turning the tier on therefore requires a future coordinated release that places the mint rail and new pinned bundle values behind a fleet-wide flag-day height. The tier is reward-only: failing a challenge costs no stake.
+
 ## Notes
 - The verified set earns the full-node tranche of the oracle-round reward; light mirrors keep the base tranche only. This is the designed split: no consensus rail mints an oracle-round reward today (see [COLLECT](./collect.md#reward-population-path))
 - The only thing that reaches the wire is the federation's signed verdict over who answered correctly, exactly the trust model of `ATTEST v1` (the indexer verifies signatures and schedule; the federation verifies the off-chain fact)

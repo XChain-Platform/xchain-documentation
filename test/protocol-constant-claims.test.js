@@ -172,6 +172,8 @@ const COMMAND_SCOPED = [
     why: 'the xchain-node Commander CLI verb count, nothing to do with BATCH' },
   { file: 'getting-started/what-is-xchain.md', count: 38, times: 1,
     why: 'the size of the named ACTION set, nothing to do with BATCH' },
+  { file: 'whitepaper.md', count: 1, times: 1,
+    why: 'a false positive on the section number in "2.1 Commands inside transactions"' },
 ];
 
 test('prose command counts for the BATCH cap match the canonical value', () => {

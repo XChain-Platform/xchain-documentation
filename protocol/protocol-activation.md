@@ -136,7 +136,8 @@ validators could return a different status and a different `gasUsed` for the sam
 an operator's config file could fork the fleet. The bound mints no activation constant of its
 own: it rides the binary-alloc metering instant already in this cohort, pinned AT the fleet's
 documented default so nothing a default-configured node ever executed changes outcome across
-the boundary. Tightening the value later is a different change and would need a flag day of its
+the boundary. Where the [allocation-meter gate](flag-days.md#vm-allocation-meter-height-gate) is
+active, as on mainnet today, a 120-second net replaces it. Tightening the value later is a different change and would need a flag day of its
 own. Enforcement detail is on
 [VM Configuration](../components/vm/configuration.md#resource-limits); the constant lives in
 `xchain-vm/src/consensus-wall-clock.js`, and its activation predicate `isConsensusWallClockActive` is
@@ -619,7 +620,7 @@ SEND, PRICE), zero dispensers, zero stakes, zero validators, zero attestations a
 **The rule.** A gate whose rule touches only action types, tables or artifacts that do not exist in
 that history cannot change any verdict a from-genesis replay reaches, so arming it at `0` is
 state-neutral: no coordinated flag day, no arming window, no straggler to halt. Every such mainnet
-gate is now live from genesis. Only `MAINNET_LAUNCH_ACTIVATION` remains waiting for the mainnet
+gate is now live from genesis. Only `MAINNET_LAUNCH_ACTIVATION` waited for the mainnet
 launch instant under the [notice policy](./upgrade-notice-policy.md).
 
 **What the arm covers, and what it deliberately leaves.** Every registry gate and activation map that

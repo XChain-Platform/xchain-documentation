@@ -42,14 +42,14 @@ Address balances are computed from the ledger:
 balance = SUM(credits) - SUM(debits)
 ```
 
-Escrows are tracked separately and do not affect the balance formula but are subtracted from the available balance for new operations.
+Locking tokens writes a debit together with the escrow entry, so this balance is what new operations can use and escrow is not subtracted again.
 
 ## Sanity Check
 
 After every block, the indexer verifies that for every token:
 
 ```
-token_supply = SUM(credits) - SUM(debits)
+token_supply = SUM(credits) - SUM(debits) + SUM(escrows)
 ```
 
 If this check fails, it indicates a bug in the indexer logic. The sanity check runs within the block's database transaction, so a failure rolls back the entire block.
@@ -62,7 +62,7 @@ Contracts hold tokens via **derived addresses** in the format `C:<CHAIN>:<action
 - **WITHDRAW**: Debits the contract's derived address and credits the owner. Standard ledger entries.
 - **Emitted actions** (from EXECUTE): The contract's derived address is used as SOURCE. A contract emitting `emit.send()` creates standard credits/debits; the existing send handler sees the derived address as any other address.
 
-This means contract token movements are covered by the standard sanity check (`token_supply == SUM(credits) - SUM(debits)`) and appear in the ledger hash. Rollback works identically to regular address balances, delete credits/debits at or after the reorg block, then recalculate.
+This means contract token movements are covered by the standard sanity check (`token_supply == SUM(credits) - SUM(debits) + SUM(escrows)`) and appear in the ledger hash. Rollback works identically to regular address balances, delete credits/debits at or after the reorg block, then recalculate.
 
 ## Gas Token (XCHAIN)
 

@@ -5,13 +5,13 @@
 
 This section is for people who want to use XChain: creating tokens, trading, and exploring what the platform makes possible. No coding required. These guides focus on what you can do, not how the technology works under the hood.
 
-These workflows are available on testnet and regtest today. Mainnet does not index ordinary user actions until the launch instant in [Flag-Day Values](../protocol/flag-days.md); see the [mainnet launch FAQ](./faq.md#can-i-use-xchain-on-mainnet-before-launch).
+These workflows are available on mainnet, testnet and regtest, except where the table says coming soon. Mainnet has indexed ordinary user actions since the launch instant in [Flag-Day Values](../protocol/flag-days.md); see the [mainnet launch FAQ](./faq.md#can-i-use-xchain-on-mainnet).
 
 | Document | Description |
 |---|---|
 | [Creating Tokens](./creating-tokens.md) | How to create your own token on Bitcoin, Litecoin, or Dogecoin |
 | [Trading](./trading.md) | How to buy, sell, and swap tokens on the decentralized exchange |
-| [Cross-Chain](./cross-chain.md) | How to move tokens between the chains XChain runs on |
+| [Cross-Chain](./cross-chain.md) | Swaps and new transfers to another chain are coming soon; returning a bridged token to its home chain is open |
 | [Betting](./betting.md) | How to bet on a market, and how to run one of your own as an oracle |
 | [Use Cases](./use-cases.md) | Real-world examples of what people build and do with XChain |
 | [FAQ](./faq.md) | Answers to common questions about the platform |

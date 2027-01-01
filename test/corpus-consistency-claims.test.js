@@ -62,11 +62,12 @@
  *      a surviving copy but never rebuild one, while its own action list sent
  *      readers to §9 for the archive.
  *
- *   8. Whitepaper mainnet status notes. The ROLLCALL and attest broadcast-fee
+ *   8. Mainnet status notes. The whitepaper's ROLLCALL and attest broadcast-fee
  *      notes still said mainnet ships inert after both gates were armed at
  *      genesis, while rollcall.md and the validator guide said armed. A mainnet
  *      validator trusting the whitepaper skips the DOGE read its BTC indexer
- *      needs. The notes are checked against protocol/constants.js.
+ *      needs. The shorter whitepaper carries no gate notes, so rollcall.md is
+ *      checked against protocol/constants.js.
  *
  *   9. Mobile store trading disclosure. The wallet ships its DEX screens in
  *      store builds, but the Play and App Store runbooks still said an exchange
@@ -138,7 +139,6 @@ const CAPACITY_PAGES = [
     'components/encoder/README.md',
     'architecture/data-pipeline.md',
     'architecture/component-map.md',
-    'whitepaper.md',
 ];
 
 // Multisig capacity stated on a PER-KEY basis, in any of the spellings the
@@ -149,7 +149,7 @@ const PER_KEY_CAPACITY = /\d{2}\s*(?:data\s+)?bytes\s*(?:per|\/)\s*key/i;
 
 test('no page states multisig payload capacity on a per-key basis', () => {
     const offenders = [];
-    for (const rel of CAPACITY_PAGES) {
+    for (const rel of [...CAPACITY_PAGES, 'whitepaper.md']) {
         readDoc(rel).split('\n').forEach((line, i) => {
             if (PER_KEY_CAPACITY.test(line)) offenders.push(`${rel}:${i + 1}  ${line.trim()}`);
         });
@@ -300,14 +300,16 @@ test('decentralization.md still carries all three penalty lanes', () => {
 
 const DEX_COINS = ['BTC', 'LTC', 'DOGE'];
 const DEX_DOC_DEPTHS = { BTC: 6, LTC: 12, DOGE: 60 };
-const DEX_ROW = /^\|\s*Cross-chain DEX matching source-confirmation depth \(default\)\s*\|([^|\n]*)\|/m;
+const DEX_NAMES = { BTC: 'Bitcoin', LTC: 'Litecoin', DOGE: 'Dogecoin' };
+const DEX_ROW = /^\|\s*Confirmations before validators sign between chains\s*\|([^|\n]*)\|/m;
+const DEX_PROSE = /The default is (\d+) blocks on Bitcoin, (\d+) on Litecoin and (\d+) on Dogecoin\./;
 const noHubCoins = sibling('xchain-hub', DEX_COINS.map((c) => `src/coins/${c}.js`)).skip;
 
 // Return the Appendix B value cell, failing loudly when the row is gone.
 function dexDepthCell() {
     const m = DEX_ROW.exec(readDoc('whitepaper.md'));
-    assert.ok(m, 'whitepaper.md Appendix B no longer carries the cross-chain DEX '
-        + 'source-confirmation depth row; re-point DEX_ROW');
+    assert.ok(m, 'whitepaper.md Appendix B no longer carries the confirmation row '
+        + 'for work between chains; re-point DEX_ROW');
     return m[1].trim();
 }
 
@@ -317,9 +319,13 @@ test('the whitepaper states the per-coin DEX confirmation default, not one confi
     const cell = dexDepthCell();
     assert.doesNotMatch(cell, /^1\b/, `Appendix B DEX depth still reads "${cell}"`);
     for (const coin of DEX_COINS) {
-        assert.match(cell, new RegExp(`\\b${coin} ${DEX_DOC_DEPTHS[coin]}\\b`),
+        assert.match(cell, new RegExp(`\\b${DEX_NAMES[coin]} ${DEX_DOC_DEPTHS[coin]}\\b`),
             `Appendix B DEX depth "${cell}" does not name ${coin} ${DEX_DOC_DEPTHS[coin]}`);
     }
+    const prose = DEX_PROSE.exec(whitepaperSection9(readDoc('whitepaper.md')));
+    assert.ok(prose, 'whitepaper.md §9 no longer states the confirmation default in its text');
+    assert.deepEqual(prose.slice(1).map(Number), DEX_COINS.map((coin) => DEX_DOC_DEPTHS[coin]),
+        'whitepaper.md §9 and Appendix B name different confirmation defaults');
 });
 
 test('the DEX depths the whitepaper publishes equal the hub coin files',
@@ -329,7 +335,7 @@ test('the DEX depths the whitepaper publishes equal the hub coin files',
             const src = fs.readFileSync(path.join(sibling('xchain-hub').root, 'src/coins', `${coin}.js`), 'utf8');
             const m = /^\s*confirmations:\s*(\d+)/m.exec(src);
             assert.ok(m, `xchain-hub src/coins/${coin}.js declares no confirmations; re-point this regex`);
-            assert.match(cell, new RegExp(`\\b${coin} ${m[1]}\\b`),
+            assert.match(cell, new RegExp(`\\b${DEX_NAMES[coin]} ${m[1]}\\b`),
                 `the hub's ${coin} default depth is ${m[1]}, but Appendix B reads "${cell}"`);
         }
     });
@@ -401,8 +407,8 @@ test('the whitepaper ANCHOR bullet follows anchor.md on archive reward terminati
 test('falsification: fold-only anchor_archive reward termination is caught', () => {
     const page = readDoc('whitepaper.md');
     const stale = page.replace(
-        'v0, v1 and v2 stay valid beside it',
-        'v0, v1 and v2 stay valid beside it. At `ANCHOR_FOLD_ACTIVATION`, `anchor_archive` minting stops');
+        'It can also carry an archive of trades between chains.',
+        'It can also carry an archive of trades between chains. At `ANCHOR_FOLD_ACTIVATION`, `anchor_archive` minting stops.');
     assert.notEqual(stale, page, 'the ANCHOR bullet moved; re-point this falsification');
     assert.throws(() => assertWhitepaperAnchorRewardTermination(
         stale,
@@ -460,47 +466,52 @@ test('falsification: frame-by-frame backpressure wording is caught', () => {
 
 const CONSTANTS = require(path.join(ROOT, 'protocol', 'constants.js'));
 
-// Pair each whitepaper status note, found by its line's anchor, with the gate it describes.
-const WHITEPAPER_GATE_NOTES = [
-    { anchor: /^- \*\*ROLLCALL\*\* is a validator-broadcast/, gate: 'ROLLCALL_ACTIVATION' },
+// Pair each mainnet status cell, found by its line's anchor, with the gate it describes.
+const GATE_NOTES = [
+    { rel: 'protocol/actions/rollcall.md', anchor: /^\| `ROLLCALL_ACTIVATION` \|/, gate: 'ROLLCALL_ACTIVATION' },
 ];
 const INERT_NOTE = /ships inert|operator-owned|\binert\b/i;
-const GENESIS_NOTE = /armed at genesis on (?:mainnet|every network)/i;
+const GENESIS_NOTE = /^0 \(armed at genesis\)$/i;
 
-// Return the line holding the anchor, failing loudly when the anchor moved.
-function gateNoteLine(markdown, anchor) {
-    const line = markdown.split('\n').find((l) => anchor.test(l));
-    assert.ok(line, `whitepaper.md no longer has a line matching ${anchor}; re-point WHITEPAPER_GATE_NOTES`);
-    return line;
+// Return the mainnet cell of the row holding the anchor, failing loudly when the anchor moved.
+function gateNoteCell(markdown, rel, anchor) {
+    const lines = markdown.split('\n');
+    const at = lines.findIndex((l) => anchor.test(l));
+    assert.ok(at > 0, `${rel} no longer has a line matching ${anchor}; re-point GATE_NOTES`);
+    const header = lines.slice(0, at).reverse().find((l) => /^\| Constant \| mainnet \|/.test(l));
+    assert.ok(header, `${rel} no longer puts mainnet in the first column of the gate table`);
+    return lines[at].split('|')[2].trim();
 }
 
-function assertWhitepaperGateNotes(markdown) {
-    for (const { anchor, gate } of WHITEPAPER_GATE_NOTES) {
-        const line = gateNoteLine(markdown, anchor);
+function assertGateNotes(markdownOf) {
+    for (const { rel, anchor, gate } of GATE_NOTES) {
+        const line = gateNoteCell(markdownOf(rel), rel, anchor);
         const mainnet = CONSTANTS[gate].mainnet;
         if (mainnet === 0) {
             assert.doesNotMatch(line, INERT_NOTE,
-                `whitepaper.md calls ${gate} inert or operator-owned on mainnet, but protocol/constants.js `
+                `${rel} calls ${gate} inert or operator-owned on mainnet, but protocol/constants.js `
                 + 'arms it at genesis there; fix the prose, not the constant');
             assert.match(line, GENESIS_NOTE,
-                `whitepaper.md no longer says ${gate} is armed at genesis on mainnet`);
+                `${rel} no longer says ${gate} is armed at genesis on mainnet`);
         } else {
             assert.doesNotMatch(line, GENESIS_NOTE,
-                `whitepaper.md says ${gate} is armed at genesis on mainnet, but protocol/constants.js `
+                `${rel} says ${gate} is armed at genesis on mainnet, but protocol/constants.js `
                 + `ships mainnet: ${JSON.stringify(mainnet)}`);
         }
     }
 }
 
-test('the whitepaper mainnet status notes match the activation constants', () => {
-    assertWhitepaperGateNotes(readDoc('whitepaper.md'));
+test('the mainnet status notes match the activation constants', () => {
+    assertGateNotes(readDoc);
+    assert.doesNotMatch(readDoc('whitepaper.md'), /ROLLCALL[^\n]*(?:ships inert|operator-owned|\binert\b)/i,
+        'whitepaper.md calls ROLLCALL inert, but it is armed at genesis on mainnet');
 });
 
 test('falsification: the pre-ruling inert ROLLCALL note is caught', () => {
-    const stale = readDoc('whitepaper.md').replace(/\*\(armed at genesis on mainnet since[^\n]*?\)\*/,
-        '*(pre-launch: armed on testnet; mainnet ships inert, its activation height operator-owned.)*');
-    assert.notEqual(stale, readDoc('whitepaper.md'), 'the ROLLCALL note moved; re-point this falsification');
-    assert.throws(() => assertWhitepaperGateNotes(stale));
+    const page = readDoc('protocol/actions/rollcall.md');
+    const stale = page.replace('| `ROLLCALL_ACTIVATION` | 0 (armed at genesis) |', '| `ROLLCALL_ACTIVATION` | `null` (inert), operator-owned |');
+    assert.notEqual(stale, page, 'the ROLLCALL note moved; re-point this falsification');
+    assert.throws(() => assertGateNotes(() => stale));
 });
 
 /* ------------------------------------------------- hub DB sync direction */

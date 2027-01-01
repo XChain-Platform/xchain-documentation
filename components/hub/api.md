@@ -218,7 +218,9 @@ Remove a validator from the registry by `signing_pubkey` **or** `addr` (marks th
 
 Bulk sync the validator set from external staking data (e.g., from the indexer). Replaces the current set and reloads all subsystem validator sets.
 
-Each validator object carries `signing_pubkey`, `addr`, `status`, and an optional comma-separated `chains` list (used for cross-chain quorum filtering; omit or leave empty to support all chains). Validator **capabilities** (`price`, `cross_chain`, `oracle_publish`, `attestation`, `full_node`) are **not** part of this object; a pubkey auto-qualifies for each capability whose governance-configured minimum stake its aggregate active stake meets. There is no `tier` field.
+Each validator object carries `signing_pubkey`, `addr`, `status`, and an optional comma-separated `chains` list (used for cross-chain quorum filtering; omit or leave empty to support all chains). Validator **capabilities** (`price`, `cross_chain`, `oracle_publish`, `attestation`, `full_node`) are **not** part of this object; a pubkey auto-qualifies for each capability whose minimum stake, fixed in the release, its aggregate active stake meets. There is no `tier` field.
+
+> **Note:** Becoming a validator on mainnet opens after people are running their own nodes. Please do not stake XCHAIN to become a validator until then. Contract staking is open.
 
 **Request:**
 ```json
@@ -640,7 +642,7 @@ Returns the per-capability minimum-stake thresholds live from the `CapabilityReg
 | Field | Type | Description |
 |---|---|---|
 | `capability` | `string` | Capability name (`price`, `cross_chain`, `oracle_publish`, `attestation`, `full_node`) |
-| `min_stake` | `string` | Governance-configured minimum aggregate XCHAIN stake required to qualify |
+| `min_stake` | `string` | Minimum aggregate XCHAIN stake required to qualify, fixed in the release |
 | `disabled` | `boolean` | `true` when the operator has disabled this capability via `DISABLED_CAPABILITIES` |
 
 ## Shared Lists (indexer endpoints)

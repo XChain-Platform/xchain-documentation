@@ -9,15 +9,15 @@ The XChain Platform is designed to run on any number of blockchains. Adding supp
 
 | Chain | Networks | Coin Node | Native Ticker | Status |
 |---|---|---|---|---|
-| **Bitcoin** | mainnet, testnet, regtest | `bitcoind` | `BTC` | Testnet/regtest active; mainnet pre-launch |
-| **Litecoin** | mainnet, testnet, regtest | `litecoind` | `LTC` | Testnet/regtest active; mainnet pre-launch |
-| **Dogecoin** | mainnet, testnet, regtest | `dogecoind` | `DOGE` | Testnet/regtest active; mainnet pre-launch |
+| **Bitcoin** | mainnet, testnet, regtest | `bitcoind` | `BTC` | Mainnet, testnet and regtest active |
+| **Litecoin** | mainnet, testnet, regtest | `litecoind` | `LTC` | Mainnet, testnet and regtest active |
+| **Dogecoin** | mainnet, testnet, regtest | `dogecoind` | `DOGE` | Mainnet, testnet and regtest active |
 
 Each chain supports three network types:
 
 | Network | Purpose |
 |---|---|
-| **Mainnet** | Production network: real value and permanent transactions; user actions begin at the [launch instant](../protocol/flag-days.md) |
+| **Mainnet** | Production network: real value and permanent transactions; user actions have been open since the [launch instant](../protocol/flag-days.md) |
 | **Testnet** | Public test network: free test coins, mirrors mainnet behavior |
 | **Regtest** | Local regression testing network: instant block generation, fully controlled environment |
 
@@ -31,7 +31,7 @@ The same protocol specification applies across all chains. Chain-specific differ
 - **Address formats**: Each chain uses its own address encoding (e.g., `1...` / `bc1...` for Bitcoin, `L...` / `ltc1...` for Litecoin, `D...` for Dogecoin)
 - **Transaction parsing**: Litecoin requires stripping the HogEx flag; Dogecoin requires stripping AuxPoW headers before parsing with bitcoinjs-lib
 
-Each chain and network combination runs its own independent set of services with its own databases. Tokens on Bitcoin are separate from tokens on Litecoin; they share the same protocol rules but maintain independent state. Cross-chain interaction is possible through four mechanisms: the ORDER action (which supports cross-chain limit orders settled by the validator federation), the SWAP action (token-for-token cross-chain exchange, also coordinated by the hub), XCALL (cross-chain contract calls that let a contract on one chain invoke a contract on another and receive the result as a callback), and the XBRIDGE action (which moves a token you already hold to another chain as the same asset, with no counterparty and no trade; today it is live on testnet and regtest only, not on mainnet). See [Cross-Chain Trading on XChain](../user-guide/cross-chain.md#moving-a-token-to-another-chain-xbridge) and [XBRIDGE](../protocol/actions/xbridge.md) for details.
+Each chain and network combination runs its own independent set of services with its own databases. Tokens on Bitcoin are separate from tokens on Litecoin; they share the same protocol rules but maintain independent state. Cross-chain interaction is possible through four mechanisms: the ORDER action (which supports cross-chain limit orders settled by the validator federation), the SWAP action (token-for-token cross-chain exchange, also coordinated by the hub), XCALL (cross-chain contract calls that let a contract on one chain invoke a contract on another and receive the result as a callback), and the XBRIDGE action (which moves a token you already hold to another chain as the same asset, with no counterparty and no trade). Cross-chain swaps, new transfers to another chain and cross-chain contract calls are coming soon. They open on mainnet once they are rock solid. See [Cross-Chain Trading on XChain](../user-guide/cross-chain.md#moving-a-token-to-another-chain-xbridge) and [XBRIDGE](../protocol/actions/xbridge.md) for details.
 
 ## Adding New Blockchains
 

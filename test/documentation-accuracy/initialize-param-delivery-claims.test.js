@@ -23,7 +23,6 @@ const { sibling } = require('../helpers/sibling_checkout.js');
 const ROOT = path.resolve(__dirname, '..', '..');
 const WRONG_DELIVERY = /(?:constructor params|`CONSTRUCTOR_PARAMS`)[^.\n]{0,100}as its arguments|passing `CONSTRUCTOR_PARAMS` as its arguments|runs with zero arguments/i;
 const PAGES = [
-    'whitepaper.md',
     'protocol/actions/deploy.md',
     'developer-guide/smart-contract-development.md',
 ];
@@ -33,9 +32,6 @@ function read(relativePath) {
 }
 
 function constructorPassage(relativePath, markdown) {
-    if (relativePath === 'whitepaper.md') {
-        return markdown.split('\n').find((line) => line.startsWith('- **DEPLOY**')) || '';
-    }
     if (relativePath === 'protocol/actions/deploy.md') {
         const lines = markdown.split('\n');
         const start = lines.findIndex((line) => line.startsWith('- If the contract exports an `initialize`'));
@@ -57,6 +53,7 @@ test('constructor pages describe initialize(xchain) and gateway input params', (
     for (const relativePath of PAGES) {
         assertDeliveryClaim(relativePath, constructorPassage(relativePath, read(relativePath)));
     }
+    assert.doesNotMatch(read('whitepaper.md'), WRONG_DELIVERY, 'whitepaper.md describes extra function arguments');
 });
 
 const vm = sibling('xchain-vm', ['src/index/contract_wrapper.js']);

@@ -3,6 +3,8 @@
 
 # XChain Node: Configuration
 
+> **Note:** Running your own mainnet node is coming soon.
+
 ## Config File System
 
 xchain-node uses a two-layer configuration system to generate environment variables for each managed service:
