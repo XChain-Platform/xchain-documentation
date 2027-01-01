@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # Testnet Cross-Chain Pair: Bitcoin Testnet and Litecoin Testnet
 
@@ -114,4 +114,4 @@ If the orders stay `open` and no match row appears, the usual causes are, in ord
 
 ---
 
-**Copyright &copy; 2025–2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**

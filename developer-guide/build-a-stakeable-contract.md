@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # Build a Stakeable Contract
 
@@ -361,7 +361,7 @@ For more examples, see [user-guide/use-cases.md#native-multi-chain-staking](../u
 
 ---
 
-**Copyright &copy; 2025–2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 

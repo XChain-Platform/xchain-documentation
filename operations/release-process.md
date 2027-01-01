@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # Release Process
 
@@ -7,6 +7,10 @@ How an XChain Platform release is cut, signed and published, and how an urgent
 fix reaches users without waiting for the next one.
 
 This is the runbook. It assumes you are the person driving the release.
+
+## January documentation
+
+Fill the start blocks in [january-start-blocks.json](../protocol/january-start-blocks.json), run `npm run generate:january-release`, then `npm run check:january-release`.
 
 ## The shape of it
 
@@ -279,7 +283,7 @@ as a branch name and installs an unreleased, tracking checkout.
 
 ---
 
-**Copyright &copy; 2025–2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 

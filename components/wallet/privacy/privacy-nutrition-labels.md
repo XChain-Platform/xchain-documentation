@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 <!-- ported 2026-08-02 from xchain-wallet/packages/mobile/docs/PRIVACY_NUTRITION_LABELS.md @ 34639117 (worktree dirty) -->
 
 # App Store privacy nutrition labels (iOS)

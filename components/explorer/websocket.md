@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 
-Copyright &copy; 2025 Dankest, LLC
+Copyright &copy; 2025–2027 Dankest, LLC
 
 # XChain Explorer WebSocket API Reference
 

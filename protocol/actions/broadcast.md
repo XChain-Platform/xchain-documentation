@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # XChain Platform Action - BROADCAST
 This action broadcasts a message, and can also be used to create oracles and data feeds.
@@ -63,7 +63,7 @@ This example publishes a new value on the feed created in the previous example w
 
 ---
 
-**Copyright &copy; 2025–2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 

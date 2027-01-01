@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # XChain Platform Action - ADDRESS
 This action configures address specific options.
@@ -58,10 +58,10 @@ This example allows anyone to open a dispenser on this address
 
 ## `FEE_PREFERENCE` Options
 - `0` = Use the default disposition (same effect as omitting the field; treated as donate to protocol development)
-- `1` = `FEE` is destroyed, lowering supply
+- `1` = `FEE` follows the destroy route. On BTC it lowers supply. On LTC/DOGE from `XCHAIN_FEE_MODE_ALL_CHAINS_ACTIVATION`, it credits the chain's burn address without lowering shadow supply.
 - `2` = `FEE` to donated to protocol development (default)
 
-The gas for `EXECUTE` and `DEPLOY` does not follow this setting: paid from an XCHAIN balance, it is destroyed today whatever the preference.
+The gas for `EXECUTE` and `DEPLOY` does not follow this setting: paid from an XCHAIN balance, it follows the same destroy route whatever the preference. See [Gas and Fees](../../concepts/gas.md#fee-collection-and-distribution) and [start blocks](../flag-days.md#january-update-start-blocks).
 
 A community-development option (`3`) has been discussed but is NOT accepted by
 consensus at this time: the indexer's valid set is `{0, 1, 2}`
@@ -84,7 +84,7 @@ Regardless of preference, a fresh address (never seen on chain) can have a dispe
 
 ---
 
-**Copyright &copy; 2025–2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # XChain Platform SDK: Explorer Reference
 
@@ -665,9 +665,10 @@ Before the gate, the native EXECUTE quote is the base price.
 You pay with the coin you already have; you never have to get XCHAIN for ordinary actions.
 One exception today: on Bitcoin, using a token with a guard needs 2 XCHAIN in your balance for the guard's gas
 (see [Controller-Bound Tokens](../../protocol/controller-bound-tokens.md#gas)).
-Paying from
-an XCHAIN balance works on Bitcoin today and is coming soon on the other chains. Until then, an action
-that owes a fee on LTC or DOGE is refused without the coin payment.
+Paying from an XCHAIN balance works on Bitcoin. On LTC/DOGE it opens at the chain's
+[start block](../../protocol/flag-days.md#january-update-start-blocks) when XCHAIN exists there.
+Otherwise a fee-bearing action needs the native output. Ask preflight with `feeMode: 'xchain'`
+when building without that output. See the [fee API fields](../explorer/api.md#native-coin-fee-explorer-proxy).
 
 On LTC and DOGE, a `BATCH` is quoted from one in-order dry-run of its exact wire: each sub-command is priced against the state the earlier ones
 leave, an `EXECUTE` sub-command the way a lone `EXECUTE` is, and `requiredFeeSats` clears the
@@ -837,7 +838,7 @@ console.log(orderbook.bids, orderbook.asks);
 
 ---
 
-**Copyright &copy; 2025–2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 

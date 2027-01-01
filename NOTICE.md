@@ -1,7 +1,7 @@
 # NOTICE
 
 XChain Platform
-Copyright © 2025-2026 Dankest, LLC
+Copyright © 2025-2027 Dankest, LLC
 https://dankest.llc
 
 This product includes software developed by Dankest, LLC.

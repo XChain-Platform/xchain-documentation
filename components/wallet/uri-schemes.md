@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # URI Schemes & QR Transport
 
@@ -221,7 +221,7 @@ The choice of "manual stepping" over "frozen first frame" preserves function: mu
 
 ---
 
-**Copyright &copy; 2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 Licensed under the **GNU Affero General Public License v3.0** (AGPL-3.0-or-later).
 See [LICENSE](../../LICENSE.md) and [NOTICE](../../NOTICE.md) for full terms.

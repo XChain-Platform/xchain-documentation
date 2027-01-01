@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # XChain Platform Action - PRICE
 This action publishes oracle price data on-chain. PRICE has two versions. Version 0 is the validator batch: one transaction per publishing window (split at the boundary where the window straddles an oracle flag day; see Straddle Rule) carries the full body of every PBFT-finalized COIN/FIAT round in that window under a single quorum signature set. The rounds are produced by validators qualifying for the `price` capability, and the batch is broadcast on-chain by a validator qualifying for the `oracle_publish` capability (both capabilities are auto-qualified by aggregate stake amount per the capability model; see [STAKE](stake.md)). Version 1 is permissionless: any address may operate a user-run TOKEN/FIAT price oracle, no stake required. Any other version value is recorded `invalid: VERSION (unknown)`.
@@ -286,7 +286,7 @@ The indexer's `prices` table is the raw on-chain action log (one row per PRICE t
 
 ---
 
-**Copyright &copy; 2025–2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 

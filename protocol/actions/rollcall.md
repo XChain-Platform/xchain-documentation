@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # XChain Platform Action - ROLLCALL
 This action lands a set of validator presence proofs for one epoch on **Dogecoin**. Each proof is an Ed25519 signature over a canonical bound to the **Bitcoin** epoch block's `ledger_hash`, so it cannot be produced before that block exists. The BTC indexer, the only place the capability-membership predicate runs, closes each epoch by proving the DOGE action, recording who was absent, and evicting a source that has been absent for `ROLLCALL_EVICT_MISSES` consecutive rolled epochs.

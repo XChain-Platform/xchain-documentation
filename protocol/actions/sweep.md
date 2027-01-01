@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # XChain Platform Action - SWEEP
 This action transfers `TICK` balances, ownerships, and/or open-offer escrows from the `SOURCE` address to a `DESTINATION` address.
@@ -78,11 +78,11 @@ flowchart TD
 - Use `^` (caret) as prefix when passing an `ADDRESS_ID` for `DESTINATION` (^57 = `ADDRESS_ID` 57); see [Index ID References](../index-id-references.md)
 - `DISPENSERS=1` closure is delayed by the standard dispenser-close window (1 hour). Escrow routing to `DESTINATION` happens at close time, not at sweep time.
 - An offer's escrow is always routed by the offer-close path; `DESTINATION` becomes the new escrow recipient regardless of the `OWNERSHIPS` setting.
-- `SWEEP` charges a protocol fee, payable on every chain as a native-coin output in the same transaction. Paying it in `XCHAIN` from `SOURCE`'s balance works on Bitcoin today and is coming soon on the other chains. Until then, a `SWEEP` on Litecoin or Dogecoin without the native-coin output is refused. The fee is priced on the unified gas schedule as `SWEEP_BASE` plus `SWEEP_PER_ITEM` for each swept balance, closed escrow, and transferred ownership, from the `UNIFIED_FEES_SWEEP_CALLBACK` gate; before it, the fee was a flat charge per database hit. The base exists so even a sweep that moves almost nothing still buys a native-coin fee output above the chain's dust threshold. See [Flag-Day Values](../flag-days.md) for where the gate stands on each network, and the hub's [gas schedule](../../components/hub/api.md) for the values.
+- `SWEEP` charges a protocol fee, payable on every chain as a native-coin output in the same transaction. Paying it in `XCHAIN` from `SOURCE`'s balance works on Bitcoin and opens on Litecoin and Dogecoin from `XCHAIN_FEE_MODE_ALL_CHAINS_ACTIVATION` when XCHAIN exists there. Otherwise the native-coin output is required. See [start blocks](../flag-days.md#january-update-start-blocks). The fee is priced on the unified gas schedule as `SWEEP_BASE` plus `SWEEP_PER_ITEM` for each swept balance, closed escrow, and transferred ownership, from the `UNIFIED_FEES_SWEEP_CALLBACK` gate; before it, the fee was a flat charge per database hit. The base exists so even a sweep that moves almost nothing still buys a native-coin fee output above the chain's dust threshold. See [Flag-Day Values](../flag-days.md) for where the gate stands on each network, and the hub's [gas schedule](../../components/hub/api.md) for the values.
 
 ---
 
-**Copyright &copy; 2025–2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 

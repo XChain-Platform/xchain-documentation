@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 <!-- ported 2026-08-02 from xchain-wallet/packages/extension/docs/DATA_DISCLOSURE.md @ 34639117 (worktree dirty) -->
 <!-- 2026-08-03: the operator's answers, the paste-ready justification and the -->
 <!-- pre-submission checks were folded back in from that source, by operator -->

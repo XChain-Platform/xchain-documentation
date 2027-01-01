@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # Shell: Web
 
@@ -137,7 +137,7 @@ The build output is a static SPA in `packages/web/dist`, but deployment still ha
 
 ---
 
-**Copyright &copy; 2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 Licensed under the **GNU Affero General Public License v3.0** (AGPL-3.0-or-later).
 See [LICENSE](../../LICENSE.md) and [NOTICE](../../NOTICE.md) for full terms.

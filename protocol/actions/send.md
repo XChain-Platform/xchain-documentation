@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # XChain Platform Action - SEND
 This action sends one or more `TICK` to an `ADDRESS`.
@@ -50,6 +50,8 @@ This example sends 5 BRRR tokens to 1ExampleAddressXXXXXXXXXXXXXXXXXXX and 1 TES
 ```
 
 ## Rules
+
+- From `DISPENSER_SEND_LEGS_ACTIVATION`, each paid destination in one SEND can serve its dispensers. Write each token the same way throughout one SEND. See [One Payment, Several Dispensers](./dispenser.md#one-payment-several-dispensers) and [start blocks](../flag-days.md#january-update-start-blocks).
 - A `TICK` send shall only be considered valid if the `SOURCE` address has balances of the `TICK` to cover the send `AMOUNT`
 - A `TICK` send that does _not_ have `AMOUNT` in the `SOURCE` address shall be considered invalid and ignored.
 - A valid `TICK` send will debit the `TICK` `AMOUNT` from the `SOURCE` address balances
@@ -91,7 +93,7 @@ flowchart TD
 
 ---
 
-**Copyright &copy; 2025–2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 

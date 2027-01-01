@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025-2026 Dankest, LLC -->
+<!-- Copyright © 2025-2027 Dankest, LLC -->
 
 # XChain Platform Encoder: API Reference
 
@@ -55,6 +55,8 @@ Errors follow JSON-RPC 2.0, returning an `error` object with a numeric `code` an
 The full registry is documented at [Error Codes](../../protocol/error-codes.md).
 
 ---
+
+The warning `FEE_RAISED_TO_DUST_FLOOR` is now `FEE_RAISED_TO_RELAY_MINIMUM`. It means the miner fee was raised to meet the relay minimum.
 
 ## Methods
 
@@ -281,7 +283,7 @@ Returns `-32602` if `address` is missing. An address holding more UTXOs than the
 
 ---
 
-**Copyright &copy; 2025-2026 Dankest, LLC**
+**Copyright &copy; 2025-2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 

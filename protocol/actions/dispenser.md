@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # XChain Platform Action - DISPENSER
 This action creates a dispenser (vending machine) to dispense `TICK` when triggered
@@ -267,11 +267,16 @@ flowchart TD
 If a buyer sends slightly more coin than the exact calculated amount, the system floors the unit count and absorbs the excess as overpayment. The extra amount does not trigger additional dispenses. For example, if the exact cost for 5 units is 0.000005 BTC and the buyer sends 0.0000055 BTC, the system dispenses 5 units.
 
 ### One Payment, Several Dispensers
-An address can hold more than one open dispenser, and a single payment to that address triggers each of them. The payment is **shared**, not reused: each dispenser is priced against what is left of the payment after the dispensers before it in the same transaction have taken their share, so a payment worth one fill buys one fill in total rather than one fill from every dispenser. Whatever remains above the last whole fill stays available as overpayment, exactly as it does for a single dispenser.
 
-Each dispense record therefore reports **the amount attributed to that dispense**, which is what the explorer shows as the dispense's get-amount. It is the coin that particular fill was charged, not the whole payment that triggered it, so the get-amounts of the dispenses from one payment now add up to what the buyer spent instead of each restating the full payment. Dispenses that settle nothing, and dispenses on a chain where the gate below is not yet in force, keep the older whole-payment figure.
+From the chain's [start block](../flag-days.md#january-update-start-blocks) (`DISPENSER_SEND_LEGS_ACTIVATION`), one SEND can buy from dispensers at several addresses, in the order you list them. Before that block, pay only one dispenser address per SEND.
 
-*(gated on `BATCH_ISSUANCE_LIMITS`, which is active from genesis on testnet and regtest and has been active on mainnet since `2026-08-16T00:00:00Z`. Below that instant, each dispenser behind a paid address prices against the full payment and each record restates it.)*
+A valid SEND transfers all the payment tokens to the destination first. Tokens that buy no whole fill, or go to a sold-out or closed dispenser, stay at that address. They are not returned. Any unused part of a payment stays there too. Write each token the same way throughout one SEND. Parts with the same address and token spelling merge into one payment.
+
+An address can hold more than one open dispenser. A payment is offered to each eligible dispenser there. The payment is **shared**, not reused: each dispenser is priced against what is left of the payment after the dispensers before it in the same transaction have taken their share, so a payment worth one fill buys one fill in total rather than one fill from every dispenser. Any tokens left after the last whole fill stay at the paid address. They do not buy credit for a later SEND.
+
+Each dispense record reports **the amount used for that dispense**. The explorer shows this as the dispense's get-amount. These amounts add up to the payment used for whole fills, which can be less than the payment you sent. Dispenses that settle nothing, and dispenses on a chain where the gate below is not yet in force, keep the older whole-payment figure.
+
+*(Payment sharing and attributed get-amounts are gated on `BATCH_ISSUANCE_LIMITS`, which is active from genesis on testnet and regtest and has been active on mainnet since `2026-08-16T00:00:00Z`. Below that instant, each dispenser behind a paid address prices against the full payment and each record restates it.)*
 
 ### Oracle Front-Running Protection
 User oracles (PRICE v1) have a built-in anti-front-running mechanism: **every** price for a `(ORACLE_ADDRESS, COIN, TICK, FIAT)` combination, **including the first**, takes effect 86400 seconds (24 hours) after its `block_time`. An oracle operator therefore cannot see an incoming dispenser payment and rush a price update to manipulate the exchange rate; pending payments settle at the price already in effect.
@@ -296,7 +301,7 @@ oracle_fee = FEE x (oracle_price x GIVE_ESCROW) / validator_coin_price
 
 No output is required when the oracle's `FEE` is `0` (the common case) or when the computed fee is below the chain's dust threshold. A v2 refill is charged on the escrow it adds, not on the whole balance, and a Mode A dispenser (`FIAT_AMOUNT` without `ORACLE_ADDRESS`) is never charged: it reads validator snapshots, and validators are compensated through the protocol fee.
 
-An **ownership dispenser** (`GIVE_OWNERSHIP=1`) is likewise never charged. It escrows no balance — `GIVE_ESCROW` must be empty — so the fee base `oracle_price x GIVE_ESCROW` is zero and no output is required. It is still price-checked: the effective-price rule above is a validity condition on the create, not a function of the fee.
+An **ownership dispenser** (`GIVE_OWNERSHIP=1`) is likewise never charged. It escrows no balance ; `GIVE_ESCROW` must be empty ; so the fee base `oracle_price x GIVE_ESCROW` is zero and no output is required. It is still price-checked: the effective-price rule above is a validity condition on the create, not a function of the fee.
 
 **Write `ORACLE_ADDRESS` in full, never as a `^<id>` reference.** The fee output is recognized by reading `ORACLE_ADDRESS` straight out of this transaction's payload, and a compacted id cannot be resolved at that point, so a create using one is rejected as unpaid however much was actually sent. The official SDK emits this field in full for that reason (the same rule `GET_ADDRESS` already follows).
 
@@ -313,7 +318,7 @@ A dispenser that sells out has no close window. The dispense that leaves less th
 
 ---
 
-**Copyright &copy; 2025–2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 

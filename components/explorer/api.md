@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # XChain Platform Explorer: API Reference
 
@@ -1936,7 +1936,7 @@ POST /{COIN}/api/feequote   {"action":"ISSUE","params":"0|NEWTICK","source":"...
 GET /{COIN}/api/feequoteexact?action=EXECUTE&params=0|contract|method&source=...&feeOutputSats=...
 GET /{COIN}/api/feeschedule
 GET /{COIN}/api/preflight?action=SEND&params=...&source=...&feeMode=xchain|native
-POST /{COIN}/api/preflight   {"action":"BATCH","params":"...","source":"...","feeMode":"xchain"}
+POST /{COIN}/api/preflight   {"action":"BATCH","params":"...","source":"...","feeMode":"native","feeOutputs":[{"address":"fee destination","value":"0.001"}]}
 GET /{COIN}/api/oraclefeequote?oracleAddress=...&giveTick=...&fiatCode=USD&giveEscrow=1000
 ```
 
@@ -1965,21 +1965,36 @@ field.
 You pay with the coin you already have; you never have to get XCHAIN for ordinary actions.
 One exception today: on Bitcoin, using a token with a guard needs 2 XCHAIN in your balance for the guard's gas
 (see [Controller-Bound Tokens](../../protocol/controller-bound-tokens.md#gas)).
-Paying from
-an XCHAIN balance works on Bitcoin today and is coming soon on the other chains. Until then, an action
-that owes a fee on LTC or DOGE is refused without the coin payment.
+On LTC/DOGE, paying from an XCHAIN balance opens at the chain's start block when that token exists.
+Otherwise a fee-bearing action needs the native-coin output. See [Gas and Fees](../../concepts/gas.md).
 
 On LTC and DOGE, a `BATCH` is quoted from one in-order dry-run of its exact wire: each sub-command is priced against the state the earlier ones
 leave, an `EXECUTE` sub-command the way a lone `EXECUTE` is, and `requiredFeeSats` clears the
 batch's in-order acceptance floor (`minAcceptable`). On BTC a native `BATCH` quote stays refused.
 
-`preflight` answers "would the indexer accept this action?" independently of native-fee support, returning `{ supported, valid, status, error, guardInert, feeExempt, denied, xchainFee, feeMode, feeTick, feeTokenBalance, feeAffordable, blockIndex, blockTime }`. `xchainFee` is the protocol fee the action would owe as an XCHAIN-denominated decimal string, taken from the same dry-run that produced the verdict, so a confirm screen can disclose the fee without a second call to `feequote` (it is `null` when the run staged no fee record, and absent when no verdict was produced). Sizing a native-coin fee output still needs `feequote`, which prices that fee against the oracle.
+`preflight` answers "would the indexer accept this action?" independently of native-fee support, returning `{ supported, valid, status, error, guardInert, feeExempt, denied, xchainFee, feeMode, feeTick, feeTokenBalance, feeAffordable, blockIndex, blockTime }`. `xchainFee` is the protocol fee the action would owe as an XCHAIN-denominated decimal string, taken from the same dry-run that produced the verdict, so a confirm screen can disclose the fee without a second call to `feequote` (it can be `null` when no amount is known; a fee may be shown even when the call itself was not checked). Sizing a native-coin fee output still needs `feequote`, which prices that fee against the oracle.
 
-The dry-run settles that fee the way `feeMode` says the real transaction will, because the two modes give different answers: `xchain` debits the payer's XCHAIN balance (so a payer who cannot cover the fee is told `invalid` here, before signing anything), while `native` pays a coin output to the fee destination and never touches that balance. Omit `feeMode` to get the chain's own default, which is `native` on LTC/DOGE (paying from an XCHAIN balance is coming soon there) and the XCHAIN debit on BTC. `feeTokenBalance` reports the payer's balance of `feeTick` at the quoted height, and `feeAffordable` says whether it covers `xchainFee`; `feeAffordable` is `null` in native mode, since that balance is not what pays.
+Choose how to pay before signing. `feeMode: "native"` means a coin output pays the fee destination; `feeMode: "xchain"` means the payer's XCHAIN balance pays. On LTC/DOGE, from `feeModeRequiredHeight`, `feeOutputs` overrides `feeMode` and follows the transaction's real outputs. Send both fields when possible. A BATCH or multi-leg AIRDROP spends one running native-fee pool in command order. BTC ignores `feeOutputs`, so send `feeMode` there. Outputs are at most 100 `{address, value}` entries, with `value` in coins as plain decimal text.
+
+XCHAIN payment on LTC/DOGE opens at `XCHAIN_FEE_MODE_ALL_CHAINS_ACTIVATION` when the token exists there. From `feeModeRequiredHeight`, send `feeMode` or `feeOutputs` for any action that costs a fee. This includes the notice window before activation. An explicit XCHAIN choice remains refused before activation. Without XCHAIN, contract calls need native payment from `CONTRACT_COIN_FEE_ACTIVATION`, with an early notice. See [Gas and Fees](../../concepts/gas.md#checking-the-fee-before-signing) and [start blocks](../../protocol/flag-days.md#january-update-start-blocks).
+
+| Field | Meaning for the caller |
+|---|---|
+| `feeModeNeeded` | Choose a mode and ask again. A silent request has no usable verdict. |
+| `feeMode`, `feeTick`, `xchainFee` | Payment mode, denomination and amount, where known. EXECUTE, VM batches and guarded tokens can have a null amount. |
+| `feeTokenBalance`, `feeAffordable` | Payer's fee-token balance and whether it covers a known XCHAIN fee. Affordability is null for native payment. |
+| `leastXchainFee`, `constructorLimitXchainFee` | DEPLOY constructor fee bounds; `xchainFee` is null. |
+| `xchainFeeStartHeight` | XCHAIN payment start block disclosed during its notice window. |
+| `contractCoinFeeStartHeight` | Start block for contract fees without an XCHAIN token. |
+| `requiredFeeNative`, `requiredFeeSatsExact` | Known native amount disclosed for no-token contract fees. Use an exact quote when the amount needs VM work. |
+| `gasTokenAbsent` | The chain has no XCHAIN token at the quoted height. |
+| `denied`, `guardInert`, `subCommands[].status: null` | The call, guard or command was not tested; it may still fail. Fee fields can still be present. |
+
+`feeschedule` adds `xchainFeeAccepted`, `xchainFeeStartHeight`, `contractCoinFeeStartHeight`, `feeModeRequiredHeight` and `feeModes`. A start height is null while unset. Acceptance also depends on the token existing. The schedule judges the tip rather than the next block. If an older server omits these fields, keep the earlier chain default. Native conversion still needs current oracle prices.
 
 A `BATCH` of non-VM sub-commands is pre-flighted too, and answers an extra `subCommands` array: one verdict per sub-command, in list order, each `{ position, action, status, refused }`. Read that rather than the batch-level `valid`, because sub-commands are not atomic, so a batch can be accepted while individual commands in it are not. A batch carrying a VM-reaching sub-command is still refused outright, naming it in `deniedSubAction`. Batches with Mode B dispensers also answer `oracleFeesOwed`, the total oracle usage fee owed per oracle address; it is disclosed so a composer can size the outputs, not judged.
 
-`POST` takes the same four fields as a JSON body and returns the same verdict. Use it for anything that will not fit a query string: a 250-command batch (the consensus maximum) runs to roughly 17,500 characters, and a `GET` that long is refused with a bare `431` by the HTTP server before the endpoint is reached. `params` is capped at the protocol's own action-payload ceiling on both transports, so the proxy never refuses on length something the indexer would have judged.
+`POST /{COIN}/api/preflight` takes `action`, `params`, `source`, `feeMode` and `feeOutputs` as a JSON body and returns the same verdict. Use it for anything that will not fit a query string: a 250-command batch (the consensus maximum) runs to roughly 17,500 characters, and a `GET` that long is refused with a bare `431` by the HTTP server before the endpoint is reached. `params` is capped at the protocol's own action-payload ceiling on both transports, so the proxy never refuses on length something the indexer would have judged.
 
 `oraclefeequote` sizes the up-front native-coin output a Mode B dispenser owes the oracle operator it names in `ORACLE_ADDRESS`, returning `{ valid, error, oracleAddress, blockTime, requiredFeeNative, requiredFeeSats, belowDust, note }`. The indexer computes it from the same code path it validates with, so an output sized from the quote is accepted on chain.
 
@@ -2476,7 +2491,7 @@ A rate-limit or load-shed refusal on this endpoint is an HTTP `429` REST body (`
 
 ---
 
-**Copyright &copy; 2025–2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 

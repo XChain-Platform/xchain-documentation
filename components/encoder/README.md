@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # XChain Platform Encoder
 
@@ -90,7 +90,9 @@ The encoder selects the most efficient format automatically based on obfuscated 
 
 The encoder accepts UTXOs from the caller (typically sourced from xchain-utxo-tracker). It selects the minimum set of inputs needed to cover the output value plus estimated fees, constructs a change output back to the source address if change exceeds the dust threshold, and includes all selected inputs in the PSBT. For deployments where the tracker runs on another host, the [remote tracker profile](../utxo-tracker/trackerless-profile.md) makes that service mandatory and fails closed on missing or unsafe freshness evidence.
 
-Fee rates use the coin node's `estimatesmartfee` recommendation by default. The caller may pass an override fee rate.
+Miner fees follow the network's current estimate and relay requirements. The encoder no longer adds a fixed minimum when the network does not require it. Dogecoin's ordinary suggestion stays near the rate that confirms; the Fast choice keeps its existing behavior. The caller may pass an override fee rate. These are network fees, separate from [protocol fees](../../concepts/gas.md).
+
+A mainnet two-step envelope holds some of your change for its second transaction, when there is enough, and returns what it does not use. This does not promise to rebuild an already signed reveal at a new rate.
 
 ## API
 
@@ -151,9 +153,9 @@ npm run api
 | `UTXO_TRACKER_PROFILE` | No | `default` | `default` keeps the historical behaviour, where a tracker that predates the freshness surface fails open; `remote` requires `UTXO_TRACKER_URL` and `UTXO_TRACKER_API_PORT` and fails closed with a typed error on every missing or negative freshness signal. Any other value refuses at startup. See the [remote tracker profile](../utxo-tracker/trackerless-profile.md) |
 | `MAX_FEE_RATE_KB` | No | Uncapped | Absolute maximum fee rate in sat/kB |
 | `MAX_FEE_RATE_MULTIPLIER` | No | `100` | Caps caller-supplied fee/feePerKb at this multiple of the node's fee estimate (`0` disables) |
-| `SUGGESTED_FEE_MAX_PER_VBYTE` | No | `20` on test chains, uncapped on mainnet | Ceiling on the fee rate the encoder picks for a caller that supplies none, in base units per vByte. A quiet test chain has no fee market, so `estimatesmartfee` returns a large fallback at every confirmation target, which prices an ordinary action above the balance funding it. Mainnet is unclamped by default, where the estimate is real and a ceiling would underpay a genuine spike. Set a number to override on any chain, or `0` to disable. Bounds only the rate chosen on the caller's behalf, never a caller-supplied rate and never the anchor the fee-drain caps derive from |
+| `SUGGESTED_FEE_MAX_PER_VBYTE` | No | `20` on test chains; Dogecoin mainnet has a rule for slow and normal; no ceiling elsewhere | Ceiling on suggested rates in base units per vByte. On Dogecoin mainnet, slow and normal stay near rates that confirm while the mempool fits in a block; Fast keeps the node estimate. A number overrides these defaults on any chain; `0` disables the ceiling. The relay and mempool minimums still apply. Caller-supplied rates and fee safety limits are separate |
 | `MAX_CPFP_UPLIFT_SAT` | No | `10000000` | Ceiling, in base units, on the extra fee a transaction spending unconfirmed inputs may add so that its whole mempool package reaches the target rate. Miners select by ancestor fee rate, so a transaction behind cheap unconfirmed parents stays unmined however much it pays on its own bytes. `0` turns package-aware sizing off entirely |
-| `FEE_NO_ESTIMATE_RELAY_MULTIPLIER` | No | `10` | Multiple of the node's own relay floor charged on a non-mainnet chain when `estimatesmartfee` has no data to answer with. Ten is the documented recommended rate and some quiet chains' miners do not accept it: on Dogecoin testnet, measured inclusion starts around 0.03 DOGE per kB while 0.0102 sits unmined. Which rate a chain accepts is a property of that chain, so measure and raise it where needed (`100` gives 0.1 DOGE per kB). Mainnet is unaffected: a missing estimate there raises an error rather than a guess |
+| `FEE_NO_ESTIMATE_RELAY_MULTIPLIER` | No | `10` | Multiple of the node's own relay floor charged on a non-mainnet chain when `estimatesmartfee` has no data to answer with. Ten is the documented recommended rate and some quiet chains' miners do not accept it: on Dogecoin testnet, measured inclusion starts around 0.03 DOGE per kB while 0.0102 sits unmined. Which rate a chain accepts is a property of that chain, so measure and raise it where needed (`100` gives 0.1 DOGE per kB). On mainnet, `estimate_fee` can return default rates when the node answers without an estimate. Building a transaction without a supplied rate still fails when the estimate is missing |
 | `FEE_ESTIMATE_SANITY_CEILING` | No | Per chain: `0.01` BTC/kB, `0.01` LTC/kB, `10` DOGE/kB | Absolute per-chain sanity ceiling, in COIN/kB, on the raw `estimatesmartfee` result before anything else sees it, including the caller-facing `MAX_FEE_RATE_KB`/`MAX_FEE_RATE_MULTIPLIER` caps, which derive their own relative ceiling from this anchor rather than bounding it directly. On mainnet, a node feerate above the ceiling is clamped to the ceiling and logged rather than propagated. On a test chain, the same implausible result takes the no estimate path, which uses the node's relay floor multiplied by `FEE_NO_ESTIMATE_RELAY_MULTIPLIER`. Overrides the coin-scale default (parsed with `parseFloat`) for every chain at once; a non-positive or unparseable value keeps the per-chain default, and an unrecognized or missing `NETWORK` coin prefix falls back to the bitcoin-scale default |
 | `API_KEY` | No | Disabled | API key for `x-api-key` header authentication |
 | `XCHAIN_COMPRESSION_DEFAULT` | No | On | Set to `0`/`false`/`off` to stop compressing FILE payloads by default. A deploy-time lever, not a feature switch: compressed FILEs are unreadable to a reader that predates compression support, so this exists to let the code release and the behaviour change land separately (readers everywhere first, then the encoder). Callers can always override per request with the `compress` parameter |
@@ -237,7 +239,7 @@ Shared test utilities in `test/integration/helpers/`:
 
 ---
 
-**Copyright &copy; 2025–2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 

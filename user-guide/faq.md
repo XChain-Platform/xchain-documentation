@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # Frequently Asked Questions
 
@@ -37,7 +37,7 @@ No. You can use public explorer instances to view token balances, transaction hi
 
 ### How much does it cost to create a token?
 
-Creating a token carries a protocol fee that is priced in XCHAIN, the platform's gas token, but paid in the chain's own coin: bitcoin, litecoin or dogecoin. You pay with the coin you already have; you never have to get XCHAIN for ordinary actions. One exception today: on Bitcoin, using a token with a guard needs 2 XCHAIN in your balance for the guard's gas (see [Controller-Bound Tokens](../protocol/controller-bound-tokens.md#gas)). If you hold XCHAIN and prefer that, you can have the fee deducted from your XCHAIN balance: on Bitcoin today, on the other chains coming soon. Until then, an action on Litecoin or Dogecoin without the coin payment is refused. You also need a small amount of the underlying coin for the ordinary miner transaction fee. Check the current fee schedule in the XChain Explorer for your chain of choice.
+Creating a token carries a protocol fee that is priced in XCHAIN, the platform's gas token, but paid in the chain's own coin: bitcoin, litecoin or dogecoin. You pay with the coin you already have; you never have to get XCHAIN for ordinary actions. One exception today: on Bitcoin, using a token with a guard needs 2 XCHAIN in your balance for the guard's gas (see [Controller-Bound Tokens](../protocol/controller-bound-tokens.md#gas)). If you hold XCHAIN and prefer that, you can have the fee deducted from your XCHAIN balance: on Bitcoin, and on Litecoin or Dogecoin from the chain's [start block](../protocol/flag-days.md#january-update-start-blocks) when XCHAIN exists there. Otherwise an action there needs the native-coin fee output. You also need a small amount of the underlying coin for the ordinary miner transaction fee. Check the current fee schedule in the XChain Explorer for your chain of choice.
 
 ### Can I change my token's settings after creation?
 
@@ -154,7 +154,7 @@ Your tokens are recorded in blockchain transactions that exist permanently on Bi
 
 ---
 
-**Copyright &copy; 2025–2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 

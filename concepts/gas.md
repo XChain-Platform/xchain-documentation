@@ -1,12 +1,20 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # Gas and Fees
 
 XChain uses a unified gas-based fee system. All protocol fees are expressed in **gas units**, converted to XCHAIN via a single GAS_PRICE parameter, and paid in one of two ways. You pay with the coin you already have; you never have to get XCHAIN for ordinary actions. One exception today: on Bitcoin, using a token with a guard needs 2 XCHAIN in your balance for the guard's gas (see [Controller-Bound Tokens](../protocol/controller-bound-tokens.md#gas)).
 
 - **In the native coin.** This works on every chain: BTC, LTC or DOGE, via oracle price conversion.
-- **From an XCHAIN balance.** This works on Bitcoin today, on the other chains it is coming soon. The [token bridge](./token-bridge.md) gives XCHAIN a shadow balance on LTC and DOGE, but it does not pay fees there yet. Until then, an action that owes a fee on LTC or DOGE is refused if it carries no coin payment.
+- **From an XCHAIN balance.** From the chain's [start blocks](../protocol/flag-days.md#january-update-start-blocks), you can pay in XCHAIN on LTC and DOGE when XCHAIN exists there. Before that block, or while the chain has no XCHAIN token, pay in native coin. Bitcoin keeps both ways to pay.
+
+## Checking the fee before signing
+
+Choose a payment mode before signing. Use the [explorer fee API](../components/explorer/api.md#native-coin-fee-explorer-proxy) for `feeschedule`, `preflight` and exact native quotes. Send `feeMode` and, when available, the transaction's `feeOutputs`. On LTC/DOGE, from `feeModeRequiredHeight`, `feeOutputs` overrides `feeMode`.
+
+Shortly before the start block (24 blocks on Litecoin, 60 on Dogecoin), tell preflight how you will pay when XCHAIN exists. Send `feeMode` or the transaction's `feeOutputs`. These block counts do not promise one hour on the clock. A silent request returns `feeModeNeeded: true` and names the fee where known. Ask again with the chosen mode. An explicit `xchain` request is still refused before activation. Native payment stays valid. Quotes judge the tip, so the schedule can report XCHAIN unavailable at H-1 even though a transaction mined at H can use it.
+
+Without XCHAIN, contract fee notices begin one hour of target blocks before the contract-fee start block. They name `contractCoinFeeStartHeight` and require native payment or an exact quote. A missing or stale oracle price prevents a native quote. A batch that only creates tokens is quoted as before.
 
 ## Fee Conversion Paths
 
@@ -16,13 +24,15 @@ flowchart LR
     GC["gas cost"] --> GP["GAS_PRICE"] --> XA["XCHAIN amount"] --> XU["XCHAIN/USD oracle"] --> USD["USD"] --> UC["USD/coin oracle"] --> NC["native coin"]
 ```
 
-**XCHAIN balance payment (BTC only for now, coming soon on LTC and DOGE):**
+**XCHAIN balance payment (BTC, and LTC/DOGE from their start blocks when XCHAIN exists):**
 ```mermaid
 flowchart LR
     GC2["gas cost"] --> GP2["GAS_PRICE"] --> XA2["XCHAIN amount"] --> DB["debit from user's<br>XCHAIN balance"]
 ```
 
-On BTC, the indexer uses implicit detection: if the transaction includes a native coin output to the fee destination address, it's validated as native coin payment against the oracle. If there is no fee output, the indexer debits XCHAIN from the user's balance. On LTC/DOGE, the fee is paid in the native coin today, and a missing fee output means the action is rejected. Paying from an XCHAIN balance is coming soon there. Both rules are about how a fee is paid, not about whether one is owed: payment mode is resolved only when the computed fee is greater than zero. An action whose fee works out to nothing (a betting market created wholly inside the duration-fee free window, for instance) needs no fee output on any chain.
+To pay in coin, add an output to the fee address. Without one, Bitcoin takes the fee from your XCHAIN. From `XCHAIN_FEE_MODE_ALL_CHAINS_ACTIVATION`, LTC and DOGE also debit XCHAIN when the token exists on that chain. Otherwise a fee-bearing action needs the native output. The source must hold enough XCHAIN when that balance pays. If the balance is too low, the action is invalid (`insufficient funds (FEE)`), and the miner fee is still spent. A zero-fee action needs no fee output. See [start blocks](../protocol/flag-days.md#january-update-start-blocks).
+
+On a chain that has no XCHAIN token, deploying or calling a contract also costs a fee, paid in that chain's coin, from the chain's start block (`CONTRACT_COIN_FEE_ACTIVATION`). This covers inline DEPLOY, upload carriers, assembly and EXECUTE. Pay the quoted native fee. Once XCHAIN exists, the ordinary payment-mode rule applies immediately. Calls the protocol makes itself stay free.
 
 Top-level `EXECUTE` has a native-payment exception under
 `EXECUTE_NATIVE_METERED_GAS_ACTIVATION`. Before the gate, its native output pays only the
@@ -40,16 +50,16 @@ Inside a native-paid `BATCH`, only the native output for the `EXECUTE` sub-comma
 is credited to the call, which buys 1,052 gas under the current tolerance arithmetic even when the
 transaction carries a larger fee. Send any larger contract call as a standalone `EXECUTE`. The rule
 applies to native payment on BTC, LTC, and DOGE from mainnet block 0, and on testnet from BTC 169381,
-LTC 5206635, and DOGE 68222171. BTC calls paid from an XCHAIN balance are not subject to this cap.
+LTC 5206635, and DOGE 68222171. Calls paid from an XCHAIN balance are not subject to this native-payment cap.
 
-The fee destination address is the per-network `ADDRESS.FEE_DESTINATION` value from the bundled coin registry (pinned per coin and network). On testnet and regtest it can be redirected at runtime with the `XCHAIN_FEE_DESTINATION_<COIN>_<NETWORK>` environment variable (e.g. `XCHAIN_FEE_DESTINATION_DOGE_TESTNET`); on mainnet the override is ignored with a warning, because fee acceptance is consensus-relevant and must not depend on operator environment. If the registry value were the unset placeholder, native-coin fee detection would be disabled and the indexer would fall back to XCHAIN-balance deduction on BTC (and reject fee-bearing actions on LTC/DOGE).
+The fee destination address is the per-network `ADDRESS.FEE_DESTINATION` value from the bundled coin registry (pinned per coin and network). On testnet and regtest it can be redirected at runtime with the `XCHAIN_FEE_DESTINATION_<COIN>_<NETWORK>` environment variable (e.g. `XCHAIN_FEE_DESTINATION_DOGE_TESTNET`); on mainnet the override is ignored with a warning, because fee acceptance is consensus-relevant and must not depend on operator environment. If the registry value were the unset placeholder, native-coin fee detection would be disabled and the indexer would fall back to XCHAIN-balance deduction where that lane is open, or reject a fee-bearing action.
 
 ## GAS_PRICE
 
 | Parameter | Value | Notes |
 |---|---|---|
 | **GAS_PRICE** | 0.00001 XCHAIN/gas | Pinned in the bundled coin registry. Single lever to scale all fees. |
-| **FEE_PAYMENT_MODE** | `xchain` or `native` (per chain) | Informational per-chain config. `xchain` = accepts both XCHAIN-balance and native-coin payment (BTC). `native` = native-coin payment only (LTC, DOGE). Readable by wallets and the SDK via `GET /{COIN}/api/feeschedule`. |
+| **FEE_PAYMENT_MODE** | `xchain` or `native` (per chain) | Static chain default. It does not say whether XCHAIN payment is open at this height. Read `xchainFeeAccepted` and `feeModes` from `GET /{COIN}/api/feeschedule`. |
 
 **Anchor:** ISSUE = 100,000 gas = 1.0 XCHAIN at initial GAS_PRICE.
 
@@ -165,19 +175,21 @@ Inline deployment gas is `VM_DEPLOY_BASE + decoded_source_bytes * VM_DEPLOY_PER_
 
 ## Fee Collection and Distribution
 
-Fees can be paid two ways. **Native-coin fees** (BTC/LTC/DOGE) are collected at the per-chain **fee destination address**. **XCHAIN-balance fees** are routed by the ADDRESS action's `FEE_PREFERENCE` field. The gas for `EXECUTE` and `DEPLOY` is the exception: paid from an XCHAIN balance, it is burned today whatever the preference. For all other fees:
+Fees can be paid two ways. **Native-coin fees** (BTC/LTC/DOGE) are collected at the per-chain **fee destination address**. **XCHAIN-balance fees** are routed by the ADDRESS action's `FEE_PREFERENCE` field. The gas for `EXECUTE` and `DEPLOY` is the exception: paid from an XCHAIN balance, it follows the destroy route whatever the preference. For all other fees:
 
 | Bucket | `FEE_PREFERENCE` | Purpose |
 |---|---|---|
 | Default disposition | `0` | Same effect as omitting the field: treated as protocol development |
-| Destroy (burn) | `1` | Permanently removes XCHAIN from supply (deflationary) |
+| Destroy (burn) | `1` | On BTC, removes XCHAIN from supply. On LTC/DOGE from the XCHAIN fee gate, credits the chain's burn address without lowering shadow supply. |
 | Protocol Development | `2` (default) | Funds ongoing platform development |
 
 The accepted set is `{0, 1, 2}`, following the indexer's `validValues` for the field. A community-development bucket (`3`) has been discussed but is not accepted by consensus, so an ADDRESS action carrying a `3` indexes invalid; see [ADDRESS](../protocol/actions/address.md).
 
+Destroyed fees on LTC and DOGE stay in the chain's burn address because their XCHAIN backs coins locked on BTC. Donated fees go to the chain's protocol-development address. Native payments go to the fee destination.
+
 ## The XCHAIN Token
 
-XCHAIN is a standard XChain token issued via ISSUE on the **BTC chain only**; it is never natively issued on LTC or DOGE, and the ticker is reserved (case-folded) on all chains to prevent unauthorized issuance. The [token bridge](./token-bridge.md) gives XCHAIN a real, provably-backed **shadow balance** on LTC and DOGE (lock on BTC into a protocol-owned escrow, mint a matching amount on the other chain), so XCHAIN can be held and spent there today, but supply, the mint cap and the price reference all still live on BTC alone; a foreign chain's supply is a shadow of the BTC escrow, never a second, independent mint, and XCHAIN-balance fee payment on LTC/DOGE (as opposed to native-coin fee payment, which works everywhere) is coming soon. See [Cross-Chain Bridge](../protocol/xchain-bridge.md) for the full mechanism.
+XCHAIN is a standard XChain token issued via ISSUE on the **BTC chain only**; it is never natively issued on LTC or DOGE, and the ticker is reserved (case-folded) on all chains to prevent unauthorized issuance. The [token bridge](./token-bridge.md) gives XCHAIN a real, provably-backed **shadow balance** on LTC and DOGE (lock on BTC into a protocol-owned escrow, mint a matching amount on the other chain), so XCHAIN can be held and spent there today, but supply, the mint cap and the price reference all still live on BTC alone; a foreign chain's supply is a shadow of the BTC escrow, never a second, independent mint, and XCHAIN-balance fee payment on LTC/DOGE opens at the chain's start block when that shadow token exists. See [Cross-Chain Bridge](../protocol/xchain-bridge.md) for the full mechanism.
 
 **Genesis cap, zero pre-mint.** XCHAIN starts with `MAX_SUPPLY` set to 100,000,000 (8 decimals), but the genesis `ISSUE` carries no `MINT_SUPPLY`, so supply starts at zero. The cap limits supply outstanding at one time, and `LOCK_MAX_SUPPLY` has frozen it since December 31, 2026 (Bitcoin block 982,482). Genesis sets no supply locks: until the two mint locks are set, burns reopen room that public `MINT`s can refill, and the GAS owner can issue `MINT_SUPPLY`. The public mint ends when all 29,000,000 are taken, or at Bitcoin block 991,131. The launch plan becomes permanent only after `LOCK_MINT_SUPPLY` closes owner issuance and `LOCK_MINT` closes public minting when the public mint ends. Once all three locks are visible on the token record, fee burns can only lower supply. The genesis allocation itself is in the [white paper](../whitepaper.md#133-genesis-and-fair-launch).
 
@@ -266,7 +278,7 @@ explorer (the indexer itself is not internet-facing):
   estimate details are not a protocol contract; clients size the output from `requiredFeeSats`.
   Because the mined block decides how much gas that output buys, clients should take this exact quote
   near the expected mining height and discard it after a price change.
-  On LTC/DOGE, where a fee is paid in the native coin today, a `BATCH` is quoted from one in-order
+  For native payment on LTC/DOGE, a `BATCH` is quoted from one in-order
   dry-run of its exact wire. Each sub-command is priced against the state left by earlier ones,
   and `requiredFeeSats` clears the batch's in-order `minAcceptable`. An `EXECUTE` sub-command is
   allowed only from `EXECUTE_NATIVE_METERED_GAS_ACTIVATION`, but at execution it still receives only
@@ -290,16 +302,14 @@ The `xchain-sdk` wraps this: `sdk.quoteNativeFee(actionData, { source })` return
 transaction that can't be priced. The `xchain-wallet` enforces the same gate at its broadcast
 chokepoint and warns the user that a native-coin fee is forfeited if the transaction is rejected.
 
-> Phase-2 scope (live): the pre-flight covers non-VM actions, with the mandatory-native `BATCH`
+> The public preflight covers non-VM actions, with the native-paid `BATCH`
 > exception described below. SEND,
 > edits, AIRDROP, DIVIDEND and the rest are quoted by the real handler, including failure
 > reasons a fee estimator could never see (insufficient balance, taken ticker, ...). `DEPLOY` gets
 > a static fee but no verdict; native top-level `EXECUTE` uses the gated pricing described above.
 > `XEXEC` gets neither. `BATCH` gets an in-order native quote on LTC/DOGE but remains refused on BTC.
-> You pay a protocol fee with the coin you already have. Paying from an XCHAIN balance works on BTC
-> today and is coming soon on LTC and DOGE. Until then, an action there that owes a fee is refused
-> without the native output, so "not quotable" there means "not payable": that is why DEPLOY and
-> pre-gate EXECUTE are priced statically rather than refused. An LTC/DOGE `BATCH` may contain `EXECUTE` only from
+> Native payment remains available on every chain. XCHAIN payment follows the chain's start block
+> and token availability. Seeing a fee does not mean the contract call will succeed. An LTC/DOGE `BATCH` may contain `EXECUTE` only from
 > `EXECUTE_NATIVE_METERED_GAS_ACTIVATION`; a forbidden sub-command refuses the quote and is named
 > in `deniedSubAction`.
 
@@ -320,7 +330,7 @@ Fee parameters are consensus-critical: they feed block-hashed state, so the inde
 
 ---
 
-**Copyright &copy; 2025–2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 

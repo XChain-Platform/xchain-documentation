@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 <!-- ported 2026-08-02 from xchain-wallet/packages/extension/docs/SUBMISSION-RUNBOOK.md @ 34639117 (worktree dirty) -->
 <!-- ported 2026-08-02 from xchain-wallet/packages/extension/docs/STORE_LISTING_PACK.md @ 34639117 (worktree dirty) -->
 <!-- 2026-08-03: the full operational ceremony was folded back in from those two -->

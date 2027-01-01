@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # XChain Platform Action - EXECUTE
 This action executes a method on a deployed XChain VM contract.
@@ -61,7 +61,9 @@ A top-level `EXECUTE` has no gas-budget or gas-limit field in its wire format. I
 fields are exactly the ones listed under [PARAMS](#params). This differs from a contract-emitted
 `EXECUTE`, whose internal emission metadata carries a `gasLimit`.
 
-The XCHAIN-balance lane, fee payment mode 2, is unchanged: settlement charges actual metered gas at
+From `CONTRACT_COIN_FEE_ACTIVATION`, a top-level call also needs the quoted native-coin payment when this chain has no XCHAIN token. Once XCHAIN exists, the ordinary mode rule applies. On LTC/DOGE the XCHAIN lane opens from `XCHAIN_FEE_MODE_ALL_CHAINS_ACTIVATION`. Calls the protocol makes itself stay free. See [start blocks](../flag-days.md#january-update-start-blocks).
+
+The XCHAIN-balance lane, fee payment mode 2, charges as before: settlement charges actual metered gas at
 the gas price, subject to the existing ledger rules.
 
 Native-coin payment has a height-gated boundary:
@@ -85,7 +87,7 @@ Inside a native-paid `BATCH`, an `EXECUTE` receives only the native output attri
 which buys 1,052 gas under the current tolerance arithmetic, no matter how large the transaction's
 total fee output is. A larger batched call ends `out_of_resource`, rolls back its work, and keeps the
 fee, while the batch continues with later sub-commands. Send a call that needs more than 1,052 gas as
-a standalone `EXECUTE`. This native-payment rule covers BTC, LTC, and DOGE. It does not cap the BTC
+a standalone `EXECUTE`. This native-payment rule covers BTC, LTC, and DOGE. It does not cap the
 XCHAIN-balance payment lane.
 
 `EXECUTE_NATIVE_METERED_GAS_ACTIVATION` is live from mainnet block 0 and activates on testnet at
@@ -144,7 +146,7 @@ A contract may emit an `EXECUTE` targeting another (or the same) deployed contra
 Differences from a user-submitted EXECUTE:
 
 - **Deferred, depth-limited.** The callee runs after the calling method completes, at `call depth = caller depth + 1`. Maximum depth is `VM_MAX_CALL_DEPTH = 4` (a user EXECUTE is depth 0); the VM throws at emit time and the indexer re-validates when processing the emission. Canonical constants: [`protocol/constants.js`](../constants.js).
-- **Caller-funded gas.** The emitter is charged `VM_EMISSION + gasLimit` from its own gas budget at emit time; the callee runs with `gasLimit` as its gas ceiling (`VM_MIN_CALL_GAS = 5,000` minimum). Unused gas is refunded into the top-level fee settlement when the whole call tree succeeds. Total work in a tree therefore never exceeds the top-level gas ceiling.
+- **Caller-funded gas.** The emitter is charged `VM_EMISSION + gasLimit` from its own gas budget at emit time; the callee runs with `gasLimit` as its gas ceiling (`VM_MIN_CALL_GAS = 5,000` minimum). Unused gas is refunded into the top-level XCHAIN fee settlement when the whole call tree succeeds. A native-paid call keeps its purchased budget and receives no coin refund. Total work in a tree therefore never exceeds the top-level gas ceiling.
 - **Strict atomicity.** A failure anywhere in the call tree (revert, out of gas, unknown contract, failed emission) rolls back the entire tree (caller state, callee state, and every emission) and forfeits all refunds. The applicable top-level fee remains charged or retained.
 - **Caller identity.** Inside the callee, `xchain.getSourceAddress()` is the calling contract's derived address (`C:<CHAIN>:<caller index>`), so contracts can authenticate their callers.
 - **No return value.** A callee that must respond calls back via its own `emit.execute` (the attestation-callback pattern). `gasLimit` travels in the emission metadata, not as a positional wire param.
@@ -179,7 +181,7 @@ sequenceDiagram
 
 ---
 
-**Copyright &copy; 2025–2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 

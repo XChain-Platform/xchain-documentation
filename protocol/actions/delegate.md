@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # XChain Platform Action - DELEGATE
 This action manages the signing key bound to a staked validator, supporting four flavors: capability delegation (v0), contract-targeted delegation (v1), capability revoke (v2), and contract-targeted revoke (v3).
@@ -117,7 +117,7 @@ stateDiagram-v2
 
 ---
 
-**Copyright &copy; 2025–2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 
