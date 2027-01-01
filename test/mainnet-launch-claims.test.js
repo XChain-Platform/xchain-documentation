@@ -5,10 +5,9 @@
  *
  * Mainnet launch claims in user-facing introductions.
  *
- * The launch gate skips ordinary mainnet user actions before its published
- * instant. Introductory pages must identify testnet/regtest as the usable
- * networks and direct readers to the launch status. Once the instant arrives,
- * this guard fails so the pre-launch wording cannot silently remain in place.
+ * Mainnet is open to user actions from its published launch instant.
+ * Introductory pages must say so, link that instant, and never return to the
+ * pre-launch wording.
  *
  ********************************************************************/
 
@@ -31,13 +30,15 @@ const INTRO_PATHS = [
     'concepts/blockchains.md',
 ];
 
-test('the pre-launch guard has not passed the published launch instant', () => {
-    const flagDays = read('protocol/flag-days.md');
-    const match = flagDays.match(/\| `MAINNET_LAUNCH_ACTIVATION` \| `(\d+)` \|/);
+test('the pages give the published launch instant', () => {
+    const match = read('protocol/flag-days.md').match(/\| `MAINNET_LAUNCH_ACTIVATION` \| `(\d+)` \| (\S+ \S+) UTC \|/);
     assert.ok(match, 'Flag-Day Values is missing the MAINNET_LAUNCH_ACTIVATION row');
-    const launchTime = Number(match[1]);
-    assert.ok(Math.floor(Date.now() / 1000) < launchTime,
-        'the mainnet launch instant has arrived; update the status pages and retire this guard');
+    const instant = new Date(Number(match[1]) * 1000);
+    assert.equal(match[2], instant.toISOString().slice(0, 19).replace('T', ' '));
+    const day = instant.toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' });
+    const said = `${day}, ${instant.toISOString().slice(11, 16)} UTC`;
+    for (const rel of ['whitepaper.md', 'getting-started/overview.md', 'user-guide/faq.md'])
+        assert.ok(read(rel).includes(said), `${rel} does not say that mainnet opened on ${said}`);
 });
 
 test('the five launch validators have no armed mainnet lift height', () => {
@@ -49,26 +50,28 @@ test('the five launch validators have no armed mainnet lift height', () => {
     });
 });
 
-test('user-facing introductions describe mainnet as pre-launch', () => {
+test('user-facing introductions describe mainnet as open', () => {
     const pages = INTRO_PATHS.map((rel) => ({ rel, text: read(rel) }));
     assert.ok(pages.length === 5, 'the launch-claim selection must not be empty');
     for (const { rel, text } of pages) {
-        assert.doesNotMatch(text, /\blive in production\b/i,
-            `${rel} calls the platform live in production before mainnet launch`);
+        assert.doesNotMatch(text, /pre-launch|user actions open(?:ing)? at the launch|does not index ordinary user actions/i,
+            `${rel} still describes mainnet as not open`);
         assert.match(text, /flag-days\.md/,
             `${rel} does not link readers to the published launch status`);
     }
-    assert.match(read('concepts/blockchains.md'), /mainnet pre-launch/i,
-        'the supported-blockchains table does not mark mainnet as pre-launch');
+    assert.equal(read('concepts/blockchains.md').match(/\| Mainnet, testnet and regtest active \|/g)?.length, 3,
+        'the supported-blockchains table does not mark mainnet as active on all three chains');
     assert.match(read('user-guide/faq.md'), /MAINNET_PRELAUNCH/,
         'the FAQ does not explain the encoder refusal before launch');
 });
 
-test('platform-map copies carry the same qualified status', () => {
+test('platform-map copies carry the same status', () => {
     const json = JSON.parse(read('architecture/platform-map.json'));
     const html = read('architecture/platform-map-app.html');
-    assert.match(json.meta.description, /testnets and regtest while mainnet remains pre-launch/i);
-    assert.match(html, /testnets and regtest while mainnet remains pre-launch/i);
+    for (const text of [json.meta.description, html]) {
+        assert.match(text, /mainnets, testnets and regtest\./);
+        assert.doesNotMatch(text, /mainnet remains pre-launch/i);
+    }
 });
 
 test('supply pages say the cap is locked and the two mint locks are still open', () => {
@@ -108,6 +111,10 @@ test('the pages describe the validators that run today', () => {
 test('the activation page says the archive fold is live from genesis on mainnet', () => {
     assert.match(read('protocol/protocol-activation.md').replace(/\s+/g, ' '), /The fold gate is live from genesis on mainnet/);
     assert.equal(constants.ANCHOR_FOLD_ACTIVATION.mainnet, 0);
+});
+
+test('the user guide counts mainnet in', () => {
+    assert.match(read('user-guide/README.md'), /workflows are available on mainnet, testnet and regtest, except where the table says coming soon/);
 });
 
 test('the overview lists only what is still to come', () => {

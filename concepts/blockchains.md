@@ -9,15 +9,15 @@ The XChain Platform is designed to run on any number of blockchains. Adding supp
 
 | Chain | Networks | Coin Node | Native Ticker | Status |
 |---|---|---|---|---|
-| **Bitcoin** | mainnet, testnet, regtest | `bitcoind` | `BTC` | Testnet/regtest active; mainnet pre-launch |
-| **Litecoin** | mainnet, testnet, regtest | `litecoind` | `LTC` | Testnet/regtest active; mainnet pre-launch |
-| **Dogecoin** | mainnet, testnet, regtest | `dogecoind` | `DOGE` | Testnet/regtest active; mainnet pre-launch |
+| **Bitcoin** | mainnet, testnet, regtest | `bitcoind` | `BTC` | Mainnet, testnet and regtest active |
+| **Litecoin** | mainnet, testnet, regtest | `litecoind` | `LTC` | Mainnet, testnet and regtest active |
+| **Dogecoin** | mainnet, testnet, regtest | `dogecoind` | `DOGE` | Mainnet, testnet and regtest active |
 
 Each chain supports three network types:
 
 | Network | Purpose |
 |---|---|
-| **Mainnet** | Production network: real value and permanent transactions; user actions begin at the [launch instant](../protocol/flag-days.md) |
+| **Mainnet** | Production network: real value and permanent transactions; user actions have been open since the [launch instant](../protocol/flag-days.md) |
 | **Testnet** | Public test network: free test coins, mirrors mainnet behavior |
 | **Regtest** | Local regression testing network: instant block generation, fully controlled environment |
 

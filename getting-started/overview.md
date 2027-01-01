@@ -11,7 +11,7 @@ A short, plain-language introduction to the platform. For the full protocol spec
 
 ## In one paragraph
 
-XChain is a token platform that turns the world's most secure blockchains into programmable, multi-chain token networks: no sidechain and no new chain to trust. It embeds a complete protocol (tokens, a built-in exchange, cross-chain swaps, smart contracts, cross-chain contract calls, a native cross-chain token bridge that runs on testnet and regtest and is armed on mainnet, though closed to new transfers on mainnet and testnet from release 1.0.13 on, and on-chain data) directly inside ordinary blockchain transactions, so every token inherits the host chain's proof-of-work security wholesale. It is chain-agnostic by design and available today on the Bitcoin, Litecoin, and Dogecoin testnets and regtest, with mainnet user actions opening at the launch instant published in [Flag-Day Values](../protocol/flag-days.md). The product exists, runs, and has settled cross-chain trades end-to-end on test networks. Cross-chain swaps, new transfers to another chain and cross-chain contract calls are coming soon. They open on mainnet once they are rock solid.
+XChain is a token platform that turns the world's most secure blockchains into programmable, multi-chain token networks: no sidechain and no new chain to trust. It embeds a complete protocol (tokens, a built-in exchange, cross-chain swaps, smart contracts, cross-chain contract calls, a native cross-chain token bridge that runs on testnet and regtest and is armed on mainnet, though closed to new transfers on mainnet and testnet from release 1.0.13 on, and on-chain data) directly inside ordinary blockchain transactions, so every token inherits the host chain's proof-of-work security wholesale. It is chain-agnostic by design and available today on the Bitcoin, Litecoin, and Dogecoin mainnets, testnets and regtest, with mainnet user actions open since the launch instant published in [Flag-Day Values](../protocol/flag-days.md). The product exists, runs, and has settled cross-chain trades end-to-end on test networks. Cross-chain swaps, new transfers to another chain and cross-chain contract calls are coming soon. They open on mainnet once they are rock solid.
 
 ## The problem
 
@@ -57,8 +57,8 @@ XChain is open source (AGPL-3.0) with a commercial license available for proprie
 
 ## Status: built, not promised
 
-- **Live on testnet and regtest** for Bitcoin, Litecoin, and Dogecoin, with public explorer, encoder, and hub services behind TLS.
-- **Mainnet is pre-launch for users.** Before the launch instant, the indexer admits only validator actions and any pinned seed sources; ordinary user actions are skipped. See [Flag-Day Values](../protocol/flag-days.md) and [The mainnet launch gate](../protocol/protocol-activation.md#the-mainnet-launch-gate).
+- **Live on mainnet, testnet and regtest** for Bitcoin, Litecoin, and Dogecoin, with public explorer, encoder, and hub services behind TLS.
+- **Mainnet has been open since January 1, 2027, 00:00 UTC.** Before the launch instant, the indexer admitted only validator actions and any pinned seed sources; ordinary user actions were skipped. See [Flag-Day Values](../protocol/flag-days.md) and [The mainnet launch gate](../protocol/protocol-activation.md#the-mainnet-launch-gate).
 - **Cross-chain settlement proven end-to-end** between test networks.
 - **Coming soon.** Cross-chain swaps, new transfers to another chain and cross-chain contract calls are coming soon. They open on mainnet once they are rock solid. Running your own mainnet node is coming soon.
 - **Opening later.** Becoming a validator on mainnet opens after people are running their own nodes. Please do not stake XCHAIN to become a validator until then.
