@@ -80,7 +80,7 @@ A 5,000 XCHAIN stake qualifies for all five capabilities. A 500 XCHAIN stake qua
 
 Capability qualification is not the whole stake requirement for `attestation`. At and above `STAKE_WEIGHTED_QUORUM_ACTIVATION`, each provider also has a governance-set `min_stake_xchain` floor: by default 10,000 XCHAIN for `http_get` and 25,000 XCHAIN for `llm`. The floor is checked against the staking source's aggregate `attestation` stake, not each delegated key, when the responsible set is selected. A source below the floor keeps the capability but receives no requests for that provider. One 25,000 XCHAIN stake therefore clears every capability and every default provider floor. See [ATTEST: Responsible-set selection](./attest.md#responsible-set-selection) and [Attestation Providers](../providers/README.md).
 
-A capability becomes active on a hub when all three conditions hold: (a) stake qualifies, (b) per-capability `selfTest()` passes, (c) operator has not added it to `disabled_capabilities`. Chains for `cross_chain` and fiats for `price` live in operator hub config. Attestation provider definitions, including `min_stake_xchain`, are governance-controlled, tied to activation blocks, and identical across the federation.
+A capability becomes active on a hub when all three conditions hold: (1) stake qualifies, (2) per-capability `selfTest()` passes, (3) operator has not added it to `disabled_capabilities`. Chains for `cross_chain` and fiats for `price` live in operator hub config. Attestation provider definitions, including `min_stake_xchain`, are governance-controlled, tied to activation blocks, and identical across the federation.
 
 ## Activation Delay
 - Stakes do not become active until **6 BTC blocks** after confirmation.
