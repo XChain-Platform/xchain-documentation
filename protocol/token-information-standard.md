@@ -97,12 +97,30 @@ all four arrays.
 | data_ref    | String  | *(since v1.1.0)* Reference to an on-chain [`FILE`](./actions/file.md) action by `ACTION_INDEX`: `action:<index>` (same chain as the token) or `action:<COIN>:<index>` (sibling chain: base coin ticker `BTC`/`LTC`/`DOGE`, network tier implied by the token's network, same convention as [`LINK`](./actions/link.md)'s `COIN1`/`COIN2`). Lets cheap chains carry the bytes for tokens on expensive ones: e.g. a BTC token whose artwork FILE lives on DOGE. A sibling-chain FILE is not gated by the token, so use this form for public content and keep `locked` entries on the token's own chain. Clients trim surrounding whitespace before matching these forms; publishers SHOULD omit that whitespace. A matching `data_ref` takes precedence over `data` on the same entry. An empty or non-matching value is not a reference, so clients ignore it and use `data` as if `data_ref` were absent.
 | name        | String  | Filename
 | hash        | String  | (Optional) A sha256 hash of the file. 64 characters max.
-| size        | Any     | *(images only)* (Optional) The image's pixel dimensions, such as `48x48`, or `svg` for an SVG image. Published schema v1.1.2 does not constrain its JSON type; publishers SHOULD use a string. Read together with `type` to pick a token icon.
+| size        | Any     | *(images only)* (Optional) The image's pixel dimensions, such as `256x256`, or `svg` for an SVG image. Published schema v1.1.2 does not constrain its JSON type; publishers SHOULD use a string. Read together with `type` to pick a token icon.
 | type        | String / Any | Entry classification, drawn from the vocabulary of the array the entry sits in, and NOT a MIME type. For `images`, `audio`, and `video`, the schema pins a string enum: display role for `images` (`icon`, `standard`, `large`, `hires`), and container for `audio` (`m4a`, `mp3`, `wav`) and `video` (`mp4`, `mov`, `wmv`). For `files`, published schema v1.1.2 does not constrain the JSON type; publishers SHOULD use a free-form string such as `doc`, `pdf`, `xls`, or `other`. The media type of the bytes comes from elsewhere: a `data_ref` entry inherits it from the referenced [`FILE`](./actions/file.md) action's `TYPE`, and a `data` URL from the server's `Content-Type`.
 | title       | String  | *(since v1.1.0)* Display title
 | locked      | Boolean | *(since v1.1.0)* `true` if the file is encrypted and gated. Clients use this to render locked/unlocked states without first fetching the FILE action. Key-handoff enforcement on `SEND` and unlock thresholds apply only to a gated FILE on the token's own chain, so a `locked` entry should use a same-chain `action:<index>` reference; a gated FILE on a sibling chain unlocks only with a key delivered some other way (see [Token-Gated Content](./token-gated-content.md#what-the-handoff-rule-does-and-does-not-guarantee)).
 | pack_id     | String  | *(since v1.1.0)* (Optional) Pack identifier grouping files that share an unlock key. References the top-level `packs` map for display name and description. Does not need to be present for unlocking to work: clients match each file's key by its `KEY_HASH` (`sha256(K) == KEY_HASH`). The protocol defines a pack by the (publisher, `GATE_TICKER`, `KEY_HASH`) triple on the token's own chain (see [FILE pack semantics](./actions/file.md#pack-semantics)), so files that share a `KEY_HASH` but come from different publishers are separate packs with independent thresholds and should not share a `pack_id`.
 
+## Token icon
+
+The standard token icon is a square PNG, 256 x 256 pixels, with 8 bits per color. The background may be transparent.
+
+- Larger square pictures are fine, and smaller ones may look soft.
+- Entries of 128 x 128 and 48 x 48 are optional extras for older programs.
+- Put the 256 x 256 entry first in `images`.
+
+The artwork itself goes in a separate, large picture. Give it the type `standard`, `large` or `hires`, as a PNG, JPEG, GIF or WebP, up to about 2,000 pixels on the longer side.
+
+An example with one icon and one large picture:
+
+```json
+"images": [
+  { "type": "icon", "size": "256x256", "data": "https://domain.com/icon256.png" },
+  { "type": "large", "data": "https://domain.com/artwork.png" }
+]
+```
 
 ## NFT Usage
 

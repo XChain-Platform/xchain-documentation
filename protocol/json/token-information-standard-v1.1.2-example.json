@@ -56,13 +56,17 @@
 
     "images": [{
         "type": "icon",
-        "size": "48x48",
-        "data": "https://domain.com/icon.png",
-        "hash": "8031025a667824a188dd5479ca5cb20c5306be06ed01875f7bcc11ecb48251be"
+        "size": "256x256",
+        "data": "https://domain.com/icon256.png"
     },{
         "type": "icon",
         "size": "128x128",
         "data": "https://domain.com/icon128.png"
+    },{
+        "type": "icon",
+        "size": "48x48",
+        "data": "https://domain.com/icon.png",
+        "hash": "8031025a667824a188dd5479ca5cb20c5306be06ed01875f7bcc11ecb48251be"
     },{
         "type": "standard",
         "data": "https://domain.com/image.png"
