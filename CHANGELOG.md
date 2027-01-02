@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The install pages name the settings a plain mainnet node needs.
 - The hub page states that HUB_CAPABILITY_CONFIG is required on mainnet.
 - The standard token icon is a 256 x 256 PNG.
+- The tokens page lists every reserved token name.
 
 ## [1.0.13] - 2026-12-28
 

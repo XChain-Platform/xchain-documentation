@@ -124,14 +124,38 @@ This keeps on-chain data minimal while enabling rich off-chain presentation in e
 
 ## Reserved Tickers
 
-The following tickers cannot be issued by any address except the designated GAS address for each chain:
+Some token names are held by the protocol. An `ISSUE` that tries to create one of them is refused with `invalid: TICK (reserved)`, and the network fee of that transaction is still spent. Upper or lower case makes no difference: `atom` is refused like `ATOM`. The same names are reserved on Bitcoin, Litecoin and Dogecoin.
+
+### Names of XChain itself
 
 | Ticker | Reserved for |
 |---|---|
 | `BTC` | Bitcoin |
 | `LTC` | Litecoin |
 | `DOGE` | Dogecoin |
-| `XCHAIN` | The platform fee token |
+| `XCHAIN` | The platform fee token, issued only by its GAS address on Bitcoin |
+
+### Names held for other blockchains
+
+These are the tickers of other blockchains. They stay free so that nobody can take the name of a chain that XChain may connect to later. Because nobody can create the name itself, nobody can create a name below it either, such as `ATOM.ART`.
+
+| | | | | | | | | | |
+|---|---|---|---|---|---|---|---|---|---|
+| `ADA` | `ALGO` | `APT` | `ARB` | `ATOM` | `AVAX` | `BASE` | `BCH` | `BNB` | `BSV` |
+| `BTG` | `CRO` | `DASH` | `DGB` | `DOT` | `EOS` | `ETC` | `ETH` | `FIL` | `FIRO` |
+| `GRS` | `HBAR` | `HOOD` | `HYPE` | `ICP` | `INJ` | `KAS` | `MNT` | `NEAR` | `NEO` |
+| `NMC` | `OP` | `POL` | `PPC` | `RVN` | `SEI` | `SOL` | `STX` | `SUI` | `TIA` |
+| `TON` | `TRX` | `VET` | `VTC` | `XCP` | `XDP` | `XEC` | `XLM` | `XMR` | `XRP` |
+| `XTZ` | `ZEC` | `ZK` | | | | | | | |
+
+The list in the code is `RESERVED_FUTURE_ROOTS` in [`protocol/constants.js`](../protocol/constants.js).
+
+### Other names that are refused
+
+- **Short names:** a new name needs at least four characters. A name below an existing token, such as `MYTOKEN.X`, does not.
+- **Names containing XCHAIN:** from the [January start blocks](../protocol/flag-days.md#january-update-start-blocks), a new name such as `MYXCHAIN` is refused. Below an existing token, only the part after the last period counts. Existing tokens keep their names.
+
+The full rules are in the [ISSUE token name rules](../protocol/actions/issue.md#token-name-rules).
 
 See [Gas](./gas.md) for details on the XCHAIN token and its special status.
 
