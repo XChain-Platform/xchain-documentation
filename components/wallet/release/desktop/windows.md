@@ -3,7 +3,7 @@
 
 # Desktop: Windows
 
-**Status: Shipped.** The `windows` lane reads `SHIPPED` in `tools/release/shipped-lanes.txt`, so every full release must carry its signed x64 and arm64 installers and portable zips. `v0.341.2` first published the code-signed Windows artifacts to `downloads.xchain.io` on 2026-10-07, and `v1.0.3`, published 2026-12-30, is the current direct release. A Windows file that a signed manifest names is ours; anything else offered as a Windows release of XChain Wallet is not, see [Verify a release](../verify-release.md). The [Microsoft Store listing](microsoft-store.md) has been live since 0.343.0.
+**Status: Shipped.** The `windows` lane reads `SHIPPED` in `tools/release/shipped-lanes.txt`, so every full release must carry its signed x64 and arm64 installers and portable zips. `v0.341.2` first published the code-signed Windows artifacts to `downloads.xchain.io` on 2026-10-07, and `v1.0.4` is the current direct release. A Windows file that a signed manifest names is ours; anything else offered as a Windows release of XChain Wallet is not, see [Verify a release](../verify-release.md). The [Microsoft Store listing](microsoft-store.md) has been live since 0.343.0.
 
 The Windows desktop build is designed to ship two artifacts from the same source tree, one installable and one portable, for both `x64` and `arm64`.
 

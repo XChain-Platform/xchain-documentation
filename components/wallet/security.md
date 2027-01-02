@@ -130,7 +130,7 @@ The other limits are explicit: a bare `MULTISIGN` carrier is recognized by outpu
 
 ## Security and accessibility posture
 
-The current wallet version is `1.0.3`.
+The current wallet version is `1.0.4`.
 
 Security-sensitive surfaces include vault and KDF code, unlocked-session secrets, software and hardware signers, the single-encode confirmation checks, dApp permissions and approvals, and shell trust boundaries. The accessibility target is WCAG 2.2 AA across keyboard, screen-reader, contrast, motion, forced-colors, touch-target, zoom, and reflow behavior.
 

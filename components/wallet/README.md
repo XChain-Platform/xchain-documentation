@@ -160,7 +160,7 @@ Every package under `packages/` ships at the **same version**. The private `test
 
 ## Status
 
-Current version: `1.0.3`. All four implementation phases, Phase 1 (framework), Phase 2 (issuance + hardware), Phase 3 (DEX + messaging), and Phase 4 (contracts + staking + cross-chain + multisig), are closed. The Chrome Web Store listing is live.
+Current version: `1.0.4`. All four implementation phases, Phase 1 (framework), Phase 2 (issuance + hardware), Phase 3 (DEX + messaging), and Phase 4 (contracts + staking + cross-chain + multisig), are closed. The Chrome Web Store listing is live.
 
 ## Scripts
 

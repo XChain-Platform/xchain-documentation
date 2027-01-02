@@ -558,7 +558,7 @@ Fees are measured in gas and converted into XCHAIN. One XCHAIN equals 100,000 ga
 You pay with the coin you already have. You never have to get XCHAIN for ordinary actions. One exception today: on Bitcoin, using a token with a guard (section 7.4) needs 2 XCHAIN in your balance for the guard's gas. There are two ways to pay:
 
 - **In coin.** This works on every chain: bitcoin on Bitcoin, litecoin on Litecoin, dogecoin on Dogecoin. The amount is converted with the validators' prices. The payment may be up to 5 percent below the calculated amount. If you pay more, the excess is not returned. The payment goes to the protocol address.
-- **From an XCHAIN balance.** Bitcoin accepts this payment. On Litecoin and Dogecoin it opens at the chain's [start block](./protocol/flag-days.md#january-update-start-blocks), when XCHAIN exists there. Otherwise a fee-bearing action needs the native-coin payment. The fee is taken from the sender's XCHAIN balance.
+- **From an XCHAIN balance.** Bitcoin accepts this payment, and so does Dogecoin since its [start block](./protocol/flag-days.md#january-update-start-blocks). Litecoin has no XCHAIN yet, so fees there are paid in litecoin. Once XCHAIN exists on Litecoin, it can pay there too. The fee is taken from the XCHAIN balance the sender holds on that chain.
 
 A fee paid in coin is not returned if the action fails. Wallets therefore ask for a quote before they send.
 

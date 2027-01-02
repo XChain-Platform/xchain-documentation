@@ -171,9 +171,9 @@ Transferring ownership is done through an update to the token, changing the regi
 
 ## Fees
 
-Creating a token costs a protocol fee. **You pay with the coin you already have; you never have to get XCHAIN for ordinary actions.** One exception today: on Bitcoin, using a token with a guard needs 2 XCHAIN in your balance for the guard's gas (see [Controller-Bound Tokens](../protocol/controller-bound-tokens.md#gas)). The fee is *priced* in **XCHAIN**, the platform's gas token, but on every chain you *pay* it in that chain's own coin: bitcoin, litecoin, or dogecoin. The network's price oracle converts the amount at the moment you act.
+Creating a token costs a protocol fee. **You pay with the coin you already have; you never have to get XCHAIN for ordinary actions.** One exception today: on Bitcoin, using a token with a guard needs 2 XCHAIN in your balance for the guard's gas (see [Controller-Bound Tokens](../protocol/controller-bound-tokens.md#gas)). The fee is *priced* in **XCHAIN**, the platform's gas token, but on every chain you can *pay* it in that chain's own coin: bitcoin, litecoin, or dogecoin. The network's price oracle converts the amount at the moment you act.
 
-If you hold XCHAIN, you can pay from that balance on Bitcoin. On Litecoin and Dogecoin this opens at the chain's [start block](../protocol/flag-days.md#january-update-start-blocks), when XCHAIN exists there. Before that block, or while the token is absent, include the native-coin fee output.
+If you hold XCHAIN on Bitcoin or Dogecoin, you can pay from that balance there. Litecoin has passed its [start block](../protocol/flag-days.md#january-update-start-blocks) too, but it has no XCHAIN yet. You can pay that way there when XCHAIN exists on Litecoin. Otherwise include the native-coin fee output.
 
 Either way you also need a small amount of the underlying coin to cover the ordinary miner transaction fee, exactly as you would for any transaction on that chain. See [Gas and Fees](../concepts/gas.md) for the full schedule.
 

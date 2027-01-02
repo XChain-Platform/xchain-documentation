@@ -185,8 +185,8 @@ gas-budget field to the EXECUTE wire data.
 You pay with the coin you already have; you never have to get XCHAIN for ordinary actions.
 One exception today: on Bitcoin, using a token with a guard needs 2 XCHAIN in your balance for the guard's gas
 (see [Controller-Bound Tokens](../../protocol/controller-bound-tokens.md#gas)).
-Paying from an XCHAIN balance works on Bitcoin. On LTC/DOGE it opens at the chain's
-[start block](../../protocol/flag-days.md#january-update-start-blocks) when XCHAIN exists there.
+Paying from an XCHAIN balance works on Bitcoin, and on LTC/DOGE since the chain's
+[start block](../../protocol/flag-days.md#january-update-start-blocks) when XCHAIN exists there. On mainnet that is DOGE today, not LTC yet.
 Otherwise a fee-bearing action needs the native output. Ask preflight with `feeMode: 'xchain'`
 when building without that output. See the [fee API fields](../explorer/api.md#native-coin-fee-explorer-proxy).
 
