@@ -95,12 +95,13 @@ The current vault document contains wallets, accounts, addresses, contacts, conn
 
 ## Mnemonic handling
 
-Two mnemonic formats are supported on import:
+Three mnemonic formats are supported on import:
 
 - **BIP39**: 12, 15, 18, 21, or 24 English words, validated by `@scure/bip39`. The create UI offers 12 words by default or 24 words. Core accepts the corresponding 128, 160, 192, 224, or 256-bit generation strengths. A non-empty BIP39 passphrase can be supplied on create or import.
 - **Counterwallet legacy**: exactly 12 words from Counterwallet's 1,626-word list. `packages/core/src/crypto/counterwallet.js` decodes each three-word group to produce the 16 raw seed bytes that Counterwallet passes to BIP32. This format is import-only and does not accept a BIP39 passphrase.
+- **FreeWallet and Dogewallet**: 12 to 24 BIP39 words from a wallet made in FreeWallet or Dogewallet. These wallets pass the entropy the words encode to BIP32, not the BIP39 seed, so the same words open other addresses than in a standard wallet. `packages/core/src/crypto/freewallet.js` derives the same normal and SegWit addresses. Taproot addresses are not shown. This format is import-only and does not accept a BIP39 passphrase.
 
-Despite the wallet field name `encryptedSeed`, an HD wallet record stores the UTF-8 mnemonic encrypted with AES-256-GCM. On unlock, `SoftwareSigner` decrypts the mnemonic and derives either a 64-byte BIP39 seed or the 16-byte Counterwallet seed in memory. The mnemonic is never stored in plaintext.
+Despite the wallet field name `encryptedSeed`, an HD wallet record stores the UTF-8 mnemonic encrypted with AES-256-GCM. On unlock, `SoftwareSigner` decrypts the mnemonic and derives the 64-byte BIP39 seed, the 16-byte Counterwallet seed or the FreeWallet entropy in memory. The mnemonic is never stored in plaintext.
 
 The create flow displays a new mnemonic for backup and verifies selected words before saving it. Settings can reveal the recovery phrase again, but only after the user enters the wallet password. `packages/core/src/shared/routes/ViewPrivateKey.jsx` is a separate WIF-export screen and does not display the mnemonic.
 
@@ -133,7 +134,7 @@ The built-in descriptors use their mainnet coin-type slot on mainnet, testnet, a
 | Litecoin | 2 | `p2wpkh` | `p2pkh`, `p2sh-p2wpkh` |
 | Dogecoin | 3 | `p2pkh` | None |
 
-Counterwallet-format wallets bypass these templates and use the single-account path `m/0'/change/index` for every chain. Their default address type is P2PKH.
+Counterwallet-format and FreeWallet-format wallets bypass these templates and use the single-account path `m/0'/change/index` for every chain. Their default address type is P2PKH.
 
 `packages/core/src/flows/discoverUsedAddresses.js` can scan the default address type, all descriptor types, or an explicit list. It queries explorer history and stops after a default gap of 20 consecutive unused addresses. The flow returns a report and does not itself write discovered addresses to the vault.
 
