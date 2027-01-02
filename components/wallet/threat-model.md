@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 <!-- reviewed 2026-10-13 against xchain-wallet origin/develop @ 348b3a369b6b -->
 
 # Threat Model Detail
@@ -116,7 +116,7 @@ This page, and [Security & Threat Model](security.md), are updated:
 
 ---
 
-**Copyright &copy; 2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 Licensed under the **GNU Affero General Public License v3.0** (AGPL-3.0-or-later).
 See [LICENSE](../../LICENSE.md) and [NOTICE](../../NOTICE.md) for full terms.

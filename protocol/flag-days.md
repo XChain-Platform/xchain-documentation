@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025-2026 Dankest, LLC -->
+<!-- Copyright © 2025-2027 Dankest, LLC -->
 <!-- GENERATED FILE. Do not edit: run `node bin/generate-flag-days.js`. -->
 
 # Flag-Day Values
@@ -17,6 +17,30 @@ before. One generated page moves on a repin; a dozen sentences do not.
 For what a flag day is, how `isEnabled` evaluates it, which cohort a gate
 belongs to, and what happens to a node that misses one, see
 [Protocol Activation](./protocol-activation.md).
+
+## January update start blocks
+
+These are the start blocks of the January update.
+
+Each rule starts at the named chain's own block height, inclusive. Below it the earlier rule remains.
+Regtest starts at 0. Bitcoin already accepts XCHAIN fees; its payment behavior stays the same.
+
+| Rule | Chain | Mainnet block | Testnet block | Regtest block | What changes |
+|---|---|---:|---:|---:|---|
+| `xchain_fee_mode_all_chains_activation.XCHAIN_FEE_MODE_ALL_CHAINS_ACTIVATION` | BTC | 982743 | 169647 | 0 | XCHAIN fee payment where the token exists |
+| `xchain_fee_mode_all_chains_activation.XCHAIN_FEE_MODE_ALL_CHAINS_ACTIVATION` | LTC | 3240640 | 5207211 | 0 | XCHAIN fee payment where the token exists |
+| `xchain_fee_mode_all_chains_activation.XCHAIN_FEE_MODE_ALL_CHAINS_ACTIVATION` | DOGE | 6523921 | 68227557 | 0 | XCHAIN fee payment where the token exists |
+| `contract_coin_fee_activation.CONTRACT_COIN_FEE_ACTIVATION` | BTC | 982743 | 169647 | 0 | contract fees without an XCHAIN token |
+| `contract_coin_fee_activation.CONTRACT_COIN_FEE_ACTIVATION` | LTC | 3240640 | 5207211 | 0 | contract fees without an XCHAIN token |
+| `contract_coin_fee_activation.CONTRACT_COIN_FEE_ACTIVATION` | DOGE | 6523921 | 68227557 | 0 | contract fees without an XCHAIN token |
+| `xchain_name_reserved_activation.XCHAIN_NAME_RESERVED_ACTIVATION` | BTC | 982743 | 169647 | 0 | new names containing XCHAIN are reserved |
+| `xchain_name_reserved_activation.XCHAIN_NAME_RESERVED_ACTIVATION` | LTC | 3240640 | 5207211 | 0 | new names containing XCHAIN are reserved |
+| `xchain_name_reserved_activation.XCHAIN_NAME_RESERVED_ACTIVATION` | DOGE | 6523921 | 68227557 | 0 | new names containing XCHAIN are reserved |
+| `dispenser_send_legs_activation.DISPENSER_SEND_LEGS_ACTIVATION` | BTC | 982743 | 169647 | 0 | one SEND can buy from several dispensers |
+| `dispenser_send_legs_activation.DISPENSER_SEND_LEGS_ACTIVATION` | LTC | 3240640 | 5207211 | 0 | one SEND can buy from several dispensers |
+| `dispenser_send_legs_activation.DISPENSER_SEND_LEGS_ACTIVATION` | DOGE | 6523921 | 68227557 | 0 | one SEND can buy from several dispensers |
+
+Install the update, and the latest wallet, before the first start block of the chain you use.
 
 ## Native EXECUTE metering height gate
 
@@ -312,6 +336,7 @@ discoverable here even when it has no mainnet date for the table below.
 - `CHECKPOINT_COMMITMENT_ACTIVATION`
 - `CHECKPOINT_SUPERSEDE_ACTIVATION`
 - `CHILD_TOKEN_INDEPENDENT_EDITS_ACTIVATION`
+- `CONTRACT_COIN_FEE_ACTIVATION`
 - `CROSS_CHAIN_ROYALTY_ACTIVATION`
 - `DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION`
 - `DISPENSER_CANCEL_GRACE_ACTIVATION`
@@ -319,6 +344,7 @@ discoverable here even when it has no mainnet date for the table below.
 - `DISPENSER_EXPIRY_REALIGN_ACTIVATION`
 - `DISPENSER_FRESHNESS_SHAPE_ACTIVATION`
 - `DISPENSER_PURGE_GRACE_ACTIVATION`
+- `DISPENSER_SEND_LEGS_ACTIVATION`
 - `DISPENSER_WIDE_EXPIRATION_ACTIVATION`
 - `ENVELOPE_CARRIER_RECOGNITION_ACTIVATION`
 - `ENVELOPE_RECOGNITION_ACTIVATION`
@@ -360,6 +386,8 @@ discoverable here even when it has no mainnet date for the table below.
 - `TOKEN_POLICY_INHERITANCE_ACTIVATION`
 - `TRAIN_ACTIVATION`
 - `XCHAIN_BRIDGE_ACTIVATION`
+- `XCHAIN_FEE_MODE_ALL_CHAINS_ACTIVATION`
+- `XCHAIN_NAME_RESERVED_ACTIVATION`
 
 ## Contract-era flag day
 

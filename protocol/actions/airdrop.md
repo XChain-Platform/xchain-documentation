@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # XChain Platform Action - AIRDROP
 This action airdrops `TICK` supply to one or more lists.
@@ -41,7 +41,7 @@ This example airdops 1 GAS to every holder on a list with ACTION_INDEX 1234 and 
 ## Rules
 
 ## Notes
-- `AIRDROP` requires a fee. The fee may be paid in `XCHAIN` (deducted from the sender's balance) or in native coin via a qualified coin output in the same transaction; on Litecoin and Dogecoin the native-coin output is the only accepted form.
+- `AIRDROP` requires a fee. The fee may be paid in `XCHAIN` (deducted from the sender's balance) or in native coin via a qualified coin output in the same transaction; on Litecoin and Dogecoin, XCHAIN payment opens from `XCHAIN_FEE_MODE_ALL_CHAINS_ACTIVATION` when XCHAIN exists on the chain. Before that block, or without the token, the native-coin output is required. See [Gas and Fees](../../concepts/gas.md) and [start blocks](../flag-days.md#january-update-start-blocks).
 - The fee is priced on the unified gas schedule as `AIRDROP_PER_RECIPIENT` for each address the airdrop actually reaches, after the token's `ALLOW_LIST` and `BLOCK_LIST` are applied. `UNIFIED_FEES` is active from genesis on every network; the indexer still carries the earlier per-database-hit model behind that gate, but no current network runs it. See the hub's [gas schedule](../../components/hub/api.md) for the values.
 - Format versions `1`, `2` and `3` carry several legs, and each leg is priced on its own recipient count. A leg paid from the `XCHAIN` balance is debited its own fee. When paying in native coin, size the fee output to cover the sum of every leg's fee; inside a `BATCH` the same output also pays for the batch's other commands.
 - Contract-emitted AIRDROP is refused from `CONTRACT_BULK_EMISSION_REFUSAL_ACTIVATION`. Earlier historical emissions paid no separate fee; their `AMOUNT` was still debited from the source.
@@ -58,7 +58,7 @@ This example airdops 1 GAS to every holder on a list with ACTION_INDEX 1234 and 
 
 ---
 
-**Copyright &copy; 2025–2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 

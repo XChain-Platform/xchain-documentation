@@ -163,12 +163,12 @@ test('sleep and list reach on bridged copies is tied to the policy-inheritance f
 
 test('gas.md no longer states XCHAIN is BTC-only without qualification', () => {
   const text = read('concepts/gas.md');
-  // The three lines D50 named must each acknowledge the bridge's shadow
-  // balance now that XBRIDGE exists, not read as an absolute platform-wide
-  // BTC-only claim for XCHAIN's existence.
+  // Keep fee payment separate from origin-chain issuance.
+  // Require the start-block and token-presence rules for other chains.
+  // Retain the bridge's shadow-balance explanation.
   assert.ok(
-    /BTC only for now/.test(text),
-    'gas.md fee-payment lines must qualify "BTC only" now that XCHAIN-balance fees off BTC are a stated future milestone, not a permanent limit'
+    /XCHAIN_FEE_MODE_ALL_CHAINS_ACTIVATION/.test(text) && /when XCHAIN exists/.test(text),
+    'gas.md must name the fee start rule and require XCHAIN to exist on the paying chain'
   );
   assert.ok(
     /shadow balance/.test(text),

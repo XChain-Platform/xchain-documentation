@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # XChain Platform Action - DEPLOY
 This action deploys a smart contract to the XChain VM in one of five versioned formats covering inline, stakeable, chunked, and chunk-carrier deployments.
@@ -114,7 +114,7 @@ flowchart TD
 ```
 - A non-blocking float usage warning is generated if decimal number literals are detected (visible in the execution record)
 - A gas fee is charged at deployment. Inline v0/v1 deploys pay `VM_DEPLOY_BASE + decoded_source_bytes * VM_DEPLOY_PER_BYTE`. Chunked v2/v3 deploys pay the base while each v4 carrier pays `len(CODE_PART) * VM_DEPLOY_PER_BYTE`, so the chunked total bills the base64 carrier text; see [Chunk carrier rules](#chunk-carrier-rules-v4)
-- `SOURCE` address must hold sufficient XCHAIN tokens to cover the gas fee
+- Choose the fee before signing. Pay from `SOURCE`'s XCHAIN balance where accepted, or add the quoted native-coin fee output. From `CONTRACT_COIN_FEE_ACTIVATION`, a chain without XCHAIN also charges DEPLOY and its upload carriers in native coin. The XCHAIN lane on LTC/DOGE opens from `XCHAIN_FEE_MODE_ALL_CHAINS_ACTIVATION` only when the token exists. See [Gas and Fees](../../concepts/gas.md) and [start blocks](../flag-days.md#january-update-start-blocks).
 - `CONSTRUCTOR_PARAMS` is a rest-field in v0/v2 (the indexer joins all pipe-segments from position 3 onward with `|`, so a multi-argument constructor passes each argument as its own pipe-delimited segment). In v1/v3 it is a single fixed field (position 3 only) because `COOLDOWN_BLOCKS` and `SLASH_DESTINATION` follow; a v1/v3 constructor that needs multiple arguments must sub-delimit them within that one field.
 - If the contract exports an `initialize` method, the VM executes it immediately after deployment as `initialize(xchain)`, the same single-argument call every method receives. `CONSTRUCTOR_PARAMS`, when present, are exposed as call input params through `xchain.getInputParam(i)`, never as extra function parameters. This holds at or above the [`DEPLOY_INIT_STRICT` flag day](../flag-days.md#contract-era-flag-day); below it, `initialize` runs only when `CONSTRUCTOR_PARAMS` is non-empty:
   - With no `CONSTRUCTOR_PARAMS`, `initialize` still receives only `xchain`, and `xchain.getInputParam(i)` returns `null`; a constructor that requires an input param and checks it with `xchain.require` fails, which rejects the deploy
@@ -138,7 +138,7 @@ refunded. See
 
 ### Chunked deployments paid in native coin
 
-At the release activation height, a chunked contract that has a constructor and pays its base fee in
+Under the existing chunk-group rule, a chunked contract that has a constructor and pays its base fee in
 native coin needs every carrier on chain before its assembler. Otherwise it is refused with
 `invalid: CODE_HASH (native-paid constructor needs every chunk first)`. An assembler that names
 constructor parameters is refused when it lands, and its carriers stay usable for a new assembler.
@@ -242,7 +242,7 @@ Rendering is a separate concern: wallets and explorers still harden the text the
 - `CODE_HASH` must be a 64-char lowercase sha256 hex string
 - `CHUNK_INDEX` and `TOTAL_CHUNKS` must be non-negative integers with `CHUNK_INDEX < TOTAL_CHUNKS`, and `TOTAL_CHUNKS` in `[1, MAX_DEPLOY_CHUNKS]`
 - `CODE_PART` must be a non-empty base64-alphabet string (`A-Za-z0-9+/=`) no larger than `MAX_DEPLOYCHUNK_PART_BYTES`. It is a slice of `base64(code)` and is not individually decoded; the action that completes the group concatenates every slice then decodes and sha256-verifies the whole, so a corrupt or misordered slice surfaces as `invalid: CODE_HASH (assembly mismatch)` there, never on a carrier that only supplied one slice. Before the `DEPLOY_DEFERRED_ASSEMBLY` activation that action is always the assembling DEPLOY (see [Chunked assembly](#chunked-assembly-v2v3) below); at/after it, it may instead be the carrier that lands the group's final slice.
-- Gas: a valid v4 carrier is charged `len(CODE_PART) * VM_DEPLOY_PER_BYTE` (valued at `GAS_PRICE`), payable in XCHAIN or (when a `FEE_DESTINATION` output is present) the native coin, exactly like a deploy. An invalid carrier is recorded with its rejection status and charged nothing.
+- Gas: a valid v4 carrier is charged `len(CODE_PART) * VM_DEPLOY_PER_BYTE` (valued at `GAS_PRICE`), payable in an accepted XCHAIN lane or (when a `FEE_DESTINATION` output is present) the native coin, exactly like a deploy. From `CONTRACT_COIN_FEE_ACTIVATION`, the native fee is due even if this chain has no XCHAIN token. An invalid carrier is recorded with its rejection status and charged nothing.
 - Every carrier (valid or invalid) is recorded so the explorer can surface its status; a chunked DEPLOY assembles only the valid carriers, and if a deployer broadcasts the same `(source, CODE_HASH, CHUNK_INDEX)` more than once the lowest action index deterministically wins.
 
 ### Chunked assembly (v2/v3)
@@ -254,7 +254,7 @@ At/above the `DEPLOY_DEFERRED_ASSEMBLY` activation (regtest and mainnet from gen
 - **An assembler that lands before its group is complete is pending, not invalid.** It is recorded `pending: CODE_HASH (awaiting chunks)`, pays the base deployment fee in its own fee mode, and writes no contract state, address, or permissions; its status is never mutated afterward, even once a later carrier completes the group and deploys the contract elsewhere. A second assembler landing while one is already pending for the same group is rejected `invalid: CODE_HASH (duplicate pending)`; a group has at most one pending assembler at a time. A pending assembler whose carriers never arrive simply stays pending; it costs no more than the base fee it already paid, and there is no expiry.
 - **Wire parameters travel with the assembler; transaction context travels with whichever action completes the group.** `GAS_LIMIT`, `CONSTRUCTOR_PARAMS`, and (v3) `COOLDOWN_BLOCKS`/`SLASH_DESTINATION` always come from the assembler's own rows, wherever the assembler landed. The block index and time, the derived block hash, the transaction hash and vout, and the contract's derived address instead come from the completing action's own transaction.
 - The indexer concatenates the group's `CODE_PART` fields in `CHUNK_INDEX` order, base64-decodes the result, and rejects unless `sha256(code) === CODE_HASH`. A missing position, a non-contiguous set, a short group, a bad chunk count, or a digest mismatch each rejects the deployment (`invalid: CODE_HASH (...)`) at the completing action; the assembled code then flows through the exact same size/syntax/manifest/constructor path as an inline deploy.
-- Gas: the assembler always pays `VM_DEPLOY_BASE` at landing, in its own fee mode, whether it completes the group itself or lands pending. Constructor gas is charged separately, at the action that completes the group: in XCHAIN fee mode it is debited from the source there, after a `min(GAS_LIMIT, GAS_CEILING) * GAS_PRICE` check against the source's balance following that action's own fee (a shortfall fails the deployment `invalid: insufficient funds (GAS)`, the constructor never runs, and the assembler stays consumed with no contract); in native fee mode nothing further is charged at the completing action, matching an inline native deploy's debits exactly. A v4 carrier never itself pays constructor gas.
+- Gas: the assembler always pays `VM_DEPLOY_BASE` at landing, in its own fee mode, whether it completes the group itself or lands pending. Constructor gas is charged separately, at the action that completes the group: in XCHAIN fee mode it is debited from the source there, after a `min(GAS_LIMIT, GAS_CEILING) * GAS_PRICE` check against the source's balance following that action's own fee (a shortfall fails the deployment `invalid: insufficient funds (GAS)`, the constructor never runs, and the assembler stays consumed with no contract); in native fee mode nothing further is charged at the completing action, matching an inline native deploy's debits exactly. The mined native output is kept, with no coin refund. A v4 carrier never itself pays constructor gas.
 - **Consumption, not mutation.** An assembler is consumed the moment a constructor `contract_executions` row exists naming it as `assembler_action_index`, whether the deployment that follows succeeds, fails its hash check, or fails for insufficient gas. A consumed assembler's own row is never rewritten; a corrected deploy is a new assembler for the group (which deploys immediately, the group already being complete) or a new group under a corrected hash.
 - **Reorg/recovery.** Rollback is the ordinary action-index rollback: every row a deployment writes is keyed at the action that produced it, so removing that action removes the contract, its state, and its permissions, and un-consumes its assembler by construction if the assembler survives the reorg. Because the code is fully on-chain in the v4 carrier actions, a from-scratch chain re-parse always reconstructs the same contract at the same action index, deterministically, whatever order the pieces are re-mined in.
 - The SDK (`sdk.deployContract`) auto-selects: it deploys inline (v0/v1) when `base64(code)` fits one action, else uploads the slices as v4 carriers and assembles via v2/v3; sequential submission (waiting for indexer confirmation of each piece before sending the next) stays the default. It resolves the deployed contract through the explorer's `deployed_contract_index` and `assembly_status` fields on the assembler's own action (`workflows.resolveDeployedContract`) rather than assuming the assembler's own index is the contract's, and the wallet's chunked-deploy resume flow reads the same fields before deciding whether to re-send anything.
@@ -298,7 +298,7 @@ The activation is keyed on block time (a single coordinated flag-day), not block
 
 ---
 
-**Copyright &copy; 2025–2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 

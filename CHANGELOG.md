@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Clarify January fees, token names, dispenser payments and encoder estimates.
+- The January start blocks are set for every chain on mainnet and testnet.
+- The public copyright lines read 2025–2027.
 - The install pages name the settings a plain mainnet node needs.
 - The hub page states that HUB_CAPABILITY_CONFIG is required on mainnet.
 

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # XChain Platform Action - NODEPROOF
 This action records an on-chain, quorum-signed verdict asserting which validators answered a periodic possession challenge, proving they run a real coin full node rather than mirroring the decoder/indexer DBs via `xchain-sync`.
@@ -130,7 +130,7 @@ With no seeded `GENESIS_VERIFIERS` and no verified nodes, no verdict can reach q
 
 ---
 
-**Copyright &copy; 2025–2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # Activation Module Catalogue
 
@@ -87,6 +87,7 @@ same chain or field.
 | `checkpoint_superseder_quorum_activation` | `CHECKPOINT_SUPERSEDER_QUORUM_ACTIVATION` requires a mirrored checkpoint supersession marker to carry its own signature quorum before the indexer lets it replace a checkpoint. UNARMED on mainnet and testnet. | height |
 | `contract_delegation_slot_bound_activation` | `CONTRACT_DELEGATION_SLOT_BOUND_ACTIVATION` keeps one live DELEGATE v1 delegation per contract stake slot and retires it with the slot's final stake, so revoking it restores the original stake key. | height |
 | `contract_bulk_emission_refusal_activation` | `CONTRACT_BULK_EMISSION_REFUSAL_ACTIVATION` refuses contract-emitted AIRDROP, DIVIDEND, CALLBACK and SWEEP actions. | height |
+| `contract_coin_fee_activation` | `CONTRACT_COIN_FEE_ACTIVATION` charges contract fees in coin where XCHAIN is absent. See [start blocks](./flag-days.md#january-update-start-blocks). | height |
 | `contract_slash_active_first_activation` | `CONTRACT_SLASH_ACTIVE_FIRST_ACTIVATION` | height |
 | `contract_work_limit_activation` | `CONTRACT_WORK_LIMIT_ACTIVATION` bounds contract work per block and closes new XCALL and binding-poll callback work. | height |
 | `cooldown_maturity_escrow_reversal_activation` | `COOLDOWN_MATURITY_ESCROW_REVERSAL_ACTIVATION` | height |
@@ -111,6 +112,7 @@ same chain or field.
 | `dispenser_ownership_cancel_activation` | `DISPENSER_OWNERSHIP_CANCEL_ACTIVATION` | time |
 | `dispenser_refill_policy_activation` | `DISPENSER_REFILL_POLICY_ACTIVATION` | height |
 | `dispenser_send_amount_compare_activation` | `DISPENSER_SEND_AMOUNT_COMPARE_ACTIVATION` | height |
+| `dispenser_send_legs_activation` | `DISPENSER_SEND_LEGS_ACTIVATION` lets one SEND buy from several dispensers. See [start blocks](./flag-days.md#january-update-start-blocks). | height |
 | `dispenser_settlement_price_activation` | `DISPENSER_SETTLEMENT_PRICE_ACTIVATION` | time |
 | `dividend_empty_allow_list_denies_activation` | `DIVIDEND_EMPTY_ALLOW_LIST_DENIES_ACTIVATION` | height |
 | `empty_allow_list_denies_activation` | `EMPTY_ALLOW_LIST_DENIES` | height |
@@ -245,6 +247,8 @@ same chain or field.
 | `vote_settlement_exact_activation` | `VOTE_SETTLEMENT_EXACT_ACTIVATION` | height |
 | `vote_v3_tick_existence_activation` | `VOTE_V3_TICK_EXISTENCE_ACTIVATION` | height |
 | `xchain_bridge_activation` | `XCHAIN_BRIDGE_ACTIVATION` | height |
+| `xchain_fee_mode_all_chains_activation` | `XCHAIN_FEE_MODE_ALL_CHAINS_ACTIVATION` opens XCHAIN fee payment where the token exists. See [start blocks](./flag-days.md#january-update-start-blocks). | height |
+| `xchain_name_reserved_activation` | `XCHAIN_NAME_RESERVED_ACTIVATION` reserves new names containing XCHAIN. See [start blocks](./flag-days.md#january-update-start-blocks). | height |
 
 ## Hub registry rows
 

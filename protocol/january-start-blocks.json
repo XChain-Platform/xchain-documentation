@@ -1,0 +1,38 @@
+{
+  "xchain_fee_mode_all_chains_activation.XCHAIN_FEE_MODE_ALL_CHAINS_ACTIVATION": {
+    "BTC:mainnet": 982743,
+    "LTC:mainnet": 3240640,
+    "DOGE:mainnet": 6523921,
+    "BTC:testnet": 169647,
+    "LTC:testnet": 5207211,
+    "DOGE:testnet": 68227557,
+    "regtest": 0
+  },
+  "contract_coin_fee_activation.CONTRACT_COIN_FEE_ACTIVATION": {
+    "BTC:mainnet": 982743,
+    "LTC:mainnet": 3240640,
+    "DOGE:mainnet": 6523921,
+    "BTC:testnet": 169647,
+    "LTC:testnet": 5207211,
+    "DOGE:testnet": 68227557,
+    "regtest": 0
+  },
+  "xchain_name_reserved_activation.XCHAIN_NAME_RESERVED_ACTIVATION": {
+    "BTC:mainnet": 982743,
+    "LTC:mainnet": 3240640,
+    "DOGE:mainnet": 6523921,
+    "BTC:testnet": 169647,
+    "LTC:testnet": 5207211,
+    "DOGE:testnet": 68227557,
+    "regtest": 0
+  },
+  "dispenser_send_legs_activation.DISPENSER_SEND_LEGS_ACTIVATION": {
+    "BTC:mainnet": 982743,
+    "LTC:mainnet": 3240640,
+    "DOGE:mainnet": 6523921,
+    "BTC:testnet": 169647,
+    "LTC:testnet": 5207211,
+    "DOGE:testnet": 68227557,
+    "regtest": 0
+  }
+}

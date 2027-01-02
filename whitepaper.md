@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright (c) 2025-2026 Dankest, LLC -->
+<!-- Copyright (c) 2025-2027 Dankest, LLC -->
 
 # XChain Platform White Paper
 
@@ -558,11 +558,11 @@ Fees are measured in gas and converted into XCHAIN. One XCHAIN equals 100,000 ga
 You pay with the coin you already have. You never have to get XCHAIN for ordinary actions. One exception today: on Bitcoin, using a token with a guard (section 7.4) needs 2 XCHAIN in your balance for the guard's gas. There are two ways to pay:
 
 - **In coin.** This works on every chain: bitcoin on Bitcoin, litecoin on Litecoin, dogecoin on Dogecoin. The amount is converted with the validators' prices. The payment may be up to 5 percent below the calculated amount. If you pay more, the excess is not returned. The payment goes to the protocol address.
-- **From an XCHAIN balance.** This works on Bitcoin today, on the other chains it is coming soon. The fee is taken from the sender's balance. Until then, an action on the other chains needs the payment in coin.
+- **From an XCHAIN balance.** Bitcoin accepts this payment. On Litecoin and Dogecoin it opens at the chain's [start block](./protocol/flag-days.md#january-update-start-blocks), when XCHAIN exists there. Otherwise a fee-bearing action needs the native-coin payment. The fee is taken from the sender's XCHAIN balance.
 
 A fee paid in coin is not returned if the action fails. Wallets therefore ask for a quote before they send.
 
-Fees paid in XCHAIN follow the payer's own preference. The payer can have them burned or give them to protocol development. Without a choice, they go to protocol development. Today, the fee for a contract call paid from an XCHAIN balance is always burned, and validators claim their rewards from a separate, prefilled address.
+Fees paid in XCHAIN follow the payer's own preference. The payer can have them burned or give them to protocol development. Without a choice, they go to protocol development. The fee for a contract call paid from an XCHAIN balance always follows the destroy route. On Bitcoin this lowers supply. On Litecoin and Dogecoin from the XCHAIN fee start block, it credits the chain's burn address without lowering shadow supply. Validators claim their rewards from a separate, prefilled address.
 
 The fee schedule is not final and may still change. It is part of the core rules, so a change needs a software release that takes effect at a set block. The page on [gas and fees](./concepts/gas.md) shows the full schedule.
 
@@ -716,4 +716,4 @@ These are the current values. They are not final (section 13.1). One XCHAIN equa
 
 ---
 
-**Copyright (c) 2025-2026 Dankest, LLC.** Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0-or-later); a commercial license is available for proprietary use.
+**Copyright (c) 2025-2027 Dankest, LLC.** Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0-or-later); a commercial license is available for proprietary use.

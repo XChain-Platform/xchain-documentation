@@ -63,6 +63,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { locatedModuleSource } = require('../lib/indexer-source.js');
 const { stripComments } = require('../lib/env-var-doc-coverage.js');
+const { renderStartBlocks } = require('../lib/january_release.js');
 
 const DOC_ROOT = path.resolve(__dirname, '..');
 const INDEXER_SRC = path.resolve(DOC_ROOT, '../xchain-indexer/src');
@@ -1176,11 +1177,11 @@ const JANUARY_RELEASE_HEIGHT_GATES = Object.freeze([
         'local ORDER settlement at the waiting offer price'],
 ]);
 
-function collectJanuaryReleaseHeightGates(indexerSrc = INDEXER_SRC) {
+function collectJanuaryReleaseHeightGates(indexerSrc = INDEXER_SRC, definitions = JANUARY_RELEASE_HEIGHT_GATES) {
     const sources = registrySources(indexerSrc);
     const constants = registryConstants(sources);
     const parked = unarmedValue(sources, 'January release gates', 'UNARMED');
-    return JANUARY_RELEASE_HEIGHT_GATES.map(([key, behavior]) => {
+    return definitions.map(([key, behavior]) => {
         const matches = [...sources.scannable.matchAll(GATE_ROW)]
             .filter((row) => `${row[1]}.${row[2]}` === key && row[3] === 'height');
         if (matches.length !== 1)
@@ -1538,7 +1539,7 @@ function render(gates, testnetArms = [], testnetUnarmed = [], mainnetUnarmed = [
           + 'in its registration comment under `xchain-indexer/src/protocol_changes/`.';
 
     return `<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025-2026 Dankest, LLC -->
+<!-- Copyright © 2025-2027 Dankest, LLC -->
 <!-- GENERATED FILE. Do not edit: run \`node bin/generate-flag-days.js\`. -->
 
 # Flag-Day Values
@@ -1556,6 +1557,8 @@ before. One generated page moves on a repin; a dozen sentences do not.
 For what a flag day is, how \`isEnabled\` evaluates it, which cohort a gate
 belongs to, and what happens to a node that misses one, see
 [Protocol Activation](./protocol-activation.md).
+
+${renderStartBlocks()}
 
 ## Native EXECUTE metering height gate
 
@@ -1632,8 +1635,11 @@ if (require.main === module) {
     }
     const text = generate();
     const unchanged = fs.existsSync(OUTPUT) && fs.readFileSync(OUTPUT, 'utf8') === text;
-    fs.writeFileSync(OUTPUT, text);
-    console.log(`${unchanged ? 'unchanged' : 'WROTE'}  ${path.relative(DOC_ROOT, OUTPUT)}`);
+    // Refuse stale generated output without changing the committed page.
+    if (process.argv.includes('--check')) {
+        if (!unchanged) { console.error('flag-days.md is stale'); process.exitCode = 1; }
+    } else if (!unchanged) fs.writeFileSync(OUTPUT, text);
+    console.log(`${unchanged ? 'unchanged' : process.argv.includes('--check') ? 'stale' : 'WROTE'}  ${path.relative(DOC_ROOT, OUTPUT)}`);
     if (!unchanged) {
         console.log('The flag-day values moved. Stage this page; no prose page needs editing.');
     }

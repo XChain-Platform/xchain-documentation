@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # XChain Platform Action - FILE
 This action uploads a file including file metadata. The action also supports **token-gated cryptographically secure files**, encrypted on-chain such that only holders of a specific token can decrypt them. Gating is enabled by populating the optional `GATE_TICKER`, `ENCRYPTION_METHOD`, and `KEY_HASH` fields, with an optional `GATE_MIN_AMOUNT` to require a minimum holding rather than any holding. See [Token-Gated Content](../token-gated-content.md) for the end-to-end design.
@@ -160,7 +160,7 @@ Two or more gated `FILE` actions by the same **publisher** with the same `GATE_T
 
 ---
 
-**Copyright &copy; 2025–2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # XChain Platform Action - VOTE
 Token-weighted governance polls in four version-discriminated phases: v0 (create a poll), v1 (cast a ballot), v2 (system-injected finalization), and v3 (set or clear a standing delegation). A poll is governed and decided by holders of one token (`TICK`), which is both the electorate and the weight basis. Weight is never read from the payload; it is always measured from on-chain holdings at the poll's effective close, so the result is a pure deterministic function of already-agreed state and needs no validator consensus round.
@@ -280,7 +280,7 @@ When a v0 carries `DEPOSIT > 0` and/or `GAS_ESCROW > 0`, the combined GAS is esc
 
 ---
 
-**Copyright &copy; 2025–2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 

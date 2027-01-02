@@ -1,7 +1,11 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # XChain Platform Indexer: Operations
+
+## Waiting for chain inputs
+
+The indexer waits until it has every rule, transfer and list a block needs. If those inputs are still arriving, the indexer waits and retries. This rule applies as soon as the update is installed. It needs no new start block.
 
 ## Prerequisites
 
@@ -202,6 +206,8 @@ Full native-coin fee schedule plus current oracle prices. Called internally by t
     "id": 1
 }
 ```
+
+It also returns `xchainFeeAccepted`, `xchainFeeStartHeight`, `contractCoinFeeStartHeight`, `feeModeRequiredHeight` and `feeModes`. Start heights are null while unset. XCHAIN acceptance depends on the token existing at the tip.
 
 **Response:** Fee schedule map (action → `{ base_sats, per_byte_sats }`) and current coin/XCHAIN oracle prices used for USD-pegged fee calculation.
 
@@ -472,7 +478,7 @@ The indexer retries database connections automatically. If the error persists, v
 
 ---
 
-**Copyright &copy; 2025–2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 

@@ -1554,7 +1554,7 @@ train's manifest and verifies the artifacts after clone. `install develop` and
 
 ---
 
-**Copyright &copy; 2025&ndash;2026 Dankest, LLC**
+**Copyright &copy; 2025&ndash;2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 

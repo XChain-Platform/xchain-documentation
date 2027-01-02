@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # XChain Platform Action - XBRIDGE
 
@@ -76,7 +76,7 @@ Burns 250 of the bridged BTC.PEPECASH row on DOGE; a matching XBRIDGE v5 release
 - Below `XCHAIN_BRIDGE_ACTIVATION` for v0 to v2 or `TOKEN_BRIDGE_ACTIVATION` for v3 to v5 on this chain (both maps are keyed `'<COIN>:<network>'`, falling back to the bare network key), every version returns `invalid: XBRIDGE before activation`. The height compared is always the block index of the chain being parsed, never a transfer's snapshot block.
 - At or above `CROSS_CHAIN_TRANSFERS_CLOSED_ACTIVATION` on this chain, v0 and v3 return `invalid: XBRIDGE (new cross-chain transfers closed)`. This check comes right after the activation check and before every other rule of the two versions.
 - **Version 0 (lock XCHAIN).** BTC only; on any other chain, `invalid: XBRIDGE (BTC only)`. `DEST_COIN` must be a supported coin other than BTC (`invalid: DEST_COIN`). `DEST_ADDRESS` is validated with the coin-and-network-aware address check for `DEST_COIN` (`invalid: DEST_ADDRESS`). `AMOUNT` must be a positive decimal at up to 8 fractional digits and no more than the source's XCHAIN balance (`invalid: AMOUNT`, `invalid: insufficient funds`). Debits the source and credits `ADDRESS.BRIDGE_<DEST_COIN>`; no supply change on BTC. Fee: `XBRIDGE_BASE` (5,000 gas).
-- **Version 1 (burn XCHAIN).** Non-BTC only; on BTC, `invalid: XBRIDGE v1 is not valid on BTC`. `BTC_ADDRESS` is validated as a BTC address (`invalid: BTC_ADDRESS`). Debits the source and lowers this chain's XCHAIN supply by `AMOUNT`. Fee: `XBRIDGE_BASE`, paid in native coin.
+- **Version 1 (burn XCHAIN).** Non-BTC only; on BTC, `invalid: XBRIDGE v1 is not valid on BTC`. `BTC_ADDRESS` is validated as a BTC address (`invalid: BTC_ADDRESS`). Debits the source and lowers this chain's XCHAIN supply by `AMOUNT`. Fee: `XBRIDGE_BASE`, paid in native coin or, from `XCHAIN_FEE_MODE_ALL_CHAINS_ACTIVATION` when XCHAIN exists there, from the source's XCHAIN balance. See [Gas and Fees](../../concepts/gas.md).
 - **Version 2 (settle XCHAIN).** System-injected only from a finalized `bridge_transfers` row; a broadcast v2 is refused with `invalid: XBRIDGE v2 is system-injected`. On the destination (from a lock): credits `DEST_ADDRESS` and raises this chain's XCHAIN supply, creating the token row on first use if it does not yet exist. On BTC (from a burn): debits `ADDRESS.BRIDGE_<src_chain>` and credits the named BTC address; an escrow that would go negative is refused outright and logged once, applying nothing. Pays no fee.
 - **Version 3 (lock a token).** User-broadcast only on the token's own origin chain. The `TICK` guards run in this order, and the first one that fails is the verdict: an origin-rooted name (`<ORIGIN>.<NAME>`) is a bridged copy, not a native row, so it is refused with `invalid: TICK (not native here)` and burned with v4 instead; the GAS tick keeps v0 (`invalid: TICK (use XBRIDGE v0)`, matched case-insensitively because every ticker lookup is); a native name carrying a dot is `invalid: TICK (subassets are not bridgeable yet)`, lifted in a later milestone; a name too long to carry this chain's root and a dot once rooted is `invalid: TICK (too long to bridge)`; and finally the row's [bridge opt-in](./issue.md#version-7---bridge-opt-in) must name `DEST_COIN` (`invalid: TICK (not bridgeable to DEST_COIN)`). `DEST_ADDRESS` and `AMOUNT` validate as v0. A sleeping or list-blocked source cannot lock. Debits the source and credits the destination's escrow; stamps the row's `DECIMALS` and confirmation depth onto the pending transfer. Fee: `XBRIDGE_BASE`.
 - **Version 4 (burn a bridged token).** User-broadcast only against a bridged row (`<ORIGIN>.<NAME>`) on the chain that received it; a native row, or a rooted name this chain's keyless bridge role address does not own, is refused with `invalid: TICK (not bridged)`. `ORIGIN_ADDRESS` is validated against the tick's origin chain, not against this one, and a failure is `invalid: ORIGIN_ADDRESS`. Debits the source and lowers the bridged row's supply. Fee: `XBRIDGE_BASE`.
@@ -107,7 +107,7 @@ If the source lock or burn is reorged out before the federation signs it, no tra
 
 ---
 
-**Copyright &copy; 2025–2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 

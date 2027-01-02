@@ -1,5 +1,5 @@
 <!--
-Copyright © 2025–2026 Dankest, LLC
+Copyright © 2025–2027 Dankest, LLC
 SPDX-License-Identifier: AGPL-3.0-or-later
 Licensed under the GNU Affero GPL v3.0 or later; see LICENSE.md.
 A commercial license is available, contact legal@dankest.llc.
@@ -91,6 +91,7 @@ Errors are JSON objects:
 | `MIRROR_NOT_CONFIGURED` | 503 | Hub-mirror self-sync is configured for this coin but no hub endpoint is set, so consensus data is refused rather than served stale | No: operator configuration |
 | `MIRROR_NOT_BOOTSTRAPPED` | 503 | The hub mirror has not completed its initial bootstrap, so consensus data is unavailable rather than served empty | Yes: with backoff |
 | `MIRROR_STALE` | 503 | The hub mirror is stale beyond its configured lag and fail-closed is set | Yes: with backoff |
+| `HUB_TABLE_NOT_ON_COPY` | 503 | A hub-local page was requested from a display-only copy whose replica does not hold that table | No: use an installation that holds the table |
 | `HUB_LOCAL_TABLE_NOT_MIRRORED` | 503 | A hub-local operational page (peers, consensus state, configs, telemetry pings) was requested for a coin whose hub mirror is self-synced; the mirror never replicates those tables, so the page is refused whatever the mirror's health | No: use an install that reads a co-located hub database |
 | `HUB_READ_ERROR` | 503 | The hub answered a hub-served route's read with an error and no cached rows within the stale ceiling were available; the explorer's own database is fine | Yes: with backoff |
 | `HUB_UNAVAILABLE` | 503 | A hub-served route could not read its table from the hub over JSON-RPC and no cached rows within the stale ceiling were available; the explorer's own database is fine | Yes: with backoff |
@@ -127,6 +128,7 @@ Errors are JSON objects:
 | `INVALID_INTERVAL` | 400 | `GET /{COIN}/api/price_history`: `interval` is neither `hour` nor `day` | No: fix the request |
 | `RANGE_TOO_LARGE` | 400 | `GET /{COIN}/api/price_history`: the `from` to `to` range holds more than 1000 buckets at the chosen interval, and is refused rather than truncated | No: narrow `from` and `to`, or use a wider interval |
 | `ORACLE_SOURCE_NOT_CONFIGURED` | 200 (per-source) | `GET /{COIN}/api/price_history`: reported as `sources.oracle.code` with `available: false` when the coin has no co-located hub mirror to read oracle rounds from; the DEX source still answers and the oracle series are listed in `missing` | No: use an explorer with a hub mirror for the coin |
+| `FILE_NO_CONTENT` | 404 | The FILE action was published without content, so the raw route has no bytes to serve | No: this action contains no file content |
 | `FILE_PART` | 404 | `GET /{COIN}/api/file/{actionIndex}/raw`: the action index is one part of a multipart FILE, not its manifest; parts are never served on their own | No: request the manifest action index exposed as `file_part.manifest_action_index` in the part's action detail |
 | `FILE_INCOMPLETE` | 409 | `GET /{COIN}/api/file/{actionIndex}/raw`: the action is a multipart FILE manifest whose parts have not all been received, so no bytes are served. The body adds `parts_received` and `total_parts` | Maybe: retry after the remaining parts are confirmed and indexed. Groups never expire, so one whose parts never arrive answers this indefinitely |
 | `FILE_ASSEMBLY_MISMATCH` | 422 | `GET /{COIN}/api/file/{actionIndex}/raw`: every part arrived, but the assembled file does not match its manifest; this is terminal | No: this file will never be served |

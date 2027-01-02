@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 <!-- ported 2026-08-02 from xchain-wallet/docs/Verify_Release.md @ 34639117 (worktree dirty) -->
 
 # Verify a release

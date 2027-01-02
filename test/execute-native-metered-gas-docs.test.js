@@ -85,9 +85,9 @@ test('native EXECUTE quote guidance uses a dry-run estimate plus safety margin',
     assert.doesNotMatch(gas, /`valid: null`[^.]*returned for `DEPLOY` and `EXECUTE`/s);
 });
 
-test('native BATCH quote guidance names the mandatory-native exception', () => {
+test('native BATCH quote guidance names the native-payment scope', () => {
     const gas = read('concepts/gas.md');
-    assert.match(gas, /On LTC\/DOGE[^.]*`BATCH` is quoted from one in-order[\s\S]*dry-run/);
+    assert.match(gas, /For native payment on LTC\/DOGE[^.]*`BATCH` is quoted from one in-order[\s\S]*dry-run/);
     assert.match(gas, /`BATCH` gets an in-order native quote on LTC\/DOGE but remains refused on BTC/);
     assert.match(gas, /`EXECUTE_NATIVE_METERED_GAS_ACTIVATION`/);
     assert.match(gas, /`DEPLOY`, `XEXEC`, nested `BATCH`,[\s\S]*`ATTEST`, `VOTE`, and `XCALL`/);

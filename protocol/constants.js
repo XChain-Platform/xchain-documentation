@@ -2653,7 +2653,20 @@ const MAINNET_LAUNCH_VALIDATOR_PUBKEYS = Object.freeze([
     '7c0ed53b32fde969a44e03e6538f95994de32c27ecdb69409a287e5e3026ca36',
 ]);
 
+// Derive January maps from the one release-height source; placeholders remain unarmed.
+const { activationMaps } = require('../lib/january_release.js');
+const {
+    XCHAIN_FEE_MODE_ALL_CHAINS_ACTIVATION,
+    CONTRACT_COIN_FEE_ACTIVATION,
+    XCHAIN_NAME_RESERVED_ACTIVATION,
+    DISPENSER_SEND_LEGS_ACTIVATION,
+} = activationMaps();
+
 module.exports = {
+    XCHAIN_FEE_MODE_ALL_CHAINS_ACTIVATION,
+    CONTRACT_COIN_FEE_ACTIVATION,
+    XCHAIN_NAME_RESERVED_ACTIVATION,
+    DISPENSER_SEND_LEGS_ACTIVATION,
     MAX_ACTION_DATA_LENGTH,
     ENVELOPE_MAX_PAYLOAD,
     MAX_STANDARD_TX_WEIGHT,

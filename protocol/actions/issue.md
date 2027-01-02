@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # XChain Platform Action - ISSUE
 This action creates or updates a `TICK`.
@@ -116,6 +116,8 @@ This example issues a TEST token with a max supply of 100, and a maximum mint of
 
 ### Token name rules
 
+From `XCHAIN_NAME_RESERVED_ACTIVATION`, choose a new name without XCHAIN in the part you create. The check ignores case. For a top-level token it checks the whole name, so `MYXCHAIN` is refused. For a child it checks only the segment after the last period: `ROOT.XCHAINART` is refused, while a pre-existing `MYXCHAIN` parent can still create `MYXCHAIN.ART`. The refusal is `invalid: TICK (reserved)`. Existing tokens keep their names, edits and re-issuance. Caret references name existing tokens. Genesis, the protocol gas token and system-created bridge rows keep their own rules. See [start blocks](../flag-days.md#january-update-start-blocks).
+
 - A named `TICK` must be 1 to 250 characters in length.
 - `TICK` characters allowed are :
    - Alphanumeric characters : a-zA-Z0-9
@@ -175,7 +177,7 @@ This example issues a TEST token with a max supply of 100, and a maximum mint of
 
 ---
 
-**Copyright &copy; 2025–2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 

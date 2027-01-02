@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright (c) 2025-2026 Dankest, LLC -->
+<!-- Copyright (c) 2025-2027 Dankest, LLC -->
 
 # Overview
 
@@ -76,7 +76,7 @@ Near term: protocol freeze, cross-chain swaps, new transfers to another chain an
 
 ---
 
-**Copyright (c) 2025-2026 Dankest, LLC**
+**Copyright (c) 2025-2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC, https://dankest.llc**
 

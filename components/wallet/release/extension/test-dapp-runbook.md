@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 <!-- ported 2026-08-02 from xchain-wallet/packages/extension/docs/TEST_DAPP_RUNBOOK.md @ 34639117 (worktree dirty) -->
 
 # Testing a dApp connection against the browser extension

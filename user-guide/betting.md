@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # Betting on XChain
 
@@ -127,7 +127,7 @@ The market fee is priced by **how long the market lives**, counted all the way t
 | 1 year | 1.5125 XCHAIN |
 | 2 years (the maximum) | 3.52 XCHAIN |
 
-Those prices are always denominated in XCHAIN, but you do not need XCHAIN to pay them. You pay with the coin you already have; you never have to get XCHAIN for ordinary actions. That is bitcoin, litecoin or dogecoin, depending on the chain. One exception today: on Bitcoin, using a token with a guard needs 2 XCHAIN in your balance for the guard's gas (see [Controller-Bound Tokens](../protocol/controller-bound-tokens.md#gas)). If you hold XCHAIN and prefer that, you can have the fee deducted from your XCHAIN balance: on **Bitcoin** today, on the other chains coming soon. Until then, on **Litecoin or Dogecoin** an action that owes a fee is rejected if it carries no native-coin fee output. That applies to every bet you place, and to any market whose life runs past the free window; a market inside the free window owes nothing and needs no fee output at all.
+Those prices are always denominated in XCHAIN, but you do not need XCHAIN to pay them. You pay with the coin you already have; you never have to get XCHAIN for ordinary actions. That is bitcoin, litecoin or dogecoin, depending on the chain. One exception today: on Bitcoin, using a token with a guard needs 2 XCHAIN in your balance for the guard's gas (see [Controller-Bound Tokens](../protocol/controller-bound-tokens.md#gas)). If you hold XCHAIN and prefer that, you can have the fee deducted from your XCHAIN balance: on Bitcoin, and on Litecoin or Dogecoin from the chain's [start block](../protocol/flag-days.md#january-update-start-blocks) when XCHAIN exists there. Otherwise an action that owes a fee needs the native-coin fee output. That applies to every bet you place, and to any market whose life runs past the free window; a market inside the free window owes nothing and needs no fee output at all.
 
 Placing a bet costs the bettor a small fee, priced in XCHAIN and paid the same way as above. **Resolving is free**, no matter how many bets are on the book, so a busy market never costs you more to settle honestly. **Cancelling is free** too.
 
@@ -182,7 +182,7 @@ It is also **per-address, and addresses are free**. A dishonest oracle can start
 
 ---
 
-**Copyright &copy; 2025–2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 

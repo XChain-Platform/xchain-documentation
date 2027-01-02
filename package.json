@@ -14,7 +14,9 @@
   "scripts": {
     "test": "node --test --test-timeout=120000 --test-reporter=tap --test-reporter-destination=stdout --test-reporter=./bin/complete_run_reporter.js --test-reporter-destination=stderr",
     "ci": "npm test",
-    "ci:full": "npm run ci"
+    "ci:full": "npm run ci",
+    "generate:january-release": "node bin/generate-flag-days.js",
+    "check:january-release": "node bin/check_january_release.js"
   },
   "devDependencies": {
     "mathjs": "15.2.0"

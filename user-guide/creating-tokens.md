@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # Creating Tokens on XChain
 
@@ -153,6 +153,10 @@ Some edits are also refused without a lock flag. `DECIMALS` cannot change while 
 
 ---
 
+## Names containing XCHAIN
+
+From the chain's [start block](../protocol/flag-days.md#january-update-start-blocks), a new token name cannot contain XCHAIN in any letter case. For a child token, only the new segment after the last period is checked. Existing tokens keep their names and can still be edited. A refused name can still cost you the miner fee and any coin fee you attached. Check with preflight first. See the exact [ISSUE name rule](../protocol/actions/issue.md#token-name-rules).
+
 ## Token Ownership
 
 The address that creates a token owns it. The owner can:
@@ -169,7 +173,7 @@ Transferring ownership is done through an update to the token, changing the regi
 
 Creating a token costs a protocol fee. **You pay with the coin you already have; you never have to get XCHAIN for ordinary actions.** One exception today: on Bitcoin, using a token with a guard needs 2 XCHAIN in your balance for the guard's gas (see [Controller-Bound Tokens](../protocol/controller-bound-tokens.md#gas)). The fee is *priced* in **XCHAIN**, the platform's gas token, but on every chain you *pay* it in that chain's own coin: bitcoin, litecoin, or dogecoin. The network's price oracle converts the amount at the moment you act.
 
-If you hold XCHAIN and prefer that, you can have the fee deducted from your XCHAIN balance. This works on **Bitcoin** today and is coming soon on the other chains. Until then, an action on **Litecoin or Dogecoin** without a native-coin fee output is rejected.
+If you hold XCHAIN, you can pay from that balance on Bitcoin. On Litecoin and Dogecoin this opens at the chain's [start block](../protocol/flag-days.md#january-update-start-blocks), when XCHAIN exists there. Before that block, or while the token is absent, include the native-coin fee output.
 
 Either way you also need a small amount of the underlying coin to cover the ordinary miner transaction fee, exactly as you would for any transaction on that chain. See [Gas and Fees](../concepts/gas.md) for the full schedule.
 
@@ -198,7 +202,7 @@ Your token lives on the blockchain permanently. Even if every XChain node went o
 
 ---
 
-**Copyright &copy; 2025–2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # XChain Platform Action - ATTEST
 This action covers the external-data attestation lifecycle. A request is v0 (VM-emitted), an expiry is v2 (system-synthesized), and answers are archived on Dogecoin as v5 (batch head) and v6 (batch continuation). A Bitcoin contract answer reaches the callback through the hub response mirror, and its on-chain record lands on Dogecoin, never on Bitcoin.
@@ -327,7 +327,7 @@ At and above `ATTEST_ZERO_CONF_ACTIVATION`, keyed on the request's own block, a 
 
 ---
 
-**Copyright &copy; 2025–2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 

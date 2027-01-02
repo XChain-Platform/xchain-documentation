@@ -339,15 +339,25 @@ test('the contract limits on the pages are the ones the VM applies where allocat
         assert.ok(readDoc('components/vm/configuration.md').includes(`| Wall-clock time | ${seconds} seconds`));
     });
 
-test('the fee pages lead with the coin the reader already has and name the refusal without it', () => {
+function assertPaymentRule(text, rel) {
+    assert.match(text, /You pay with the coin you already have; you never have to get XCHAIN for ordinary actions\./, rel);
+    assert.match(text, /start block/, rel);
+    assert.match(text, /when (?:XCHAIN|that token) exists/, rel);
+    assert.match(text, /(?:Otherwise|Before that block)[^.]*native/, rel);
+    assert.doesNotMatch(text, /native coin is the only (?:way|option|fee lane)|the ONLY way to pay/, rel);
+}
+
+test('the fee pages lead with native payment and explain when XCHAIN is accepted', () => {
     for (const rel of ['concepts/gas.md', 'components/explorer/api.md', 'components/sdk/encoder.md', 'components/sdk/explorer.md',
         'user-guide/creating-tokens.md', 'user-guide/faq.md', 'user-guide/betting.md']) {
-        const text = readDoc(rel).replace(/\s+/g, ' ');
-        assert.match(text, /You pay with the coin you already have; you never have to get XCHAIN for ordinary actions\./, rel);
-        assert.match(text, /Bitcoin\*{0,2} today(?:,| and is) (?:(?:on the other chains )?(?:it is )?coming soon)/, rel);
-        assert.match(text, /Until then, an action (?:that owes a fee )?on \*{0,2}(?:LTC|Litecoin) or (?:DOGE|Dogecoin)\*{0,2} (?:that owes a fee )?(?:is refused (?:if it carries no|without the) coin payment|without (?:the coin payment|a native-coin fee output) is (?:refused|rejected))|Until then, on \*\*Litecoin or Dogecoin\*\* an action that owes a fee is rejected if it carries no native-coin fee output/, rel);
-        assert.doesNotMatch(text, /native coin is the only (?:way|option|fee lane)|the ONLY way to pay/, rel);
+        assertPaymentRule(readDoc(rel).replace(/\s+/g, ' '), rel);
     }
+});
+
+test('the payment-rule guard rejects the earlier future-only claim', () => {
+    const page = readDoc('concepts/gas.md').replace(/\s+/g, ' ');
+    assert.throws(() => assertPaymentRule(page.replaceAll('start block', 'future point'), 'fixture'));
+    assert.throws(() => assertPaymentRule(page.replace(/when XCHAIN exists/g, 'without XCHAIN'), 'fixture'));
 });
 
 test('the fee pages name the XCHAIN balance that a guard needs on Bitcoin', { skip: sibling('xchain-indexer', [path.join(INDEXER, 'coins/BTC.js')]).skip }, () => {
@@ -359,8 +369,11 @@ test('the fee pages name the XCHAIN balance that a guard needs on Bitcoin', { sk
         assert.ok(readDoc(rel).includes(need), `${rel} does not say that a guard ${need}`);
 });
 
-test('the fee pages say contract gas paid in XCHAIN is burned whatever the preference', () => {
-    assert.match(readDoc('whitepaper.md'), /the fee for a contract call paid from an XCHAIN balance is always burned/);
-    assert.match(readDoc('concepts/gas.md'), /gas for `EXECUTE` and `DEPLOY` is the exception: paid from an XCHAIN balance, it is burned today/);
+test('the fee pages explain the contract destroy route and bridged supply', () => {
+    assert.match(readDoc('whitepaper.md'), /fee for a contract call paid from an XCHAIN balance always follows the destroy route/);
+    assert.match(readDoc('concepts/gas.md'), /gas for `EXECUTE` and `DEPLOY` is the exception: paid from an XCHAIN balance, it follows the destroy route/);
     assert.match(readDoc('protocol/actions/address.md'), /gas for `EXECUTE` and `DEPLOY` does not follow this setting/);
+    for (const rel of ['whitepaper.md', 'concepts/gas.md', 'protocol/actions/address.md']) {
+        assert.match(readDoc(rel), /burn address[^.]*without lowering shadow supply/);
+    }
 });

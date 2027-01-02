@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright © 2025–2026 Dankest, LLC -->
+<!-- Copyright © 2025–2027 Dankest, LLC -->
 
 # XChain Platform Action - DIVIDEND
 This action pays a dividend to holders of `TICK`.
@@ -32,7 +32,7 @@ This example pays a dividend of 0.5 BACON token to every holder of 1 TEST token
 ## Rules
 
 ## Notes
-- `DIVIDEND` requires a fee. The fee may be paid in `XCHAIN` (deducted from the sender's balance) or in native coin via a qualified coin output in the same transaction; on Litecoin and Dogecoin the native-coin output is the only accepted form.
+- `DIVIDEND` requires a fee. The fee may be paid in `XCHAIN` (deducted from the sender's balance) or in native coin via a qualified coin output in the same transaction; on Litecoin and Dogecoin, XCHAIN payment opens from `XCHAIN_FEE_MODE_ALL_CHAINS_ACTIVATION` when XCHAIN exists on the chain. Before that block, or without the token, the native-coin output is required. See [Gas and Fees](../../concepts/gas.md) and [start blocks](../flag-days.md#january-update-start-blocks).
 - The fee is priced on the unified gas schedule as `DIVIDEND_PER_RECIPIENT` for each holder actually paid (see the exclusions below). `UNIFIED_FEES` is active from genesis on every network; the indexer still carries the earlier per-database-hit model behind that gate, but no current network runs it. See the hub's [gas schedule](../../components/hub/api.md) for the values. Contract-emitted DIVIDEND is refused from `CONTRACT_BULK_EMISSION_REFUSAL_ACTIVATION`. Earlier historical emissions paid no separate fee, and the dividend paid to holders was still debited.
 - `UNIT` - A specific unit of measure (1 or 1.0)
 - To send `TICK` to a large number of users, see the `AIRDROP` or `SEND` commands
@@ -44,7 +44,7 @@ This example pays a dividend of 0.5 BACON token to every holder of 1 TEST token
 
 ---
 
-**Copyright &copy; 2025–2026 Dankest, LLC**
+**Copyright &copy; 2025–2027 Dankest, LLC**
 
 **Based on XChain Platform by Dankest, LLC &ndash; https://dankest.llc**
 
