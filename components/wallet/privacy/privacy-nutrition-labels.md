@@ -12,7 +12,7 @@ On iOS, at default settings, the app automatically contacts:
 
 | Host | Party | What leaves the device |
 |---|---|---|
-| `explorer.xchain.io` | first | the wallet addresses being queried, and the IP |
+| `explorer.xchain.io` | first | the wallet addresses being queried, the names of shown tokens that have an icon, and the IP |
 | `encoder.xchain.io` | first | addresses, amounts and ticks for the transaction being built, and the IP |
 | `hub.xchain.io` | first | the IP only (signed config snapshot) |
 | `api.coingecko.com` | third | the IP, and that a wallet is in use. Off in Settings under Privacy. Never called on test networks |
@@ -21,7 +21,7 @@ On iOS, at default settings, the app automatically contacts:
 Three things that appear on the Android form or in the privacy policy are deliberately not on this list, each for a structural reason:
 
 - **Block-explorer icons** (`mempool.space`, `blockstream.info`, `litecoinspace.org`, `blockchair.com`, `blockcypher.com`). The privacy policy discloses these load with no way to switch them off; that is true of the browser extension. On iOS, the app's content security policy admits no remote image origin at all, so the app never makes this request.
-- **Remote token media of any kind.** Same restriction for images; audio and video have no route to load remotely either. The token's metadata document is still fetched, which is why the issuer-chosen host above is on the list and the media hosts are not.
+- **Media a token's issuer links to.** A token's own icon comes from `explorer.xchain.io`, the first row above. For pictures on other hosts the same restriction applies; audio and video have no route to load remotely either. The token's metadata document is still fetched, which is why the issuer-chosen host above is on the list and the media hosts are not.
 - **The update feed** (`downloads.xchain.io`). An in-app "a newer version exists" notice is an App Store policy question rather than a preference, and the iOS app does not implement the native support the check needs. It is not reached on this shell.
 
 **The background activity check sends nothing new.** On iOS, the background activity check runs a few times a day while the app is suspended and asks `explorer.xchain.io` for the confirmed and pending activity of at most 20 of the wallet's own public addresses. That is the same request the app makes while it is open, so the endpoint table gains no row. The canonical request audit is `packages/core/src/privacy/wireAudit.js`. When something changed, the device posts one local notification, "New activity", with no amount or address. The app keeps the public addresses it checks in a file on the device, outside the encrypted vault. The check is off while Tor routing is on and can be switched off in Settings under Watch. Every alert the app shows is a local notification posted by the device itself, with no push service and nothing new collected or shared.

@@ -35,7 +35,7 @@ Ordered by how routine it is. "Reveals" means what the receiving server can lear
 
 | # | What | Goes to | When | Reveals | Your control |
 |---|---|---|---|---|---|
-| 1 | Address queries: balances, history, UTXOs | `explorer.xchain.io` (per chain) | Whenever the wallet shows a balance or history | The addresses you hold, your IP | Endpoint is user-configurable in Settings |
+| 1 | Address queries: balances, history, UTXOs. Token icons: one list per network, then the pictures of the tokens on screen | `explorer.xchain.io` (per chain) | Whenever the wallet shows a balance, history or a token | The addresses you hold, the names of shown tokens that have an icon, your IP | Endpoint is user-configurable in Settings |
 | 2 | Transaction construction | `encoder.xchain.io` | When you compose a send or any action | Source and destination addresses, amounts, fees | Endpoint is user-configurable |
 | 3 | Live address subscription | explorer host | While notifications are on | The address being watched, a persistent connection from your IP | Follows the explorer setting |
 | 4 | Config and chain-registry lookups | `hub.xchain.io` | On every app or service start | Your IP only. No wallet data. The response is cryptographically signed and rejected if it does not verify | Not a toggle |
