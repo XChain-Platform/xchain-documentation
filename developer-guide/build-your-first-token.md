@@ -112,7 +112,7 @@ const issueAction = sdk.issue({
   maxSupply: '1000000',   // maximum tokens that can ever exist
   maxMint: '1000',        // max a single MINT can add (enables fair minting by anyone)
   decimals: 8,            // decimal places (0-18, cannot change after supply exists)
-  description: 'https://example.com/mytoken-icon.png', // URL to 48x48 icon or JSON metadata
+  description: 'https://example.com/mytoken-icon.png', // URL to 256x256 icon or JSON metadata
   mintSupply: '10000',    // mint this amount immediately to yourself
   // allowList: listActionIndex,  // uncomment if you created a list in Step 2
   // lockMaxSupply: '1',          // set to '1' to permanently cap total supply

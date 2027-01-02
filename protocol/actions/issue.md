@@ -159,7 +159,7 @@ From `XCHAIN_NAME_RESERVED_ACTIVATION`, choose a new name without XCHAIN in the 
 - `ISSUE` `TICK` with `LOCK_MINT` set to `1` to permanently prevent use of the `MINT` command
 - `ISSUE` `TICK` with `LOCK_SLEEP` set to `1` to permanently prevent use of the `SLEEP` command
 - `ISSUE` `TICK` with `LOCK_CALLBACK` set to `1` to permanently prevent use of the `CALLBACK` command
-- `DESCRIPTION` can contain a URL to a an icon to use for this token (48x48 standard size)
+- `DESCRIPTION` can contain a URL to an icon to use for this token (256x256 standard size)
 - `DESCRIPTION` can contain a URL to a JSON file with additional information
 - `DESCRIPTION` can NOT contain any pipe `|` or semi-colon `;` characters, as these are reserved
 - `CALLBACK_BLOCK`, `CALLBACK_TICK`, and `CALLBACK_AMOUNT` can be edited via `ISSUE` action if `TICK` supply is NOT distributed
