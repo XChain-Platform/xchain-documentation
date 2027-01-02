@@ -6,7 +6,7 @@
 
 **Publisher:** Dankest, LLC  
 **Applies to:** XChain Wallet in every form we ship: the web wallet, the browser extension, the desktop app for Windows, macOS and Linux, and the Android and iOS apps.  
-**Last updated:** 2 August 2026
+**Last updated:** 2 January 2027
 
 ---
 
@@ -40,7 +40,7 @@ Where that encrypted data physically sits depends on which version you installed
 
 ## What leaves your device, and where it goes
 
-**Your addresses go to a blockchain explorer.** To show balances and history, the wallet asks `explorer.xchain.io` about the addresses in your wallet. To prepare a transaction, it sends the addresses and amounts involved to `encoder.xchain.io`. These services run on our infrastructure. They see the addresses you hold. Your IP address reaches Cloudflare, which sits in front of them; our own servers do not record it, and the section "What our servers keep" below explains exactly what they do record.
+**Your addresses go to a blockchain explorer.** To show balances and history, the wallet asks `explorer.xchain.io` about the addresses in your wallet. To show a token with its own icon, the wallet also asks `explorer.xchain.io` which tokens have one, and then for the pictures of the tokens on your screen. To prepare a transaction, it sends the addresses and amounts involved to `encoder.xchain.io`. These services run on our infrastructure. They see the addresses you hold, and the explorer sees the names of the tokens whose icons it sends. Your IP address reaches Cloudflare, which sits in front of them; our own servers do not record it, and the section "What our servers keep" below explains exactly what they do record.
 
 You can point the wallet at a different explorer or encoder in Settings, including one you run yourself. If you do, that operator sees this instead of us.
 
@@ -50,9 +50,9 @@ You can point the wallet at a different explorer or encoder in Settings, includi
 
 **Coin statistics, from CoinGecko directly.** When you open the detail page for Bitcoin, Litecoin or Dogecoin, the wallet asks `api.coingecko.com` for price, market cap, 24-hour change and a 7-day chart, for all three coins in one batched request, and caches the answer (5 minutes for the figures, 1 hour for the chart) so most visits make no request at all. This sends no addresses and no amounts, but it does tell CoinGecko your IP address and that a wallet is in use. No request is made on test networks. **You can turn this off** in Settings under Privacy, which stops these requests entirely and hides the statistics. CoinGecko's handling of the request is governed by their own privacy policy.
 
-**Token information, from whoever issued the token.** Some tokens publish a link to their own information document as part of their on-chain record. When you view such a token, the wallet follows that link and renders whatever artwork, audio, video, website and social links it embeds, resolving `ipfs://` and `ar://` links through the public gateways `ipfs.io` and `arweave.net`. The server at the other end, and the host of any embedded media, is chosen by the token's issuer, not by us and not by you, and it can see that someone at your IP address looked at that token. **You can turn this off** in Settings under Privacy, which shows only the on-chain fields and makes no extra request.
+**Token information, from whoever issued the token.** Some tokens publish a link to their own information document as part of their on-chain record. When you view such a token, the wallet follows that link and renders whatever artwork, audio, video, website and social links it embeds, resolving `ipfs://` and `ar://` links through the public gateways `ipfs.io` and `arweave.net`. The server at the other end, and the host of any embedded media, is chosen by the token's issuer, not by us and not by you, and it can see that someone at your IP address looked at that token. **You can turn this off** in Settings under Privacy, which shows only the on-chain fields and makes no request to the issuer's server. The token's icon still comes from the explorer, as described above.
 
-**Block-explorer icons, and this one has no switch.** The transaction detail view offers "view on explorer" links to third-party block explorers, and loads each explorer's icon image to show beside its link. Depending on the coin, that means a request to `mempool.space`, `blockstream.info`, `litecoinspace.org`, `blockchair.com` or `blockcypher.com`. These happen whenever a transaction detail view is rendered on a live network, before you click anything, and there is currently no setting to stop them. Each of those hosts learns your IP address and that you opened a transaction view. We are naming it here because it is the one contact in this list you cannot switch off. **This one happens in the browser extension and nowhere else.** The web wallet, the desktop app and the phone apps are all built with a content security policy that permits no remote image to load at all, so the icon request is never made there, on any setting.
+**Block-explorer icons, and this one has no switch.** The transaction detail view offers "view on explorer" links to third-party block explorers, and loads each explorer's icon image to show beside its link. Depending on the coin, that means a request to `mempool.space`, `blockstream.info`, `litecoinspace.org`, `blockchair.com` or `blockcypher.com`. These happen whenever a transaction detail view is rendered on a live network, before you click anything, and there is currently no setting to stop them. Each of those hosts learns your IP address and that you opened a transaction view. We are naming it here because no setting stops it and no setting points it somewhere else. **This one happens in the browser extension and nowhere else.** The web wallet, the desktop app and the phone apps are all built with a content security policy that permits no remote image to load at all, so the icon request is never made there, on any setting.
 
 **Hardware wallets, if you use one.** Ledger devices connect directly over USB or WebHID and involve no network service at all. Trezor is different: pairing one loads software from `connect.trezor.io`, and your interaction with the device passes through it, under SatoshiLabs' own privacy policy. That contact can only happen in the web wallet and the desktop app. The browser extension ships no Trezor support at all, and the phone apps are built with a content security policy that does not permit `connect.trezor.io` to load, so no request reaches it there either.
 
@@ -172,7 +172,7 @@ Because we hold no data about you, the usual requests (access, deletion, correct
 - Point the explorer and encoder at your own servers in Settings.
 - Turn off notifications and the background check to end the live connection to the explorer.
 - On the desktop app, route everything through Tor.
-- In the browser extension, avoid the transaction detail view if you would rather not load block-explorer icons, since that one has no setting. On every other shell the icons are never loaded in the first place.
+- In the browser extension, avoid the transaction detail view if you would rather not load block-explorer icons, since that one has no setting. On every other shell those block-explorer icons are never loaded in the first place.
 - Uninstall the app, or clear the site's data in the web wallet. Everything it stored is on your device and goes with it, and there is no server copy to delete. Make sure you have your recovery phrase first, because we cannot restore it for you.
 - Export your recovery phrase and private keys at any time, from Settings under Security, after re-entering your password. They are yours and the wallet does not hold them hostage.
 

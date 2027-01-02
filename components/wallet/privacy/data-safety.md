@@ -10,7 +10,7 @@ This page mirrors the Data safety declaration published for the Android app on G
 
 | Endpoint | Why | What leaves the device |
 |---|---|---|
-| `https://explorer.xchain.io` | balances, history, token data | the addresses being queried, and the requesting IP |
+| `https://explorer.xchain.io` | balances, history, token data, token icons | the addresses being queried, the names of shown tokens that have an icon, and the requesting IP |
 | `https://encoder.xchain.io/` | builds unsigned transactions | transaction inputs: addresses, amounts, ticks |
 | `https://hub.xchain.io/` | signed chain-registry snapshot, fee data | nothing identifying beyond the request itself |
 | `https://api.coingecko.com/api/v3` | fiat price display | the requesting IP; no addresses, no amounts |
@@ -21,7 +21,7 @@ The token-metadata row is the one that matters most on this form: when the metad
 
 **A Play-installed copy never makes the update-check request, on any setting.** The check is gated at runtime on how the app was installed. A Play install answers `store` and no update-check request is ever made; only a directly-downloaded APK, which no store keeps current, ever asks. It is declared here anyway, since disclosing a request the Play build does not make is the safer direction on this form. The request itself carries only the requesting IP: it fetches a fixed static file with no query string, and the running version is not sent, since the app compares the latest release against itself on the device. It carries no addresses and no identifiers, is made at most once a day, and can be switched off in Settings under About.
 
-Remote token media (images, audio, video) is not fetched at all: the app's content policy admits no remote origin for images and has no path for audio or video, so those elements never load. Only the metadata document itself is fetched.
+Media a token's issuer links to (images, audio, video) is not fetched at all: the app's content policy admits no remote origin for images and has no path for audio or video, so those elements never load. Only the metadata document itself is fetched from the issuer's host. A token's own icon comes from `explorer.xchain.io`, which is the first row of the table.
 
 **The background activity check sends nothing new.** On Android, the background activity check runs a few times a day while the app is suspended and asks `explorer.xchain.io` for the confirmed and pending activity of at most 20 of the wallet's own public addresses. That is the same request the app makes while it is open, so the endpoint table gains no row. The canonical request audit is `packages/core/src/privacy/wireAudit.js`. When something changed, the device posts one local notification, "New activity", with no amount or address. The app keeps the public addresses it checks in a file on the device, outside the encrypted vault. The check is off while Tor routing is on and can be switched off in Settings under Watch. Every alert the app shows is a local notification posted by the device itself, with no push service and nothing new collected or shared.
 

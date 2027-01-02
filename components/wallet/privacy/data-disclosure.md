@@ -40,7 +40,7 @@ Paste-ready justification:
 > All executable code ships inside the extension package. The extension
 > loads no script from any remote origin, uses no `eval` or
 > `new Function` on fetched content, and its only network traffic is data
-> (JSON from blockchain APIs and a price feed), never code. The build is
+> (JSON and pictures from blockchain APIs and a price feed), never code. The build is
 > reproducible from source, so the published package can be rebuilt and
 > compared byte for byte.
 
@@ -54,7 +54,7 @@ Derived from `packages/core/src/privacy/wireAudit.js`, filtered to the extension
 
 | Host | Party | Why | What leaves | User control |
 |---|---|---|---|---|
-| `explorer.xchain.io` | first | balances, transaction history, token rows, fee quotes | the addresses being queried, and the requesting IP | Settings, Networks: the endpoint is user-configurable |
+| `explorer.xchain.io` | first | balances, transaction history, token rows, token icons, fee quotes | the addresses being queried, the names of shown tokens that have an icon, and the requesting IP | Settings, Networks: the endpoint is user-configurable |
 | `encoder.xchain.io` | first | builds the unsigned transaction the device then signs | addresses, amounts, ticks, and the requesting IP | Settings, Networks: the endpoint is user-configurable |
 | `hub.xchain.io` | first | signed chain-registry snapshot, fee data, SPV checkpoints | the requesting IP; no addresses | Settings, Networks: the endpoint is user-configurable |
 | `api.coingecko.com` | third | native-coin price and market statistics | the requesting IP, and that a wallet is in use; no addresses | Settings, Privacy, coin statistics (ON by default) |
