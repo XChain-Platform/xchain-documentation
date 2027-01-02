@@ -1965,8 +1965,8 @@ field.
 You pay with the coin you already have; you never have to get XCHAIN for ordinary actions.
 One exception today: on Bitcoin, using a token with a guard needs 2 XCHAIN in your balance for the guard's gas
 (see [Controller-Bound Tokens](../../protocol/controller-bound-tokens.md#gas)).
-On LTC/DOGE, paying from an XCHAIN balance opens at the chain's start block when that token exists.
-Otherwise a fee-bearing action needs the native-coin output. See [Gas and Fees](../../concepts/gas.md).
+Paying from an XCHAIN balance works on BTC, and on LTC/DOGE since the chain's start block when that token exists there.
+On mainnet that is DOGE today, not LTC yet. Otherwise a fee-bearing action needs the native-coin output. See [Gas and Fees](../../concepts/gas.md).
 
 On LTC and DOGE, a `BATCH` is quoted from one in-order dry-run of its exact wire: each sub-command is priced against the state the earlier ones
 leave, an `EXECUTE` sub-command the way a lone `EXECUTE` is, and `requiredFeeSats` clears the

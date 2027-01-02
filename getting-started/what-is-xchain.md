@@ -176,7 +176,7 @@ ACTIONs are encoded as compact pipe-delimited strings embedded inside standard b
 
 Every economy needs a way to pay for operations. XChain uses a token called **XCHAIN** as its gas token; the fee currency for actions that write to the database. Creating tokens, minting supply, placing orders: these actions cost XCHAIN.
 
-XCHAIN is itself just a token on XChain, issued via `ISSUE` by a designated address called the GAS address. On the public network it is issued on the BTC chain only and does not exist natively on LTC or DOGE, where fees are paid in native coin; the ticker is reserved on every chain so nobody else can issue it (see [Gas and Fees](../concepts/gas.md)). The GAS address is pinned per chain and network in the bundled coin registry. A private deployment can define a different address only by shipping its own coin bundle as a separate network; a public-network node cannot override the address locally.
+XCHAIN is itself just a token on XChain, issued via `ISSUE` by a designated address called the GAS address. On the public network it is issued on the BTC chain only and is never issued natively on LTC or DOGE. Fees can be paid in native coin on every chain, and from an XCHAIN balance on Bitcoin and Dogecoin. Litecoin has no XCHAIN yet. The ticker is reserved on every chain so nobody else can issue it (see [Gas and Fees](../concepts/gas.md)). The GAS address is pinned per chain and network in the bundled coin registry. A private deployment can define a different address only by shipping its own coin bundle as a separate network; a public-network node cannot override the address locally.
 
 ---
 
